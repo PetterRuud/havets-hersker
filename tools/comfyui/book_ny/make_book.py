@@ -212,7 +212,7 @@ def make_quill():
 def make_rose():
     orig = original("rose.png")
     fh, fw = orig.shape[:2]
-    return {"rose.png": (orig, compose(shrink(master("rose"), 0.95), (fw * X, fh * X)))}
+    return {"rose.png": (orig, compose(shrink(master("rose"), 0.96), (fw * X, fh * X), line_w=1.4))}
 
 
 def make_list_slider():

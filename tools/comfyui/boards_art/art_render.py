@@ -13,10 +13,12 @@ kontor_ny/fort_render.py does). The battle paper's ships are painted (tools/comf
                     blocks built as the town views' houses, a tall house between a lower wing in front
                     on the left and a low one behind on the right, seen low from the front left in the
                     town factories' light
-    yard_0, yard_1  the port card's yard (PSECT chunk 2, two frames of 54 x 38): a sand slip with the
-                    scaffold's tall pale posts in front of it; frame 0 a half-built
-                    hull on the keel blocks (its bottom planked, bare ribs above), frame 1 the galleon bare of sails on them, its masts up
-                    (FUN_000d1f90 shows frame 1 while a finished hull waits); one camera for both
+    yard_0, yard_1  the port card's yard (PSECT chunk 2, two frames of 54 x 38), built in the frames' own
+                    pixels: a patch of sand with the scaffold's posts round the ship, the front ones on
+                    slanting feet; frame 0 a hull in frame, round ribs under a thin rail and the great
+                    curved stem on the right, frame 1 a plain round-sided hull with a dark stem, her
+                    three masts up with one long spar across them (FUN_000d1f90 shows frame 1 while a
+                    finished hull waits)
     castle          the fort board's castle (GSECT frame 2, board pixels 8..132 x 24..138), as the
                     original's: a front wall across the board with merlons along its walk, two square
                     towers at its corners with corbelled, crenellated tops and slits, and a stone
@@ -54,6 +56,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/book_ny"))
 sys.path.insert(0, os.path.join(ROOT, "tools/blender"))
 import build as B  # noqa: E402
 import build_battle as BB  # noqa: E402
+import build_front as FR  # noqa: E402
 import events_render as E  # noqa: E402
 import kit as K  # noqa: E402
 import book_render as BR  # noqa: E402
@@ -276,154 +279,200 @@ def kontor_card(out):
     render(out, 96)
 
 
-def hull_ribs(length, beam, depth, deck, wood, dark, n=13):
-    """A hull in frame, as the original's half-built one: the keel, the stem sweeping up at the bow
-    and the sternpost, its bottom planked (dark, from the keel to half way up the sides) and n ribs
-    standing bare above it in the hull's sections (wide to the deck, curving in to the keel), the
-    rail along their heads rising to the ends; the bow to +x. Bare ribs all the way down with
-    battens along them read as a fence at 54 x 38."""
+# --- The port card's yard ------------------------------------------------------------------------
+
+# Built in the frames' own pixels (54 x 38, x right, y down) after PSECT's two pictures. The ground meets the
+# camera's middle ray at the row YARD_FOOT and is seen YARD_ELEV degrees from above; every part stands at a depth
+# (away from us), so the light and the shadows are true.
+YARD_ELEV, YARD_FOOT = 24.0, 31.0
+
+
+def yard_depth(y):
+    """The depth of the ground's point at the pixel row y."""
+    return (YARD_FOOT - y) / math.sin(math.radians(YARD_ELEV))
+
+
+def yard_at(x, y, depth):
+    """The point at a frame pixel, that deep in the picture."""
+    e = math.radians(YARD_ELEV)
+    return Vector((x, depth, ((YARD_FOOT - y) - depth * math.sin(e)) / math.cos(e)))
+
+
+def yard_ground(x, y):
+    return Vector((x, yard_depth(y), 0))
+
+
+def along(points, n):
+    """n + 1 points evenly along the smooth line through points (each a tuple of numbers)."""
+    p = [Vector(q) for q in points]
+    p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
     out = []
-    x0, x1 = -length / 2, length / 2
-    keel_z = deck - depth
-    out.append(B.box((length * 0.9, 0.3, 0.3), at=(-0.2, 0, keel_z), material=dark, name="keel"))
-    stem = [(x1 * 0.84, 0, keel_z), (x1 * 0.97, 0, keel_z + depth * 0.4), (x1 * 1.05, 0, deck + 0.3), (x1 * 1.12, 0, deck + 0.9)]
-    out.append(B.tube(stem, 0.22, dark, segs=4, name="stem"))
-    out.append(B.tube([(x0 * 0.9, 0, keel_z), (x0 * 0.97, 0, deck + 1.1)], 0.18, dark, segs=4, name="sternpost"))
-    lines = {}
-    sections = []
-    for k in range(n):
-        t = (k + 0.5) / n
-        x = x0 * 0.86 + (x1 * 0.84 - x0 * 0.86) * t
-        # The section narrows and shallows towards the bow and the stern, more at the bow.
-        w = beam / 2 * math.sin(math.pi * min(1.0, 0.16 + t * 0.78)) ** 0.5
-        d = depth * math.sin(math.pi * min(1.0, 0.1 + t * 0.86)) ** 0.3
-        top = deck + 0.5 * max(0.0, 0.35 - t) * 2 + 0.25 * max(0.0, t - 0.75) * 4
-        side_pts = {}
-        for side in (-1, 1):
-            arm = []
-            for j in range(7):
-                u = j / 6
-                y = w * (1 - u ** 2.4) ** 0.65 * (0.94 if j == 0 else 1.0)
-                z = top - (top - (deck - d)) * u
-                arm.append((x, side * y, z))
-                lines.setdefault((side, j), []).append((x, side * y, z))
-            side_pts[side] = arm
-        sections.append(side_pts)
-        out.append(B.tube(side_pts[-1] + list(reversed(side_pts[1]))[1:], 0.11, wood, segs=4, name="rib"))
-    for (side, j), pts in lines.items():
-        if j == 0:
-            out.append(B.tube(pts, 0.12, dark, segs=4, name="rail"))
-    # The planking: a shell over the ribs from the keel up to the third of each arm's seven points,
-    # a little outside them, from the sternpost through the sections to the stem, where it closes on
-    # the post's line (the bow sweeping up into the stem, as the original's).
-    def stem_x(z):
-        pts = [(p[2], p[0]) for p in stem]
-        for (za, xa), (zb, xb) in zip(pts, pts[1:]):
-            if z <= zb:
-                return xa + (xb - xa) * max(0.0, (z - za) / max(1e-6, zb - za))
-        return pts[-1][1]
-    profiles = [[(p[0], p[1] * 1.05, p[2] - 0.04) for p in side_pts[-1][3:] + list(reversed(side_pts[1][3:]))[1:]]
-                for side_pts in sections]
-    profiles.insert(0, [(x0 * 0.93, 0.0, p[2]) for p in profiles[0]])
-    profiles.append([(stem_x(p[2]), 0.0, p[2]) for p in profiles[-1]])
-    bm = bmesh.new()
-    rings = [[bm.verts.new(p) for p in ring] for ring in profiles]
-    for a, b in zip(rings, rings[1:]):
-        for i in range(len(a) - 1):
-            bm.faces.new([a[i], b[i], b[i + 1], a[i + 1]])
-    out.append(B.from_bmesh(bm, "planking", dark))
+    for i in range(n + 1):
+        t = (len(points) - 1) * i / n
+        k = min(int(t), len(points) - 2)
+        t -= k
+        a, b, c, d = p[k:k + 4]
+        out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return out
 
 
-HULL_GRADE = [{"hue": [0, 70], "to": 26, "sat_k": 1.2, "sat_add": 0.12, "val": 0.62}]
+def sheet_of(rows, mats, pick, name):
+    """A sheet of facets through rows of points."""
+    m = len(rows[0])
+    faces = [(k * m + q, (k + 1) * m + q, (k + 1) * m + q + 1, k * m + q + 1) for k in range(len(rows) - 1) for q in range(m - 1)]
+    return FR.mesh([tuple(v) for row in rows for v in row], faces, mats, lambda i, c: pick(i // (m - 1), i % (m - 1)), name)
+
+
+def yard_post(x, foot, top, material, r=0.85, prop=None):
+    """A square post that stands at the frame pixel (x, foot) and reaches up to the row top; prop: the row where
+    its slanting foot leaves it and the pixel where that meets the ground."""
+    p = yard_ground(x, foot)
+    head = yard_at(x, top, p.y)
+    B.cyl(r, head.z, at=(p.x, p.y, head.z / 2), material=material, segs=4, rot=(0, 0, 32), name="post")
+    if prop:
+        row, fx, fy = prop
+        low = yard_ground(fx, fy)
+        B.tube([tuple(yard_at(x, row, p.y)), tuple(low + Vector((0, 0, 0.3)))], r * 0.95, material, segs=4, name="prop")
+
+
+def keel_depth(line, x):
+    """The depth of a keel that lies on the ground along the pixels of line, at x."""
+    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+        if x <= x1:
+            return yard_depth(y0 + (y1 - y0) * (x - x0) / (x1 - x0))
+    return yard_depth(line[-1][1])
+
+
+def hull_in_frame():
+    """Frame 0's ship: the keel, her bottom planked aft, sweeping up into the great curved stem; round ribs, the
+    near ones bellying to the left and the far ones to the right, under one thin rail."""
+    brown, dark, black, far, inner = E.col("754619", 0.75), E.col("523512", 0.8), E.col("33220f", 0.85), E.col("76552a", 0.8), E.col("94703a", 0.85)
+    low = [(12.0, 23.4), (18.0, 24.8), (24.0, 27.0), (31.0, 30.4), (37.0, 32.2), (43.0, 31.6), (49.0, 27.0), (52.2, 20.4), (52.8, 14.0)]
+    up = [(12.0, 17.6), (18.0, 21.0), (24.0, 24.4), (31.0, 27.8), (37.0, 29.7), (40.4, 27.6), (44.2, 23.8), (46.8, 19.4), (47.7, 14.0)]
+    # Aft of the forefoot the keel lies on the ground; the stem stands over it at its own depth, coming towards us.
+    n, foot = 24, yard_depth(32.2)
+    lows, ups = along(low, n), along(up, n)
+    near, away = [], []
+    for a, b in zip(lows, ups):
+        d = yard_depth(a.y) if a.x < 37 else foot
+        mid = a.lerp(b, 0.36)
+        near.append([yard_at(a.x, a.y, d), yard_at(mid.x, mid.y, d - 1.5), yard_at(b.x, b.y, d - 0.7)])
+        away.append([yard_at(b.x, b.y, d - 0.7), yard_at(b.x, b.y, d + 1.6), yard_at(a.x, a.y, d + 1.6)])
+    sheet_of(near, [brown, dark, black], lambda k, q: (2 if q == 0 else 0) if k >= 14 else (1 if q else 2), "stem")
+    sheet_of(away, [dark], lambda k, q: 0, "stem_back")
+    for ends in (0, n):
+        FR.mesh([tuple(v) for v in near[ends] + away[ends][1:]], [(0, 1, 2, 3, 4)], [dark], lambda i, c: 0, "end")
+    deep = lambda x: keel_depth([p for p in low if p[0] <= 37], x)
+    rail = along([(12.0, 13.0), (22.0, 12.7), (32.0, 12.9), (44.0, 14.2)], 12)
+    for ribs, r, material, bend in ((
+            # far side, from the farthest: they show through between the near ones
+            [[(20.4, 13.8), (19.8, 17.4), (17.0, 21.6)], [(24.0, 13.8), (23.3, 18.2), (19.6, 23.0)], [(27.8, 13.8), (27.0, 18.8), (22.4, 24.4)],
+             [(31.4, 13.8), (30.4, 19.4), (25.6, 26.0)], [(35.6, 14.0), (34.4, 20.0), (29.2, 27.6)]], 0.55, far, 7.0), (
+            [[(39.6, 13.9), (38.9, 18.6), (36.6, 23.6), (32.6, 28.8)], [(43.2, 14.2), (42.4, 18.6), (40.6, 24.0), (37.2, 30.4)]], 0.62, dark, 4.0), (
+            [[(17.2, 13.4), (17.9, 18.4), (20.2, 22.6), (24.4, 26.2)], [(24.4, 13.2), (24.6, 19.6), (26.4, 24.4), (29.8, 28.4)],
+             [(32.4, 13.2), (31.9, 19.8), (32.4, 24.8), (34.0, 29.8)]], 0.78, dark, -5.0)):
+        for rib in ribs:
+            d = deep(rib[-1][0])
+            pts = along(rib, 9)
+            B.tube([tuple(yard_at(p.x, p.y, d + bend * math.sin(math.pi / 2 * (1 - k / 9)))) for k, p in enumerate(pts)], r, material, segs=4, name="rib")
+    for way, material, w, lift in ((-5.0, dark, 0.95, 0.0), (6.0, inner, 0.6, -0.7)):
+        B.tube([tuple(yard_at(p.x, p.y + lift, deep(min(p.x, 37)) + way * (1 - max(0.0, (p.x - 34) / 11)))) for p in rail], w, material, segs=4, name="rail")
+
+
+def hull_whole():
+    """Frame 1's ship: a plain round-sided hull with a dark curved stem, three masts, one long spar across them, the
+    gaff aft and the bowsprit with its stay."""
+    brown, light, dark, black = E.col("74451a", 0.7), E.col("7f4e20", 0.7), E.col("4e3310", 0.8), E.col("22180d", 0.85)
+    spar, pale = E.col("3a2716", 0.75), E.col("8c7040", 0.8)
+    rail = [(8.2, 15.2), (10.8, 17.2), (16.0, 18.0), (24.0, 19.0), (30.0, 20.0), (34.4, 21.4), (38.0, 22.6)]
+    keel = [(9.4, 20.8), (12.0, 24.4), (16.6, 27.6), (21.0, 29.8), (25.6, 31.2), (30.0, 32.0), (34.8, 32.4)]
+    n, m = 16, 6
+    tops, feet = along(rail, n), along(keel, n)
+    rows = []
+    for k, (a, b) in enumerate(zip(tops, feet)):
+        d = yard_depth(b.y)
+        belly = 5.2 * math.sin(math.pi * min(1.0, 0.16 + 0.9 * k / n)) ** 0.7 if k < n else 0.0
+        row = []
+        for q in range(m + 1):
+            u = q / m
+            p = a.lerp(b, u)
+            row.append(yard_at(p.x, p.y, d - belly * (0.72 + 0.28 * math.sin(math.pi * min(1, u * 1.4))) * (1 - u ** 3.0)))
+        rows.append(row)
+    sheet_of(rows, [dark, brown, light, black], lambda k, q: 0 if q in (0, m - 1) else 3 if q == m else 1 + q % 2, "side")
+    # The far side's bulwark and the deck between them.
+    back = [[yard_at(a.x + 0.6, a.y - 1.7 * (1 - k / n) ** 0.4, yard_depth(b.y) + 6.0 * (1 - k / n) ** 0.5), yard_at(a.x + 0.4, a.y + 0.6, yard_depth(b.y) + 6.0 * (1 - k / n) ** 0.5),
+             yard_at(a.x, a.y + 0.7, rows[k][0].y)] for k, (a, b) in enumerate(zip(tops, feet))]
+    sheet_of(back, [dark, light], lambda k, q: q, "deck")
+    B.tube([tuple(row[0]) for row in rows], 0.42, dark, segs=4, name="rail")
+    stem = along([(38.4, 22.2), (38.0, 26.6), (36.2, 31.0), (33.8, 33.9)], 8)
+    d = yard_depth(33.0)
+    B.tube([tuple(yard_at(p.x, p.y, d)) for p in stem], 0.8, black, segs=4, name="stem")
+    deep = lambda x: keel_depth(keel, x)
+    for x, foot, r, material in ((11.6, 17.4, 0.62, pale), (17.4, 18.4, 0.6, spar), (31.6, 20.6, 0.66, spar)):
+        B.tube([tuple(yard_at(x, foot + 1.5, deep(x) + 1)), tuple(yard_at(x, -1.5, deep(x) + 1))], r, material, segs=6, name="mast")
+    line = lambda a, b, da, db, r, material: B.tube([tuple(yard_at(a[0], a[1], da)), tuple(yard_at(b[0], b[1], db))], r, material, segs=5, name="spar")
+    line((6.4, 6.4), (41.0, 6.4), deep(11), deep(31), 0.55, pale)
+    line((4.2, 15.0), (17.2, 1.8), deep(9), deep(17), 0.5, pale)
+    line((36.4, 21.8), (53.4, 16.6), d, d - 7, 0.62, spar)
+    line((53.4, 16.6), (41.6, 0.0), d - 7, d, 0.2, E.col("e6d29a", 0.9))
 
 
 def yard_scene(frame):
-    """The slip at the yard: sand, the keel blocks and slipway timbers, shores and the scaffold's
-    tall posts; on the slip the half-built hull (frame 0) or the galleon bare of sails (frame 1), its
-    bow to the right as the original's."""
+    """The slip at the yard: a patch of sand, the ship on it with her bow coming towards us from the right, and the
+    scaffold's posts round her, the front ones on slanting feet, as in the original's two frames:
+    the hull in frame (0), or whole, her masts up and bare of sails (1)."""
     rnd = random.Random(7)
-    sand = E.col("d8b47a", 0.95)
-    sand_dark = E.col("c09a66", 0.95)
-    # The sand: a faceted patch under the slip (the original's soft sand).
-    bm = bmesh.new()
-    n = 28
-    rings = []
-    for rr, lift in ((1.0, 0.0), (0.66, 0.04), (0.33, 0.06)):
-        ring = []
+    sand, sand_dark = E.col("e0bc80", 0.95), E.col("dab478", 0.95)
+    cx, cy, rx, ry = ((33.0, 30.6, 20.0, 5.6) if frame == 0 else (27.5, 31.6, 26.0, 6.2))
+    n = 26
+    centre = yard_ground(cx, cy)
+    deep = ry / math.sin(math.radians(YARD_ELEV))
+    verts = [(centre.x, centre.y, 0.1)]
+    for rr in (0.36, 0.7, 1.0):
         for k in range(n):
             a = 2 * math.pi * k / n
-            r = rr * (1.0 + rnd.uniform(-0.1, 0.08))
-            ring.append(bm.verts.new((math.cos(a) * 11.5 * r, math.sin(a) * 4.6 * r + 0.6, lift + rnd.uniform(0, 0.03))))
-        rings.append(ring)
-    c = bm.verts.new((0, 0.6, 0.07))
-    for a_ring, b_ring in zip(rings, rings[1:]):
+            r = rr * (1 + rnd.uniform(-0.07, 0.07))
+            verts.append((centre.x + rx * r * math.cos(a), centre.y + deep * r * math.sin(a), rnd.uniform(0, 0.1) if rr < 1 else 0.0))
+    faces = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)]
+    for ring in (0, 1):
         for k in range(n):
-            j = (k + 1) % n
-            bm.faces.new([a_ring[k], a_ring[j], b_ring[j]])
-            bm.faces.new([a_ring[k], b_ring[j], b_ring[k]])
-    for k in range(n):
-        bm.faces.new([rings[-1][k], rings[-1][(k + 1) % n], c])
-    ground = B.from_bmesh(bm, "sand", sand)
-    ground.data.materials.append(sand_dark)
-    for f in ground.data.polygons:
-        if rnd.random() < 0.3:
-            f.material_index = 1
-    wood = B.M("wood")
-    dark = B.M("wood_dark")
-    light = B.M("wood_light")
-    yaw = math.radians(-12)
-    along = Vector((math.cos(yaw), math.sin(yaw), 0))
-    across = Vector((-math.sin(yaw), math.cos(yaw), 0))
-    centre = Vector((0.6, 0.8, 0))
-    # The slipway: timbers across under the keel, and the keel blocks on them.
-    for k in range(9):
-        p = centre + along * (-7.2 + k * 1.8)
-        B.box((0.5, 3.6, 0.26), at=(p.x, p.y, 0.13), material=dark, rot=(0, 0, math.degrees(yaw)))
-    for k in range(7):
-        p = centre + along * (-5.4 + k * 1.8)
-        B.box((0.7, 0.8, 0.8), at=(p.x, p.y, 0.55), material=light, rot=(0, 0, math.degrees(yaw)))
-    deck = 3.9
+            a, b = 1 + ring * n + k, 1 + ring * n + (k + 1) % n
+            faces += [(a, a + n, b + n), (a, b + n, b)]
+    tint = [int(rnd.random() < 0.3) for _f in faces]
+    ground = FR.mesh(verts, faces, [sand, sand_dark], lambda i, c: tint[i], "sand")
+    post, shade, grey = E.col("b8965a", 0.85), E.col("8c7040", 0.85), E.col("7c6a44", 0.85)
     if frame == 0:
-        parts = hull_ribs(14.6, 4.2, 3.0, deck, light, dark)
+        hull_in_frame()
+        for x, top, foot, prop, material in ((2.6, 8.0, 22.4, (17.6, 0.6, 22.8), shade), (4.9, 7.6, 24.0, (18.2, 1.4, 26.0), post),
+                                             (7.4, 6.8, 26.0, (20.0, 3.0, 28.4), shade), (10.2, 6.0, 28.0, (22.0, 5.4, 31.0), post),
+                                             (14.4, 5.0, 33.6, (25.0, 9.4, 35.0), shade)):
+            yard_post(x, foot, top, material, 1.5 if x > 14 else 1.0, prop)
+        for x, top in ((21.6, 8.2), (24.6, 8.2), (27.0, 8.0), (30.4, 7.2), (34.4, 7.0), (40.2, 7.2), (46.4, 6.0)):
+            yard_post(x, 21.0 if x < 45 else 23.4, top, shade if x in (21.6, 27.0, 34.4) else post, 1.35 if x > 45 else 0.8)
     else:
-        parts = BB.ship_model(GALLEON, bare=True, size=15.5, keep_bounds=False)
-        grade_colours(parts, HULL_GRADE)
-        parts.append(BR.underbody(parts, 1.4, E.col("4a3018", 0.7)))
-        lo, hi = BR.bounds(parts)
-        BR.transform(parts, Matrix.Translation(Vector((0, 0, 0.95 - lo.z))))
-    BR.transform(parts, Matrix.Rotation(yaw, 4, "Z"))
-    BR.transform(parts, Matrix.Translation(centre))
-    # The shores leaning in against the hull's sides.
-    for k in range(6):
-        t = -4.6 + k * 1.9
-        for side in (-1, 1):
-            foot = centre + along * t + across * side * 3.2
-            head = centre + along * t + across * side * 1.75 + Vector((0, 0, 2.6))
-            B.tube([tuple(foot), tuple(head)], 0.14, dark, segs=4)
-    # The original's scaffold: tall pale posts in front of the hull, up past its rail, a cluster at
-    # the stern and one at the bow. (The Tripo yard's crane stood behind on the left at first; the
-    # original has none, and only a sliver of it showed, as a fence.)
-    for t, h in ((-7.4, 6.2), (-6.6, 5.4), (-5.6, 6.0), (6.6, 5.8)):
-        p = centre + along * t - across * 3.3
-        B.cyl(0.2, h, at=(p.x, p.y, h / 2), material=light, segs=6)
+        hull_whole()
+        for x, top, foot, prop, material in ((1.9, 16.4, 27.2, (24.0, 0.4, 28.2), shade), (4.2, 16.6, 28.0, (24.6, 2.4, 29.4), grey), (7.0, 17.0, 29.4, (26.0, 5.0, 31.2), shade),
+                                             (10.0, 17.6, 30.6, (27.4, 7.8, 32.6), grey), (13.8, 18.6, 32.0, (28.6, 11.4, 34.2), shade),
+                                             (18.2, 16.2, 34.6, (30.6, 15.8, 36.6), grey), (24.2, 16.4, 36.6, None, shade)):
+            yard_post(x, foot, top, material, 1.0 if x > 14 else 0.8, prop)
+        for x, top, foot in ((14.4, 16.2, 22.6), (21.6, 16.2, 24.4), (28.9, 16.4, 26.0), (34.4, 16.6, 27.4), (39.6, 16.8, 30.4)):
+            yard_post(x, foot, top, grey if x in (14.4, 28.9) else shade, 0.8)
     return ground
 
 
 def yard_camera():
-    """One camera for both frames: from the front, a little left, 26 degrees down, framing the
-    original's 54 x 38 at eight times."""
-    e = math.radians(26)
-    look = Vector((0.1, math.cos(e), -math.sin(e))).normalized()
+    """One camera for both frames, framing the original's 54 x 38 at eight times."""
+    e = math.radians(YARD_ELEV)
+    look = Vector((0, math.cos(e), -math.sin(e)))
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = 54 * 8, 38 * 8
     d = bpy.data.cameras.new("cam")
     d.type = "ORTHO"
-    d.ortho_scale = 17.0
+    d.ortho_scale = 54.0
     d.clip_end = 1000
     o = bpy.data.objects.new("cam", d)
     sc.collection.objects.link(o)
-    o.location = Vector((0.8, 0.8, 4.6)) - look * 200
+    o.location = Vector((27.0, 0, 0)) + Vector((0, math.sin(e), math.cos(e))) * (YARD_FOOT - 19.0) - look * 200
     o.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
     sc.camera = o
 
@@ -431,7 +480,7 @@ def yard_camera():
 def yard(out, frame):
     """The frame, then the same without its sand (OUT with _body: what stands on it, for its line)."""
     ground = yard_scene(frame)
-    factory_light()
+    factory_light(sun=FRONT_SUN)
     yard_camera()
     render(out, 96)
     ground.hide_render = True

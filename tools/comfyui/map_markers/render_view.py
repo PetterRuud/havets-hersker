@@ -1,8 +1,9 @@
 """The ships and the wind rose of the fleet and port boards' view (FleetView, FUN_000a3a90) for Grafikk: ny,
 rendered in Blender:
 
-    ships         the five Tripo hulls broadside for PSHIPS chunk 2 (view_ships.png, bows right)
-                  and chunk 0 (view_far_ships.png, bows left), white sails, a clear day's light.
+    ships         the five ships from the side for PSHIPS chunk 2 (view_ships.png, bows right) and
+                  chunk 0 (view_far_ships.png, bows left): the ones the kontor and the battle's end
+                  show (../battle/boards/icons.json, ship_model), in a clear day's light.
     rose          PROSE (view_rose.png): a faceted red eight-point star, plain and with the wind's
                   pale blade at each of the eight headings (frame 1 north, clockwise).
 
@@ -11,6 +12,7 @@ rendered in Blender:
 make_view_sheets.py lays the renders into the sheets. The coast, towns, forts and spyglass views behind
 them were rendered here too until issue #71; view_paint.py makes them now.
 """
+import json
 import math
 import os
 import sys
@@ -23,29 +25,24 @@ sys.path.insert(0, HERE)
 import mm_kit as K  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-
-# The square sails turned on their masts (degrees), so they show broad from the side as the original's.
-BRACE = 50
-TRIM = {"corvette": K.srgb(0xb0, 0x7c, 0x48)}     # the pale parts of her hull
+BOARDS = os.path.join(ROOT, "tools/comfyui/battle/boards")
+sys.path[1:1] = [BOARDS, os.path.join(ROOT, "tools/comfyui/icons/commands")]
+import build_battle as BB  # noqa: E402
 
 
 def ships(out, samples):
     hulls = ["brig", "corvette", "frigate", "fluyt", "galleon"]
+    icons = {i["id"]: i for i in json.load(open(os.path.join(BOARDS, "icons.json")))["icons"]}
     for far in (False, True):
         for kind in hulls:
             K.reset()
             K.scene(size=384, samples=samples, sky=0.7)
-            obj = K.import_joined(os.path.join(ROOT, "assets", "models", "ships", "tripo", kind + ".glb"))
-            obj.name = kind
-            K.brace(obj, BRACE, K.HULL_TOP)
-            K.paint(obj, (1.0, 1.3, K.WOOD_HUE), TRIM.get(kind))
-            me = obj.data
-            # Bow (+x) to the right for the near ships, to the left for the far; turned a little
-            # towards the camera.
-            turn = math.radians(180 - 12) if far else math.radians(12)
-            me.transform(Matrix.Rotation(turn, 4, "Z"))
+            objs = BB.ship_model(keep_bounds=False, **icons["ship_" + kind]["parts"][0]["args"])
+            # Bow (+x) to the right for the near ships, to the left for the far.
+            for o in objs:
+                o.data.transform(Matrix.Rotation(math.pi if far else 0.0, 4, "Z"))
             K.sun(bearing=-120, height=38, energy=4.2)
-            K.camera([obj], elev=7.0 if far else 10.0, fill=0.96)
+            K.camera(objs, elev=5.0, fill=0.96)
             # The sea's surface hides the hull below the waterline, as the battle's cut plane does.
             bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
             cut = bpy.context.active_object

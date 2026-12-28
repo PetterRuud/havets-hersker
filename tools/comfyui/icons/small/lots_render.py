@@ -1,5 +1,6 @@
 """The town's two factories as line drawings, for the lot outline the town shows while a build
-button is armed (GCURSORS chunk 1; make_small.py fits them into the original's frames).
+button is armed (GCURSORS chunk 1). make_small.py draws the outlines from corners read off these
+drawings (LOT_LINES); it does not read the drawings themselves.
 
     Blender -b -P tools/comfyui/icons/small/lots_render.py -- OUTDIR
 
@@ -11,8 +12,8 @@ and windows modelled) remeshed into one closed shell of 0.03-unit voxels, then e
 few hundred faces (a 200, b 300), which takes off the windows, doors and tiles, and the faces lying
 nearly in one plane merged (a planar decimate, 12 degrees); then Freestyle draws the visible
 silhouette, borders and creases (faces meeting at under 140 degrees) one pixel wide over a holdout, which leaves only the
-lines in the picture (OUTDIR/lot_a.png, lot_b.png, 1024 px, the line in the alpha). make_small.py
-drops the few short strokes left of the windows.
+lines in the picture (OUTDIR/lot_a.png, lot_b.png, 1024 px, the line in the alpha). A few
+short strokes of the windows and ledges are left in them.
 """
 import math
 import os

@@ -30,9 +30,9 @@ shadow) or its faded picture ("washes"); boards KIT_DIR rebuilds those boards
 The card's kontor, the arsenal's kontor, the castle and the factory take the overhaul's icon line
 and shadow (tools/comfyui/icons/commands/make_sheets.py: a 2.5 px line of 0c0c0c round the outline
 and the outlined shape again in 482410 three pixels down and right, at four times). The yard has no
-line (round its ribs it read as a black cage at 54 x 38), its sand fading out at its edge. The kontor and
-the yard are fitted into the box the original's picture fills, so they stand where it stood and as
-large; the castle and the factory are rendered on the board's own pixels.
+line (round its ribs it read as a black cage at 54 x 38), its sand fading out at its edge. The kontor
+is fitted into the box the original's picture fills, so it stands where that stood and as large; the
+yard, the castle and the factory are rendered in the original's own pixels.
 
 A wash is the render's light against its own blurred light (the picture without its large shapes),
 matched quantile by quantile to the original's faded picture as dialogs_ny.faded() carried it (its

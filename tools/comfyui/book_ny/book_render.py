@@ -8,9 +8,10 @@ unit a pixel), seen from straight above in an orthographic camera that holds the
 four times its pixels, so every frame keeps the original's scale and centre (as the command icons'
 wheel and the battle's rose are made):
 
-    rose            the speed page's rose (INFOVIEW chunk 4, 70 x 88): the harbor's Tripo galleon from
-                    above, bow up, and the eight wind arrows pointing in at it where the original's
-                    are, black ahead, red on the bows, yellow abeam, green on the quarters, blue astern
+    rose            the speed page's rose (INFOVIEW chunk 4, 70 x 88), built in the original's pixels: the
+                    ship straight from above, bow up, her brown hull with its wells, the white sails
+                    along her and two yards across, and the eight thin wind arrows pointing in at her where the
+                    original's are, black ahead, red on the bows, yellow abeam, green on the quarters, blue astern
     gem, gem_lit    the list's slider (48 x 24): a red gem (amber under the mouse, as the original's
                     lit twin) in a gold bezel between two red arrows
     rod             the list's scroll bar (8 x 204): an eight-sided wooden rod with brass ends
@@ -55,6 +56,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools/blender"))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/map_markers"))
 import build as B  # noqa: E402
 import build_battle as BB  # noqa: E402
+import build_front as F  # noqa: E402
 import events_render as E  # noqa: E402
 import town_models as TM  # noqa: E402
 
@@ -252,14 +254,6 @@ def px(x, y, cx, cy):
     return (x - cx, cy - y, 0.0)
 
 
-def arrow_at(centre, angle, length, head, material, shaft=None, depth=2.0):
-    """build.py's arrow, its middle at centre, pointing angle degrees (counter-clockwise from +x)."""
-    o = B.arrow(material, length=length, width=shaft or head * 0.42, head=head, head_len=length * 0.45, depth=depth)[0]
-    B.place(o, at=(-length / 2, 0, 0))
-    B.place(o, rot=(0, 0, angle), at=centre)
-    return o
-
-
 # --- The pieces ----------------------------------------------------------------------------------
 
 def piece_quill(out):
@@ -318,29 +312,54 @@ def piece_quill(out):
     render(out)
 
 
+def dart(tail, tip, lit, shade, barbs, notch, width=3.0, span=8.0):
+    """An arrow of the rose from one frame pixel to another, its two halves in two colours as the original's: a thin
+    shaft and a long head that starts barbs behind the tip, the shaft running notch into it. lit is on its left."""
+    a, b = Vector(tail), Vector(tip)
+    u = (b - a).normalized()
+    left = Vector((u.y, -u.x))
+    for side, material in ((left, lit), (-left, shade)):
+        pts = [a, a + side * width / 2, b - u * (barbs - notch) + side * width / 2, b - u * barbs + side * span / 2, b]
+        F.flat([tuple(p) for p in pts], 1.2, F.P(material, 0.5), name="dart")
+
+
 def piece_rose(out):
-    """INFOVIEW chunk 4: the galleon from above, bow up, and the eight arrows where the original's
-    stand (their boxes measured on assets/info/rose.png), each pointing in at the ship."""
-    cx, cy = 35.0, 44.0
-    ship = BB.ship_model("assets/models/ships/tripo/galleon.glb", size=52.0, keep_bounds=False)
-    # The Tripo hulls lie along x with the bow to +x: turned bow up.
-    transform(ship, Matrix.Rotation(math.radians(90), 4, "Z"))
-    lo, hi = bounds(ship)
-    transform(ship, Matrix.Translation(Vector(px(35.0, 44.5, cx, cy)) - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z + 1.0))))
-    arrows = [  # centre (px), pointing (degrees ccw from +x on the screen), length, head, material
-        ((33.5, 8.0), -90, 16, 9, "black"),
-        ((13.0, 19.0), -45, 18, 8.5, "red"),
-        ((53.5, 19.0), -135, 18, 8.5, "red"),
-        ((8.0, 44.5), 0, 16, 9, "yellow"),
-        ((59.0, 44.5), 180, 16, 9, "yellow"),
-        ((13.5, 68.0), 45, 18, 8.5, "green"),
-        ((54.5, 68.5), 135, 18, 8.5, "green"),
-        ((35.0, 79.0), 90, 15, 9, "blue"),
-    ]
-    for (ax, ay), angle, length, head, material in arrows:
-        arrow_at(px(ax, ay, cx, cy), angle, length, head, material)
+    """INFOVIEW chunk 4, in the original's pixels: the ship from above, bow up, her hull and decks in browns with the
+    white sails set along her and two yards across, and round her the eight thin arrows of the wind."""
+    brown, plank, deck, dark = F.P("84481c", 0.7), F.P("a87440", 0.7), F.P("643814", 0.8), F.P("3c1c0c", 0.8)
+    half = [(24.6, 0.4), (26.5, 2.2), (29.0, 4.0), (32.0, 5.4), (36.0, 6.6), (41.0, 7.1), (50.0, 7.2), (57.0, 7.1), (61.0, 6.7), (64.2, 5.6)]
+    ring = lambda k, y0, y1: [(34.0 - w * k, y) for y, w in half if y0 <= y <= y1] + [(34.0 + w * k, y) for y, w in reversed(half) if y0 <= y <= y1]
+    F.flat(ring(1.0, 0, 99), 1.0, plank, 0.0, 0.2, "hull")
+    F.flat(ring(0.86, 26, 99), 0.4, brown, 1.0, name="deck")
+    for y0, y1, w in ((42.2, 48.6, 5.6), (52.2, 57.4, 5.5)):       # the waist, open between the yards
+        F.flat([(34 - w, y0), (34 + w, y0), (34 + w, y1), (34 - w, y1)], 0.3, dark, 1.4, name="well")
+        for x in (-3.3, 3.3):
+            F.flat([(34 + x - 1.5, y0 + 0.7), (34 + x + 1.5, y0 + 0.7), (34 + x + 1.5, y1 - 0.7), (34 + x - 1.5, y1 - 0.7)], 0.3, deck, 1.7, name="hatch")
+    for k in range(3):                                             # the planks of the quarterdeck
+        F.flat([(29.0, 59.0 + 1.7 * k), (39.0, 59.0 + 1.7 * k), (38.8, 59.7 + 1.7 * k), (29.2, 59.7 + 1.7 * k)], 0.2, plank, 1.4, name="plank")
+    F.ridge([(33.6, 17.5), (33.7, 26.0)], [0.8, 1.4], F.P("8a5a34", 0.7), 1.0, 0.8, "bowsprit")
+    canvas, grey, yard = F.P("ffffff", 0.8), F.P("d2d2d0", 0.8), F.P("6a4020", 0.8)
+    for y in (39.6, 49.6):
+        F.bar((26.2, y + 1.7), (41.8, y + 1.7), 1.2, yard, 2.2, 0.8, "yard")
+        F.ridge([(26.0, y + 0.8), (29.5, y), (34.0, y - 0.3), (38.5, y), (42.0, y + 0.8)], [1.5, 2.4, 2.7, 2.4, 1.5], grey, 2.6, 1.6, "sail")
+    for points, widths in (([(33.4, 22.5), (32.6, 30.0), (33.4, 36.0), (35.0, 41.5)], [0.6, 3.6, 3.8, 1.2]),
+                           ([(32.8, 41.0), (32.2, 45.5), (33.6, 50.5)], [1.2, 3.6, 1.4]),
+                           ([(33.4, 51.0), (33.2, 57.0), (34.6, 64.0)], [1.2, 3.6, 1.4])):
+        F.stroke(points, widths, canvas, 3.6, 2.0, "sail")
+    red, green = ("ff5450", "b82014"), ("3cd42c", "4a7a20")
+    dart((33.5, 0.0), (33.5, 14.5), "0c0c0c", "5e5a5e", 9.0, 0.8, span=7.4)
+    dart((34.5, 84.0), (34.5, 69.5), "3c6ec0", "1c1c98", 9.0, 0.8, span=7.4)
+    dart((1.0, 44.5), (16.0, 44.5), "ffff14", "ffbe28", 9.5, 1.2)
+    dart((66.5, 44.5), (51.5, 44.5), "ffbe28", "ffff14", 9.5, 1.2)
+    dart((8.0, 14.0), (20.0, 26.0), *red, 10.5, 2.0, span=8.6)
+    dart((59.0, 14.0), (47.0, 26.0), *reversed(red), 10.5, 2.0, span=8.6)
+    dart((8.0, 74.0), (20.0, 62.0), *green, 10.5, 2.0, span=8.6)
+    dart((60.5, 74.0), (48.0, 62.0), *green, 10.5, 2.0, span=8.6)
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            o.data.transform(Matrix.Translation((-35.0, 44.0, 0)))
     world("c8d4e0", 0.6)
-    sun(60, 35, 4.0)
+    sun(-45, 45, 4.0)
     ortho_top(70, 88)
     render(out)
 

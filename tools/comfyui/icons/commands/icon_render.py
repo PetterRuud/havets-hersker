@@ -6,8 +6,9 @@ one run, each to render/<id>.png (or render/<id>_<k>.png for the wheel's turns).
 An icon is a list of parts, each a Tripo model ("glb", a path from this folder or the repo) or a
 subject built in code ("build", a function of build.py with its "args"). A part is turned upright
 first ("orient", degrees about x, y, z), then, for a glb or with "size", centred on the ground and
-scaled so its largest side is "size" (2), then turned ("rot") and moved ("at"). The whole is turned
-by the view's yaw about the vertical.
+scaled so its largest side is "size" (2), then turned ("rot") and moved ("at"), and last cut down to
+the box "keep" ([[x0, x1], [y0, y1], [z0, z1]], null where it is not cut). The whole is turned by the
+view's yaw about the vertical.
 
 The view and light follow tools/blender/goods_icon.py (the goods icons, after the town factories'
 light): an orthographic camera elev degrees above the ground looking along +y, the sun at bearing
@@ -24,6 +25,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -140,7 +142,22 @@ def add_part(part):
         transform(objs, Matrix.Diagonal((s[0], s[1], s[2], 1)))
     transform(objs, rot_matrix(part.get("rot", (0, 0, 0))))
     transform(objs, Matrix.Translation(Vector(part.get("at", (0, 0, 0)))))
+    if "keep" in part:
+        keep(objs, part["keep"])
     return objs
+
+
+def keep(objs, box):
+    """Cuts the meshes off at the box's sides."""
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for axis, ends in enumerate(box):
+            for end, out in zip(ends or (), (-1, 1)):
+                normal = Vector([out if k == axis else 0 for k in range(3)])
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=normal * end * out, plane_no=normal, clear_outer=True)
+        bm.to_mesh(o.data)
+        bm.free()
 
 
 def render(icon, out, turn=None):

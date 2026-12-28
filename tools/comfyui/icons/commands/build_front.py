@@ -340,6 +340,36 @@ def little_ship():
     return out
 
 
+def door_leaf(side="left"):
+    """One leaf of the controls' arched door (CONTROLS 7), in its frame's pixels: upright planks on a darker board, the
+    edge that takes the light at its left. Each leaf is a layer, so the gap between them stays dark."""
+    x0, x1 = (10.6, 17.2) if side == "left" else (17.6, 25.4)
+    top = lambda x: 10.4 - math.sqrt(max(7.4 ** 2 - (x - 18.0) ** 2, 0)) * 0.9
+    arch = lambda a, b, n=8: [(a + (b - a) * i / n, top(a + (b - a) * i / n)) for i in range(n + 1)]
+    out = [flat([(x0, 22.6)] + arch(x0, x1) + [(x1, 22.6)], 0.6, P("6a3a18", 0.8), name="board")]
+    n = 3
+    step = (x1 - x0 - 0.9) / n
+    for i in range(n):
+        a = x0 + 0.9 + i * step + 0.22
+        b = a + step - 0.5
+        out.append(flat([(a, 22.2)] + arch(a, b, 4) + [(b, 22.2)], 0.7, P(("a8703f", "844c24", "a0683a")[i], 0.7), 0.6, 0.16, "plank"))
+    out.append(flat([(x0 + 0.1, 22.3)] + arch(x0 + 0.1, x0 + 0.85, 2) + [(x0 + 0.85, 22.3)], 1.0, P("e6a888", 0.6), 0.6, 0.1, "edge"))
+    return out
+
+
+def long_hair():
+    """The captain's hair (GCOMMS 19), falling on both sides of his face to the shoulders, in facets."""
+    out = []
+    for side in (-1, 1):
+        ring = [(0.24, 1.34), (0.40, 1.30), (0.47, 1.05), (0.60, 0.78), (0.56, 0.66), (0.36, 0.64), (0.24, 0.80)]
+        mid = (0.40, 0.94)
+        verts = [(side * mid[0], -0.24, mid[1])] + [(side * x, -0.05, z) for x, z in ring] + [(side * x, 0.2, z) for x, z in ring]
+        n = len(ring)
+        faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]
+        out.append(mesh(verts, faces, [P("d8b428", 0.7), P("b8941c", 0.7)], lambda i, c: i % 2, "hair"))
+    return out
+
+
 def upright(objs, z=0.0, y=0.0, x=0.0):
     """Flat signs stood up to face the front."""
     for o in objs:

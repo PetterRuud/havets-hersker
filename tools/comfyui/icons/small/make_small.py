@@ -9,11 +9,10 @@ Style.cursor_image take them from there):
     .shots/small_icons/*.png                             each original at 4x beside the new one
 
     PYTHON -I tools/comfyui/icons/small/make_small.py [render] [ID ...]
-    PYTHON -I tools/comfyui/icons/small/make_small.py lots      # the lot outlines rendered again
 
 render first renders the masters (all, or the ids given) in one Blender run (render.py, through the
-command icons' icon_render.py); the sheets are then made from whatever masters there are. lots
-renders the two factories' line drawings (lots_render.py) before the sheets.
+command icons' icon_render.py); the sheets are then made from whatever masters there are. The
+lot outlines have no master: they are drawn from the corners in LOT_LINES.
 
 Each frame is a list of layers (small.json, "sheets"), each a master fitted into a box of the
 original frame (its pixels; "auto" the bounds of the original's picture), so the new one stands
@@ -216,49 +215,43 @@ LOT_BOXES = [(0, 3, 63, 50), (6, 3, 55, 52)]
 LOT_CORE = np.array([0xd4, 0xe2, 0xec], np.float32) / 255   # BGR of the outline's pale line, ece2d4
 LOT_EDGE = np.array([0x22, 0x2a, 0x30], np.float32) / 255   # and its dark edge, 302a22
 LOT_CORE_W, LOT_EDGE_W = 2.0, 1.6                            # at 4x: half the line's width, its edge
-LOT_MIN_STROKE = 90                                          # of the drawing's 1024 px: a loose stroke shorter goes
-
-
-def render_lots():
-    subprocess.run([BLENDER, "-b", "--python-exit-code", "1", "-P", os.path.join(HERE, "lots_render.py"), "--", os.path.join(HERE, "render")],
-                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+# The walls and roofs of the town's own two factories, their corners read off lots_render.py's drawings (1024 px): the
+# drawings themselves have strokes left of windows, tiles and ledges.
+LOT_LINES = [
+    [[(288, 352), (383, 308), (704, 148), (796, 297), (799, 447), (565, 563), (684, 713), (916, 585), (799, 447)],
+     [(383, 308), (476, 452), (796, 297)], [(476, 452), (472, 888)], [(288, 352), (290, 790)],
+     [(565, 563), (560, 848)], [(684, 713), (680, 900)],
+     [(290, 425), (214, 418), (123, 527), (290, 612)],
+     [(123, 527), (121, 706), (472, 888), (560, 848), (680, 900), (915, 787), (916, 585)]],
+    [[(429, 212), (538, 80), (738, 207), (637, 335), (429, 212)], [(538, 80), (645, 112), (839, 234), (738, 207)],
+     [(444, 222), (443, 407)], [(646, 328), (650, 812), (832, 716), (828, 232)],
+     [(177, 617), (319, 460), (512, 577), (367, 730), (177, 617)], [(368, 490), (443, 407), (628, 520), (488, 655), (490, 602)],
+     [(619, 530), (609, 793)], [(367, 730), (358, 920)],
+     [(191, 626), (192, 837), (358, 920), (609, 793), (650, 812)]],
+]
 
 
 def lot_frame(k):
-    """One outline: the factory's line drawing (lots_render.py, 1 px lines on 1024 px) fitted into
-    the original's box at 4x and drawn as a pale line with a dark edge, as the original's 141 grey
-    line between 68 grey."""
-    img = master("lot_%s" % "ab"[k])
-    if img is None:
-        return None
+    """One outline: the factory's lines (LOT_LINES) fitted into the original's box at 4x and drawn pale
+    with a dark edge, as the original's 141 grey line between 68 grey."""
     w, h = LOT_FRAME[0] * X, LOT_FRAME[1] * X
     x0, y0, x1, y1 = (v * X for v in LOT_BOXES[k])
     pad = int(math.ceil(LOT_CORE_W + LOT_EDGE_W))
-    iw, ih = x1 - x0 - 2 * pad, y1 - y0 - 2 * pad
-    # The strokes left of windows and doors stand apart from the building's lines: dropped.
-    on = (img[:, :, 3] > 40).astype(np.uint8)
-    n, lab, stats, _ = cv2.connectedComponentsWithStats(cv2.dilate(on, np.ones((5, 5), np.uint8)), connectivity=8)
-    small = [i for i in range(1, n) if max(stats[i, cv2.CC_STAT_WIDTH], stats[i, cv2.CC_STAT_HEIGHT]) < LOT_MIN_STROKE]
-    img = img.copy()
-    img[np.isin(lab, small), 3] = 0
-    cx0, cy0, cx1, cy1 = alpha_box(img, 40)
-    mw, mh = cx1 - cx0, cy1 - cy0
-    s = min(iw / mw, ih / mh)
-    nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
-    line = img[cy0:cy1, cx0:cx1, 3].astype(np.float32) / 255
-    # The drawing's one-pixel lines widened to a pixel of the smaller picture first, so they stay
-    # whole when it is scaled down.
-    k = max(1, int(round(1 / s)))
-    line = cv2.dilate(line, np.ones((k, k), np.uint8))
-    line = cv2.resize(line, (nw, nh), interpolation=cv2.INTER_AREA)
-    core = np.zeros((h, w), np.float32)
-    ax, ay = x0 + pad + (iw - nw) // 2, y0 + pad + (ih - nh) // 2
-    core[ay:ay + nh, ax:ax + nw] = line
-    # The centre line, thickened to the stroke's width by its distance.
-    on = (core > 0.25).astype(np.uint8)
-    d = cv2.distanceTransform(1 - on, cv2.DIST_L2, 5)
-    stroke = np.clip(LOT_CORE_W + 0.5 - d, 0, 1)
-    edge = np.clip(LOT_CORE_W + LOT_EDGE_W + 0.5 - d, 0, 1)
+    pts = np.float32([p for line in LOT_LINES[k] for p in line])
+    lo, hi = pts.min(0), pts.max(0)
+    room = np.float32([x1 - x0 - 2 * pad, y1 - y0 - 2 * pad])
+    s = (room / (hi - lo)).min()
+    off = np.float32([x0 + pad, y0 + pad]) + (room - (hi - lo) * s) / 2
+
+    fine = 8
+    def strokes(half):
+        big = np.zeros((h * fine, w * fine), np.uint8)
+        for line in LOT_LINES[k]:
+            q = np.int32(((np.float32(line) - lo) * s + off) * fine)
+            cv2.polylines(big, [q], False, 255, int(round(2 * half * fine)), cv2.LINE_AA)
+        return cv2.resize(big.astype(np.float32) / 255, (w, h), interpolation=cv2.INTER_AREA)
+
+    stroke, edge = strokes(LOT_CORE_W), strokes(LOT_CORE_W + LOT_EDGE_W)
     c, a = cm.over(np.zeros((h, w, 3), np.float32) + LOT_EDGE, edge, np.zeros((h, w, 3), np.float32) + LOT_CORE, stroke)
     return np.clip(np.dstack([c, a]) * 255 + 0.5, 0, 255).astype(np.uint8)
 
@@ -269,9 +262,7 @@ def make_lots():
     new = np.zeros((orig.shape[0] * X, orig.shape[1] * X, 4), np.uint8)
     fw = LOT_FRAME[0] * X
     for k in range(2):
-        f = lot_frame(k)
-        if f is not None:
-            new[:, k * fw:(k + 1) * fw] = f
+        new[:, k * fw:(k + 1) * fw] = lot_frame(k)
     return {path: (orig, new)}
 
 
@@ -323,8 +314,6 @@ def main():
     args = sys.argv[1:]
     if args and args[0] == "render":
         render(args[1:])
-    if args and args[0] == "lots":
-        render_lots()
     made = {}
     for sheet in SPEC["sheets"]:
         made.update(make_sheet(sheet))

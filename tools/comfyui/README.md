@@ -581,8 +581,8 @@ harbor gate with a red arrow, 6 the green tick, 7 the red X, 8, 9 and 12 to 17 t
 |<), 10 the red i, 11 the delete sign (an anchor crossed out), 18 a computer player (the computer
 under a tricorne), 19 a human player (the captain), 20 nobody (the hat), 21 a board of planks.
 Frames 8, 9, 12 and 13 hold stray white pixels round their arrows in the original; the new ones are
-clean. The controls are |<, .<, the magnifier, double and single arrows, the arched door, the
-magnifier with an arrow, left and right.
+clean. The controls are |<, .<, the magnifier, double and single arrows, the double door,
+the magnifier with an arrow, left and right.
 
 The harbor gate is the sign of a port in PCOMMS 12, 13, 14 and 16 and GCOMMS 5: two round towers of grey
 stone with pale pointed roofs, a wooden gate under a small pale roof between them, all standing in water.
@@ -656,6 +656,14 @@ AUSWERTUNG and the yard list from the side ("The kontor and transfer" below), th
 battle's menu, the fleets on the chart and the ship's cannons. The owner kept the wreck as it was, a raft
 of planks with two rags of sail, over one with the original's pieces, and saw that the fleets came stern
 first where the original's come bow first.
+
+And the fourth: the captain and the tricorne look straight at us (GCOMMS 19 and 20). `captain.glb` stands
+turned with one shoulder forward, so he is turned back and cut down to head and shoulders by a part's `keep` (a box in
+the icon's units, null where nothing is cut), given his long hair on both sides (`long_hair`) and
+the tricorne's own model, as the original draws the same hat in both frames. The book's exit (controls 7) is two
+leaves of planks (`door_leaf`), a layer each, so the gap between them keeps its dark line. With them went the
+ships of the fleet card, the speed page's rose, the first lot outline and the port card's yard
+("The ships without a line", "The book", "The small icons and pointers" and "The boards' drawings" below).
 
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render            # all masters, the sheets, the comparison
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render floppy     # one master again, then the sheets
@@ -940,8 +948,10 @@ foam and the livelier sea. No model or painting was made again.
   `kontor_ny/kontor_sheets.py`).
 - `mm_kit.brace` no longer turns the sails that lie along the ship, which tore the corvette's jib, nor
   anything below `HULL_TOP`: the corvette's pale rail counted as sail and tore her bow. `mm_kit.paint` pulls
-  a hull's wood to a brown and gives the sails one even white; the view's ships and the ones from the side
-  (`battle/boards/build_battle.py`) share both.
+  a hull's wood to a brown and gives the sails one even white.
+- The view's ships are the ones the kontor and the AUSWERTUNG show (`ship_model` of
+  `battle/boards/build_battle.py` with each hull's own arguments in `battle/boards/icons.json`; since the fourth round of
+  2026-12-28, "The command and control icons"), so the galleon has her third sails and fourth mast here too.
 - The harbor's 3D ships and the sea battle's followed the same day, the owner's choice again from
   variants beside each other (`.shots/ship_line/`, `.shots/check_ship_line.gd`). The harbor's (which had
   had the line since 2026-11-14) have a ring of foam at the waterline in its place (`FOAM_SHADER`,
@@ -958,8 +968,9 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
 
 - `book_render.py` (Blender) renders the masters into `render/`.
   - The pieces are built in their frames' own pixels and seen from straight above:
-    - the speed page's rose: the harbor's Tripo galleon from above, bow up, and eight arrows at
-      the original arrows' places and colours;
+    - the speed page's rose: the ship from above, bow up, built in the original's pixels (a brown hull
+      with its wells, white sails along her, two yards across; until 2026-12-28 the harbor's Tripo galleon,
+      whose sails were lost from above), and eight thin arrows at the original arrows' places and colours;
     - the list's slider: a red gem in a gold bezel between two red arrows, the lit frame amber;
     - the scroll bar: an eight-sided wooden rod with brass ends;
     - the small scroll and the ten rings (`slider.png`, `marks.png`), which the game does not draw.
@@ -1424,7 +1435,8 @@ The tools are in `icons/small/` (it has a `.gdignore`):
   `tools/blender/factory_sprite.py` sees it (yaw 225 and 315, 30 degrees above the ground), cut down to
   its walls and roofs (a remeshed into 0.03-unit voxels, as its modelled tiles and windows tear apart
   in a plain collapse; then each collapsed to 200 or 300 faces and its nearly flat faces merged, 12
-  degrees), and Freestyle draws the visible silhouette, borders and creases over a holdout.
+  degrees), and Freestyle draws the visible silhouette, borders and creases over a holdout. It is kept as
+  the source of the corners below; the sheets do not read its drawings.
 - `make_small.py`: the sheets and the comparisons. Each frame is a list of layers in `small.json`,
   a master fitted into a box of the original frame, so it stands where the original's did and as
   large, with the command icons' treatment (`icons/commands/make_sheets.py`): the 2.5 px dark line and
@@ -1434,10 +1446,10 @@ The tools are in `icons/small/` (it has a `.gdignore`):
   (16, 30) within a pixel (`Style.CURSOR_HOTSPOTS`, 0x193a34). A treaty frame is built from parts: the
   card, the symbol with its own finer line and a soft shadow on the paper, then by the state (frames 0,
   1, 2 of each symbol: none, offered, in force; `TreatyBoard`, FUN_000ac4a0) a red X (the command
-  icons' cross, thinner), the turned corner laid over the symbol, or neither. The lot outline is the
-  drawing thickened to one pixel of the smaller picture before it is scaled down, loose strokes left
-  of windows dropped, then a pale line (ece2d4) with a dark edge, as the original's 141 grey line
-  between 68 grey.
+  icons' cross, thinner), the turned corner laid over the symbol, or neither. The lot outlines are
+  drawn from the corners of the two factories' walls and roofs (`LOT_LINES`, read off `lots_render.py`'s
+  drawings, which had strokes left of windows, tiles and ledges), a pale line (ece2d4) with a dark edge, as the
+  original's 141 grey line between 68 grey.
 
 What the frames show, as read off the originals at 12x: the treaty's trade symbol is a black iron
 ball with a shine beside a money sack whose open top shows its gold (the brief's "cannon"); the
@@ -1462,7 +1474,6 @@ smooth ny pictures, nearest for the classic pixels). The battle's second pointer
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
     $PY tools/comfyui/icons/small/make_small.py render          # all masters (about 20 s), the sheets, the comparisons
     $PY tools/comfyui/icons/small/make_small.py render coop     # one master again, then the sheets
-    $PY tools/comfyui/icons/small/make_small.py lots            # the lot drawings again (about 30 s), then the sheets
     $PY tools/comfyui/icons/small/make_small.py                 # the sheets from the masters there are
 
 Comparisons, the original at 4x over the new one, on the parchment and on a dark ground:
@@ -1494,17 +1505,16 @@ boards read in `pieces/` are kept):
     in the town factories' light, fitted into the box the original's picture fills with the icons'
     line and shadow. (The first cut was the Tripo kontor three times, one house thrice; replaced
     2026-12-12.)
-  - `assets/map/ny/x4/card_yard.png` (two frames of 54 x 38): a sand slip with keel blocks, slipway
-    timbers, shores, and the scaffold's tall pale posts in front as the original's (the Tripo yard's
-    crane stood behind on the left at first, though the original has none, and only a sliver of it
-    showed, as a fence; taken out 2026-12-12); frame 0 a half-built
-    hull on the blocks as the original's (keel, stem and sternpost, the bottom planked from the keel
-    half way up and sweeping up into the stem, bare ribs in the hull's sections above it under a rail,
-    built in code; at first bare ribs with battens all the way down, which read as a fence, replaced
-    2026-12-12), frame 1 the galleon bare of sails with a keel and bilge under it, its masts cut by the
-    frame's top as the original's (the port card shows frame 1 while a finished hull waits,
-    FUN_000d1f90). One camera for both frames; the sand fades out at its edge. It has no dark line:
-    round the ribs it read as a black cage at this size.
+  - `assets/map/ny/x4/card_yard.png` (two frames of 54 x 38), built again on 2026-12-28 in the original's own
+    pixels (`yard_at` puts a part on a frame pixel at a depth of its own, so the light and the
+    shadows are true): a patch of sand, the scaffold's posts behind the ship and before her, the front ones on
+    slanting feet; frame 0 a hull in frame, round ribs under a thin rail, the near ones bellying to the left
+    and the far ones to the right, and a great curved stem; frame 1 a plain round-sided hull with a dark
+    stem, three masts with one long spar across them, a gaff aft and the bowsprit with its stay
+    (the port card shows frame 1 while a finished hull waits, FUN_000d1f90). The yard list's sketch
+    (`pieces/ships_yard.png`) is frame 1 again. The ones before were a planked hull with upright ribs on keel blocks,
+    low and dark on the card, and the Tripo galleon bare of sails. The sand fades out at its edge. There is
+    no dark line: round the ribs it read as a black cage at this size.
 - **The boards** (`dialogs_ny.py` and the battle's `boards_ny.py` lay the pieces on; two new keys in
   `dialogs_ny.json` and `boards_ny.json`, every other board rebuilt byte-identical):
   - `"drawn": [path, x, y, w, h]`, a picture with its line and shadow laid over the rect (units)

@@ -23,7 +23,7 @@ crumble to half their height by the last. `town_house` and `building` give the t
 | `pans.jpg` | the view's panorama in three weathers (fair, storm, calm) | `view_paint.py` |
 | `harbors.png` | the town on the pan's hill at its seven sizes, in cells of 175 x 64 | `view_paint.py` |
 | `forts.png` | the painted harbor's fort at seven sizes and six damages | `view_paint.py`, from `../fort_sizes.py` |
-| `view_ships.png`, `view_ships_lit.png`, `view_far_ships.png` | the five hulls broadside, sails braced to show, afloat with no line round them, in cells of 44 x 28 and 27 x 17 | `render_view.py ships`, `make_view_sheets.py` |
+| `view_ships.png`, `view_ships_lit.png`, `view_far_ships.png` | the five hulls broadside, the same ships as the kontor's and the AUSWERTUNG's (`../battle/boards/icons.json`), afloat with no line round them, in cells of 44 x 28 and 27 x 17 | `render_view.py ships`, `make_view_sheets.py` |
 | `view_rose.png` | the red eight-point star and the wind's pale blade | `render_view.py rose` |
 | `sights.jpg` | a foreign port through the spyglass by town kind | `view_paint.py` |
 

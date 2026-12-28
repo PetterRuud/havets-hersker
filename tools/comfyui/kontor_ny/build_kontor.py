@@ -4,10 +4,11 @@ tools/comfyui/battle/boards/build_battle.py's (the Tripo hulls, the wreck) by ko
 the command icons' icon_render.py runs.
 
 As the command icons: each subject about two units across, standing on z = 0 with its front to -y,
-flat shaded.
+flat shaded, or in the original's own pixels and straight on, as build_front.py's. The ship of these
+buttons is build_front.py's ship_side, and little_ship where there are two or three.
 
-- broken_ship: a Tripo hull broken in two, both halves rearing up out of the water (TCOMMS 1);
-- water: a low disc of faceted water with a ring of foam (TCOMMS 1);
+- sinking: the ship broken in two, her mast and the sea before her (TCOMMS 1), in the original's pixels;
+- coin_stacks: the gold a ship is sold for (HCOMMS 0), in the original's pixels;
 - fort_wall: a short stretch of curtain wall with three round towers under red caps and a gate, the
   fort as HCOMMS 1 to 3 draw it under their tools;
 - torch: a burning torch, the fuse of FestungAbreissen (HCOMMS 1);
@@ -18,19 +19,15 @@ import math
 import random
 
 import bmesh
-import bpy
-from mathutils import Matrix, Vector
 
 import build as B
+import build_front as F
 from build import M, box, cyl, slab, place, mat, from_bmesh
 
 
 def MK(kind):
     """The kontor pieces' own materials (beside build.M's)."""
     table = {
-        "sea": dict(col="2f6fb8", rough=0.25),
-        "sea_light": dict(col="4f8fd8", rough=0.25),
-        "foam": dict(col="eef4fa", rough=0.5),
         "wall": dict(col="9a968e", col2="7e7a72", tex="noise", scale=7.0, rough=0.85),
         "wall_dark": dict(col="3a3632", rough=0.85),
         "cap": dict(col="c8301e", rough=0.5),
@@ -42,68 +39,40 @@ def MK(kind):
     return mat("k_" + kind, **table[kind])
 
 
-def _import_hull(path, size, bare=False):
-    import build_battle
-    objs = build_battle.ship_model(path, bare=bare, size=size, keep_bounds=False)
-    return [o for o in objs if o.type == "MESH" and len(o.data.polygons)]
+def sinking(part="mast"):
+    """TCOMMS 1, in the original's pixels: the ship broken in two, her bow up at the left and her stern at the right,
+    one white sail still on the mast between them, and the sea before them. Three layers: mast, halves, sea."""
+    wood, light, deep, red = F.P("a4682c", 0.65), F.P("c89058", 0.6), F.P("6e4416", 0.7), F.P("7c2434", 0.6)
+    if part == "mast":
+        return [F.bar((11.2, 3.6), (11.2, 16.0), 1.3, wood, 0.0, 1.0, "mast"),
+                F._sail(8.4, 14.8, 6.6, 11.4, [F.P("f8f8f6", 0.8), F.P("c4c4c2", 0.8)], 0.8, 1.0)]
+    if part == "halves":
+        bow = [(1.0, 6.4), (2.8, 7.4), (4.4, 10.0), (8.8, 9.8), (9.4, 17.4), (5.2, 18.4), (3.6, 13.0), (1.6, 9.0)]
+        stern = [(14.0, 18.0), (14.4, 13.0), (17.4, 10.6), (18.2, 6.0), (20.2, 6.0), (21.6, 8.6), (21.6, 17.0), (19.0, 19.0)]
+        return [F.flat(bow, 1.4, wood, bevel=0.25, name="bow"), F.flat([(4.8, 10.5), (6.6, 10.4), (8.6, 17.0), (6.4, 17.6)], 1.7, light, bevel=0.1, name="deck"),
+                F.flat([(1.2, 6.8), (2.4, 7.8), (4.8, 13.6), (5.8, 17.8), (5.0, 17.8), (3.8, 13.4), (1.6, 8.6)], 1.7, deep, name="keel"),
+                F.flat(stern, 1.4, wood, bevel=0.25, name="stern"), F.flat([(18.6, 8.8), (19.8, 8.6), (18.4, 17.8), (15.6, 18.0)], 1.7, red, bevel=0.1, name="red"),
+                F.flat([(19.9, 6.4), (21.2, 8.8), (21.2, 16.6), (19.4, 17.8)], 1.65, deep, name="keel")]
+    edge = [(0.9, 14.4), (2.6, 12.8), (4.2, 14.2), (6.2, 15.4), (8.4, 13.6), (10.4, 13.2), (12.4, 14.4), (13.8, 13.4), (16.2, 15.4), (18.4, 15.2), (20.6, 13.0),
+            (22.8, 14.0), (23.0, 16.6), (20.8, 18.4), (18.8, 20.4), (15.0, 21.2), (8.0, 21.2), (4.2, 19.8), (2.4, 17.6), (1.0, 16.4)]
+    sea = [F.flat(edge, 1.0, F.P("4a6cc4", 0.4), bevel=0.2, name="sea")]
+    crest, trough = F.P("98a8e4", 0.4), F.P("1c5ca8", 0.4)
+    for k, (x, y, w) in enumerate(((3.2, 15.4, 2.6), (9.8, 14.8, 2.4), (18.8, 16.6, 3.0), (6.0, 17.0, 3.4), (12.6, 16.8, 3.0), (8.2, 19.2, 3.2), (14.8, 19.2, 3.4), (20.2, 15.0, 1.8),
+                                   (3.8, 17.0, 1.8), (10.2, 17.2, 2.0), (16.2, 17.4, 2.0), (12.0, 19.6, 2.0), (13.2, 15.2, 1.6), (6.6, 15.8, 1.6))):
+        sea.append(F.flat([(x, y), (x + w / 2, y - 0.35), (x + w, y), (x + w / 2, y + 0.55)], 0.25, crest if k < 8 else trough, 1.0, name="wave"))
+    return sea
 
 
-def _bisect(o, keep_positive):
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
-    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
-    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 0), plane_no=(1, 0, 0),
-                           clear_inner=keep_positive, clear_outer=not keep_positive)
-    bm.to_mesh(o.data)
-    bm.free()
-
-
-def broken_ship(path="assets/models/ships/tripo/brig.glb", size=2.2, gap=0.3, tilt=34, sink=0.5, bare=True):
-    """The hull broken amidships, each half rearing its broken end down into the water and its own
-    end up (the original's TCOMMS 1: a brown hull in two); bare, its masts without their sails."""
+def coin_stacks(stacks=((14.6, 23.0, 6), (18.0, 22.6, 12), (21.2, 23.0, 8))):
+    """HCOMMS 0: stacks of gold seen from the front, by the frame pixels of each one's foot (x, y) and its coins."""
+    light, deep = F.P("ffc81c", 0.4), F.P("e88c08", 0.45)
     out = []
-    for side in (-1, 1):
-        objs = _import_hull(path, size, bare)
-        for o in objs:
-            _bisect(o, keep_positive=side > 0)
-            # Each half pivots on its broken end: its far end goes up.
-            m = (Matrix.Translation((side * gap / 2, 0, -sink))
-                 @ Matrix.Rotation(math.radians(-side * tilt), 4, "Y"))
-            o.data.transform(m)
-        out += objs
+    for i, (x, y, n) in enumerate(stacks):
+        for k in range(n):
+            j = 0.14 * math.sin(k * 2.3 + x * 5)
+            out.append(B.cyl(1.95, 1.0, at=(x + j, -4.0 if i == 1 else -8.0, -y + 0.5 + k * 1.02), material=light if k % 2 else deep, segs=14, name="coin"))
+        out.append(B.cyl(1.4, 0.1, at=(x, -4.0 if i == 1 else -8.0, -y + n * 1.02 + 0.03), material=F.P("ffe458", 0.35), segs=14, name="face"))
     return out
-
-
-def water(r=1.25, ry=0.75, segs=14, seed=3):
-    """A low disc of faceted water (an ellipse on the ground, rx r, ry), its rim in foam."""
-    rnd = random.Random(seed)
-    bm = bmesh.new()
-    centre = bm.verts.new((0, 0, 0.0))
-    rim = []
-    for i in range(segs):
-        a = 2 * math.pi * i / segs
-        k = rnd.uniform(0.9, 1.06)
-        rim.append(bm.verts.new((math.cos(a) * r * k, math.sin(a) * ry * k, rnd.uniform(-0.02, 0.03))))
-    mid = []
-    for i in range(segs):
-        a = 2 * math.pi * (i + 0.5) / segs
-        mid.append(bm.verts.new((math.cos(a) * r * 0.55, math.sin(a) * ry * 0.55, rnd.uniform(-0.02, 0.04))))
-    faces = []
-    for i in range(segs):
-        j = (i + 1) % segs
-        faces.append(bm.faces.new((centre, mid[i], mid[j])))
-        faces.append(bm.faces.new((mid[i], rim[j], mid[j])))
-        faces.append(bm.faces.new((mid[i], rim[i], rim[j])))
-    o = from_bmesh(bm, "water", MK("sea"))
-    o.data.materials.append(MK("sea_light"))
-    for k, p in enumerate(o.data.polygons):
-        p.material_index = 1 if rnd.random() < 0.4 else 0
-    foam = []
-    for i in range(segs * 2 + 1):
-        a = 2 * math.pi * i / (segs * 2)
-        foam.append((math.cos(a) * r * 0.97, math.sin(a) * ry * 0.97, 0.04 + 0.02 * math.sin(i * 1.7)))
-    ring = B.tube(foam, 0.05, MK("foam"), segs=4, name="foam")
-    return [o, ring]
 
 
 def fort_wall(w=2.0, h=0.62, towers=3):

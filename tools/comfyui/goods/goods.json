@@ -1,5 +1,5 @@
 {
- "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026 (the luxury goods' diamond cut by cut_gem.py since December 28; until_december_28 is the one before; box: its share of the 84 px box), and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this.",
+ "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026 (the luxury goods' diamond cut by cut_gem.py and the spices built by spice_mill.py since December 28; until_december_28 is the one before; box: its share of the 84 px box), and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this.",
  "light": {
   "sky": 0.6
  },
@@ -40,12 +40,19 @@
   {
    "id": "spices",
    "frame": 3,
-   "model": "01a264dd-4811-7e16-b4d2-e5651b1a9257",
+   "glb": "spices_mill.glb",
    "render": {
-    "yaw": -150,
-    "elev": 25
+    "yaw": -90,
+    "elev": 10,
+    "sun": 222,
+    "sunel": 42
    },
-   "prompt": "A small brown burlap sack of spices tied at the top, standing beside a brown glazed clay spice jar with a lid, 18th century colonial trade goods, isolated objects, stylized low poly game asset"
+   "until_december_28": {
+    "glb": "spices.glb",
+    "model": "01a264dd-4811-7e16-b4d2-e5651b1a9257",
+    "render": {"yaw": -150, "elev": 25},
+    "prompt": "A small brown burlap sack of spices tied at the top, standing beside a brown glazed clay spice jar with a lid, 18th century colonial trade goods, isolated objects, stylized low poly game asset"
+   }
   },
   {
    "id": "textiles",

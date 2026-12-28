@@ -86,10 +86,11 @@ def picture_box(frame):
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def layers(icon_id):
-    """The icon's masters a layer at a time, the hindmost first (icon_render.py's "layer")."""
+def layers(icon_id, read=master):
+    """The icon's masters a layer at a time, the hindmost first (icon_render.py's "layer"); read gives a
+    master by its name, for the sheets of another folder."""
     n = 0
-    while (img := master("%s_L%d" % (icon_id, n))) is not None:
+    while (img := read("%s_L%d" % (icon_id, n))) is not None:
         yield img
         n += 1
 

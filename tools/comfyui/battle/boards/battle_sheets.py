@@ -65,9 +65,10 @@ def gain(icon_id):
     return 1.0
 
 
-def compose(rgb, a, size, at, lit, line_w=cmd.LINE_W, shadow=True):
+def compose(rgb, a, size, at, lit, line_w=cmd.LINE_W, shadow=True, parts=()):
     """One frame: a see-through dark shadow, the dark line and the object (lit: brighter, with the warm
-    line inside the dark one), back to front. line_w 0 is no line; lit, it then lies in a soft warm glow."""
+    line inside the dark one), back to front. line_w 0 is no line; lit, it then lies in a soft warm glow.
+    parts, the object's layers, are laid over it with a line of their own, as cmd.compose does."""
     w, h = size
     obj = np.zeros((h, w), np.float32)
     col = np.zeros((h, w, 3), np.float32)
@@ -89,6 +90,14 @@ def compose(rgb, a, size, at, lit, line_w=cmd.LINE_W, shadow=True):
         glow = np.clip(cv2.GaussianBlur(obj, (0, 0), 3.5) * 1.5, 0, 0.8)
         out_c, out_a = cmd.over(out_c, out_a, np.zeros_like(col) + cmd.WARM / 255, glow)
     out_c, out_a = cmd.over(out_c, out_a, col, obj)
+    for k, (part_rgb, part_a) in enumerate(parts):
+        own = np.zeros((h, w), np.float32)
+        own[y0:y0 + oh, x0:x0 + ow] = part_a
+        col[y0:y0 + oh, x0:x0 + ow] = cmd.brighten(part_rgb) if lit else part_rgb
+        if k and line_w:
+            d_own = cv2.distanceTransform(1 - (own >= 0.3).astype(np.uint8), cv2.DIST_L2, 5)
+            out_c, out_a = cmd.over(out_c, out_a, np.zeros_like(col) + cmd.LINE / 255, np.clip(line_w + 0.5 - d_own, 0, 1) * shape)
+        out_c, out_a = cmd.over(out_c, out_a, col, own)
     if lit and line_w:
         d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
         warm = np.clip(cmd.WARM_W + 0.5 - d_in, 0, 1) * obj
@@ -147,7 +156,9 @@ def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=No
     at = (x0 + pad + (iw - nw) // 2, y0 + pad + (ih - nh) // 2)
     if ship:
         at = (int(np.clip(at[0], 0, fw * X - nw)), int(np.clip(y1 - pad - nh, 0, fh * X - nh)))
-    return compose(rgb, a, (fw * X, fh * X), at, lit, line_w, shadow)
+    parts = [] if ship or partner or stretch else [(np.clip(c * gain(icon_id), 0, 1), pa)
+                                                   for c, pa in (cmd.fit(own, iw, ih, of=img) for own in cmd.layers(icon_id, master))]
+    return compose(rgb, a, (fw * X, fh * X), at, lit, line_w, shadow, parts)
 
 
 def glint(img, at, size=3.4):

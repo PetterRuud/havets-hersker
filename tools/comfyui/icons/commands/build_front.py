@@ -313,6 +313,33 @@ def pointer(tail, tip, width=2.6, head=6.0, head_len=4.6, col="f03434"):
     return [flat([tuple(p) for p in pts], 1.4, P(col, 0.4), bevel=0.3, name="pointer")]
 
 
+def bent_arrow(points, tip, width=1.7, head=5.4, col="f03434"):
+    """An arrow along a bent line of frame pixels, dark where it starts and red at its head, as the original's
+    turning arrows are."""
+    a, b = Vector(points[-1]), Vector(tip)
+    u = (b - a).normalized()
+    s = Vector((-u.y, u.x))
+    return [stroke(points, [width * 0.55] + [width] * (len(points) - 1), P(col, 0.4), 0.0, 0.9, "shaft"),
+            flat([tuple(q) for q in (b, a + s * head / 2, a + u * head * 0.12, a - s * head / 2)], 1.3, P(col, 0.4), 0.0, 0.25, "head")]
+
+
+def little_ship():
+    """The ship as TCOMMS draws her when there are two or three, 14 wide and 14 high: the hull, and the sails of
+    ship_side on a dark ground, as a line round each would leave nothing of them at this size."""
+    gold, wood, deep = P("e2b04c", 0.55), P("a86a2c", 0.65), P("6a3c1c", 0.7)
+    dark, cloth = P("1c1610", 0.9), [P("f6f6f4", 0.8), P("bdbdbb", 0.8)]
+    out = [flat([(0.6, 9.8), (1.8, 9.8), (2.6, 10.6), (10.8, 10.6), (12.2, 9.4), (14.4, 8.8), (12.2, 11.8), (11.0, 13.8), (1.4, 13.8), (0.5, 12.6)],
+                0.8, wood, bevel=0.2, name="hull"),
+           flat([(0.9, 10.5), (2.6, 10.9), (11.2, 10.9), (12.6, 9.9), (11.9, 11.6), (0.9, 11.9)], 1.0, gold, bevel=0.1, name="stripe"),
+           flat([(0.8, 12.8), (11.4, 12.8), (10.8, 13.7), (1.5, 13.7)], 1.0, deep, bevel=0.1, name="foot")]
+    for x0, x1, y0, y1 in ((4.7, 7.3, 0.5, 2.9), (4.2, 7.8, 3.5, 6.1), (3.7, 8.3, 6.7, 10.3), (9.1, 11.3, 2.7, 5.8), (8.9, 11.8, 6.4, 10.0)):
+        out.append(flat([(x0 - 0.25, y0 - 0.25), (x1 + 0.25, y0 - 0.25), (x1 + 0.25, y1 + 0.3), (x0 - 0.25, y1 + 0.3)], 0.2, dark, 1.0, name="gap"))
+        out.append(_sail(x0, x1, y0, y1, cloth, 1.4, 0.7))
+    out.append(flat([(2.7, 5.4), (3.3, 5.4), (3.4, 10.0), (0.6, 10.0)], 0.2, dark, 1.0, name="gap"))
+    out.append(flat([(2.6, 6.2), (3.0, 9.6), (1.0, 9.6)], 0.4, cloth[0], 1.2, name="mizzen"))
+    return out
+
+
 def upright(objs, z=0.0, y=0.0, x=0.0):
     """Flat signs stood up to face the front."""
     for o in objs:

@@ -364,29 +364,6 @@ def arrow(material="red", length=1.6, width=0.42, head=0.9, head_len=0.7, depth=
     return [slab(pts, depth, 0.05, M(material), name="arrow")]
 
 
-def ring_arrows(R=1.25, w=0.15, material="red", tilt=62, depth=0.12):
-    """Two red arrows round a subject, from the top down either side to heads at the front, on a
-    ring tilted tilt degrees back from upright (the original's GCOMMS 0 to 3)."""
-    out = []
-    for side in (1, -1):
-        a0, a1 = 100, 238
-        pts = []
-        pts += arc_points(0, 0, R + w / 2, a0, a1, 24)
-        a = math.radians(a1)
-        tip = math.radians(a1 + 26)
-        pts.append(((R + w * 1.5) * math.cos(a), (R + w * 1.5) * math.sin(a)))
-        pts.append((R * math.cos(tip), R * math.sin(tip)))
-        pts.append(((R - w * 1.5) * math.cos(a), (R - w * 1.5) * math.sin(a)))
-        pts += arc_points(0, 0, R - w / 2, a1, a0, 24)
-        if side < 0:
-            pts = [(-x, y) for x, y in reversed(pts)]
-        o = slab(pts, depth, 0.03, M(material), name="ring_arrow")
-        place(o, at=(0, 0, -depth / 2))
-        place(o, rot=(tilt, 0, 0))
-        out.append(o)
-    return out
-
-
 def door_arch(material="wood", planks=5, w=1.4, h=2.0, gap=0.04):
     """The controls' arched door of upright planks."""
     r = w / 2

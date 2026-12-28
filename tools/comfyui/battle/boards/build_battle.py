@@ -14,6 +14,7 @@ import bpy
 from mathutils import Vector
 
 import build as B
+import build_front as F
 from build import M, box, cyl, slab, torus, uvsphere, place, from_bmesh, mat, arc_points
 
 
@@ -34,8 +35,6 @@ def MB(kind):
         "truce_brown": dict(col="6e5028", rough=0.7),
         "shield_red": dict(col="d42a20", rough=0.4),
         "shield_yellow": dict(col="f0c828", rough=0.4),
-        "spark": dict(col="f05a10", rough=0.5, emit=0.6),
-        "spark_core": dict(col="ffd830", rough=0.5, emit=0.9),
         "screen_off": dict(col="181c24", rough=0.2),
         "screen_on": dict(col="5a5cf0", rough=0.2, emit=0.6),
         "led_red": dict(col="ff2a1a", rough=0.3, emit=1.5),
@@ -137,43 +136,33 @@ def clip_quarter(poly, qx, qy, gap):
 
 
 def grapple():
-    """BMENUX 6, board: a boarding pike with a grappling hook, from the lower left to the upper right,
-    the hook curling down on the right."""
-    out = []
-    d = Vector((1, 1, 0)).normalized()
-    start = Vector((-1.0, -1.0, 0.1))
-    out.append(cyl(0.07, 2.0, at=start + d * 1.0, material=M("wood"), segs=8, rot=(90, 0, -45), name="pole"))
-    for k in (0.35, 0.8, 1.25):
-        out.append(cyl(0.095, 0.08, at=start + d * k, material=M("iron"), segs=8, rot=(90, 0, -45)))
-    top = start + d * 2.0
-    hook = torus(0.42, 0.13, at=(top.x + 0.18, top.y - 0.25, 0.1), material=M("steel_dark"), segs=12, rsegs=6,
-                 arc=(-60, 150), name="hook")
-    out.append(hook)
-    a = math.radians(-60)
-    tip = Vector((top.x + 0.18 + 0.42 * math.cos(a), top.y - 0.25 + 0.42 * math.sin(a), 0.1))
-    out.append(cyl(0.17, 0.42, at=tip + Vector((-0.12, 0.12, 0)), material=M("steel_dark"), segs=6, r2=0.0,
-                   rot=(90, 0, 150), name="point"))
-    return out
+    """BMENUX 6, board: the grappling hook in the original's pixels, its shaft from the lower left, a steel
+    collar and rod, and three claws: one curling back to the left, one down at the right, the dark one between."""
+    steel, pale, dark, wood = F.P("9a9c9e", 0.35, 0.2), F.P("c4c6ca", 0.35, 0.2), F.P("4c4e50", 0.45, 0.2), F.P("8a7840", 0.6)
+    return [F.bar((1.2, 21.2), (8.0, 14.4), 1.9, wood, 0.0, 1.3, "shaft"),
+            F.stroke([(17.4, 6.2), (16.9, 9.4), (16.3, 13.6)], [2.4, 2.6, 0.7], dark, 0.0, 1.3, "claw"),
+            F.bar((9.4, 13.0), (17.8, 4.6), 1.6, steel, 0.6, 1.2, "rod"),
+            F.bar((7.0, 15.4), (10.2, 12.2), 3.6, pale, 1.2, 1.8, "collar"),
+            F.stroke([(19.4, 5.4), (17.4, 3.2), (13.6, 2.4), (8.0, 3.8)], [3.0, 3.2, 2.9, 0.6], steel, 1.4, 1.6, "claw"),
+            F.stroke([(18.0, 3.8), (20.5, 6.4), (21.1, 10.8), (19.3, 16.6)], [3.0, 3.2, 3.0, 0.6], pale, 1.6, 1.7, "claw")]
 
 
-def ram_hammer():
-    """BMENUX 7, ram: a hammer struck into a burst of sparks."""
-    out = []
-    d = Vector((1, 1, 0)).normalized()
-    start = Vector((-1.0, -1.0, 0.12))
-    out.append(cyl(0.1, 1.9, at=start + d * 0.95, material=M("wood"), segs=8, rot=(90, 0, -45), name="handle"))
-    head_at = start + d * 1.75
-    out.append(box((0.42, 0.95, 0.36), at=(head_at.x, head_at.y, 0.18), material=M("steel"), bevel=0.05,
-                   rot=(0, 0, -45), name="head"))
-    burst = Vector((0.55, 0.45, 0.05))
-    for r0, r1, col, z, n, turn in ((0.95, 0.38, "spark", 0.02, 9, 0), (0.6, 0.24, "spark_core", 0.06, 9, 20)):
-        pts = []
-        for k in range(n * 2):
-            a = math.radians(turn + 180 * k / n)
-            r = r0 if k % 2 == 0 else r1
-            pts.append((burst.x + r * math.cos(a), burst.y + r * math.sin(a)))
-        out.append(slab(pts, 0.06, 0.0, MB(col), at=(0, 0, z), name="spark"))
-    return out
+def ram_hammer(part="burst"):
+    """BMENUX 7, ram: the hammer coming down to the right into a burst, in the original's pixels. Three layers:
+    the burst (orange tongues round a red heart), the handle and the steel head across it."""
+    if part == "handle":
+        return [F.bar((1.6, 20.2), (11.4, 10.4), 2.7, F.P("a4622e", 0.6), 0.0, 1.6, "handle")]
+    if part == "head":
+        # Its long side runs down to the right, its faces square to the handle.
+        light, grey, deep = F.P("eceef0", 0.35, 0.15), F.P("a8aaac", 0.4, 0.15), F.P("66686a", 0.45, 0.15)
+        return [F.flat([(10.6, 3.6), (17.6, 10.6), (13.9, 14.3), (6.9, 7.3)], 2.4, grey, bevel=0.5, name="head"),
+                F.flat([(10.4, 3.4), (12.1, 5.1), (8.4, 8.8), (6.7, 7.1)], 2.7, light, bevel=0.4, name="face"),
+                F.flat([(16.2, 9.2), (17.8, 10.8), (14.1, 14.5), (12.5, 12.9)], 2.7, deep, bevel=0.4, name="face")]
+    tongues = [(15.0, 2.2), (16.9, 6.4), (21.4, 0.8), (20.0, 7.8), (23.2, 11.2), (19.4, 13.2), (17.0, 13.6), (15.2, 21.2), (14.0, 15.6), (9.8, 16.6),
+               (12.4, 12.8), (11.0, 8.0), (14.4, 7.8)]
+    heart = [(15.3, 5.6), (16.7, 8.0), (18.9, 5.6), (18.7, 9.0), (20.8, 11.2), (18.0, 12.0), (16.2, 12.8), (15.2, 16.8), (13.4, 14.4), (11.4, 14.8),
+             (13.0, 12.4), (12.4, 9.0), (14.6, 9.0)]
+    return [F.flat(tongues, 0.6, F.P("f89808", 0.5), name="tongues"), F.flat(heart, 0.6, F.P("d02c08", 0.5), 0.6, name="heart")]
 
 
 def cloth(w, h, waves, depth, material, bend=0.0):

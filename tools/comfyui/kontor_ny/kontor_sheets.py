@@ -171,10 +171,12 @@ def button_frame(icon_id, orig_frame, lit):
     pad = int(math.ceil(cmd.LINE_W))
     iw, ih = x1 - x0 - 2 * pad - cmd.STEP, y1 - y0 - 2 * pad - cmd.STEP
     rgb, a = cmd.fit(img, iw, ih)
-    rgb = np.clip(rgb * SPEC[icon_id].get("gain", 1.0), 0, 1)
+    gain = SPEC[icon_id].get("gain", 1.0)
+    rgb = np.clip(rgb * gain, 0, 1)
+    parts = [(np.clip(c * gain, 0, 1), pa) for c, pa in (cmd.fit(own, iw, ih, of=img) for own in cmd.layers(icon_id, master))]
     oh, ow = a.shape
     at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
-    out = cmd.compose(rgb, a, (fw * X, fh * X), at, lit)
+    out = cmd.compose(rgb, a, (fw * X, fh * X), at, lit, parts=parts)
     return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
 
 

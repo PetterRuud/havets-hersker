@@ -477,7 +477,9 @@ goods' diamond are models of their own (`x_*.glb`). Comparison: `.shots/goods_x_
 is cut in Blender code since 2026-12-28 (`goods/cut_gem.py` writes `x_luxury_cut.glb`): the original's
 stone, wide at the shoulder and drawn in to a blunt foot, white on the left and deep blue down its right
 side, where the Tripo one was a jeweller's brilliant seen at a slant. It is seen straight on, and a ware's
-`box` is its own share of the 84 px box, as the original draws this one smaller.
+`box` is its own share of the 84 px box, as the original draws this one smaller. The spices, the same in
+both sets, are built in code too (`goods/spice_mill.py` writes `spices_mill.glb`): the original's pepper
+mill with its steel crank before a heap of ground spice, where there were a sack and a jar.
 
 ## The armory and object icons (2026-12-11)
 
@@ -538,7 +540,11 @@ the goods' shackles and the taxes a sealed sack. Now the prisoners are the origi
 (`prisoners.glb`, one more Studio generation and export), made a third broader and each given a ball at his
 outer foot by `icon_render.py`'s `prisoners`, and the taxes its chest, gold and parchment with the white
 ribbon and red seal (`taxes`, from `chest.glb` and the command icons' builders). Both face the player.
-`taxsack` stays for the treaty board's icon and the trade table's purse.
+`taxsack` stays for the treaty board's icon and the trade table's purse. The fur coats and the citizens
+got new models the same day, after the original's: a hooded coat, its arms out, open on a dark lining, with
+a red cape (`furcoat_hooded.glb`), and two townsmen facing the player, one in grey with green breeches and
+one in a tan coat with a broad hat (`citizens_front.glb`); two more generations and exports. The ones before
+are `furcoat.glb` and `citizens.glb`.
 
 Rendering all 26 masters takes about 45 s, one Blender at a time. `.shots/check_icons_things.gd` opens
 the kontor in Grafikk: ny and draws every frame of both sheets over it through `Style`
@@ -591,7 +597,7 @@ render time.
 
 Everything else is built in Blender code, `icons/commands/build.py`: the symbols (the wooden
 triangles with one flat chamfer all round, the |< and .< signs, the i with its ball,
-the plus, the straight and the ring arrows, the arched door, the planks), the simple things (the
+the plus, the straight arrow, the arched door, the planks), the simple things (the
 charts, the hourglass, the sword, the telescope, the anchor, the magnifier) and the wheel, and in
 `build_front.py` the ones that stand straight on (below). The wheel is built
 in the original's pixels, its rim on the ring's radius (12.9 of the 27 to the handles' tips), and
@@ -718,7 +724,8 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   `render/`, through the command icons' renderer and builders (`tools/comfyui/icons/commands/`, whose
   anchor, sextants, sword, i, tick (in red), X and wooden triangles BMENUX shares, and whose
   `sextant_and_sword` is BMENUX 12) with the battle's own subjects
-  added from `build_battle.py`: the selection corners, the shield, the grapple, the ram, the white
+  added from `build_battle.py`: the selection corners, the shield, the grapple and the ram (both in the
+  original's pixels since 2026-12-28), the white
   flag, the wind rose (its nine frames), the computer switch, the truce flags, the speed
   bar's 22 steps, the boarding swords, the selection frame, the chart's ring, the five hulls under sail
   and bare, seen from either side, the wreck and the whirlpool.
@@ -1073,13 +1080,15 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
   standing where its keel stands, the canvas lifted to white, with foam at the hull and no line (until
   2026-12-28 the dark one) and no shadow. The lit sheet (the marked ship blinks) is lifted as the
   command icons' lit frame, with a soft warm glow for its line.
-- The buttons, `assets/kontor/ny/x4/tcomms.png` (TCOMMS: swap, two frigates in the red turning
-  arrows; sink, a brig broken in two in a pool of water; to the left and to the right, a corvette
-  under two red arrows; the whole fleet, three hulls) and `assets/harbor/ny/x4/hcomms.png` (HCOMMS:
-  sell, a galleon and a red arrow into gold coins; demolish, a burning torch over the fort's wall;
-  hammer and saw over the wall; a trowel over a heap of mortar and the wall; gun size, the armory's
-  cannon in the turning arrows), with their `_lit` twins, through the command icons' renderer, fit and
-  outline (`icons/commands/`, read, not changed).
+- The buttons, `assets/kontor/ny/x4/tcomms.png` (TCOMMS: swap, two ships and the red turning
+  arrows; sink, a ship broken in two behind the sea, one sail left on her mast; to the left and to the
+  right, a ship under two red arrows; the whole fleet, three ships) and
+  `assets/harbor/ny/x4/hcomms.png` (HCOMMS: sell, a ship and a red arrow into stacks of gold; demolish,
+  a burning torch over the fort's wall; hammer and saw over the wall; a trowel over a heap of mortar and
+  the wall; gun size, two of the armory's cannon and the turning arrows), with their `_lit` twins,
+  through the command icons' renderer, fit and outline (`icons/commands/`). Since 2026-12-28 all but the
+  three of the fort are built in the original's pixels, side on and bow to the right as there, in place of
+  the Tripo hulls seen at a slant ("Straight on, as the original's", above).
 - The kontor's fort button, `assets/harbor/ny/x4/fort1_damage.png` .. `fort7_damage.png` (HFORT1-7
   chunk 0, all six damage frames): `map_markers/town_models.py`'s Tripo forts since 2026-12-24 (two in
   sandstone, the grey castle growing, the white one with gilt domes, the same seven as the original's;

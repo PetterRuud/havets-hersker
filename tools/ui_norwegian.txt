@@ -1,0 +1,550 @@
+Treaties and support|Traktater & støtte
+ %d months left.| %d måneder igjen.
+ It is on board.| Det er om bord.
+ It waits at the office in %s.| Det venter på kontoret i %s.
+ at %s| ved %s
+%d Pts|%d poeng
+%d days|%d dager
+%d loads of goods fall into your hands and go to your warehouse.|%d lass med varer faller i dine hender og går til lageret ditt.
+%d million|%d millioner
+%d ports|%d havner
+%d ships|%d skip
+%d weeks|%d uker
+%s You have %d months left. %s %s This order is worth %d points.|%s Du har %d måneder igjen. %s %s Dette oppdraget er verdt %d poeng.
+%s for sale, %s|%s til salgs, %s
+%s has accepted a cooperation with you and signed the treaty!|@INFO/KVAkzeptanz
+%s has accepted the peace offer and signed the treaty!|@INFO/FVAkzeptanz
+%s has accepted the trade offer and signed the treaty!|@INFO/HVAkzeptanz
+%s has cancelled the cooperation and denies you support in its harbors.|@INFO/KVKuendigung
+%s has cancelled the peace treaty and now stands against you as an enemy.|@INFO/FVKuendigung
+%s has cancelled the trade treaty and breaks off all trade with you.|@INFO/HVKuendigung
+%s has refused a cooperation and denies you support in its harbors.|@INFO/KVAblehnung
+%s has refused the peace offer and remains your enemy!|@INFO/FVAblehnung
+%s has refused the trade offer and still denies you trade in goods!|@INFO/HVAblehnung
+%s is in port.|%s ligger i havn.
+%s offers a cooperation! Do you accept the offer?|@INFO/KVAngebot
+%s sights the fleet %s.|%s ser flåten %s.
+%s wishes to live in peace with you! Do you accept the offer?|@INFO/FVAngebot
+%s wishes to trade with you! Do you accept the offer?|@INFO/HVAngebot
+%s with %s|%s med %s
+%s%s is on board.|%s%s er om bord.
+1 day|1 dag
+1 week|1 uke
+A %s fleet is coming into our area, sir!|En flåte fra %s kommer inn i vårt område, kaptein!
+A %s war fleet attacks %s!|En krigsflåte fra %s angriper %s!
+A fleet|En flåte
+A fleet can hold ten ships.|En flåte kan ha ti skip.
+A mission is offered.|Et oppdrag blir tilbudt.
+Attack the fort|Angrip
+Battle|Slag
+Both fleets must lie at one place.|Begge flåtene må ligge på samme sted.
+Both fleets must lie in the same harbor.|Begge flåtene må ligge i samme havn.
+Both sides agreed to a truce.|Begge parter ble enige om våpenhvile.
+Bring a fleet into the port first.|Før en flåte inn i havnen først.
+Buy a ship at the yard before trading.|Kjøp et skip på verftet før du handler.
+Cannon shot, %d gold|Kanonkuler, %d gull
+Cannons, %d gold|Kanoner, %d gull
+Captain|Kaptein
+Capture %s from the fleet %s and bring it to %s.|Kapre %s fra flåten %s og bring det til %s.
+Carry %s from %s to %s.|Frakt %s fra %s til %s.
+Chart|Kart
+Choose a fleet first.|Velg en flåte først.
+Choose a game.|Velg et spill.
+Choose a good on the parchment first.|Velg en vare på pergamentet først.
+Choose a ship first.|Velg et skip først.
+Choose how much to buy.|Velg hvor mye du vil kjøpe.
+Choose how much to sell.|Velg hvor mye du vil selge.
+Choose the destination. Hold the button to add a stop, Escape cancels.|Velg målet. Hold knappen nede for å legge til et stopp, Escape avbryter.
+Close|Lukk
+Close the harbor|Stengt havn
+Close without changes|Lukk uten endringer
+Conquer %d ports|Erobre %d havner
+Continue|Fortsett
+Cooperation treaty|Samarbeidsavtale
+Countries|Land
+Delete %s?|Slette %s?
+Demolish the building|Rasere produksjonsenhet
+Demolish the fort|Rasere festning
+Destroy the fleet %s.|Ødelegg flåten %s.
+Drop anchor|Kast anker
+Effects|Effekter
+End of turn|Slutt på runden
+Enter the harbor|Gå inn i havna
+Enter the port|Gå inn i havna
+Equipment|Utrustning
+Escort|Eskorte
+Escort %s from %s to %s.|Eskorter %s fra %s til %s.
+Expansion refunds|Refusjon for utbygging
+Exploration fleet|Oppdagelsesflåte
+Failing it costs %s gold.|Mislykkes du, koster det %s gull.
+Failing it costs nothing.|Mislykkes du, koster det ingenting.
+Finish the fleet transfer first.|Fullfør overføringen først.
+First wages|Første lønn
+Fit the fleet out|Auto-utrust
+Fit the fort out|Auto-utrust
+Fit the ship out|Auto-utrust
+Fit the ship out in a harbor.|Utrust skipet i en havn.
+Fit the ships out in a harbor.|Utrust skipene i en havn.
+Five of your fleets lie in this harbor already.|Fem av flåtene dine ligger allerede i denne havnen.
+Fleet|Flåte
+Fleet Captain|Kaptein
+Fleet transfer|Flåteoverflytting
+Fleets|Flåter
+Fleets:|Flåter:
+Fluyt|Fløyte
+Food|Mat
+Foreign fleet|Fremmed flåte
+Fort expansion|Utbygging av festning
+Fort wages|Festningslønn
+From the clipboard|Last ombord last
+Gains|Gevinster
+Garrison, %d gold|Garnison, %d gull
+Good|Vare
+Goods bought|Innkjøp av varer
+Goods sold|Salg av varer
+Gun|Kanon
+Gun size|Endre kanonstørrelse
+Hall of fame|Heltenes hall
+Harbor|Havn
+Harbor fee|Havneavgift
+Harbor fees|Havneavgifter
+Hold|Last
+Inhabitants|Innbyggere
+Load %s|Last inn %s
+Load %s?|Laste inn %s?
+Lower the harbor fee|Minsk havneavgiften
+Lower the protection|Senk støtte
+Manual fleet|Manuell flåte
+Mark a ship on each side.|Merk et skip på hver side.
+Master|Mester
+Mission penalties|Straff for oppdrag
+Missions and honours|Oppdrag og utmerkelser
+More|Mer
+Mount guns in a harbor.|Monter kanoner i en havn.
+Move back|Flytt tilbake
+Move right|Flytt til høyre
+Move the ship to the other fleet|Overfør fartøy
+News|Nytt
+Next|Endre objekt
+No fleet in this port.|Ingen flåte i denne havnen.
+No mission has ended.|Ingen oppdrag er avsluttet.
+No mission is offered.|Ingen oppdrag tilbys.
+No mission is running.|Ingen oppdrag pågår.
+No provisions for sale here.|Ingen proviant til salgs her.
+No sailors for hire here.|Ingen sjømenn å hyre her.
+No sea lane runs that way.|Ingen sjøvei går dit.
+No ship of yours is in this port.|Du har ikke noe skip i denne havnen.
+No shipyard can be bought here.|Her kan det ikke kjøpes noe verft.
+No such offer is waiting.|Intet slikt tilbud venter på svar.
+Not enough gold.|Ikke nok gull.
+Nothing stands on that clearing.|Det står ingenting på den tomten.
+Nothing to move.|Ingenting å flytte.
+Offered %d. Refused %d. Accepted %d. Successful %d. Running %d. Points %d.|Tilbudt %d. Avslått %d. Godtatt %d. Vellykket %d. I gang %d. Poeng %d.
+One ship has nothing to share.|Ett skip har ingenting å dele.
+Only the site's owner or the owner of the port can burn a factory.|Bare eieren av anlegget eller havnen kan brenne en fabrikk.
+Open the harbor|Åpen havn
+Pay the protections and close|Betal støtten og lukk
+Piracy|Sjørøveri
+Pirates|Sjørøvere
+Play|Spill
+Port|Havn
+Previous|Endre objekt
+Privateer fleet|Kaperflåte
+Production bought|Kjøp av produksjon
+Production sites|Produksjonsanlegg
+Raise the harbor fee|Øk havneavgiften
+Raise the protection|Øke støtte
+Rank|Grad
+Refuse|Avslå
+Repair refunds|Refusjon for reparasjon
+Save over %s?|Lagre over %s?
+Select a fleet first.|Velg en flåte først.
+Sell the ship in a harbor.|Selg skipet i en havn.
+Share the crew|Omdisponere sjømenn
+Share the provisions|Omdisponere proviant
+Share the shot|Omdisponere ammunisjon
+Ship wages|Skipslønn
+Ships sold|Salg av skip
+Shot|Kuler
+Sink the ship|Senk skip
+Sound options|Lydvalg
+Speech|Tale
+Spending|Utgifter
+Spread the stores in a harbor.|Fordel forrådene i en havn.
+Stone fort|Steinfestning
+Storage|Lager
+Storage: %s|Lager: %s
+Summary|Sammendrag
+Sunk|Senket
+Swap the two ships|Bytt skip
+Take the harbor at %s.|Innta havnen i %s.
+Taken|Tatt
+Taxes|Skatter
+Technology: %d|Teknologi: %d
+That cannot be spread.|Det kan ikke fordeles.
+That clearing is already built on.|Den tomten er allerede bebygd.
+That clearing is not in this town.|Den tomten er ikke i denne byen.
+That command is not known.|Den ordren er ukjent.
+That course is too short.|Den kursen er for kort.
+That fleet is already at sea.|Den flåten er allerede til sjøs.
+That fort is not yours.|Den festningen er ikke din.
+That hull is not finished.|Det skroget er ikke ferdig.
+That is not a game this version can load.|Dette spillet kan ikke lastes inn av denne versjonen.
+That is not fitted here.|Det er ikke montert her.
+That much is not in the hold.|Så mye er det ikke i lasten.
+That much was not bought on this visit.|Så mye ble ikke kjøpt under dette besøket.
+That much was not sold on this visit.|Så mye ble ikke solgt under dette besøket.
+That name cannot be used.|Det navnet kan ikke brukes.
+That ship has no gunport left.|Det skipet har ingen ledige kanonporter.
+That ship is not in the fleet.|Det skipet er ikke i flåten.
+The battle could not be decided.|Slaget ble ikke avgjort.
+The captain needs a name.|Kapteinen trenger et navn.
+The clipboard is at another place.|Utklippstavlen er et annet sted.
+The crew must leave the ship first.|Mannskapet må forlate skipet først.
+The fleet|Flåten
+The fleet is already in that port.|Flåten er allerede i den havnen.
+The fleet is fitted out.|Flåten er utrustet.
+The fleet is not at that harbor.|Flåten ligger ikke ved den havnen.
+The fort|Festning
+The fort has no place for another cannon.|Festningen har ikke plass til flere kanoner.
+The fort held off the attack.|Festningen slo angrepet tilbake.
+The fort is a ruin.|Festningen er en ruin.
+The fort is already a ruin.|Festningen er allerede en ruin.
+The fort is already fitted out.|Festningen er allerede utrustet.
+The fort is torn down.|Festningen er revet.
+The game could not be found.|Spillet ble ikke funnet.
+The game could not be saved.|Spillet kunne ikke lagres.
+The garrison is empty.|Garnisonen er tom.
+The garrison is full.|Garnisonen er full.
+The hold cannot take that.|Lasten kan ikke ta det.
+The hold has no room for that.|Det er ikke plass til det i lasten.
+The kontor has no room for that.|Kontoret har ikke plass til det.
+The map of that game is missing.|Kartet til det spillet mangler.
+The mission has failed.|Oppdraget har mislyktes.
+The mission has failed. %s|Oppdraget har mislyktes. %s
+The mission is done.|Oppdraget er utført.
+The mission is done. %s %d points are added.|Oppdraget er utført. %s %d poeng legges til.
+The order is withdrawn.|Oppdraget er trukket tilbake.
+The order pays %s gold.|Oppdraget betaler %s gull.
+The order pays nothing.|Oppdraget betaler ingenting.
+The patrol|Patruljen
+The penalty for failing is %s.|Straffen for å mislykkes er %s.
+The reward is %s.|Belønningen er %s.
+The sea does not reach that far.|Havet når ikke så langt.
+The ship is already in that fleet.|Skipet er allerede i den flåten.
+The ship is fitted out.|Skipet er utrustet.
+The shot lockers are full.|Det er ikke plass til flere kuler.
+The warehouse does not hold that much.|Så mye er det ikke på lageret.
+The whole fleet|Flåte
+There are no cannons to sell.|Det er ingen kanoner å selge.
+There is no game to save.|Det er ikke noe spill å lagre.
+There is no prize to share out.|Det er ingen prise å dele.
+There is no room for that.|Det er ikke plass til det.
+There is no shot to sell.|Det er ingen kuler å selge.
+There is nothing to load here.|Det er ingenting å laste her.
+This kontor keeps only the port's own goods.|Dette kontoret har bare havnens egne varer.
+This market does not buy that good.|Dette markedet kjøper ikke den varen.
+This market does not sell that good.|Dette markedet selger ikke den varen.
+This port has no shipyard.|Denne havnen har ikke verft.
+This town does not make that good.|Denne byen lager ikke den varen.
+To the clipboard|Last ombord last
+Trade|Handel
+Trade fleet|Handelsflåte
+Trade treaty|Handelsavtale
+Treasure|Skatt
+Treaty|Traktat
+Tree fort|Trefestning
+Unable to manoeuvre!|Ute av stand til å manøvrere!
+Unknown fleet.|Ukjent flåte.
+Unknown good.|Ukjent vare.
+Unknown port.|Ukjent havn.
+Unknown ship.|Ukjent skip.
+War fleet|Krigsflåte
+We|Vi
+We attack %s!|Vi angriper %s!
+We can find nothing more to do under our orders and await yours, sir!|Vi har utført ordrene våre og venter på nye, kaptein!
+We have no trade treaty with them.|Vi har ingen handelsavtale med dem.
+Wealth of %s|Formuen til %s
+With no fort, the townspeople surrender without a fight.|Uten festning overgir byens folk seg uten kamp.
+World rule|Verdensherredømme
+World rule needs at least two players.|Verdensherredømme krever minst to spillere.
+You accepted the mission.|Du godtok oppdraget.
+You do not have enough capital to buy these goods.|Du har ikke nok kapital til å kjøpe disse varene.
+You refused the mission.|Du avslo oppdraget.
+Your fleet took the port.|Flåten din inntok havnen.
+Your fleet was beaten off.|Flåten din ble slått tilbake.
+Your fleet was defeated by the enemy.|Flåten din ble beseiret av fienden.
+Your fort could not hold off the attack.|Festningen din klarte ikke å slå tilbake angrepet.
+a building|en bygning
+a fort expansion|en utbygging av festningen
+a harbor|en havn
+a loss of standing|tap av anseelse
+a pirate|en sjørøver
+a ship|et skip
+equipment|utrustning
+a shipyard|et verft
+a works burned|et nedbrent anlegg
+cooperation treaty|samarbeidsavtale
+fort %d|festning %d
+in |i 
+not taken:|ikke tatt:
+open sea|åpent hav
+our fleet|vår flåte
+taken:|tatt:
+the cargo|lasten
+the fort burned|en nedbrent festning
+the harbor|havnen
+the named harbor|den nevnte havnen
+the pirates|sjørøverne
+the port|havnen
+the shipyard burned|et nedbrent verft
+the treasure|skatten
+trade treaty|handelsavtale
+your fleet|flåten din
+Merchant|Kjøpmann
+Trader|Mesterkjpm.
+Baron|Orlogskptn
+Duke|Admiral
+Admiral|Flåteadmiral
+Viceroy|Stattholder
+Landlubber|Landkrabbe
+Beachcomber|Strandbesøkende
+Sailor|Sjømann
+Old Salt|Gammel sjøulk
+Load|Last
+Goal|Mål
+Goods|Varer
+Town|By
+Fort|Festning
+Ship|Skip
+Brig|Brigg
+Corvette|Korvett
+Frigate|Fregatt
+Galleon|Gallion
+Name|Navn
+Off|Av
+On|På
+Prize|Bytte
+Forts|Festninger
+Missions|Oppdrag
+Income|Inntekter
+Losses|Tap
+Sailors|Sjømenn
+Status|Status
+Total|Sum
+Options|Spillinnstillingene
+Production|Produksjon
+Availability|Tilgjengelighet
+Career|Karriere
+Supply|Leverer
+Demand|Ettersp.
+Repair|Reparasj.
+Faster|Øke hastigheten
+Slower|Senk hastigheten
+Neutral|Nøytral
+Patrol|Patrulje
+Pirate booty|Sjørøverbytte
+pirate booty|sjørøverbytte
+Fort repairs|Reparasjon av festning
+Ships bought|Kjøp av skip
+Sale of equipment|Salg av utrustning
+Shipyards|Verft
+Peace treaty|Fredstraktat
+peace treaty|fredstraktat
+Quit|Avslutt
+Cannons|Kanoner
+Sell|Selg
+Lookout|Utkikk
+Your fleet was victorious.|Flåten din gikk seirende ut av striden.
+at sea|til sjøs
+Accept|Godta
+Attack|Angrip
+Capital|Kapital
+Chronicle|Krønike
+Computer|Datamaskin
+Crew|Mannskap
+Damage|Skade
+Dec|Des
+Finances|Finanser
+Help|Hjelp
+Leaks|Hull
+Load game|Laste inn spill
+Main menu|Hovedmeny
+Market|Marked
+May|Mai
+Music|Musikk
+New game|Nytt spill
+No|Nei
+Oct|Okt
+Own fleets|Egne flåter
+Player|Spiller
+Ports|Havner
+Production costs|Produksjonskostnader
+Protection|Støtte
+Protection by the king|Støtte fra kongen
+Protections|Støtte
+Provisions|Proviant
+Ruler of the Seas|Havets Hersker
+Save game|Lagre spill
+Sell the ship|Selg skip
+Set the route|Stak ut kurs
+Ships|Skip
+Shipyard|Skipsverft
+Speed|Hastighet
+Start game|Start spillet
+Treaties|Traktater
+Wealth|Aktiva
+Yes|Ja
+yard|verft
+yes|ja
+no|nei
+month|måned
+months|måneder
+Wealth|Rikdom
+Ship list|Liste over fartøy
+Goods list|Liste over varer
+Forts|Festninger
+Production sites|Produksjon
+Yards|Skipsverft
+Change object|Endre objekt
+Next fleet|Neste flåte
+Previous fleet|Forrige flåte
+There must be at least one player.|@MESSAGE/MinOnePlayer
+this machine|denne maskinen
+Waiting for players to join.|Venter på at spillerne kobler seg til.
+Joining %s...|Kobler til %s ...
+Could not host on port %d.|Kunne ikke være vert på port %d.
+Could not reach the host.|Fikk ikke kontakt med verten.
+The host left the game.|Verten forlot spillet.
+Wrong password.|Feil passord.
+The game is full.|Spillet er fullt.
+The host plays another version of the game.|Verten spiller en annen versjon av spillet.
+That is not a game of Havets Hersker.|Dette er ikke et Havets Hersker-spill.
+Waiting for the other players.|Venter på de andre spillerne.
+Online game|Nettspill
+Host an online game|Lag nettspill
+Join an online game|Bli med i nettspill
+the host|verten
+free|ledig
+Connected. Take a free nation.|Tilkoblet. Velg en ledig nasjon.
+Type the host's address.|Skriv vertens adresse.
+Share the address above.|Del adressen over.
+Waiting for players.|Venter på spillere.
+Waiting for the host.|Venter på verten.
+Host with a code|Lag spill med kode
+Join with a code|Bli med via kode
+Code: %s|Kode: %s
+Getting a code...|Henter en kode ...
+The code has run out.|Koden har gått ut.
+Share the code above.|Del koden over.
+Host the saved game again.|Start det lagrede spillet som nettspill igjen.
+Share the code: %s|Del koden: %s
+Type the host's code.|Skriv vertens kode.
+Joining by code...|Kobler til med kode ...
+Could not reach the code server.|Fikk ikke kontakt med kodetjeneren.
+No game has that code.|Det finnes ikke noe spill med den koden.
+Could not link to the host.|Fikk ikke forbindelse med verten.
+This copy of the game cannot play by code.|Denne kopien av spillet kan ikke spille med kode.
+Play by code is not set up yet.|Spill med kode er ikke satt opp ennå.
+Autosave|Autolagring
+Quicksave|Hurtiglagring
+Game saved.|Spillet er lagret.
+Game loaded.|Spillet er lest inn.
+Status line on (F2).|Statuslinje på (F2).
+Status line off (F2).|Statuslinje av (F2).
+Settings|Innstillinger
+Graphics|Grafikk
+classic|klassisk
+new|ny
+Status line|Statuslinje
+Right click|Høyreklikk
+none|ingen
+stop|stopp
+Battle route|Kurs i slag
+dots|prikker
+line|strek
+Battle speed|Fart i slag
+normal|vanlig
+calm|rolig
+Battle motion|Seiling i slag
+jumps|rykkvis
+smooth|jevn
+Language|Språk
+The original's pictures (classic) or drawn anew (new).|Originalens bilder (klassisk) eller tegnet på nytt (ny).
+A line at the foot on what a click did. Original: off.|Linje nederst om hva et klikk gjorde. Originalen: av.
+Right click while setting a course. Original: none.|Høyreklikk når du staker ut kurs. Originalen: ingen.
+A ship's route in battle. Original: dots.|Skipets kurs i slaget. Originalen: prikker.
+The speed a battle starts at. Original: normal.|Farten et slag starter med. Originalen: vanlig.
+How ships move in battle. Original: jumps.|Hvordan skipene seiler i slag. Originalen: rykkvis.
+The game's language. Original: norsk.|Spillets språk. Originalen: norsk.
+The game has already begun.|Spillet er allerede i gang.
+Password: none|Passord: ingen
+Password: %s|Passord: %s
+Type the game's password.|Skriv spillets passord.
+No battle is being fought.|Det utkjempes ikke noe slag nå.
+You have no side in this battle.|Du har ingen side i dette slaget.
+There is no such ship.|Det finnes ikke noe slikt skip.
+That ship is not yours.|Det skipet er ikke ditt.
+That ship is out of the fight.|Det skipet er ute av kampen.
+That order cannot be given.|Den ordren kan ikke gis.
+There is no defender to choose.|Det er ingen forsvarer å velge.
+That fleet cannot defend the port.|Den flåten kan ikke forsvare havnen.
+That battle cannot be fought.|Det slaget kan ikke utkjempes.
+The battle was broken off.|Slaget ble avbrutt.
+The battle ended in a truce.|Slaget endte med våpenhvile.
+The battle is won.|Slaget er vunnet.
+The battle is lost.|Slaget er tapt.
+The battle is over.|Slaget er over.
+Leave the online game first.|Forlat nettspillet først.
+Only the host can save an online game.|Bare verten kan lagre et nettspill.
+%s left the game. Their seat waits for them.|%s forlot spillet. Plassen venter til de kommer tilbake.
+%s is back.|%s er tilbake.
+Waiting for %s to come back.|Venter på at %s kommer tilbake.
+A player|En spiller
+The game is over.|Spillet er slutt.
+Nobody has won.|Ingen har vunnet.
+%s has reached the goal of the game. You have lost.|%s har nådd spillets mål. Du har tapt.
+%s left the game.|%s forlot spillet.
+From outside: %s|Utenfra: %s
+Players cannot be changed in an online game.|Spillerne kan ikke endres i et nettspill.
+That hull is finished.|Det skroget er ferdig.
+That nation is not played by a person.|Den nasjonen spilles ikke av et menneske.
+That yard is not yours.|Det verftet er ikke ditt.
+The last player cannot leave.|Den siste spilleren kan ikke forlate spillet.
+The prize fleet keeps its name.|Prisflåten beholder navnet sitt.
+Wait until the other player's turn is over.|Vent til den andre spilleren er ferdig.
+The escort ship cannot sail alone from port.|Eskorteskipet kan ikke seile alene fra havnen.
+No game is running.|Det er ikke noe spill i gang.
+That fleet is not at a harbor's gate.|Den flåten ligger ikke ved innseilingen til en havn.
+That fleet is not in sight.|Den flåten er ikke i sikte.
+The fleet is too far from that port.|Flåten er for langt fra den havnen.
+There is no such treaty.|Det finnes ingen slik avtale.
+There is no such option.|Det finnes ikke noe slikt valg.
+The pictures, the sounds and the texts come from your own copy of Havets Hersker, the Norwegian version 1.3. The game reads it once and changes nothing in it.|Bildene, lydene og tekstene kommer fra ditt eget eksemplar av Havets Hersker, den norske versjon 1.3. Spillet leser det én gang og endrer ingenting i det.
+Point at the disc, at a folder it is copied to or installed in, or at an image of it (.iso, or .cue with .bin). You can also drop it on this window.|Pek på CD-en, på en mappe den er kopiert til eller installert i, eller på et diskbilde av den (.iso, eller .cue med .bin). Du kan også slippe det på dette vinduet.
+This version of the game makes more from your copy and has to read it once more.|Denne versjonen av spillet henter mer fra eksemplaret ditt og må lese det én gang til.
+Choose a folder|Velg en mappe
+Choose a disc image|Velg et diskbilde
+Reading your copy …|Leser eksemplaret ditt …
+Cancel|Avbryt
+Disc images|Diskbilder
+There is no Havets Hersker in %s.|Det er ikke noe Havets Hersker i %s.
+%s is not the Norwegian version: it has no folder NOR.|%s er ikke den norske versjonen: den har ingen mappe NOR.
+%s is not a disc image the game can read.|%s er ikke et diskbilde spillet kan lese.
+The disc image %s is cut short.|Diskbildet %s er ikke helt.
+The copy lacks %s.|Eksemplaret mangler %s.
+%s cannot be written.|%s kan ikke skrives.
+The pictures in your copy are small. Your graphics card now draws them four times as large, which is done only once.|Bildene i eksemplaret ditt er små. Skjermkortet ditt tegner dem nå fire ganger så store, og det gjøres bare én gang.
+You can play at once if you like. The game then goes on with the rest the next time it starts.|Du kan spille med én gang hvis du vil. Spillet fortsetter med resten neste gang det starter.
+Drawing the pictures …|Tegner bildene …
+Play now|Spill nå
+Less than a minute left|Under ett minutt igjen
+About a minute left|Omtrent ett minutt igjen
+About %d minutes left|Omtrent %d minutter igjen
+Space|Mellomrom
+Delete|Slett
+OK|OK
+Welcome aboard! If you are new to the game, press F1. The help then shows you step by step how to buy your first ship and make money with it.|Velkommen om bord! Er du ny i spillet, trykker du F1. Hjelpen viser deg steg for steg hvordan du kjøper ditt første skip og tjener penger på det.
+Price|Pris
+Made in ten years|Laget på ti år
+A business costs|Et verksted koster

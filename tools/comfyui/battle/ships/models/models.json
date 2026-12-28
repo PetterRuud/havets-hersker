@@ -1,0 +1,8 @@
+{
+  "_": "Tripo Studio models for the battle's sea life (2026-12-11): text to model, Smart Mesh Nexus v2 (Nexus-v2.0-20260801), textured, default 5000-face quads, exported once as GLB (meshopt). The MCP reports no credits; estimate 20 to 40 for the generation. The dolphin, shark, fish and kraken_head came on 2026-12-24 (tools/comfyui/tripo_make.json has their prompts, tripo_made.json their tasks and cost).",
+  "models": [
+    {"id": "whale", "model": "01a265c3-3a42-7178-9f6a-4e92131b9f03", "task": "01a265c2-9e2f-7467-a07e-88c6b5ab00da", "used_in": ["fun_7", "fun_8"],
+     "prompt": "A humpback whale swimming, dark navy blue back and pale belly, long body with a broad horizontal tail fluke spread wide, small dorsal fin, closed mouth, no water, no spout, isolated animal, stylized low poly game asset",
+     "note": "Its head looks along +x after import; it swims with its tail raised, so render_life.whale_model draws its spine straight."}
+  ]
+}

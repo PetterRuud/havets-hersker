@@ -1,0 +1,164 @@
+{
+	"_": "Issue #31's models (tripo_make.py): what each reference picture is asked for, the originals it starts from (from), and where its model goes (glb). tripo_made.json has the tasks and what they cost.",
+	"image_model": "banana_pro",
+	"image_size": "1K",
+	"model": "tripo-v3.1",
+	"model_params": {
+		"texture_quality": "standard",
+		"delight": true,
+		"texture_version": "v3.5"
+	},
+	"style": "A clean studio render of one stylised low-poly 3D game asset with flat-shaded facets and crisp edges, natural slightly muted colours, soft even light from the front, a plain light grey background, the whole subject in the frame with room round it, no ground, no cast shadow, no text.",
+	"assets": {
+		"goods_slaves": {
+			"glb": "goods/slaves_figure.glb",
+			"prompt": "A sombre, dignified figure for a historical game about the 18th century: an enslaved African man sitting on a small low mound of yellow sand, seen from his left side, facing left, his knees drawn up, his arms resting on his knees, his head bowed, short black hair, a plain white cloth round his waist, an iron shackle round his ankle with a short iron chain to a round iron ball lying at his feet."
+		},
+		"goods_metal": {
+			"glb": "goods/metal_heap.glb",
+			"prompt": "A compact heap of precious metal ingots seen from the front and a little above: two large silver bars side by side, a gold bar lying slanted at the left front, and a reddish copper bar and another silver bar on top, chunky trapezoid bars with bevelled edges, metallic silver grey, warm yellow gold."
+		},
+		"goods_textiles": {
+			"glb": "goods/textiles_pair.glb",
+			"prompt": "Two pieces of plain 18th century clothing hung flat side by side like on a shop wall, close together and overlapping a little: on the left and higher a light blue long-sleeved linen shirt with a round neck, its sleeves hanging down, on the right and lower a pair of tan brown trousers with the legs a little apart. Thick simple cloth, nobody wearing them, about as wide as tall together."
+		},
+		"dolphin": {
+			"glb": "battle/ships/models/dolphin.glb",
+			"prompt": "A single bottlenose dolphin seen exactly from its right side, its body stretched out straight and level, dark grey-brown back, paler grey-tan belly, a curved dorsal fin, flippers, horizontal tail flukes, mouth closed, no water."
+		},
+		"shark": {
+			"glb": "battle/ships/models/shark.glb",
+			"prompt": "A single great shark seen exactly from its right side, its body stretched out straight and level, dark slate grey back, light grey belly, a tall swept-back triangular dorsal fin, pectoral fins held out, upright tail fin, mouth closed, no water."
+		},
+		"fish": {
+			"glb": "battle/ships/models/fish.glb",
+			"prompt": "A single chunky tuna-like sea fish seen exactly from its right side, its body straight and level, dark navy blue back, silver white belly, bright yellow tail fin and yellow small fins, mouth closed, no water."
+		},
+		"kraken": {
+			"glb": "battle/ships/models/kraken_head.glb",
+			"prompt": "The head of a sea monster kraken like a giant octopus, seen from the front and a little above: a big bulbous leathery mantle leaning back, heavy angry brows, two glowing red eyes low on the front, the thick roots of eight arms spreading from under it cut off short, very dark purple black skin, no long arms, no water."
+		},
+		"fort_1": {
+			"glb": "map_markers/models/fort_1.glb",
+			"from": [
+				"refs/src_fort_1.png"
+			],
+			"prompt": "Redraw this tiny blurred pixel picture as a clean 3D building: a small coastal fort of 1500 in yellow-brown sandstone, a low square block of rough masonry with a battlement, one square stone tower rising a little above its front wall, a dark timber roof behind it, seen from the front and the right side a little, the same outline and proportions as in the picture."
+		},
+		"fort_2": {
+			"glb": "map_markers/models/fort_2.glb",
+			"from": [
+				"refs/src_fort_2.png"
+			],
+			"prompt": "Redraw this tiny blurred pixel picture as a clean 3D building: a coastal fort of 1500 in yellow-brown sandstone, a square wall with a battlement, one tall square tower on the front wall, a hall with a small red-brown tile roof inside the wall, and a second slender dark stone tower at the back right corner, seen from the front and the right side a little, the same outline and proportions as in the picture."
+		},
+		"fort_4": {
+			"glb": "map_markers/models/fort_4.glb",
+			"from": [
+				"refs/src_fort_4.png"
+			],
+			"prompt": "Redraw this tiny blurred pixel picture as a clean 3D building: a big grey stone castle on a coast, a long front wall with a row of blind arches along its foot and a walkway above, four tall round towers with wide battlemented tops at the four corners, a long side wall running back on the right, a hall with a red-brown tile roof in the courtyard, seen from the front and the right side a little, the same outline and proportions as in the picture.",
+			"note": "Serves the original's sizes 3 to 6, the rear towers cut down for the smaller ones (render_view.py)."
+		},
+		"fort_5": {
+			"glb": "map_markers/models/fort_5.glb",
+			"from": [
+				"refs/src_fort_5.png"
+			],
+			"prompt": "Redraw this tiny blurred pixel picture as a clean 3D building: a magnificent white stone castle on a coast, a long front wall with a row of blind arches along its foot and a walkway above, five tall round white towers with golden domed tops, a long side wall running back on the right, a hall with a dark red tile roof in the courtyard, seen from the front and the right side a little, the same outline and proportions as in the picture."
+		},
+		"house_a": {
+			"glb": "map_markers/models/house_a.glb",
+			"prompt": "A small northern European town house of about 1600, two storeys of white limewashed plaster with dark timber framing on the upper storey, a steep red tile gable roof, a brick chimney, a wooden door and small dark windows, seen from the front corner and a little above."
+		},
+		"house_b": {
+			"glb": "map_markers/models/house_b.glb",
+			"prompt": "A tall narrow merchant's house of about 1600 in warm sandstone and red brick, three storeys and a stepped gable to the street, a steep dark red tile roof, a hoist beam under the gable, rows of small windows, a wooden door, seen from the front corner and a little above."
+		},
+		"house_c": {
+			"glb": "map_markers/models/house_c.glb",
+			"prompt": "A long low warehouse by a harbour of about 1600, ochre plaster on a stone foot, a big red tile hipped roof with two small dormers, a wide wooden gate and small shuttered windows, seen from the front corner and a little above."
+		},
+		"church": {
+			"glb": "map_markers/models/church.glb",
+			"prompt": "A small town church of about 1600 in pale grey stone, a nave with a steep red tile roof and tall arched windows, a square bell tower at one end with a tall slender dark green copper spire, seen from the front corner and a little above."
+		},
+		"captain_bust": {
+			"glb": "book_ny/models/captain.glb",
+			"prompt": "A portrait bust of a fictional handsome young sea captain of about 1600, bare-headed, his long thick wavy dark brown hair combed straight back from a high bare forehead and falling evenly on BOTH sides of his face and neck down to his shoulders, where the long locks spread out over his collar to the left and to the right, a strong square clean-shaven jaw without any beard or moustache, strong low brows, a straight nose, a small gold ring in one ear, a calm piercing look straight at the viewer, a dark open collar, head and shoulders cut off at the chest, no pedestal, seen exactly from the front, neutral white light."
+		},
+		"captain_half": {
+			"glb": "menu_ny/models/captain.glb",
+			"aspect": "4:3",
+			"prompt": "A fierce fictional pirate captain of about 1700, half figure from the hips up, leaning forward towards the viewer: long dark hair under a head cloth and a wide dark hat, a thin moustache and a pointed chin beard, a high-collared long coat with wide cuffs and a belt across his chest, his left arm (on the right side of the picture) raised with the fist at the height of his face gripping the hilt of a cutlass whose blade points straight down, his right forearm held across in front of his waist with a closed fist, seen from the front.",
+			"note": "The picture came with the sword on the left; it was mirrored before the model was made, as the original has it on the right."
+		},
+		"handshake": {
+			"glb": "icons/small/models/handshake.glb",
+			"aspect": "4:3",
+			"prompt": "Two men's hands clasped in a firm handshake, seen exactly from the side, the forearms coming in level from the left and the right edge, wide dark brown coat sleeves with white shirt cuffs, a round gold button on the left sleeve's cuff, natural skin, fingers and thumbs clearly shaped, the arms cut off at the sleeves."
+		},
+		"sailor": {
+			"glb": "news_ny/models/sailor.glb",
+			"prompt": "A lean muscular sailor of about 30, full body from head to bare feet, standing upright in a symmetric A-pose facing the viewer, his arms held straight out to the sides and down at 45 degrees, hands open with the fingers a little apart, short dark brown hair, a long angular clean-shaven face, a tight sleeveless shirt with broad blue and white horizontal stripes and a blue rim at the neck and shoulders, plain dark canvas trousers to the shins, a neutral closed mouth."
+		},
+		"parrot": {
+			"glb": "first_help/models/parrot.glb",
+			"prompt": "A scarlet macaw parrot sitting on a rough wooden perch, seen exactly from its left side, facing left, its body leaning forward and down to the left, its head low and level, a big hooked beak white above and black below, a white bare cheek with a small dark eye, scarlet red head, back and breast, a band of bright yellow on the wing, deep blue wing tips and a long pointed blue tail slanting down to the right. The perch is a thick brown log slanting a little down to the right, on top of a short upright square wooden post."
+		},
+		"goods_x_fish": {
+			"glb": "goods/x_fish.glb",
+			"prompt": "A single whole fresh sea bream like fish, seen exactly from its left side, facing left, level, a deep body, silver grey scales, darker grey back, pale belly, a big round dark eye, a forked tail, short fins, mouth closed."
+		},
+		"goods_x_beer": {
+			"glb": "goods/x_beer.glb",
+			"prompt": "A single upright wooden beer cask of 1500, a bulging barrel of warm orange brown oak staves, two broad pale iron hoops, one near the top and one near the bottom, a round wooden lid, seen from the front and a little above."
+		},
+		"goods_x_iron": {
+			"glb": "goods/x_iron.glb",
+			"prompt": "A single short thick iron girder lying on the ground on a slant from the lower left to the upper right, an I-shaped profile seen at its near end, a flat broad top with two round holes, pale polished blue-grey iron, seen from the front and above."
+		},
+		"goods_x_hemp": {
+			"glb": "goods/x_hemp.glb",
+			"prompt": "A single coil of thick yellow hemp rope lying on the ground, wound in four rising rings, narrower towards the top, its loose end coming out at the front right and curling to the front, seen from the front and a little above."
+		},
+		"goods_x_timber": {
+			"glb": "goods/x_timber.glb",
+			"prompt": "A single short thick felled tree trunk lying on the ground on a slant from the lower left to the upper right, rough brown bark, the near sawn end pale with year rings, two short stubs of cut branches on top, seen from the front and above."
+		},
+		"goods_x_grain": {
+			"glb": "goods/x_grain.glb",
+			"prompt": "Grain for sale: a plump open-weave brown sack of grain standing at the right, tied shut at the top, a small sheaf of golden wheat ears leaning over it towards the left, and two flat round golden loaves of bread stacked on the ground at the left, seen from the front and a little above."
+		},
+		"goods_x_luxury": {
+			"glb": "goods/x_luxury.glb",
+			"prompt": "A single large cut diamond standing on its point, a broad flat top, big clear facets, icy white on the left and pale steel blue on the right, opaque, seen from the front and a little above."
+		},
+		"stern_galleon": {
+			"glb": "films_ny/models/galleon.glb",
+			"image_model": "banana2",
+			"size": "2K",
+			"aspect": "4:3",
+			"slim": {
+				"faces": 60000,
+				"texture": 3072,
+				"bake": 1
+			},
+			"prompt": "The bare hull of a great war galleon of about 1590 with no masts, no sails, no ropes and no flags at all, its deck empty. It is seen from behind its left stern corner, the eye a little above the deck of the waist: the tall narrow stern castle stands near us at the right of the picture and the bow is farther off at the left, so that its whole left side and its flat stern face are both in full view. The top edge climbs steeply in steps towards the stern: a low waist, a half deck, a quarter deck and a high narrow poop with a thin railing of balusters round it. The lower hull is dark weathered grey-brown planking with heavy raised wales and a pale band along its foot, and two long rows of open gun ports, a dark bronze cannon barrel run out of each. The upper sides of the stern castle are painted in bands of simple geometric ornament, one above the other: a row of yellow triangles on black, a row of dark red panels in white frames, a row of slanting red and blue stripes, and a row of yellow-green lozenges under the railing. An open wooden gallery with a parapet runs round the stern at the height of the half deck; over it the flat stern face has two rows of narrow leaded windows between brown timbers. Below the gallery the hull tucks in to a tall wooden rudder. A long pointed beakhead at the bow.",
+			"style": "A clean studio render of one stylised low-poly 3D game asset with flat-shaded facets and crisp edges, natural slightly muted colours, soft even light from the front, a plain light grey background, the whole hull in the frame with room round it, no water, no ground, no stand, no cast shadow, no text."
+		},
+		"stern_fluyt": {
+			"glb": "films_ny/models/fluyt.glb",
+			"image_model": "banana2",
+			"size": "2K",
+			"aspect": "4:3",
+			"slim": {
+				"faces": 60000,
+				"texture": 3072,
+				"bake": 1
+			},
+			"prompt": "The bare hull of a Dutch merchant fluyt of about 1650 with no masts, no sails, no ropes and no flags at all, its deck empty. It is seen from behind its right stern corner, the eye at the height of its deck: the very high, very narrow stern stands near us at the left of the picture and the round bow is farther off at the right, so that its whole right side and its narrow stern face are both in full view. The hull is shaped like a pear: swollen round sides low down that lean far inwards to a narrow deck. Its top edge sweeps up in one long slope from the low waist to the high stern. Dark plum-brown planking with black wales that follow the sweep. A thick moulding of carved gilt scrollwork, like a heavy golden rope, trims the whole sloping top edge and all the edges of the stern face, and a second gilt moulding curves round from the stern face onto the side as a big rounded scroll. Low on the side near the stern are three tall windows of many small panes, each in a rich carved gilt frame with little side wings. The narrow stern face has a tall arched niche in a gilt frame, and a big wooden rudder hangs below it. A low forecastle with a plain wooden rail over a bluff black rounded bow.",
+			"style": "A clean studio render of one stylised low-poly 3D game asset with flat-shaded facets and crisp edges, natural slightly muted colours, soft even light from the front, a plain light grey background, the whole hull in the frame with room round it, no water, no ground, no stand, no cast shadow, no text."
+		}
+	}
+}

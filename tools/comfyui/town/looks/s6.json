@@ -1,0 +1,61 @@
+{
+ "about": "Set 6's look (MBACK 60-69): a flat horizon of broadleaf forest, the ground greener (the original's 56, 72, 32 against set 0's 64, 56, 24). Its open grass is dotted with bushes and small trees (scrub), greener than set 0's tan.",
+ "sets": [
+  6
+ ],
+ "backdrop": "flat",
+ "round_share": 0.88,
+ "colours": {
+  "tan": [
+   140,
+   162,
+   86
+  ],
+  "olive": [
+   126,
+   150,
+   76
+  ],
+  "far": [
+   112,
+   134,
+   72
+  ],
+  "field": [
+   132,
+   146,
+   80
+  ],
+  "plough": [
+   116,
+   96,
+   60
+  ],
+  "pale": [
+   180,
+   178,
+   124
+  ],
+  "forest": [
+   60,
+   94,
+   46
+  ],
+  "meadow": [
+   88,
+   150,
+   58
+  ],
+  "hill": [
+   58,
+   92,
+   44
+  ],
+  "hill2": [
+   74,
+   108,
+   52
+  ]
+ },
+ "scrub": 0.12
+}

@@ -1,0 +1,61 @@
+# Uploads the three downloads of a release, and the programs and libraries in them, to VirusTotal, and adds a table of the
+# results with links to the reports to the end of the release's text (a second run replaces it). The reviewers of
+# RecompLauncher look at these. From Sea Legends, after Open Fire.
+# release.yml runs it when it has published a release, or without a tag for a trial: then the table is only in the
+# summary of the run. By hand: Actions, VirusTotal, Run workflow, with the tag of a release.
+# It needs the secret VIRUSTOTAL_API_KEY; without it, it warns and stops. It takes about 15 minutes, because the free API
+# allows 4 requests a minute. Whatever is uploaded there can be seen by others.
+name: VirusTotal
+
+on:
+  workflow_call:
+    inputs:
+      tag: { type: string, default: "" }
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Tag of the release (v1.0.0)", type: string, required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: tools/virustotal.py, sparse-checkout-cone-mode: false }
+      - uses: actions/download-artifact@v8
+        if: inputs.tag == ''
+        with: { pattern: "release-*", path: scan/release, merge-multiple: true }
+      - name: Unpack the downloads
+        run: |
+          [ -z "$TAG" ] || gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir scan/release
+          for system in Windows-x64 macOS-universal; do unzip -q scan/release/*-$system.zip -d scan/$system; done
+          mkdir scan/Linux-x64 && tar -xzf scan/release/*-Linux-x64.tar.gz -C scan/Linux-x64
+      - name: Scan
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          app="scan/macOS-universal/Havets Hersker.app/Contents"
+          files=(scan/release/* "scan/Windows-x64/Havets Hersker.exe" scan/Windows-x64/*.dll \
+            "$app/MacOS/Havets Hersker" "$app"/Frameworks/*.framework/*.dylib scan/Linux-x64/HavetsHersker.x86_64 scan/Linux-x64/*.so)
+          ls -l "${files[@]}"
+          if [ -z "$VIRUSTOTAL_API_KEY" ]; then
+            echo "::warning::The secret VIRUSTOTAL_API_KEY is not set: nothing was scanned"
+            exit 0
+          fi
+          python3 tools/virustotal.py --markdown scan/virustotal.md "${files[@]}"
+          cat scan/virustotal.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Add the results to the text of the release
+        if: inputs.tag != ''
+        run: |
+          [ -s scan/virustotal.md ] || exit 0
+          notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          after=$(printf '%s\n' "$notes" | awk '/^## VirusTotal/ { found = 1 } found && /^\|/ { table = 1; next } table')  # what is written below it stays
+          notes=$(printf '%s\n' "$notes" | sed '/^## VirusTotal\r\?$/,$d')
+          printf '%s\n\n%s\n%s\n' "$notes" "$(cat scan/virustotal.md)" "$after" > scan/notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file scan/notes.md

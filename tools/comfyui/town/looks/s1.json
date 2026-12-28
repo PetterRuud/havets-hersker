@@ -1,0 +1,63 @@
+{
+ "about": "Set 1's look (MBACK 10-19): a red-roofed city fills the back up to the horizon where set 0 has its forest and mountains; the ground pale grey-beige (the original's set 1 ground is RGB 105, 101, 76 against set 0's 64, 56, 24).",
+ "sets": [
+  1
+ ],
+ "backdrop": "none",
+ "city": {
+  "houses": 1100,
+  "church_share": 0.004
+ },
+ "colours": {
+  "tan": [
+   196,
+   188,
+   158
+  ],
+  "olive": [
+   176,
+   168,
+   134
+  ],
+  "far": [
+   170,
+   160,
+   132
+  ],
+  "field": [
+   180,
+   168,
+   132
+  ],
+  "plough": [
+   140,
+   122,
+   94
+  ],
+  "plough2": [
+   160,
+   144,
+   112
+  ],
+  "pale": [
+   212,
+   204,
+   180
+  ],
+  "dirt": [
+   150,
+   134,
+   112
+  ],
+  "crop": [
+   104,
+   128,
+   80
+  ],
+  "forest": [
+   96,
+   118,
+   76
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "about": "Set 2's look (MBACK 20-29): the sea along the horizon down to picture y 140, vineyards before it where set 0 has its forest, sandy ground, turquoise water (the original's set 2 ground is RGB 129, 109, 64, its back band the vines' 56, 85, 24).",
+  "sets": [2],
+  "backdrop": "none",
+  "sea_below": 140,
+  "round_share": 0.7,
+  "colours": {
+    "tan": [228, 200, 138], "olive": [196, 180, 112], "far": [196, 176, 120], "field": [200, 170, 110],
+    "plough": [156, 118, 74], "plough2": [176, 140, 92], "pale": [236, 220, 176], "dirt": [168, 136, 96],
+    "water": [70, 168, 188], "pond": [62, 160, 182], "sea": [48, 134, 172], "sand": [232, 214, 160],
+    "forest": [150, 150, 90], "meadow": [118, 160, 70]
+  }
+}

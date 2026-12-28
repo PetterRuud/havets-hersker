@@ -1,0 +1,1347 @@
+{
+	"captain_bust": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "cd82c9dc-a085-4c25-9d1e-97fd21a50383"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "d0f1a8e7-e4a0-40b6-bf4c-4ce831c67272"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "a7413d27-cd48-4e44-a66b-0545b7c34509"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "24c73cc1-ece5-4cc1-91d8-a0c7ced2dd72"
+			}
+		]
+	},
+	"captain_half": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "cbf7f10d-cd2e-4410-b0c9-1ec52561d526"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "e1a60d51-2a0c-4432-8fc1-15c485c97c0b"
+			}
+		]
+	},
+	"church": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "2e2dcd9b-7992-47e4-ad3c-ad355451f24e"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "0e7140c5-f296-433b-9df0-6fb112b5909d"
+			}
+		]
+	},
+	"dolphin": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "54f1b50f-8d26-4f16-9730-69c69c93957a"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "58e4b8d3-d406-4b43-81c3-5100e27082f0"
+			}
+		]
+	},
+	"event_0": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "ffceddfd-4dc3-4064-aa7a-bf6ad89fad0a"
+			}
+		]
+	},
+	"event_1": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6bdf355b-bafd-4e2c-9e5d-0f478b41c732"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "504d25b8-6ac9-4dd4-918a-5bafcf0982f7"
+			}
+		]
+	},
+	"event_2": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "9fbc75df-fe5a-436a-9063-b72832c8ab6a"
+			}
+		]
+	},
+	"event_3": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6ec6f76d-4c86-4c42-8484-70bf1f8cb81c"
+			}
+		]
+	},
+	"event_4": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b135b5f3-17ea-4505-bdda-c5b9bfdbddea"
+			}
+		]
+	},
+	"event_5": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "607cf6c5-df4b-4043-9d87-81dfec727473"
+			}
+		]
+	},
+	"event_6": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "9c727082-296c-408e-8004-1373fa9f3d5a"
+			}
+		]
+	},
+	"event_7": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "c84e3155-9ed7-46c3-aad0-f4bfe91c7438"
+			}
+		]
+	},
+	"event_8": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b7c39f6e-9944-474d-baaa-e766dbbf231a"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "5f37b0c7-05e3-48dc-b86e-89678b179adc"
+			}
+		]
+	},
+	"fish": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "2323451d-900c-4a57-aa0b-aea3722449e9"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "bf6935a8-22d7-400f-b3ad-8ed024aae112"
+			}
+		]
+	},
+	"fort_1": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "7df96aa0-92d0-4162-83eb-6d9552580019"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "cbaf8dd1-43a2-419a-94eb-73c51422bbe6"
+			}
+		]
+	},
+	"fort_2": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "0997122c-3b7e-4776-b356-7b00352360e3"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "31f42363-3656-4b2e-974e-25792802d2eb"
+			}
+		]
+	},
+	"fort_3": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "36077136-df25-4dc9-b16b-6bf3a835349b"
+			}
+		]
+	},
+	"fort_4": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "fa2584fb-75cb-40d6-949f-2f8bc0e5fde9"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "376b1bba-3faa-419c-a693-25802fc18920"
+			}
+		]
+	},
+	"fort_5": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "c34bb006-0d69-4eb9-b47b-62e67d1c632f"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "b96289d2-f6f7-4f54-9244-87ef693a296e"
+			}
+		]
+	},
+	"goods_metal": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "ddce98ed-a34f-4aca-9a15-e7a243aba66d"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "03538bb8-f7ad-4a04-81ea-407ddd4f9b1a"
+			}
+		]
+	},
+	"goods_slaves": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "284109a0-e9f1-47e3-9a56-69235abfc2a1"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "8b695d8d-a2bb-4445-9b51-1919975a6c8e"
+			}
+		]
+	},
+	"goods_textiles": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "fd885f10-1402-4b0d-9866-be866683d9a1"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "abfbdb39-2531-40a2-9588-3d781a82a00c"
+			}
+		]
+	},
+	"goods_x_beer": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "05827cb7-5242-4449-bd72-b01c2ab6ebce"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "8dee23b3-35fa-4f74-b4f3-16ff8b357a4b"
+			}
+		]
+	},
+	"goods_x_fish": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "dcc76762-8b08-49a6-a29d-183b7aa7889d"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "76c68724-1603-41f8-a495-b32d65102819"
+			}
+		]
+	},
+	"goods_x_grain": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "290c7a69-5cc7-443c-88d3-47b977ef739e"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "43fd9c36-c469-45d9-93b9-c76dbd107d44"
+			}
+		]
+	},
+	"goods_x_hemp": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "fe0b9d62-c06f-444d-9832-5dfbd7cc7743"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "2bed74f6-ecd3-4fba-ad5f-e65b8cb5be36"
+			}
+		]
+	},
+	"goods_x_iron": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "1ca2d4d1-3d77-4f04-a2d0-73565209f3af"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "fa744c47-cd74-4f90-96f0-c62342999129"
+			}
+		]
+	},
+	"goods_x_luxury": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "35e37187-9790-4f0c-97a8-cd074224da68"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "00b77cb7-db55-4793-9dcf-786b329ee657"
+			}
+		]
+	},
+	"goods_x_timber": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "04734bdd-7b46-44e0-9e62-e263ff4bc86e"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "81090c32-e50b-4273-b648-4f77e361d51a"
+			}
+		]
+	},
+	"handshake": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "c6a4f301-1073-42ac-9f35-7622751673d3"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "970c6279-6ac5-48fc-b05f-93c860818c9a"
+			}
+		]
+	},
+	"harbor_fort_1": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "c6b6cb9a-1f4d-4f22-b73b-949df032051d"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "2387d506-360e-4a10-b07a-cb20ba535668"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "fe312fb1-3a9b-4622-a30c-7130f9462376"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "9ce710a6-ce99-48e6-b3c4-d41ed5f80120"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "dbaf061f-4527-4ae0-8791-91c4710eb3f4"
+			}
+		]
+	},
+	"harbor_fort_1a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "3836f292-b71d-4557-9185-205818fa3115"
+			}
+		]
+	},
+	"harbor_fort_1b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b0f038cc-98e1-4c1c-98b5-f6fc2c3af584"
+			}
+		]
+	},
+	"harbor_fort_2": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "99b2d96a-a79e-485e-9d65-858947e5678b"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "8a6ad47d-1bcd-4c55-9dd8-52a413550f6c"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "f8905511-adde-4e76-89ff-7b3626c2f165"
+			}
+		]
+	},
+	"harbor_fort_2a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "33458881-35bb-46a8-a28a-e7c83b2e6e77"
+			}
+		]
+	},
+	"harbor_fort_2b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "c3a66e54-e242-4067-a924-521024e5cc5a"
+			}
+		]
+	},
+	"harbor_fort_3": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b2c9faac-5890-4460-afd8-4a564cda7b8d"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6f7b0abc-21bf-4acb-bfe7-8247bca699be"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "600b4050-7616-4e32-853c-9e2033d929d0"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "4efba9b0-0c39-485b-b185-461078254a4d"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b2fa2ede-f5d3-4541-88cf-d92475de532e"
+			}
+		]
+	},
+	"harbor_fort_3a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "47f7fae9-0ee2-4605-8fc6-0bf9c315c716"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "50766113-0681-41d1-b652-681246c352e5"
+			}
+		]
+	},
+	"harbor_fort_3b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "7f7190b9-2966-4d1f-82b7-ceb1a7dc9cef"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "da3e63bf-57b4-493f-8c76-f5676107634b"
+			}
+		]
+	},
+	"harbor_fort_4": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "80a9560b-a289-49e1-89c6-cc54ad1cd80e"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "e9dff7fb-1611-44a7-9673-de59cc1df408"
+			}
+		]
+	},
+	"harbor_fort_4a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "e70f397e-33b7-4154-96ef-5a27a8455c9b"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "18dcb9ba-800a-4130-bbe2-771b4c7d2833"
+			}
+		]
+	},
+	"harbor_fort_4b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "f14d9c3c-d99c-40ea-abf3-8822fd610737"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "0b11e6db-a298-4452-9fbf-ac5cbcaf94b3"
+			}
+		]
+	},
+	"harbor_fort_5": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "e04f3bb3-ff1d-4534-85ad-c9534fd15c47"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "991b3b2a-b5b6-4092-8f72-0bc79b84d1ce"
+			}
+		]
+	},
+	"harbor_fort_5a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b6fb45c9-3c73-4ded-b577-ad635069b8b4"
+			}
+		]
+	},
+	"harbor_fort_5b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "f87d65e9-2979-4f09-98f3-73e43e30be4d"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "ad3f9645-0d84-494b-8bcb-2732c0e9d916"
+			}
+		]
+	},
+	"harbor_fort_6": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6717dcf4-e3a8-4e8a-b8fc-e16f894ecedb"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "047482b8-b11f-4497-b373-057f04769092"
+			}
+		]
+	},
+	"harbor_fort_6a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "07dcaf53-0149-4269-805c-192f5528fc8f"
+			}
+		]
+	},
+	"harbor_fort_6b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "ffb91ea8-7af6-4c0a-8a9f-9679d3adc9b1"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "e1e8558f-b2b8-4144-96e7-415ec07c03b2"
+			}
+		]
+	},
+	"harbor_fort_7": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "f2f04525-3f7f-458f-8d32-034d2642d5bc"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "bee7e74c-e705-4d8c-bd06-9b4c7f30b14e"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "0911f2ce-5979-483e-a10e-de1b34e5d75e"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "fc8cf187-b638-4a8c-b530-3f2a8b9d72ad"
+			}
+		]
+	},
+	"harbor_fort_7a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "0b1b75d9-8d8a-4cf9-a13e-984e3ae7cf6b"
+			}
+		]
+	},
+	"harbor_fort_7b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "545da302-8f7e-4a63-b571-69bf1ce506dd"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "9d4cd742-8c4a-4f99-8218-602d92bf6470"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "18f8cb10-9e2b-4e55-b38d-dce78c726a4c"
+			}
+		]
+	},
+	"harbor_fort_building": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "4ce7ccba-5cfe-45eb-8c93-87516aacc4e8"
+			}
+		]
+	},
+	"harbor_fort_none": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "68ba59da-9d70-4bc4-a836-9694aadd7dc9"
+			}
+		]
+	},
+	"harbor_left_sea": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "090593f2-3dad-4714-8313-6a202956a693"
+			}
+		]
+	},
+	"house_a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "95e4f1ff-188f-4042-a1ee-f0d7b224c695"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "43b7f7c8-09bb-4d85-bf53-e3b969df9b31"
+			}
+		]
+	},
+	"house_b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "bbd6776c-6b4d-4132-a663-10b9c45c1ec4"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "86191d93-91fd-4e40-8633-113e790c99b4"
+			}
+		]
+	},
+	"house_c": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "44d864cb-b8d5-4329-8a1e-f326dae3e519"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "619f6732-4337-4120-a7a3-064b88ac407f"
+			}
+		]
+	},
+	"kraken": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "45efecda-6a9a-46ae-81b2-0a9af314afe9"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "dd724b68-24ab-4a32-806f-3b45d6ebae17"
+			}
+		]
+	},
+	"menu_beach": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b89de903-e902-4f81-8375-187e018cc4bb"
+			}
+		]
+	},
+	"menu_beach_mended": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "4fe58bdb-2d9d-4fd3-9092-1141ac29227c"
+			}
+		]
+	},
+	"menu_cabin": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "947592c3-acde-4d0a-9825-ce3b5a4b3d16"
+			}
+		]
+	},
+	"mission_14": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "ca3a3f73-d431-461b-85f2-3167e0c67a12"
+			}
+		]
+	},
+	"mission_17": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "271ded61-a107-4767-85ed-ff730c99c2fe"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "a8f2d73c-3129-4929-9168-ced6d77567fd"
+			}
+		]
+	},
+	"mission_18": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "eb0ded53-9d09-4834-ac75-194cd699bcfa"
+			}
+		]
+	},
+	"mission_19": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "2c0c2a93-472d-4efe-83af-c4919cac7c28"
+			}
+		]
+	},
+	"mission_20": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "21c3c272-69b4-4084-abe0-ae27bb6e2983"
+			}
+		]
+	},
+	"mission_21": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "bee81058-a6d0-48bd-a733-023fd225585b"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "75d70bee-6759-4412-a4bb-80ddf8fb7cc0"
+			}
+		]
+	},
+	"mission_3": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "20c69e12-bf91-47ea-9bea-a506008f39be"
+			}
+		]
+	},
+	"mission_6": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "fff02f9a-8efd-4c5c-82b8-ef8d8ea2550b"
+			}
+		]
+	},
+	"mission_7": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "1b744f10-2bf7-4f30-a956-c78e0a738098"
+			}
+		]
+	},
+	"mission_8": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "d75ff9b1-b28f-41d7-b7e3-475cc3883a6e"
+			}
+		]
+	},
+	"mission_9": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "564262d4-01a1-4405-bbcb-460f53de6bd2"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6d1688b5-5b65-434c-acef-303954d055d1"
+			}
+		]
+	},
+	"mission_quay": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "37408e25-4526-4610-98d2-207758858857"
+			}
+		]
+	},
+	"paper_battle": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "b9b7db33-f295-4c7f-9908-0cff6825ceaa"
+			}
+		]
+	},
+	"paper_cabin": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6e6be3e8-3871-4ede-aa26-de6b6f9151f9"
+			}
+		]
+	},
+	"paper_captain": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "d302797d-19c8-4b89-8295-e83217d7c276"
+			}
+		]
+	},
+	"paper_fleet": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "50956826-dd85-4ee7-8d5e-92820488d24d"
+			}
+		]
+	},
+	"paper_fort": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "8a2ecd23-fc5c-424f-b411-b9b4e5a3ea60"
+			}
+		]
+	},
+	"paper_galleon": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "30d3bad1-9f71-4bc0-8d9d-6ffd704f7eec"
+			}
+		]
+	},
+	"paper_pirate": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "0f1cb5bc-0006-4cc5-b30f-31ca4082625f"
+			}
+		]
+	},
+	"parrot": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6689aefc-2b6a-435d-80b8-4c659af5097d"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "c3020c4b-62f8-4df4-8bdd-a6d930ea186e"
+			}
+		]
+	},
+	"sailor": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "53cae8d2-fa5e-4591-b4eb-42941d831a6d"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "4da19810-bb28-4174-a998-0a89951308cb"
+			}
+		]
+	},
+	"shark": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "3a4f444a-7961-481b-8df7-2f29c217c035"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "90295afe-3e96-43db-b62c-bb2a9add2a96"
+			}
+		]
+	},
+	"stern_fluyt": {
+		"image": [
+			{
+				"credits": 10,
+				"model": "banana2",
+				"task": "82e0d8d9-53a4-43e0-bf6d-b057aa21665f"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "f7d42be7-0a41-4c66-8be7-6537115e31ce"
+			}
+		]
+	},
+	"stern_galleon": {
+		"image": [
+			{
+				"credits": 10,
+				"model": "banana2",
+				"task": "a7007f30-ffea-44ca-8b59-f5c2c740ccf6"
+			}
+		],
+		"model": [
+			{
+				"credits": 30,
+				"model": "tripo-v3.1",
+				"params": {
+					"delight": true,
+					"texture_quality": "standard",
+					"texture_version": "v3.5"
+				},
+				"task": "c93a7a09-f671-45d9-9c7a-efdc9790858b"
+			}
+		]
+	},
+	"view_coast": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "e0258717-8aa4-4388-b27f-63fa14c401a5"
+			}
+		]
+	},
+	"view_coast_storm": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "53e222c5-5ceb-4341-a47c-def742f5e83a"
+			}
+		]
+	},
+	"view_sea": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "519dcdcb-973a-4b5e-a877-3b280d96d699"
+			},
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "6aca4793-2c0c-4f1d-8cac-03e3921254e4"
+			}
+		]
+	},
+	"view_sea_storm": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "19b4ec65-45c5-493b-8abc-d3c686f3491c"
+			}
+		]
+	},
+	"view_sights": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "9b5338d8-5ec9-4179-a464-f06448eadfc3"
+			}
+		]
+	},
+	"view_sights_drawn": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "797d53a8-f86f-4674-8a0d-432e93054539"
+			}
+		]
+	},
+	"view_towns_a": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "26764be1-9e36-4bfc-8536-1c18236e8726"
+			}
+		]
+	},
+	"view_towns_b": {
+		"image": [
+			{
+				"credits": 15,
+				"model": "banana_pro",
+				"task": "d43d7f3f-c617-4cef-984f-eaa608b9dbd6"
+			}
+		]
+	}
+}

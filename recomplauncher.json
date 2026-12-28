@@ -1,0 +1,93 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Havets Hersker",
+  "repo": "PetterRuud/havets-hersker",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your copy of Havets Hersker, the Norwegian version 1.3: a disc image (.iso, .cue or .bin), the disc itself, or a folder with its files",
+      "help": "Read once for its pictures, sounds and texts. The German Herrscher der Meere will not do.",
+      "formats": [{ "type": "file", "extensions": ["iso", "cue", "bin", "img"] }, { "type": "folder" }],
+      "check": { "iso9660": "HDMEERE" }
+    }
+  ],
+  "start": {
+    "program": ["Havets Hersker.exe", "Havets Hersker.app", "HavetsHersker.x86_64"],
+    "env": { "XDG_DATA_HOME": "{data}" },
+    "args": ["--log-file", "{data}/logs/godot.log", "--", "--play"],
+    "opens": "game"
+  },
+  "prepare": {
+    "program": ["Havets Hersker.exe", "Havets Hersker.app", "HavetsHersker.x86_64"],
+    "env": { "XDG_DATA_HOME": "{data}" },
+    "args": ["--headless", "--log-file", "{data}/logs/setup.log", "--", "--prepare", "--game={input:game}"],
+    "label": "Pictures, sounds and texts from your copy",
+    "done": ["{data}/original/original.pck"],
+    "keeps_copy": true
+  },
+  "config": [{ "format": "ini", "file": [{ "path": "{data}/setup.ini" }] }],
+  "settings": [
+    {
+      "id": "graphics",
+      "label": "Graphics",
+      "help": "Classic: the original's pictures, made four times as sharp by your graphics card. New: drawn anew in low-poly.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Classic", "set": { "GRAPHICS/scenes": "false" } },
+        { "label": "New", "set": { "GRAPHICS/scenes": "true" } }
+      ],
+      "defaults": { "GRAPHICS/scenes": "false" }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Full Screen",
+      "help": "In the game also F11.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "WINDOW/fullscreen": "false" } },
+        { "label": "On", "set": { "WINDOW/fullscreen": "true" } }
+      ],
+      "defaults": { "WINDOW/fullscreen": "false" }
+    },
+    {
+      "id": "effects",
+      "label": "Sound Effects",
+      "group": "Sound",
+      "slider": { "key": "SOUND/effects", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "defaults": { "SOUND/effects": "80" }
+    },
+    {
+      "id": "speech",
+      "label": "Speech",
+      "group": "Sound",
+      "slider": { "key": "SOUND/speech", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "defaults": { "SOUND/speech": "100" }
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "help": "As in the original, the music is silent at 45 and below.",
+      "group": "Sound",
+      "slider": { "key": "SOUND/music", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "defaults": { "SOUND/music": "100" }
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "group": "Game",
+      "choices": [
+        { "label": "Norsk", "set": { "REMAKE/language": "\"no\"" } },
+        { "label": "English", "set": { "REMAKE/language": "\"en\"" } }
+      ],
+      "defaults": { "REMAKE/language": "\"no\"" }
+    }
+  ],
+  "saves": ["{data}/saves", "{data}/hiscore.dat", "{data}/first_help.txt", "{data}/setup.ini"],
+  "folders": { "logs": [{ "path": "{data}/logs" }], "game": [{ "path": "{data}/original" }] },
+  "exit_codes": {
+    "0": "ok",
+    "20": "Havets Hersker needs your copy of the game again. Choose it on the game's page."
+  }
+}

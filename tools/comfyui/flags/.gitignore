@@ -1,0 +1,4 @@
+# Regenerable: the textures (designs.py) and the Blender renders (make_sheets.py render)
+tex/
+render/
+__pycache__/

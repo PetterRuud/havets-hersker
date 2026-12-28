@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dwmnf8fam4kpa"]
+
+[ext_resource type="Script" uid="uid://j0p7vpyjnpi3" path="res://src/view/game.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://dgdba7l2ewu20" path="res://src/view/map/chart.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bgbev3hl5icsn" path="res://src/view/map/bar.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://cu7woova2agv" path="res://src/view/port/harbor.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://cqakn0ln57cmr" path="res://src/view/port/plots.tscn" id="5"]
+
+[node name="Game" type="Node" unique_id=933156695]
+script = ExtResource("1")
+
+[node name="Chart" parent="." unique_id=808599050 instance=ExtResource("2")]
+
+[node name="Harbor" parent="." unique_id=374755499 instance=ExtResource("4")]
+
+[node name="Plots" parent="." unique_id=725464651 instance=ExtResource("5")]
+
+[node name="Ui" type="CanvasLayer" parent="." unique_id=1419323441]
+
+[node name="Bar" parent="Ui" unique_id=1689589769 instance=ExtResource("3")]

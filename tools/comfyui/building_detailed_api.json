@@ -1,0 +1,46 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "fort_ref.png"
+  }
+ },
+ "2": {
+  "class_type": "TripoAPIDraft",
+  "inputs": {
+   "mode": "image_to_model",
+   "apikey": "",
+   "image": [
+    "1",
+    0
+   ],
+   "model_version": "v3.1-20260211",
+   "texture": true,
+   "pbr": false,
+   "model_seed": 42,
+   "texture_seed": 42,
+   "texture_quality": "detailed",
+   "geometry_quality": "detailed",
+   "texture_alignment": "original_image",
+   "face_limit": 5000,
+   "quad": false,
+   "compress": false,
+   "generate_parts": false,
+   "smart_low_poly": true,
+   "auto_size": false,
+   "orientation": "default",
+   "file_prefix": "fort_img_",
+   "output_directory": "",
+   "export_orientation": "default"
+  }
+ },
+ "3": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "2",
+    0
+   ]
+  }
+ }
+}

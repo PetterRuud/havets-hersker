@@ -1,0 +1,85 @@
+{
+  "seed": 1540,
+  "start_gold": 100000,
+  "start_year": 1540,
+  "start_month": 1,
+  "start_day": 1,
+  "captain": "Captain",
+  "rank": "Merchant",
+  "plot_count": 8,
+  "factory_output": 24,
+  "starting_stock": 80,
+  "shipyard": ["brig", "fluyt"],
+  "goods": [
+    {"id": "grain", "name": "Grain", "base_price": 12, "base_build_cost": 2000, "export_premium": 1.85, "color": "d4a017"},
+    {"id": "timber", "name": "Timber", "base_price": 22, "base_build_cost": 3500, "export_premium": 1.85, "color": "8b5a2b"},
+    {"id": "iron", "name": "Iron", "base_price": 36, "base_build_cost": 6000, "export_premium": 1.85, "color": "7d848c"},
+    {"id": "cloth", "name": "Cloth", "base_price": 55, "base_build_cost": 9000, "export_premium": 1.85, "color": "8e3d4d"}
+  ],
+  "ships": [
+    {"id": "brig", "name": "Brig", "hull": 100, "speed": 12, "cargo": 40, "price": 5000},
+    {"id": "corvette", "name": "Corvette", "hull": 90, "speed": 10, "cargo": 50, "price": 14000},
+    {"id": "frigate", "name": "Frigate", "hull": 75, "speed": 9, "cargo": 70, "price": 18000},
+    {"id": "fluyt", "name": "Fluyt", "hull": 55, "speed": 6, "cargo": 120, "price": 10000},
+    {"id": "galleon", "name": "Galleon", "hull": 45, "speed": 7, "cargo": 160, "price": 30000}
+  ],
+  "buildings": {
+    "town": "res://assets/buildings/town.glb",
+    "fort": "res://assets/buildings/fort.glb",
+    "shipyard": "res://assets/buildings/shipyard.glb",
+    "market": "res://assets/buildings/market.glb",
+    "factory_grain": "res://assets/buildings/factory_grain.glb",
+    "factory_timber": "res://assets/buildings/factory_timber.glb",
+    "factory_iron": "res://assets/buildings/factory_iron.glb",
+    "factory_cloth": "res://assets/buildings/factory_cloth.glb"
+  },
+  "ports": [
+    {
+      "id": "home",
+      "name": "Havn",
+      "owner": "player",
+      "produces": ["grain", "timber"],
+      "demands": ["iron", "cloth"],
+      "starter_factories": ["grain", "timber"],
+      "fort_level": 1,
+      "map": [400, 520],
+      "water": [360, 600]
+    },
+    {
+      "id": "east",
+      "name": "Ostervik",
+      "owner": "neutral",
+      "produces": ["timber", "iron"],
+      "demands": ["grain", "cloth"],
+      "starter_factories": ["timber", "iron"],
+      "fort_level": 6,
+      "map": [1160, 400],
+      "water": [1080, 420]
+    },
+    {
+      "id": "south",
+      "name": "Sydhavn",
+      "owner": "neutral",
+      "produces": ["iron", "cloth"],
+      "demands": ["grain", "timber"],
+      "starter_factories": ["iron", "cloth"],
+      "fort_level": 4,
+      "map": [860, 740],
+      "water": [860, 840]
+    }
+  ],
+  "lanes": [
+    {"from": "home", "to": "east", "wind": 1.2, "points": [[360, 600], [360, 650], [900, 650], [1000, 500], [1080, 420]]},
+    {"from": "east", "to": "home", "wind": 0.75, "points": [[1080, 420], [1000, 500], [900, 650], [360, 650], [360, 600]]},
+    {"from": "home", "to": "south", "wind": 1.0, "points": [[360, 600], [520, 720], [700, 820], [860, 840]]},
+    {"from": "south", "to": "home", "wind": 1.0, "points": [[860, 840], [700, 820], [520, 720], [360, 600]]},
+    {"from": "east", "to": "south", "wind": 0.9, "points": [[1080, 420], [1080, 650], [980, 780], [860, 840]]},
+    {"from": "south", "to": "east", "wind": 1.05, "points": [[860, 840], [980, 780], [1080, 650], [1080, 420]]}
+  ],
+  "fleet": {
+    "id": "fleet-1",
+    "name": "Fleet 1",
+    "port": "home",
+    "ships": ["brig"]
+  }
+}

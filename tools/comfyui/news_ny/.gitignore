@@ -1,0 +1,3 @@
+# Regenerable renders (news_render.py, telescope.py)
+out/
+__pycache__/

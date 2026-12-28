@@ -1,0 +1,340 @@
+{
+ "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026, and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this.",
+ "light": {
+  "sky": 0.6
+ },
+ "goods": [
+  {
+   "id": "cotton",
+   "frame": 1,
+   "model": "01a264dd-5576-77eb-809a-456fe4efdc44",
+   "render": {
+    "yaw": -125
+   },
+   "prompt": "A single bale of raw white cotton, a roughly cube-shaped bundle of fluffy white cotton tied with thin rope bands, 18th century trade good, isolated object, stylized low poly game asset"
+  },
+  {
+   "id": "slaves",
+   "frame": 2,
+   "model": "8b695d8d-a2bb-4445-9b51-1919975a6c8e",
+   "render": {
+    "yaw": -100,
+    "elev": 18
+   },
+   "prompt": "tripo_make.json \"goods_slaves\"",
+   "glb": "slaves_figure.glb",
+   "until_december_24": {
+    "model": "01a264dd-4f00-7bda-ab66-15c3ec42c6dd",
+    "prompt": "A pair of old dark iron shackles, two open round manacle cuffs joined by a short heavy iron chain, lying on the ground, 18th century, isolated object, stylized low poly game asset"
+   },
+   "grade": {
+    "only": [
+     21,
+     36
+    ],
+    "sat": 0.62,
+    "val": 0.84,
+    "hue": -6
+   }
+  },
+  {
+   "id": "spices",
+   "frame": 3,
+   "model": "01a264dd-4811-7e16-b4d2-e5651b1a9257",
+   "render": {
+    "yaw": -150,
+    "elev": 25
+   },
+   "prompt": "A small brown burlap sack of spices tied at the top, standing beside a brown glazed clay spice jar with a lid, 18th century colonial trade goods, isolated objects, stylized low poly game asset"
+  },
+  {
+   "id": "textiles",
+   "frame": 4,
+   "model": "abfbdb39-2531-40a2-9588-3d781a82a00c",
+   "render": {
+    "yaw": -90,
+    "elev": 12
+   },
+   "prompt": "tripo_make.json \"goods_textiles\"",
+   "glb": "textiles_pair.glb",
+   "until_december_24": {
+    "model": "01a264e6-92cf-75c5-a818-1d495cd8ead2",
+    "prompt": "A light blue long-sleeved linen shirt and a pair of tan beige trousers laid out flat together on the ground, the shirt above the trousers, a flat lay of plain 18th century clothes, nobody wearing them, isolated object, stylized low poly game asset"
+   }
+  },
+  {
+   "id": "cloth",
+   "frame": 5,
+   "model": "01a264dd-872f-7015-97a7-1cf05b086172",
+   "render": {
+    "yaw": -120
+   },
+   "prompt": "A neat stack of folded fine fabrics: a folded deep red silk cloth with a pink pattern lying on top of a folded blue velvet cloth, 18th century luxury trade goods, isolated object, stylized low poly game asset"
+  },
+  {
+   "id": "coffee",
+   "frame": 6,
+   "model": "01a264de-4b47-7552-b7b3-3ecb030a7e41",
+   "render": {
+    "yaw": -90,
+    "elev": 45
+   },
+   "prompt": "Three large roasted coffee beans lying together, glossy dark brown with the centre crease, isolated objects, stylized low poly game asset"
+  },
+  {
+   "id": "tobacco",
+   "frame": 7,
+   "model": "01a264de-7eaa-7884-9c9d-30306f2a6403",
+   "render": {
+    "yaw": -95
+   },
+   "prompt": "A wooden tobacco pipe with a large round brown bowl and a long curved stem, a solid puff of grey smoke rising from the bowl, isolated object, stylized low poly game asset"
+  },
+  {
+   "id": "sugar",
+   "frame": 8,
+   "model": "01a264de-986e-7e0d-aa03-eb70243ffcd8",
+   "render": {
+    "yaw": 5
+   },
+   "prompt": "A traditional tall cone-shaped sugar loaf wrapped in blue paper with the white sugar tip showing at the top, a small heap of white sugar beside it, 18th century trade good, isolated object, stylized low poly game asset"
+  },
+  {
+   "id": "metal",
+   "frame": 9,
+   "model": "03538bb8-f7ad-4a04-81ea-407ddd4f9b1a",
+   "render": {
+    "yaw": -60,
+    "elev": 28
+   },
+   "prompt": "tripo_make.json \"goods_metal\"",
+   "glb": "metal_heap.glb",
+   "until_december_24": {
+    "model": "01a264de-953f-721f-bb30-5eea1dd1022e",
+    "prompt": "A single trapezoid ingot bar of polished pale silver with a warm golden sheen, precious metal bullion, isolated object, stylized low poly game asset"
+   }
+  },
+  {
+   "id": "food",
+   "frame": 10,
+   "model": "01a264de-a5f4-7cd3-a7ae-ae5c9f41135d",
+   "render": {
+    "yaw": 60
+   },
+   "prompt": "A cured ham leg with the white bone sticking out of the narrow end, dark red-brown smoked meat, lying on its side, isolated object, stylized low poly game asset",
+   "grade": {
+    "sat": 1.1,
+    "val": 0.72,
+    "hue": -4
+   }
+  },
+  {
+   "id": "weapons",
+   "frame": 11,
+   "model": "01a264de-aa54-7ec4-a545-b203c82e83c3",
+   "render": {
+    "yaw": -115,
+    "elev": 15
+   },
+   "prompt": "A grey steel heraldic shield quartered in red and yellow, with two crossed steel swords behind it, the hilts and blade tips showing at the corners, isolated object, stylized low poly game asset"
+  },
+  {
+   "id": "ivory",
+   "frame": 12,
+   "model": "01a264e6-95ae-7cde-9f69-76b32b733eb7",
+   "render": {
+    "yaw": -45,
+    "elev": 40
+   },
+   "prompt": "A loose bundle of three long curved elephant ivory tusks lying on the ground, their thick ends together and their pointed tips curving apart like a fan, smooth creamy white ivory, not attached to anything, no stand, no base, isolated objects, stylized low poly game asset",
+   "first_try": {
+    "model": "01a264de-b561-7797-ba63-9f36cb1d2052",
+    "prompt": "Three long curved creamy white elephant ivory tusks lying together in a bundle, isolated objects, stylized low poly game asset"
+   }
+  },
+  {
+   "id": "carpets",
+   "frame": 13,
+   "model": "01a264e6-8a5e-7ca4-bfb3-80a340c0902c",
+   "render": {
+    "yaw": -60,
+    "elev": 45
+   },
+   "prompt": "A rectangular red Persian carpet lying flat on the ground with one short end rolled up a little, rich bright red with dark red and gold stripes across it and an ornate patterned border, short white fringe at the ends, one solid piece with no holes, isolated object, stylized low poly game asset",
+   "first_try": {
+    "model": "01a264de-b943-7510-ada5-604811961403",
+    "prompt": "A red Persian carpet lying flat on the ground with one end slightly rolled up, bright red with darker red stripes and a patterned border, short fringe at the ends, isolated object, stylized low poly game asset"
+   },
+   "grade": {
+    "sat": 1.35,
+    "val": 1.12
+   }
+  },
+  {
+   "id": "hides",
+   "frame": 14,
+   "model": "01a264de-9370-7b53-a319-068ac87ba3dd",
+   "render": {
+    "yaw": 0,
+    "elev": 60
+   },
+   "prompt": "A flat tanned brown animal hide, a cowhide pelt stretched out in the classic leather shape with four leg flaps, lying flat, isolated object, stylized low poly game asset"
+  },
+  {
+   "id": "spirits",
+   "frame": 15,
+   "model": "01a264de-d2ae-70e3-bf6b-b85c52047cf6",
+   "render": {
+    "yaw": -110,
+    "elev": 20
+   },
+   "prompt": "Two old glass bottles of spirits side by side with corks: a round-bellied blue glass flask with a long neck and a tall green glass bottle, 18th century, isolated objects, stylized low poly game asset"
+  }
+ ],
+ "goods_x": [
+  {
+   "id": "x_fish",
+   "frame": 1,
+   "render": {
+    "yaw": -90,
+    "elev": 10,
+    "sky": 1.0
+   },
+   "prompt": "tripo_make.json \"goods_x_fish\"",
+   "grade": {
+    "sat": 1.0,
+    "contrast": 1.55,
+    "val": 1.22,
+    "tint": [
+     1.12,
+     1.0,
+     0.93
+    ]
+   }
+  },
+  {
+   "id": "x_beer",
+   "frame": 2,
+   "render": {
+    "yaw": -90,
+    "elev": 22
+   },
+   "prompt": "tripo_make.json \"goods_x_beer\"",
+   "grade": {
+    "sat": 0.95,
+    "val": 0.74,
+    "contrast": 1.25
+   }
+  },
+  {
+   "id": "x_iron",
+   "frame": 3,
+   "render": {
+    "yaw": -122,
+    "elev": 34,
+    "sky": 0.35,
+    "sx": 0.8
+   },
+   "prompt": "tripo_make.json \"goods_x_iron\"",
+   "grade": {
+    "sat": 0.5,
+    "contrast": 1.5,
+    "val": 0.92
+   }
+  },
+  {
+   "same": "textiles",
+   "frame": 4
+  },
+  {
+   "same": "cloth",
+   "frame": 5
+  },
+  {
+   "same": "spirits",
+   "frame": 6
+  },
+  {
+   "id": "x_hemp",
+   "frame": 7,
+   "render": {
+    "yaw": -90,
+    "elev": 34,
+    "sz": 0.6
+   },
+   "prompt": "tripo_make.json \"goods_x_hemp\"",
+   "grade": {
+    "sat": 0.85,
+    "contrast": 1.35,
+    "val": 1.02
+   }
+  },
+  {
+   "id": "x_timber",
+   "frame": 8,
+   "render": {
+    "yaw": -140,
+    "elev": 30
+   },
+   "prompt": "tripo_make.json \"goods_x_timber\"",
+   "grade": {
+    "sat": 1.25,
+    "contrast": 1.2,
+    "val": 0.92
+   }
+  },
+  {
+   "same": "metal",
+   "frame": 9
+  },
+  {
+   "id": "x_grain",
+   "frame": 10,
+   "render": {
+    "yaw": -90,
+    "elev": 18
+   },
+   "prompt": "tripo_make.json \"goods_x_grain\"",
+   "grade": {
+    "contrast": 1.2,
+    "val": 1.05
+   }
+  },
+  {
+   "same": "weapons",
+   "frame": 11
+  },
+  {
+   "id": "x_luxury",
+   "frame": 12,
+   "render": {
+    "yaw": -75,
+    "elev": 18,
+    "sy": 0.8,
+    "sx": 0.8,
+    "sky": 0.35,
+    "sun": -55,
+    "sunel": 8,
+    "energy": 3
+   },
+   "prompt": "tripo_make.json \"goods_x_luxury\"",
+   "grade": {
+    "sat": 0.55,
+    "contrast": 1.7,
+    "val": 1.12
+   }
+  },
+  {
+   "same": "sugar",
+   "frame": 13
+  },
+  {
+   "same": "hides",
+   "frame": 14
+  },
+  {
+   "same": "food",
+   "frame": 15
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cu7woova2agv"]
+
+[ext_resource type="Script" uid="uid://dkwqsl8kwg64x" path="res://src/view/port/harbor.gd" id="1"]
+
+[node name="Harbor" type="Node" unique_id=340004415]
+script = ExtResource("1")

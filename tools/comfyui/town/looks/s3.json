@@ -1,0 +1,10 @@
+{
+  "about": "Set 3's look, and set 5's (MBACK 30-39 and 50-59, which differ by 2 to 6 of 255): low green forested hills behind, broadleaf woods, the ground a little darker than set 0's (the original's 56, 48, 20 against 64, 56, 24).",
+  "sets": [3, 5],
+  "backdrop": "hills",
+  "round_share": 0.65,
+  "colours": {
+    "tan": [196, 164, 104], "olive": [162, 150, 88], "far": [130, 132, 82], "field": [142, 116, 74],
+    "forest": [58, 90, 52], "hill": [62, 98, 58], "hill2": [80, 112, 62]
+  }
+}

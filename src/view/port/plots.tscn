@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cqakn0ln57cmr"]
+
+[ext_resource type="Script" uid="uid://yqs13s1ij6ev" path="res://src/view/port/plots.gd" id="1"]
+
+[node name="Plots" type="Node" unique_id=102357153]
+script = ExtResource("1")

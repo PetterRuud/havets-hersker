@@ -1,0 +1,167 @@
+[
+  {
+    "id": "cotton",
+    "name": "bomull",
+    "frame": 1,
+    "base_price": 800,
+    "production_rate": 100,
+    "base_build_cost": 6000,
+    "upkeep": 25,
+    "export_premium": 1.85,
+    "color": "e4e0d4"
+  },
+  {
+    "id": "slaves",
+    "name": "slaver",
+    "frame": 2,
+    "base_price": 1000,
+    "production_rate": 100,
+    "base_build_cost": 2000,
+    "upkeep": 35,
+    "export_premium": 1.85,
+    "color": "c4a574"
+  },
+  {
+    "id": "spices",
+    "name": "krydder",
+    "frame": 3,
+    "base_price": 18000,
+    "production_rate": 20,
+    "base_build_cost": 14000,
+    "upkeep": 600,
+    "export_premium": 1.85,
+    "color": "8a5a28"
+  },
+  {
+    "id": "textiles",
+    "name": "tøy",
+    "frame": 4,
+    "base_price": 3000,
+    "production_rate": 65,
+    "base_build_cost": 5000,
+    "upkeep": 100,
+    "export_premium": 1.85,
+    "color": "3d6ea8"
+  },
+  {
+    "id": "cloth",
+    "name": "fine varer",
+    "frame": 5,
+    "base_price": 6000,
+    "production_rate": 40,
+    "base_build_cost": 5500,
+    "upkeep": 200,
+    "export_premium": 1.85,
+    "color": "8e3d4d"
+  },
+  {
+    "id": "coffee",
+    "name": "kaffe",
+    "frame": 6,
+    "base_price": 4500,
+    "production_rate": 55,
+    "base_build_cost": 10000,
+    "upkeep": 150,
+    "export_premium": 1.85,
+    "color": "5c3a24"
+  },
+  {
+    "id": "tobacco",
+    "name": "tobakk",
+    "frame": 7,
+    "base_price": 6000,
+    "production_rate": 40,
+    "base_build_cost": 12500,
+    "upkeep": 200,
+    "export_premium": 1.85,
+    "color": "8a7048"
+  },
+  {
+    "id": "sugar",
+    "name": "sukker",
+    "frame": 8,
+    "base_price": 2500,
+    "production_rate": 75,
+    "base_build_cost": 8000,
+    "upkeep": 85,
+    "export_premium": 1.85,
+    "color": "d8e4ee"
+  },
+  {
+    "id": "metal",
+    "name": "sølv/gull",
+    "frame": 9,
+    "base_price": 35000,
+    "production_rate": 15,
+    "base_build_cost": 7000,
+    "upkeep": 1165,
+    "export_premium": 1.85,
+    "color": "e2c56a"
+  },
+  {
+    "id": "food",
+    "name": "mat",
+    "frame": 10,
+    "base_price": 500,
+    "production_rate": 100,
+    "base_build_cost": 3500,
+    "upkeep": 15,
+    "export_premium": 1.85,
+    "color": "a84838"
+  },
+  {
+    "id": "weapons",
+    "name": "våpen",
+    "frame": 11,
+    "base_price": 10000,
+    "production_rate": 30,
+    "base_build_cost": 18000,
+    "upkeep": 330,
+    "export_premium": 1.85,
+    "color": "8a9098"
+  },
+  {
+    "id": "ivory",
+    "name": "elfenben",
+    "frame": 12,
+    "base_price": 20000,
+    "production_rate": 20,
+    "base_build_cost": 2000,
+    "upkeep": 670,
+    "export_premium": 1.85,
+    "color": "efe6d2"
+  },
+  {
+    "id": "carpets",
+    "name": "tepper",
+    "frame": 13,
+    "base_price": 8000,
+    "production_rate": 30,
+    "base_build_cost": 6000,
+    "upkeep": 270,
+    "export_premium": 1.85,
+    "color": "a82828"
+  },
+  {
+    "id": "hides",
+    "name": "skinn",
+    "frame": 14,
+    "base_price": 3000,
+    "production_rate": 50,
+    "base_build_cost": 1500,
+    "upkeep": 100,
+    "export_premium": 1.85,
+    "color": "8b5a2b"
+  },
+  {
+    "id": "spirits",
+    "name": "alkohol",
+    "frame": 15,
+    "base_price": 1200,
+    "production_rate": 80,
+    "base_build_cost": 2500,
+    "upkeep": 40,
+    "export_premium": 1.85,
+    "color": "2f6a8a"
+  }
+]

@@ -1,0 +1,3 @@
+# Regenerable renders (kontor_render.py, fort_render.py, top_render.py)
+render/
+__pycache__/

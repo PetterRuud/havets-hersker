@@ -1,0 +1,31 @@
+{
+ "ppu": 10.0,
+ "elev": 52.0,
+ "hulls": {
+  "brig": {
+   "size": 0.86,
+   "dx": -1,
+   "dy": 4
+  },
+  "corvette": {
+   "size": 0.7304,
+   "dx": -2,
+   "dy": 8
+  },
+  "frigate": {
+   "size": 0.6192,
+   "dx": 0,
+   "dy": 5
+  },
+  "fluyt": {
+   "size": 0.6682,
+   "dx": 0,
+   "dy": 3
+  },
+  "galleon": {
+   "size": 0.6131,
+   "dx": -2,
+   "dy": 5
+  }
+ }
+}

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bgbev3hl5icsn"]
+
+[ext_resource type="Script" uid="uid://cgps6ha4ixab5" path="res://src/view/map/bar.gd" id="1"]
+
+[node name="Bar" type="Control" unique_id=1138247228]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 78.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1")

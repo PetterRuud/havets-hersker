@@ -1,0 +1,14 @@
+{
+ "_about": "Per-picture settings for trace.py where the general reading of the land goes wrong: tint (the land's tint line), core, reach, min_island, height, tree_cut, and land / sea polygons (picture pixels) painted onto the land mask after it is read. core -14 / tint -5: brown and green land whose coast is ringed by dark rock under the water (a shelf the battle's grid sails over); the general line reads that shelf as grey rock above the water. The land polygons there keep a quay behind a pier, which the stricter line reads as water.",
+ "1": {"core": -14, "tint": -5},
+ "10": {"core": -14, "tint": -5, "land": [[[160, 94], [306, 94], [306, 70], [160, 70]]]},
+ "15": {"core": -14, "tint": -5},
+ "19": {"core": -14, "tint": -5},
+ "21": {"sea": [[[452, 0], [484, 0], [484, 19], [452, 19]], [[432, 23], [484, 23], [484, 48], [432, 48]]]},
+ "23": {"core": -14, "tint": -5, "land": [[[284, 121], [391, 235], [410, 225], [405, 180], [375, 140], [330, 115], [290, 112]]]},
+ "24": {"core": -14, "tint": -5},
+ "29": {"land": [[[761, 314], [781, 314], [781, 347], [766, 347]]]},
+ "34": {"core": -14, "tint": -5},
+ "39": {"core": -14, "tint": -5, "land": [[[276, 219], [397, 219], [397, 200], [385, 185], [330, 180], [290, 183], [276, 195]]]},
+ "40": {"core": -14, "tint": -5}
+}

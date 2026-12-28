@@ -520,9 +520,9 @@ That fleet is not in sight.|Den flåde er ikke i sigte.
 The fleet is too far from that port.|Flåden er for langt fra den havn.
 There is no such treaty.|Der er ikke en sådan traktat.
 There is no such option.|Der er ikke et sådant valg.
-The pictures, the sounds and the texts come from your own copy of the game: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias, version 1.3. It is read once and nothing in it is changed. You can play in the languages your copy has, and in English.|Billederne, lydene og teksterne kommer fra dit eget eksemplar af spillet: Havets Herre, Havets Hersker, Havets Vargar eller Merien Valtias, version 1.3. Det læses én gang, og intet i det ændres. Du kan spille på de sprog, dit eksemplar har, og på engelsk.
-Point at the disc, at a folder it is copied to or installed in, or at an image of it (.iso, or .cue with .bin). You can also drop it on this window.|Peg på cd'en, på en mappe, den er kopieret til eller installeret i, eller på et diskbillede af den (.iso, eller .cue med .bin). Du kan også slippe det på dette vindue.
-This version of the game makes more from your copy and has to read it once more.|Denne version af spillet henter mere fra dit eksemplar og skal læse det én gang til.
+The game takes its pictures, sounds and texts from your own copy of the original, version 1.3: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias.|Spillet henter billeder, lyde og tekster fra dit eget eksemplar af originalen, version 1.3: Havets Herre, Havets Hersker, Havets Vargar eller Merien Valtias.
+Choose the disc, a folder with its files or an image of it (.iso or .cue), or drop it on this window.|Vælg cd'en, en mappe med dens filer eller et diskbillede af den (.iso eller .cue), eller slip det på dette vindue.
+This version makes more from your copy and has to read it once more.|Denne version henter mere fra dit eksemplar og skal læse det én gang til.
 Choose a folder|Vælg en mappe
 Choose a disc image|Vælg et diskbillede
 Reading your copy …|Læser dit eksemplar …
@@ -534,8 +534,8 @@ There is no Havets Hersker in %s.|Der er ikke noget Havets Herre i %s.
 The disc image %s is cut short.|Diskbilledet %s er ikke helt.
 The copy lacks %s.|Eksemplaret mangler %s.
 %s cannot be written.|%s kan ikke skrives.
-The pictures in your copy are small. Your graphics card now draws them four times as large, which is done only once.|Billederne i dit eksemplar er små. Dit grafikkort tegner dem nu fire gange så store, og det gøres kun én gang.
-You can play at once if you like. The game then goes on with the rest the next time it starts.|Du kan spille med det samme, hvis du vil. Spillet fortsætter med resten, næste gang det starter.
+Your graphics card is drawing the pictures of your copy four times as large. This is done only once.|Dit grafikkort tegner billederne fra dit eksemplar fire gange så store. Det gøres kun én gang.
+You can play now. The rest is then drawn the next time the game starts.|Du kan spille nu. Resten tegnes så, næste gang spillet starter.
 Drawing the pictures …|Tegner billederne …
 Play now|Spil nu
 Less than a minute left|Mindre end et minut tilbage
@@ -551,3 +551,21 @@ A business costs|En fabrik koster
 Another copy ...|Skift eksemplar ...
 Point at another copy of the original, or one with more languages.|Peg på et andet eksemplar af originalen, eller et med flere sprog.
 Back to the game|Tilbage til spillet
+Version %s|Version %s
+Version %s is out|Version %s er ude
+The game downloads it (%d MB), replaces %s with it and starts again.|Spillet henter den (%d MB), skifter %s ud med den og starter igen.
+Save your game first.|Gem spillet først.
+Open the page to download it from?|Åbn siden, den hentes fra?
+Downloading the new version: %d %%|Henter den nye version: %d %%
+Checking the new version ...|Kontrollerer den nye version ...
+What is new ...|Hvad er nyt ...
+This copy of the game runs from its source.|Dette eksemplar af spillet kører fra kildekoden.
+The new version has no file for this system.|Den nye version har ingen fil til dette system.
+Start the game from its own folder first.|Start først spillet fra dets egen mappe.
+macOS runs the game from a temporary place. Move it to Applications and start it there.|macOS kører spillet fra et midlertidigt sted. Flyt det til Programmer, og start det der.
+The game's folder cannot be changed.|Mappen, som spillet ligger i, kan ikke ændres.
+There is not enough room on the disk.|Der er ikke plads nok på disken.
+The download failed.|Hentningen mislykkedes.
+The download is damaged.|Den hentede fil er beskadiget.
+The download cannot be unpacked.|Den hentede fil kan ikke pakkes ud.
+The old version cannot be replaced.|Den gamle version kan ikke udskiftes.

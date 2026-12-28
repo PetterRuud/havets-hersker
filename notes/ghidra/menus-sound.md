@@ -41,6 +41,8 @@ Differences from the original:
 - The bar's `Hauptmenue` (PCOMMS frame 0) opens the menu, as in the original. It used to open a map chooser of the remake's own, which is gone from the bar.
 - A new game rolls its own seed (`World.new_game`: `rng.randomize()` unless a test passes one), and its missions take theirs from it (2026-11-17).
 
+The version is not on the menu. 1.3's `0x841f0`, called first of all from the program's start (`0x10685`) with 1, writes VERSION.TXT's [Programm], [Version] ("Version 1.3.980317") and [Copyright] on the DOS screen (`0x86e50` reads a section and prints it), and with 2 its [Parameters]; besides, `0x1068a` takes [Sprache] from the file. Nothing else names it. The remake's version at the foot of the menu is its own (`StartMenu._draw_version`).
+
 ## Sound options
 
 `FUN_0001f6c0` builds the Soundoptionen, the board on the menu's [DAudio] plank. The DOS setup (card, port, IRQ, DMA) is the separate `SOUNDSET` and is not in the remake. The board is DPANEL chunk 2, 292 × 292, at (196, 108):

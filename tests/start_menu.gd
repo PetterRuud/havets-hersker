@@ -154,5 +154,28 @@ func _initialize() -> void:
 		failed.append("yard work by level")
 	if plain <= 0:
 		failed.append("no price to test")
+	# The remake's own line on a newer version is there only when there is one, opens its board, and fits beside
+	# the version in every language. (The board itself: tests/game_update.gd.)
+	menu.open(charts, false)
+	menu.click(menu.NEWER_AT.get_center())
+	if menu.update.visible:
+		failed.append("a newer version out of nothing")
+	NewerVersion.version = "0.88.88"
+	menu.click(menu.NEWER_AT.get_center())
+	if not menu.update.visible or menu.update.in_game:
+		failed.append("the newer version's board does not open")
+	menu.click(UpdateBoard.NO.get_center())
+	if menu.update.visible:
+		failed.append("the newer version's board stays")
+	var spoken := GameText.language
+	for language in GameText.there():
+		GameText.set_language(language)
+		menu.open(charts, false)
+		var face: GFont.Face = menu._plank_face
+		for line: Array in [[GameText.ui("Version %s") % "0.88.88", menu.VERSION_AT], [GameText.ui("Version %s is out") % "0.88.88", menu.NEWER_AT]]:
+			if face.font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, face.px).x > (line[1] as Rect2).size.x:
+				failed.append("\"%s\" is too wide" % line[0])
+	GameText.set_language(spoken)
+	NewerVersion.version = ""
 	print("START MENU " + ("OK" if failed.is_empty() else "FAIL " + ", ".join(failed)))
 	quit(0 if failed.is_empty() else 1)

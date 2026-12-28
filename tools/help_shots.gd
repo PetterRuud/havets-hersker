@@ -118,6 +118,7 @@ func _begin() -> void:
 
 func _menus() -> void:
 	var menu: Control = game._start_menu
+	menu.shows_version = false
 	game.world.has_chronicle = false
 	_clear_boxes()
 	await _settle(20)

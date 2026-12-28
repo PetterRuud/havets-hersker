@@ -48,6 +48,7 @@ You need your own copy of the original, version 1.3, in any of its Nordic editio
 - The game starts in English. For another language, press it on the first screen, or open **Settings** on the start menu and turn **Language**. The game has the languages that are in your copy.
 - **Another copy ...** on the same board leads back to the first screen, to point at another copy, such as one with more languages.
 - **Graphics** on the same board switches between the looks classic and new.
+- The start menu shows the version at its foot, and says when a newer one is out: click that line, and the game downloads it, puts it in the old one's place and starts again. For this the game asks GitHub once each time it starts, and sends nothing about you. To turn it off, put `look_for_new=false` under `[REMAKE]` in `setup.ini`, which is in `~/Library/Application Support/Godot/app_userdata/Havets Hersker` on macOS, `%APPDATA%\Godot\app_userdata\Havets Hersker` on Windows and `~/.local/share/godot/app_userdata/Havets Hersker` on Linux. RecompLauncher brings new versions itself, so there the game does not ask.
 - F1 opens the help at the page about where you are, and F3 searches it. New to the game? Its page Kom i gang (Getting Started) takes you from the start menu to your first profit.
 - F5 saves quickly and F9 loads that save. F11 switches fullscreen. F2 switches a status line at the foot of the screen.
 

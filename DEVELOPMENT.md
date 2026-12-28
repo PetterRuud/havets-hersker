@@ -194,6 +194,7 @@ Open work is in the GitHub issues, not in a file. An issue number in the notes, 
 ```bash
 tools/make_release.sh                                                    # the downloads, in builds/release
 tools/check_app.sh "Havets Hersker.app/Contents/MacOS/Havets Hersker"    # an exported game starts, and has play by code
+python3 tools/update_test.py <the folder it is unpacked in>              # an exported game puts in an update, twice
 $GODOT --path . -s tests/sharp_drawing.gd                                # this computer's graphics card draws the sharp pictures
 ```
 
@@ -204,7 +205,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 | `test` | On Windows and Linux: the tests that need nothing of the original's, and `tests/sharp_drawing.gd` through Direct3D 12 and Vulkan |
 | `export` | `tools/make_release.sh`: `HavetsHersker-v<version>-Windows-x64.zip`, `-macOS-universal.zip` and `-Linux-x64.tar.gz`. RecompLauncher tells the systems by these names. Beside the program lie `recomplauncher.json`, `LICENSE`, `CREDITS.md` and `licenses/` (Godot and all in it, webrtc-native's libraries, godot-rendezvous, Real-ESRGAN, the fonts) |
 | `macos` | The app starts, is signed with a Developer ID and checked by Apple (`tools/sign_macos.sh`) |
-| `windows`, `linux` | The game starts, with a window too; the run's files `looks-windows` and `looks-linux` have a picture of it |
+| `windows`, `linux` | The game starts, with a window too; the run's files `looks-windows` and `looks-linux` have a picture of it. Then the latest release puts this one in (`tools/update_test.py`) |
 | `release` | The release, with the tag's message and then `docs/release.md` as its text |
 | `virustotal` | `virustotal.yml` has VirusTotal scan the downloads and what is in them, and adds a table to the release's text, which RecompLauncher's reviewers look at. To scan a release again: Actions, VirusTotal, Run workflow |
 
@@ -223,6 +224,10 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
   | `NOTARY_ISSUER_ID` | only for the key of a team: the issuer ID above the list of keys |
   | `VIRUSTOTAL_API_KEY` | the key of an account at virustotal.com |
 
+A player hears of a release on the start menu: `NewerVersion` (`src/newer_version.gd`) asks GitHub for the latest one, once each time the exported game starts, and holds its tag against `config/version`. A draft, a prerelease or a tag that is not `v<number>.<number>.<number>` is passed over. From the source, `-- --look-for-new` asks all the same and `-- --newer=9.9.9` shows the line without asking.
+
+The line opens `UpdateBoard`, and `GameUpdate` (`src/game_update.gd`) puts the version in: it downloads the file for the system into `.havets-hersker-update` beside the program, holds it against the SHA-256 GitHub keeps, unpacks it, moves the old files into that folder and the new ones into their place, and starts the new game, which removes the folder. If a file cannot be moved, all go back. The files' names in a release (`tools/make_release.sh`) and the programs' in them must stay as they are, since the games that are out look for them. What lies beside the program and is not needed to play is replaced only where this game's `recomplauncher.json` lies too: on a Mac the app is often alone among others. Where nothing can be put in (a folder that cannot be written to, an app macOS runs from a temporary place, no file for the system, too little room, the source), the board says why and offers the page instead. `-- --update-test=<address>` has an exported game ask that address and put in what it offers without a question; `tools/update_test.py` stands in for GitHub there.
+
 ## RecompLauncher
 
 [RecompLauncher](https://recomplauncher.com) installs, sets up and starts games like this one. `recomplauncher.json` tells it how, after its [guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md); it lies beside the program in every release (`tools/make_release.sh`), not in the pack.
@@ -231,6 +236,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 - The launcher refuses an image without the disc's folder `HDMEERE` by itself. Any folder goes on to the setup step, which says why when it will not do.
 - Play passes `-- --play`: the start menu, after the sharp pictures on the first start, and never the question for the copy. If the import is not usable, the game quits with code 20, which the launcher has words for.
 - From the launcher's Big Picture mode (`RECOMPLAUNCHER_MODE`) the game is in fullscreen until the player leaves it, whatever they have chosen for the desktop (`WindowPlace.big_picture`).
+- It brings every release itself and starts the game with `RECOMPLAUNCHER` set, so the game does not look for a newer version there.
 - Its page for the game has the look, fullscreen, the volumes and the language, and writes them to `setup.ini`. `tests/recomp_launcher.gd` holds every key, value and default there against what the game itself writes, and the programs' names against the export presets.
 - `dumps` is left out until someone has set the game up with a disc that Redump knows. That is the one of the Swedish box; the owner's image of it was written again and has another sum (notes/ghidra/norwegian.md).
 

@@ -53,6 +53,10 @@ const BUTTONS := [
 ## again 36 lower.
 const NINTH_PLANK_FROM := Rect2(36, 386, 196, 32)
 const NINTH_PLANK_AT := Vector2(36, 422)
+## The remake's own, at the foot of the parchment, under the scroll a game's goal is on: the version, and
+## beside it a line on a newer one (NewerVersion), which opens the board that puts it in (UpdateBoard).
+const VERSION_AT := Rect2(484, 446, 120, 16)
+const NEWER_AT := Rect2(276, 446, 200, 16)
 const NATION_Y := [115, 151, 187, 223]
 const NATION_FLAG_X := 352.0
 const NATION_ICON_X := 415.0
@@ -164,6 +168,9 @@ var _plank_face: GFont.Face
 var _menu_face: GFont.Face
 var _menu_lit_face: GFont.Face
 var _plank_over := ""
+var _newer_over := false
+## Off for the help's picture of the menu, which outlives a version (tools/help_shots.gd).
+var shows_version := true
 ## The mouse, for the boards' lit symbols (GCOMMS_lit and the lit side arrows, as on every other board).
 var _mouse := Vector2(-1, -1)
 var _ink_face: GFont.Face
@@ -173,6 +180,7 @@ var hall: Control = preload("res://src/view/ui/hall_board.gd").new()
 var sound: Control = preload("res://src/view/ui/sound_board.gd").new()
 var options: Control = preload("res://src/view/ui/settings_board.gd").new()
 var film: Control = preload("res://src/view/ui/video_board.gd").new()
+var update := UpdateBoard.new()
 var _box: QuestionBox
 ## The [Warnung] box for a name too short (KurzerName).
 var _warn: WarningBox
@@ -218,6 +226,9 @@ func _init() -> void:
 		Start.again()
 		quit_game.emit())
 	options.closed.connect(queue_redraw)
+	add_child(update)
+	update.closed.connect(func() -> void: grab_focus())
+	update.replaced.connect(func() -> void: quit_game.emit())
 	add_child(film)
 	_box = QuestionBox.new()
 	_box.answered.connect(_on_box)
@@ -262,6 +273,7 @@ func open(chart_list: Array, game_running: bool) -> void:
 	hall.visible = false
 	sound.visible = false
 	options.visible = false
+	update.visible = false
 	film.visible = false
 	credits.visible = false
 	naming = false
@@ -272,6 +284,7 @@ func open(chart_list: Array, game_running: bool) -> void:
 	if _in_game() and _world_humans().size() > 1:
 		_switchable = _world_humans()
 	_watch_net()
+	NewerVersion.look(self, queue_redraw)
 	visible = true
 	if is_inside_tree():
 		grab_focus()
@@ -532,12 +545,18 @@ func _plank_at(at: Vector2) -> String:
 	return ""
 
 
+## Whether the line on a newer version is there, under this point.
+func _has_newer(at: Vector2) -> bool:
+	return NewerVersion.version != "" and not board_open and disk_mode == "" and NEWER_AT.has_point(at)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		tooltip_text = _hint(event.position)
 		var over := _plank_at(event.position)
-		if over != _plank_over:
+		if over != _plank_over or _has_newer(event.position) != _newer_over:
 			_plank_over = over
+			_newer_over = _has_newer(event.position)
 			queue_redraw()
 		if _mouse != event.position:
 			_mouse = event.position
@@ -605,6 +624,8 @@ func click(at: Vector2) -> void:
 		sound.click(at)
 	elif options.visible:
 		options.click(at)
+	elif update.visible:
+		update.click(at)
 	elif online.visible:
 		online.click(at)
 	elif disk_mode != "":
@@ -617,6 +638,10 @@ func click(at: Vector2) -> void:
 				_press(str(button[0]))
 		if _in_game() and not board_open and disk_mode == "":
 			_row_click(at)
+		if _has_newer(at):
+			Voices.ui()
+			update.in_game = running
+			update.open()
 	queue_redraw()
 
 
@@ -834,7 +859,7 @@ func typed_rect() -> Rect2:
 
 
 func _board_under_other() -> bool:
-	return film.visible or credits.visible or hall.visible or sound.visible or options.visible \
+	return film.visible or credits.visible or hall.visible or sound.visible or options.visible or update.visible \
 		or online.visible or (_box != null and _box.visible) or (_warn != null and _warn.visible)
 
 
@@ -1164,10 +1189,24 @@ func _draw() -> void:
 		_draw_settings()
 	if message != "" and not board_open and disk_mode == "":
 		draw_string(_ink_face.font, Vector2(PLANK_X, 270), tr(message), HORIZONTAL_ALIGNMENT_LEFT, 250, _ink_face.px, Color.WHITE)
+	if shows_version and not board_open and disk_mode == "":
+		_draw_version()
 	if board_open:
 		_draw_board()
 	if disk_mode != "":
 		_draw_disk()
+
+
+func _draw_version() -> void:
+	draw_string(_plank_face.font, VERSION_AT.position + Vector2(0, 12), GameText.ui("Version %s") % NewerVersion.current(), HORIZONTAL_ALIGNMENT_RIGHT, VERSION_AT.size.x, _plank_face.px, DISK_MARKED)
+	if NewerVersion.version == "":
+		return
+	var line := GameText.ui("Version %s is out") % NewerVersion.version
+	var foot := NEWER_AT.position + Vector2(0, 12)
+	draw_string(_plank_face.font, foot, line, HORIZONTAL_ALIGNMENT_RIGHT, NEWER_AT.size.x, _plank_face.px)
+	if _newer_over:
+		var wide := _plank_face.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, _plank_face.px).x
+		draw_line(foot + Vector2(NEWER_AT.size.x - wide, 3), foot + Vector2(NEWER_AT.size.x, 3), Style.INK, 1.0)
 
 
 ## 0xe0619: a row per country, 36 apart: the map's flag, the player type at +0x40 (GCOMMS 0x13 a

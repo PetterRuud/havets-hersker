@@ -37,6 +37,8 @@ func _initialize() -> void:
 		var title := "title_%s.webp" % language if language in ["sv", "da", "fi"] else "title.webp"
 		if screen._title.texture == null or screen._title.texture.resource_path != FirstScreen.PICTURES + title:
 			failed.append("%s has not its own title" % language)
+		if screen._version.text != str(lines[language].get("Version %s", "Version %s")) % NewerVersion.current():
+			failed.append("%s: the version is \"%s\"" % [language, screen._version.text])
 		# Whatever it has to say, it keeps to the scroll.
 		for told: Array in [[FirstScreen.FROM_YOURS, FirstScreen.POINT], [FirstScreen.AGAIN, FirstScreen.POINT], [FirstScreen.SMALL, FirstScreen.LEAVE]]:
 			screen._write(screen._told, told[0])

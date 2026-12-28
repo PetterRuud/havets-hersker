@@ -9,12 +9,15 @@ extends Node
 ##   --play         never ask for the copy, as RecompLauncher has done that (recomplauncher.json): without
 ##                  what is made of it, quit with NOT_MADE, which the launcher has words for
 ##   --setup        ask for another copy, though all is there: the Settings board's way back (again())
+##   --update-test=<address>   try an update (GameUpdate)
 
 const GAME := "res://src/view/game.tscn"
 const COPY := "--game="
 const PLAY := "--play"
 const SETUP := "--setup"
 const NOT_MADE := 20
+## Seconds after which the program before an update has ended.
+const AFTER_UPDATE := 5.0
 
 
 func _ready() -> void:
@@ -28,6 +31,9 @@ func _ready() -> void:
 		RemakeOptions.keep_language()
 		get_tree().quit(OriginalPrepare.run(copy))
 		return
+	get_tree().create_timer(AFTER_UPDATE).timeout.connect(GameUpdate.clean_up)
+	if GameUpdate.test_address() != "":
+		await GameUpdate.try_out(GameUpdate.test_address(), get_tree())
 	var ready := OriginalPack.is_ready()
 	if args.has(SETUP):
 		_ask().open_again()

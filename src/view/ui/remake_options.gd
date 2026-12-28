@@ -27,6 +27,9 @@ static var battle_calm := false
 ## draws them on their way from where they stood at the last move to where they stand. The fight
 ## itself is the same.
 static var battle_smooth := true
+## Whether the game asks if a newer version is out (NewerVersion). The board has no room for an eighth row,
+## so it is only in the file: look_for_new=false.
+static var look_for_new := true
 
 
 ## Not under a script (the tests and checks), so the player's choices never change what they test.
@@ -48,6 +51,7 @@ static func read() -> void:
 	battle_dashes = bool(file.get_value("REMAKE", "battle_dashes", battle_dashes))
 	battle_calm = bool(file.get_value("REMAKE", "battle_calm", battle_calm))
 	battle_smooth = bool(file.get_value("REMAKE", "battle_smooth", battle_smooth))
+	look_for_new = bool(file.get_value("REMAKE", "look_for_new", look_for_new))
 	GameText.set_language(str(file.get_value("REMAKE", "language", GameText.FIRST)))
 
 
@@ -67,5 +71,6 @@ static func save() -> void:
 	file.set_value("REMAKE", "battle_dashes", battle_dashes)
 	file.set_value("REMAKE", "battle_calm", battle_calm)
 	file.set_value("REMAKE", "battle_smooth", battle_smooth)
+	file.set_value("REMAKE", "look_for_new", look_for_new)
 	file.set_value("REMAKE", "language", GameText.language)
 	file.save(path)

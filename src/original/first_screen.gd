@@ -16,7 +16,7 @@ const WOOD := Color("241509")
 const RED := Color("96200f")
 const CREAM := Color("f3d9a0")
 const FONT := "res://assets/fonts/EBGaramond.ttf"
-const TEXT_SIZE := 28
+const TEXT_SIZE := 27
 const BUTTON := Vector2(260, 58)
 const LANGUAGE_BUTTON := Vector2(128, 40)
 const LANGUAGE_SIZE := 24
@@ -27,8 +27,11 @@ const UNIT := 1.875
 const PIXELS := 4.0
 ## The scroll on the table, and on it the title and the room for the rest.
 const SCROLL := Vector2(1042.5, 855)
-const TITLE := Rect2(0, 54, 1042.5, 168)
-const ROOM := Rect2(81, 235, 880, 540)
+const TITLE := Rect2(0, 84, 1042.5, 156)
+const ROOM := Rect2(91, 262, 860, 508)
+## The version, on the roll at its foot.
+const VERSION := Rect2(91, 790, 860, 32)
+const VERSION_SIZE := 20
 
 const PLANK := "res://assets/ui/ny/plank.png"
 ## The picture has three boards, one above the other (tools/comfyui/ui/dialogs_ny.py). Of each, in units: the room
@@ -37,20 +40,20 @@ const PLANK_BOARDS := 3
 const PLANK_PAD := 6.0
 const PLANK_ENDS := 12.0
 const PLANK_SIDES := 9.0
-## How light a plank is under the mouse and pressed.
-const LIT := 1.2
+## How light a plank is pressed. Under the mouse and with the keyboard on it only its text changes, as on the
+## start menu.
 const PRESSED := 0.8
 ## The languages that are not chosen: their planks are darker, and so are their names.
 const OTHERS := 0.72
 const GOLD := Color("ffc21f")
 const DULL := Color("dcc697")
 
-const FROM_YOURS := "The pictures, the sounds and the texts come from your own copy of the game: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias, version 1.3. It is read once and nothing in it is changed. You can play in the languages your copy has, and in English."
-const POINT := "Point at the disc, at a folder it is copied to or installed in, or at an image of it (.iso, or .cue with .bin). You can also drop it on this window."
-const AGAIN := "This version of the game makes more from your copy and has to read it once more."
+const FROM_YOURS := "The game takes its pictures, sounds and texts from your own copy of the original, version 1.3: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias."
+const POINT := "Choose the disc, a folder with its files or an image of it (.iso or .cue), or drop it on this window."
+const AGAIN := "This version makes more from your copy and has to read it once more."
 
-const SMALL := "The pictures in your copy are small. Your graphics card now draws them four times as large, which is done only once."
-const LEAVE := "You can play at once if you like. The game then goes on with the rest the next time it starts."
+const SMALL := "Your graphics card is drawing the pictures of your copy four times as large. This is done only once."
+const LEAVE := "You can play now. The rest is then drawn the next time the game starts."
 
 ## Language -> its lines by their English.
 var _lines := {}
@@ -59,6 +62,7 @@ var _written := {}
 var _title: TextureRect
 var _tongues := {}
 var _planks: CanvasTexture
+var _version: Label
 var _told: Label
 var _point: Label
 var _problem: Label
@@ -102,8 +106,14 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.position = ROOM.position
 	column.size = ROOM.size
-	column.add_theme_constant_override("separation", 20)
+	column.add_theme_constant_override("separation", 26)
 	sheet.add_child(column)
+	_version = _line(sheet, "")
+	_version.position = VERSION.position
+	_version.size = VERSION.size
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_version.add_theme_font_size_override("font_size", VERSION_SIZE)
 	_add_languages(column)
 	_told = _line(column, FROM_YOURS)
 	_point = _line(column, POINT)
@@ -141,7 +151,7 @@ func open(given := "") -> void:
 		_write(_told, AGAIN)
 	_say_in()
 	get_window().files_dropped.connect(func(files: PackedStringArray) -> void: begin(files[0]))
-	_first.grab_focus()
+	_first.grab_focus(true)
 	var path := given if given != "" else OriginalCopy.known()
 	if path != "":
 		begin(path)
@@ -156,7 +166,7 @@ func open_again() -> void:
 		done.emit())
 	_say_in()
 	get_window().files_dropped.connect(func(files: PackedStringArray) -> void: begin(files[0]))
-	_first.grab_focus()
+	_first.grab_focus(true)
 
 
 ## Shown when the copy is read already and only the sharp pictures are left.
@@ -173,7 +183,7 @@ func _sharpen() -> void:
 	_problem.add_theme_color_override("font_color", INK)
 	_asking.visible = false
 	_working.visible = true
-	_stop.grab_focus()
+	_stop.grab_focus(true)
 	_share = 0.0
 	_sharp = OriginalSharp.new()
 	_thread = Thread.new()
@@ -219,7 +229,7 @@ func _process(_delta: float) -> void:
 		return
 	_asking.visible = true
 	_working.visible = false
-	_first.grab_focus()
+	_first.grab_focus(true)
 	_say_problem()
 
 
@@ -271,13 +281,13 @@ func _say_in(language := "") -> void:
 	RemakeOptions.keep_language(language)
 	for node: Control in _written:
 		node.set("text", _said(_written[node]))
+	_version.text = _said("Version %s") % NewerVersion.current()
 	var own := PICTURES + "title_%s.webp" % GameText.language
 	_title.texture = load(own if ResourceLoader.exists(own) else PICTURES + "title.webp")
 	for of: String in _tongues:
 		var chosen := of == GameText.language
 		_on_plank(_tongues[of], 1.0 if chosen else OTHERS)
-		for state in ["font_color", "font_focus_color"]:
-			(_tongues[of] as Button).add_theme_color_override(state, GOLD if chosen else DULL)
+		(_tongues[of] as Button).add_theme_color_override("font_color", GOLD if chosen else DULL)
 	_say_problem()
 
 
@@ -347,8 +357,10 @@ func _picture(into: Control, file: String, stretch: TextureRect.StretchMode) -> 
 ## A row's buttons take the picture's three boards in turn.
 func _on_plank(button: Button, light := 1.0) -> void:
 	var board := button.get_index() % PLANK_BOARDS
-	for state: Array in [["normal", light], ["hover", light * LIT], ["pressed", light * PRESSED]]:
-		button.add_theme_stylebox_override(state[0], _plank(board, state[1]))
+	var plank := _plank(board, light)
+	button.add_theme_stylebox_override("normal", plank)
+	button.add_theme_stylebox_override("hover", plank)
+	button.add_theme_stylebox_override("pressed", _plank(board, light * PRESSED))
 
 
 func _plank(board: int, light: float) -> StyleBoxTexture:
@@ -384,12 +396,10 @@ func _look() -> Theme:
 	look.default_font = load(FONT)
 	look.default_font_size = TEXT_SIZE
 	look.set_color("font_color", "Label", INK)
-	var focus := _box(Color.TRANSPARENT, CREAM, 2)
-	focus.draw_center = false
-	focus.set_expand_margin_all(-7)
-	look.set_stylebox("focus", "Button", focus)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		look.set_color(state, "Button", CREAM)
+	look.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	look.set_color("font_color", "Button", CREAM)
+	for state in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		look.set_color(state, "Button", GOLD)
 	look.set_color("font_outline_color", "Button", Color(WOOD, 0.8))
 	look.set_constant("outline_size", "Button", 5)
 	# As the boards' gauges.

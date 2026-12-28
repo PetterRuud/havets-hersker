@@ -520,9 +520,9 @@ That fleet is not in sight.|Tuo laivasto ei ole näkyvissä.
 The fleet is too far from that port.|Laivasto on liian kaukana siitä satamasta.
 There is no such treaty.|Sellaista sopimusta ei ole.
 There is no such option.|Sellaista valintaa ei ole.
-The pictures, the sounds and the texts come from your own copy of the game: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias, version 1.3. It is read once and nothing in it is changed. You can play in the languages your copy has, and in English.|Kuvat, äänet ja tekstit tulevat omasta pelistäsi: Merien Valtias, Havets Hersker, Havets Vargar tai Havets Herre, versio 1.3. Se luetaan kerran, eikä siinä muuteta mitään. Voit pelata niillä kielillä, jotka pelissäsi ovat, sekä englanniksi.
-Point at the disc, at a folder it is copied to or installed in, or at an image of it (.iso, or .cue with .bin). You can also drop it on this window.|Osoita cd-levyä, kansiota, johon se on kopioitu tai asennettu, tai sen levykuvaa (.iso, tai .cue ja .bin). Voit myös pudottaa sen tähän ikkunaan.
-This version of the game makes more from your copy and has to read it once more.|Tämä pelin versio hakee omasta pelistäsi enemmän, ja se on luettava vielä kerran.
+The game takes its pictures, sounds and texts from your own copy of the original, version 1.3: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias.|Peli hakee kuvat, äänet ja tekstit omasta alkuperäisestä pelistäsi, versio 1.3: Merien Valtias, Havets Hersker, Havets Vargar tai Havets Herre.
+Choose the disc, a folder with its files or an image of it (.iso or .cue), or drop it on this window.|Valitse cd-levy, kansio, jossa sen tiedostot ovat, tai sen levykuva (.iso tai .cue), tai pudota se tähän ikkunaan.
+This version makes more from your copy and has to read it once more.|Tämä versio hakee omasta pelistäsi enemmän, ja se on luettava vielä kerran.
 Choose a folder|Valitse kansio
 Choose a disc image|Valitse levykuva
 Reading your copy …|Luetaan peliäsi …
@@ -534,8 +534,8 @@ There is no Havets Hersker in %s.|Merien Valtiasta ei löydy: %s.
 The disc image %s is cut short.|Levykuva %s ei ole kokonainen.
 The copy lacks %s.|Pelistäsi puuttuu %s.
 %s cannot be written.|Kirjoitus ei onnistu: %s.
-The pictures in your copy are small. Your graphics card now draws them four times as large, which is done only once.|Pelisi kuvat ovat pieniä. Näytönohjaimesi piirtää ne nyt neljä kertaa suurempina, ja se tehdään vain kerran.
-You can play at once if you like. The game then goes on with the rest the next time it starts.|Voit halutessasi pelata heti. Loput tehdään, kun peli seuraavan kerran käynnistyy.
+Your graphics card is drawing the pictures of your copy four times as large. This is done only once.|Näytönohjaimesi piirtää pelisi kuvat neljä kertaa suurempina. Se tehdään vain kerran.
+You can play now. The rest is then drawn the next time the game starts.|Voit pelata jo nyt. Loput piirretään, kun peli seuraavan kerran käynnistyy.
 Drawing the pictures …|Piirretään kuvia …
 Play now|Pelaa nyt
 Less than a minute left|Alle minuutti jäljellä
@@ -551,3 +551,21 @@ A business costs|Tuotantolaitos maksaa
 Another copy ...|Toinen peli ...
 Point at another copy of the original, or one with more languages.|Osoita toinen alkuperäinen peli tai sellainen, jossa on enemmän kieliä.
 Back to the game|Takaisin peliin
+Version %s|Versio %s
+Version %s is out|Versio %s on julkaistu
+The game downloads it (%d MB), replaces %s with it and starts again.|Peli lataa sen (%d Mt), vaihtaa sen version %s tilalle ja käynnistyy uudelleen.
+Save your game first.|Tallenna pelisi ensin.
+Open the page to download it from?|Avataanko sivu, jolta sen voi ladata?
+Downloading the new version: %d %%|Ladataan uutta versiota: %d %%
+Checking the new version ...|Tarkistetaan uutta versiota ...
+What is new ...|Mitä uutta ...
+This copy of the game runs from its source.|Tämä peli on käynnistetty lähdekoodista.
+The new version has no file for this system.|Uudessa versiossa ei ole tiedostoa tälle järjestelmälle.
+Start the game from its own folder first.|Käynnistä peli ensin sen omasta kansiosta.
+macOS runs the game from a temporary place. Move it to Applications and start it there.|macOS käyttää peliä tilapäisestä paikasta. Siirrä se Ohjelmat-kansioon ja käynnistä se sieltä.
+The game's folder cannot be changed.|Pelin kansiota ei voi muuttaa.
+There is not enough room on the disk.|Levyllä ei ole tarpeeksi tilaa.
+The download failed.|Lataus epäonnistui.
+The download is damaged.|Ladattu tiedosto on vioittunut.
+The download cannot be unpacked.|Ladattua tiedostoa ei voi purkaa.
+The old version cannot be replaced.|Vanhaa versiota ei voi vaihtaa.

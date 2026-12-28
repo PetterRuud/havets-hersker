@@ -143,7 +143,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-        with: { sparse-checkout: tools/*.sh, sparse-checkout-cone-mode: false }
+        with:
+          sparse-checkout: |
+            tools/*.sh
+            tools/update_test.py
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with: { name: release-windows, path: release }
       - name: Start the game
@@ -168,6 +172,21 @@ jobs:
           if ($game.HasExited) { throw "The game has closed" }
           $game.Kill(); $game.WaitForExit()
           if (Select-String "SCRIPT ERROR|SHADER ERROR" looks\game.log) { throw "The game has errors" }
+      # The latest release is the older game, once it is one that can put in an update (after 0.10.0).
+      - name: Put in an update
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          older=
+          if [ "$tag" != v0.10.0 ]; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "*-Windows-x64.zip" --dir older
+            mkdir older/app
+            unzip -q older/*.zip -d older/app || 7z x -y -oolder/app older/*.zip > /dev/null
+            older=older/app
+          fi
+          python tools/update_test.py app $older
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: looks-windows, path: looks, retention-days: 1 }
@@ -180,7 +199,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-        with: { sparse-checkout: tools/*.sh, sparse-checkout-cone-mode: false }
+        with:
+          sparse-checkout: |
+            tools/*.sh
+            tools/update_test.py
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with: { name: release-linux, path: release }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers imagemagick > /dev/null
@@ -201,6 +224,21 @@ jobs:
           cat looks/game.log
           ! grep "SCRIPT ERROR\|SHADER ERROR" looks/game.log
           if [ -e ~/.local/share/godot ]; then find ~/.local/share/godot; echo "The game has written outside its folder"; exit 1; fi
+      # The latest release is the older game, once it is one that can put in an update (after 0.10.0).
+      - name: Put in an update
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          older=
+          if [ "$tag" != v0.10.0 ]; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "*-Linux-x64.tar.gz" --dir older
+            mkdir older/app
+            tar -xzf older/*.tar.gz -C older/app
+            older=older/app
+          fi
+          xvfb-run -a -s "-screen 0 1920x1080x24" python3 tools/update_test.py app $older
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: looks-linux, path: looks, retention-days: 1 }

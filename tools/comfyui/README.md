@@ -57,8 +57,8 @@ two-master the fluyt, the big one at the lower pier the galleon.
 4. `Godot --headless --path . --import`. The Blender-only GLBs (the lower pier, its hulls, the harbor
    town) stand in `tools/blender/models/`, which has a `.gdignore`, so the import leaves them alone.
 
-In the game `HarborScene._tripo_ship` puts the owner's flag (`LowpolyBuilder._flag`) on the model's
-highest masthead. About 80 credits a ship in all.
+In the game `HarborScene._hoist` puts the owner's flag, cut from the boards' small flags
+(`HarborScene.flag_picture`), on the model's highest masthead. About 80 credits a ship in all.
 
 ## The harbor picture without its pier ships
 

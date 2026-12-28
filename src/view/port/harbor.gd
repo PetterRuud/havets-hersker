@@ -505,6 +505,8 @@ func refresh(world: World, port_id: String) -> void:
 	if fort_open and not _own_fort(port):
 		fort_open = false
 	var signature := "%s|%d|%s|%s|%d|%s|%s|%s|" % [key, fort_picture, has_yard, selected_fleet, selected_ship, fort_open, _fort_state(port), GraphicsOptions.scenes]
+	# The ships' flags: whose chart and whose turn it is, and who holds the port.
+	signature += "%s,%d,%s|" % [Balance.flag_set, Balance.player_nation, port.get("owner", "")]
 	if has_yard:
 		var yard_port := world.port_by_id(port_id)
 		var yard_work: Dictionary = yard_port.get("yard_work", {})

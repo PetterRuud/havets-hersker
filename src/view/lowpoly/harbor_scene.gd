@@ -186,7 +186,7 @@ var _fort: Node3D
 var _yard: Node3D
 var _moored: Dictionary = {}
 var _fleet: Dictionary = {}
-## Built meshes kept for every harbor: ships by hull and flag, the yard by its state.
+## Built meshes kept for every harbor: ships by hull, the yard by its state.
 static var _ship_meshes: Dictionary = {}
 static var _yard_meshes: Dictionary = {}
 var _land: HarborLand
@@ -897,7 +897,7 @@ func show_moored(ships: Array) -> void:
 		_parts.erase(key)
 	_moored.clear()
 	for entry in ships:
-		var ship := _ship(str(entry[1]))
+		var ship := _ship(str(entry[1]), holder)
 		ship.position = _afloat_at(entry[2])
 		ship.scale = Vector3.ONE * SHIP_SCALE * HarborLand.keep_size(ship.position) * (PICTURE_SHIP_SIZE if picture_mode else 1.0)
 		_moored[str(entry[0])] = ship
@@ -920,10 +920,13 @@ func show_fleet(ships: Array) -> void:
 		_parts.erase(key)
 	_fleet.clear()
 	for entry in ships:
-		var ship := _ship(str(entry[1]))
+		var ship := _ship(str(entry[1]), "player")
 		ship.position = _afloat_at(entry[2])
 		ship.scale = Vector3.ONE * SHIP_SCALE * HarborLand.keep_size(ship.position) * (PICTURE_SHIP_SIZE if picture_mode else 1.0)
 		ship.rotation.y = FLEET_HEADING
+		var flag := ship.get_node_or_null("Flag") as Node3D
+		if flag != null:
+			flag.rotation.y = FLEET_FLAG - FLEET_HEADING
 		_fleet[str(entry[0])] = ship
 		_parts[str(entry[0])] = ship
 	_refloat()
@@ -934,15 +937,18 @@ func _afloat_at(sprite: Rect2) -> Vector3:
 	return HarborLand.on_ground(sprite.position + sprite.size * Vector2(0.5, WATERLINE_SHARE), 0.0)
 
 
-func _ship(hull: String, flag_of := "") -> MeshInstance3D:
-	var owner := flag_of if flag_of != "" else holder
-	var key := hull + "|" + owner
+## A ship of this owner ("player", a country, "pirates" or "neutral"), under the owner's flag.
+func _ship(hull: String, owner: String) -> MeshInstance3D:
+	var made := ResourceLoader.exists(TRIPO_SHIP % hull)
+	var key := hull if made else "%s|%s" % [hull, Balance.country_id(owner) + Balance.flag_set]
 	if not _ship_meshes.has(key):
 		# Sails set, as the original's sprites and the user's reference pictures (2026-11-13) show them.
-		_ship_meshes[key] = _tripo_ship(hull, owner) if ResourceLoader.exists(TRIPO_SHIP % hull) else LowpolyBuilder.ship(hull, owner, false)
+		_ship_meshes[key] = _tripo_ship(hull) if made else LowpolyBuilder.ship(hull, owner, false)
 	var node := _instance(_ship_meshes[key])
 	node.rotation.y = HEADING
 	node.scale = Vector3.ONE * SHIP_SCALE
+	if made:
+		_hoist(node, owner)
 	if picture_mode:
 		# Foam where the hull meets the water. The dark line the ships had round them (2026-11-14) went
 		# out at the owner's word on 2026-12-28.
@@ -968,23 +974,118 @@ func _ship(hull: String, flag_of := "") -> MeshInstance3D:
 	return node
 
 
-## A Tripo hull with the owner's flag on its highest masthead, as the built ships fly it.
-static func _tripo_ship(hull: String, owner: String) -> ArrayMesh:
+## A Tripo hull, with the place of its highest masthead (MASTHEAD) for the owner's flag.
+static func _tripo_ship(hull: String) -> ArrayMesh:
 	var mesh := _tripo_mesh(TRIPO_SHIP % hull)
-	if mesh.get_surface_count() == 0:
-		return LowpolyBuilder.ship(hull, owner, false)
 	var head := Vector3(0, -INF, 0)
 	for v: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		if v.y > head.y:
 			head = v
-	# The hull (uncompressed, _tripo_mesh), and the flag as a second surface: appended to the
-	# import's compressed surface the flag was not drawn.
-	var ship := ArrayMesh.new()
-	ship.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(0))
-	var st := LowpolyBuilder.begin()
-	LowpolyBuilder._flag(st, head, owner)
-	st.commit(ship)
-	return ship
+	mesh.set_meta(MASTHEAD, head)
+	return mesh
+
+
+const MASTHEAD := &"masthead"
+## A ship's flag, as long and as high as this in the ship's own measure. The original's ships fly
+## none; the owner asked for the right one, 2026-12-28.
+const FLAG_SIZE := Vector2(1.4, 1.0)
+## Which way the flags of the chosen fleet's ships blow: across the picture to the left, clear of the
+## sails, as along the hull they are seen edge on (FLEET_HEADING).
+const FLEET_FLAG := -0.2
+## The small flags of the boards (Balance.flag_sheet) are cells of 20 x 15, 12 in a row; FLAG_CLOTH is
+## the cloth in one, without the dark frame and the shadow round it.
+const FLAG_CELL := Vector2i(20, 15)
+const FLAG_COLUMNS := 12
+const FLAG_CLOTH := Rect2(0.5, 0.5, 18.25, 13.25)
+const FLAG_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D flag : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float rim = 0.0;
+void vertex() {
+	// It waves by the distance from the pole, as FLAT_SHADER's flags do.
+	VERTEX.z += sin(TIME * 6.0 - UV.x * 5.0) * 0.16 * UV.x;
+	VERTEX.y += sin(TIME * 4.0 - UV.x * 4.0) * 0.04 * UV.x;
+}
+void fragment() {
+	vec3 n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	NORMAL = dot(n, VIEW) < 0.0 ? -n : n;
+	// A sharper mipmap than the size asks for, and the colours deepened, so that a thin cross still
+	// shows on a flag this small.
+	vec3 base = pow(texture(flag, UV, -1.0).rgb, vec3(1.18));
+	ALBEDO = base * (1.0 + 0.35 * rim);
+	EMISSION = base * (0.2 + 0.2 * rim);
+	ROUGHNESS = 0.95;
+	SPECULAR = 0.2;
+}
+"""
+static var _flag_mesh: ArrayMesh
+static var _flag_shader: Shader
+## The flags' materials, plain and lit, by the sheet and the frame on it.
+static var _flag_materials: Dictionary = {}
+
+
+## The owner's flag at the masthead, the one the boards show.
+func _hoist(ship: MeshInstance3D, owner: String) -> void:
+	var flag := MeshInstance3D.new()
+	flag.name = "Flag"
+	if _flag_mesh == null:
+		_flag_mesh = _flag_grid()
+	flag.mesh = _flag_mesh
+	flag.set_meta("glow", true)
+	flag.position = ship.mesh.get_meta(MASTHEAD)
+	flag.set_meta("owner", owner)
+	flag.material_override = flag_material(owner, false)
+	flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ship.add_child(flag)
+
+
+## The cloth from the pole at the origin astern, in cells that the wave bends.
+static func _flag_grid() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cells := Vector2i(8, 2)
+	for x in cells.x:
+		for y in cells.y:
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var uv := Vector2(Vector2i(x, y) + corner) / Vector2(cells)
+				st.set_uv(uv)
+				st.add_vertex(Vector3(-uv.x * FLAG_SIZE.x, -uv.y * FLAG_SIZE.y, 0))
+	return st.commit()
+
+
+## The material of the flag this owner has on the chart now played (Balance.flag_set).
+static func flag_material(owner: String, lit: bool) -> ShaderMaterial:
+	var sheet := Balance.flag_sheet("_small")
+	var frame := Balance.flag_frame(owner)
+	var key := "%s|%d" % [sheet, frame]
+	if not _flag_materials.has(key):
+		if _flag_shader == null:
+			_flag_shader = Shader.new()
+			_flag_shader.code = FLAG_SHADER
+		var picture := flag_picture(sheet, frame)
+		var pair := []
+		for rim in 2:
+			var material := ShaderMaterial.new()
+			material.shader = _flag_shader
+			material.set_shader_parameter("flag", picture)
+			material.set_shader_parameter("rim", float(rim))
+			pair.append(material)
+		_flag_materials[key] = pair
+	return _flag_materials[key][1 if lit else 0]
+
+
+## One flag of the sheet without its frame, with mipmaps, as it is seen small.
+static func flag_picture(sheet: String, frame: int) -> Texture2D:
+	var image := Style.art(sheet).get_image()
+	if image.is_compressed():
+		image.decompress()
+	var times := float(image.get_width()) / (FLAG_CELL.x * FLAG_COLUMNS)
+	var at := Vector2(Vector2i(frame % FLAG_COLUMNS, frame / FLAG_COLUMNS) * FLAG_CELL) + FLAG_CLOTH.position
+	var cloth := image.get_region(Rect2i(at * times, FLAG_CLOTH.size * times))
+	cloth.convert(Image.FORMAT_RGB8)
+	cloth.generate_mipmaps()
+	return ImageTexture.create_from_image(cloth)
 
 
 ## Over the user's picture the ships are drawn this much larger, the size of the picture's own.
@@ -1111,6 +1212,9 @@ func light(key: String, on: bool) -> void:
 		node.material_override = lit
 	elif not on:
 		node.material_override = _flat
+	var flag := node.get_node_or_null("Flag") as MeshInstance3D
+	if flag != null:
+		flag.material_override = flag_material(str(flag.get_meta("owner")), on)
 
 
 func _process(delta: float) -> void:

@@ -47,7 +47,7 @@ goods, goods_x, LIGHT = _spec["goods"], _spec["goods_x"], _spec.get("light", {})
 
 
 def render(ids):
-    built = [g["ware"] for g in goods if "ware" in g and (not ids or g["id"] in ids)]
+    built = [g["ware"] for g in goods + goods_x if "ware" in g and (not ids or g["id"] in ids)]
     if built:
         wares.render(built)
         print("rendered", ", ".join(built))

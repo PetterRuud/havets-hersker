@@ -83,6 +83,84 @@ def pillow(points, height, colours, step=1.9, rise=None, pick=None, z=0.0, seed=
 
 # --- The trade goods -----------------------------------------------------------------------------
 
+def cotton():
+    """GOODS 1: one big soft bale, white wadding that swells out in lumps between the cords that tie it up."""
+    rng = random.Random(7)
+    white = [P(c, 0.95) for c in ("faf9f6", "f0eeea", "d8d6d2", "c8c6c2")]
+    out = [pillow(loop((1.4, 8.0), (3.4, 4.0), (8.0, 1.6), (13.6, 1.6), (19.0, 3.6), (21.2, 7.0), (20.8, 13.4), (17.4, 18.0), (12.4, 21.0), (8.0, 19.8), (3.0, 17.2), (1.4, 13.0)), 2.6, ("9a9084", "88807a", "a89e90"), 2.0, 3.0, seed=2, rough=0.9, name="sack")]
+    for x, y, wide, high, n in ((8.0, 3.2, 3.6, 1.3, 8), (15.6, 3.3, 3.8, 1.3, 8), (19.4, 8.2, 1.9, 3.2, 8), (18.9, 14.4, 2.0, 3.2, 8), (3.9, 8.2, 2.4, 4.0, 10), (4.5, 15.8, 2.9, 2.0, 8), (11.8, 18.6, 4.2, 2.2, 11), (12.0, 10.3, 5.0, 4.9, 19)):
+        for k in range(n):
+            a, r = k * 2.399963, math.sqrt((k + 0.4) / n)
+            lump = B.ico(rng.uniform(1.7, 2.3), at=(x + wide * r * 0.86 * math.cos(a), -y - high * r * 0.86 * math.sin(a), 1.6 + 1.5 * (1 - r * r) + (n == 19)), material=white[k % 2 if n == 19 else 2 + k % 2], subdiv=2, name="lump")
+            out.append(lump)
+    cord = P("7a5c34", 0.8)
+    for line in (((7.0, 2.4), (6.6, 7.0), (6.7, 12.0), (8.0, 19.6)), ((1.4, 12.2), (6.6, 14.0), (12.0, 15.9), (16.8, 15.0), (21.0, 11.2)), ((3.4, 4.6), (9.6, 4.9), (15.6, 5.1), (17.6, 8.6), (17.0, 13.6), (16.4, 18.4))):
+        pts = curve(*line, n=4)
+        out.append(ridge(pts, [0.7] * len(pts), cord, 4.0, 0.8, "cord"))
+    return out
+
+
+def _tripo(model):
+    """A Tripo model of the repo's (a path from this folder), its meshes with their transforms put into them."""
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), model))
+    bpy.context.view_layer.update()
+    new = [o for o in bpy.context.scene.objects if o not in before]
+    objs = [o for o in new if o.type == "MESH"]
+    for o in objs:
+        m = o.matrix_world.copy()
+        o.parent = None
+        o.data.transform(m)
+        o.matrix_world = Matrix.Identity(4)
+    for o in new:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+    return objs
+
+
+def _texture(o):
+    """The colour picture of a Tripo model and its pixels, rows from the bottom."""
+    import numpy as np
+    img = next(n.image for n in o.data.materials[0].node_tree.nodes if getattr(n, "image", None))
+    px = np.empty(len(img.pixels), np.float32)
+    img.pixels.foreach_get(px)
+    return img, px.reshape(img.size[1], img.size[0], 4)
+
+
+def captive(part="sand"):
+    """GOODS 2: a man sitting on a low bank of sand, chained by the foot to an iron ball as big as his head. The man
+    is the Tripo figure without its hill (the yellow of its picture) and its small ball."""
+    if part == "sand":
+        bank = loop((0.6, 17.6), (2.0, 15.6), (5.4, 14.6), (8.2, 16.2), (12.6, 15.4), (17.0, 16.4), (21.6, 16.8), (22.2, 18.8), (17.6, 20.7), (10.0, 21.2), (4.0, 20.2))
+        return [pillow(bank, 2.4, ("d0a95c", "c09a50", "dcb86c", "a88444"), 2.2, 2.6, bump=0.28, seed=6, rough=0.9, name="sand")]
+    if part == "ball":
+        iron = P("5c5e64", 0.35, 0.2)
+        out = [B.uvsphere(2.75, at=(2.9, -11.8, 0), material=iron, segs=12, rings=8, name="ball")]
+        for k, (x, y) in enumerate(((5.4, 13.2), (6.3, 14.1), (7.2, 14.9), (8.1, 15.5))):
+            out.append(B.torus(0.62, 0.24, at=(x, -y, 0.6), material=P("44464c", 0.4, 0.2), segs=9, rsegs=5, rot=(0, 55 * (k % 2), -40), sx=1.35, name="link"))
+        return out
+    import bmesh
+    objs = _tripo("../../goods/slaves_figure.glb")
+    for o in objs:
+        img, px = _texture(o)
+        uv = o.data.uv_layers.active.data
+        gone = set()
+        for p in o.data.polygons:
+            u, v = [sum(uv[i].uv[k] for i in p.loop_indices) / p.loop_total for k in (0, 1)]
+            r, g, b = px[int(v % 1 * (px.shape[0] - 1)), int(u % 1 * (px.shape[1] - 1)), :3]
+            grey = max(r, g, b) < 0.62 and min(r, g, b) > 0.72 * max(r, g, b)
+            x, y, z = p.center
+            if r > 0.5 and g > 0.76 * r and b < 0.82 * r or abs(x) > 0.2 or y > 0.215 or z < -0.315 or grey and z < 0:
+                gone.add(p.index)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index in gone], context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+    return objs
+
+
 def _fold(length, depth, high, at, colours, turn, seed):
     """One thickness of a folded cloth: round at its edges and corners, a little uneven, turned about the vertical."""
     rng = random.Random(seed)
@@ -273,7 +351,97 @@ def hide():
     return [pillow(HIDE, 1.3, browns, 1.9, 2.4, pick, bump=0.32, seed=11, rough=0.9, name="hide")]
 
 
-# --- The mission objects ----------------------------------------------------------------------------
+def garments(part="shirt"):
+    """GOODS 4: a blue shirt laid out behind, open at the neck, one sleeve out to the lower left, and before it a pair
+    of tan breeches with their legs apart."""
+    if part == "shirt":
+        blue = ("7c90dc", "8496e0", "6e86d6", "8ea0e4")
+        body = [(5.8, 1.4), (8.6, 0.9), (11.4, 3.4), (14.2, 0.9), (16.6, 1.6), (18.6, 4.4), (17.8, 6.4), (15.4, 6.0), (14.0, 12.4), (7.1, 12.6), (7.0, 6.4), (5.2, 10.0), (3.4, 14.2), (0.8, 12.4), (2.4, 7.4), (4.2, 3.6)]
+        return [flat([(8.4, 0.7), (14.4, 0.7), (11.4, 4.4)], 0.5, P("54607c", 0.8), 0.0, name="back"),
+                pillow(body, 1.7, blue, 2.4, 1.7, bump=0.16, seed=14, rough=0.85, name="shirt"),
+                ridge([(8.5, 1.0), (11.4, 3.7), (14.3, 1.0)], [1.0, 1.0, 1.0], P("d8def4", 0.7), 0.7, 0.7, "collar"),
+                ridge([(1.2, 11.6), (3.7, 13.2)], [1.0, 1.0], P("d8def4", 0.7), 0.9, 0.6, "cuff")]
+    tan = ("c49262", "cc9a68", "bc8a5a")
+    legs = [(12.2, 5.8), (19.0, 5.8), (19.8, 9.6), (22.4, 20.8), (19.0, 21.5), (15.7, 10.6), (12.5, 21.5), (9.0, 20.8), (11.4, 9.6)]
+    return [pillow(legs, 2.0, tan, 2.3, 1.6, bump=0.14, seed=15, rough=0.85, name="breeches"),
+            ridge([(12.0, 6.2), (19.2, 6.2)], [1.3, 1.3], P("8c5c34", 0.8), 1.0, 0.9, "band"),
+            ridge([(9.2, 19.7), (12.7, 20.5)], [1.1, 1.1], P("8c5c34", 0.8), 0.9, 0.8, "hem"), ridge([(19.1, 20.5), (22.4, 19.7)], [1.1, 1.1], P("8c5c34", 0.8), 0.9, 0.8, "hem")]
+
+
+def bottle(kind="flask"):
+    """GOODS 15: a round blue flask with a long neck, and beside it, half a head taller, a square-shouldered green one."""
+    if kind == "flask":
+        a, b = (7.4, 21.4), (7.4, 3.6)
+        blue = ("1c4c94", "1c64b8", "3474c4", "8ea6ec")
+        pick = lambda t, up: 3 if 0.30 < up < 0.62 and 0.28 < t < 0.60 else 0 if up < -0.45 else 1 if up < 0.2 else 2
+        return [lying([(0, 0.0), (3.4, 0.0), (5.0, 0.07), (6.1, 0.20), (6.3, 0.34), (5.8, 0.48), (4.4, 0.60), (2.4, 0.68), (1.75, 0.74), (1.6, 0.97), (2.0, 0.98), (2.0, 1.0), (0, 1.0)], a, b, blue, pick, segs=14, rough=0.2, name="flask"),
+                B.box((2.3, 1.8, 2.0), at=(7.4, -2.9, 0), material=P("d0a850", 0.7), bevel=0.3, name="cork")]
+    a, b = (18.1, 21.4), (18.1, 2.0)
+    green = ("44801c", "44a824", "58c838", "b8e878")
+    pick = lambda t, up: 3 if 0.42 < up < 0.72 and 0.1 < t < 0.62 else 2 if up > 0.72 and t > 0.62 else 0 if up < -0.55 or t < 0.06 else 1
+    return [lying([(0, 0.0), (3.2, 0.0), (3.55, 0.03), (3.55, 0.60), (3.0, 0.68), (1.7, 0.75), (1.5, 0.95), (1.85, 0.96), (1.85, 1.0), (0, 1.0)], a, b, green, pick, segs=12, rough=0.2, name="bottle"),
+            B.box((2.2, 1.8, 2.0), at=(18.1, -1.2, 0), material=P("d8a45c", 0.7), bevel=0.3, name="cork")]
+
+
+def fish():
+    """The second set's 1: a deep-bodied fish straight from the side, its back dark, its side pale, a great white eye."""
+    cols = ("34363e", "484c56", "eef0f6", "c4cce0", "7c92aa", "587086")
+    body = curve((0.7, 13.6), (3.2, 10.9), (6.4, 9.0), (10.4, 8.2), (14.2, 9.4), (17.2, 11.4), (18.6, 12.4), (18.4, 13.6), (15.8, 15.0), (12.4, 16.8), (8.4, 17.6), (4.6, 16.8), (2.0, 15.2), n=2)
+    def pick(x, y, c):
+        back = 11.6 - 0.10 * abs(x - 9)
+        return int(c * 2) if y < back else 2 + int(c * 2) if y < back + 2.7 else 4 if y < back + 4.2 else 5
+    fin = lambda pts, col: flat(pts, 0.7, P(col, 0.5), 0.0, 0.2, "fin")
+    out = [fin([(7.6, 9.4), (10.2, 6.0), (12.0, 6.6), (14.6, 9.8)], "6c7888"), fin([(8.2, 16.6), (12.0, 16.2), (11.4, 19.6), (9.6, 19.2)], "6a8296"),
+           fin([(17.2, 12.2), (20.4, 9.2), (22.2, 6.8), (23.2, 7.4), (21.8, 12.8), (22.8, 17.2), (21.6, 17.4), (19.6, 15.0), (17.2, 13.8)], "8ea4c0"),
+           ridge([(18.4, 12.9), (20.6, 11.0), (22.4, 7.8)], [1.0, 0.9, 0.3], P("dfe4f0", 0.5), 0.6, 0.5, "ray"), ridge([(18.4, 13.1), (20.4, 14.4), (21.9, 16.8)], [1.0, 0.9, 0.3], P("a8b8d0", 0.5), 0.6, 0.5, "ray"),
+           pillow(body, 3.0, cols, 1.35, 3.4, pick, seed=5, rough=0.35, bump=0.08, name="body"),
+           ridge(curve((7.2, 10.2), (8.4, 12.8), (7.4, 15.8), n=4), [0.7] * 9, P("48505e", 0.6), 2.3, 0.5, "gill")]
+    out.append(B.cyl(2.65, 0.5, at=(4.6, -13.0, 2.4), material=P("ffffff", 0.35), segs=14, name="eye"))
+    out.append(B.cyl(1.25, 0.4, at=(4.5, -13.0, 2.7), material=P("101014", 0.3), segs=12, name="pupil"))
+    out.append(B.uvsphere(0.42, at=(4.0, -12.5, 2.9), material=P("ffffff", 0.3), segs=6, rings=5, name="gleam"))
+    return out
+
+
+def cask(kind="beer"):
+    """The second set's 2 and GICONS 10: a barrel upright before us, two bright hoops round it. The beer's bulges and is
+    dark with amber and red lights between its hoops, the powder's is nearly straight and redder to the left and below."""
+    if kind == "beer":
+        high, profile, hoops, seg = 21.5, [(6.6, 0.0), (7.7, 0.12), (8.4, 0.27), (8.75, 0.40), (8.8, 0.5), (8.6, 0.68), (7.7, 0.88), (6.7, 1.0), (6.0, 1.0), (5.9, 0.965), (0, 0.965)], ((0.14, 0.215), (0.66, 0.75)), 28
+        cols = ("5e3016", "6e3a18", "42200e", "d47c18", "b4341a", "f0ac34", "8a461c")
+        def pick(t, a):
+            if t > 0.9 or t < 0.12 or abs(a) > 58:
+                return 2 if abs(a) > 58 or t < 0.12 else 0
+            k = int(math.floor(a / (360 / 28)))
+            lit = {-4: 3, -3: 4, -2: 6, -1: 4, 0: 5, 1: 3, 2: 4, 3: 3}.get(k)
+            return lit if lit and 0.24 < t < 0.66 and (t > 0.42 or k % 2) else 6 if k % 2 else 1
+    else:
+        high, profile, hoops, seg = 19.6, [(7.3, 0.0), (7.8, 0.11), (8.25, 0.28), (8.42, 0.41), (8.45, 0.5), (8.35, 0.66), (7.9, 0.86), (7.3, 1.0), (6.6, 1.0), (6.5, 0.965), (0, 0.965)], ((0.10, 0.17), (0.80, 0.87)), 24
+        cols = ("96582a", "a86c36", "6e202c", "7a401e", "b88244", "541a14")
+        def pick(t, a):
+            k = int(math.floor(a / (360 / 24)))
+            if t < 0.1:
+                return 5
+            if t < 0.34 or a < -58:
+                return 2 if k % 2 else 5
+            return 4 if k in (-2, 1) else 3 if k > 2 or k < -4 else k % 2
+    body = B.lathe([(r, t * high) for r, t in profile], P(cols[0], 0.6), segs=seg, name="cask")
+    for c in cols[1:]:
+        body.data.materials.append(P(c, 0.6))
+    for p in body.data.polygons:
+        c = p.center
+        p.material_index = pick(c.z / high, math.degrees(math.atan2(c.x, -c.y))) % len(cols)
+    out = [body]
+    for lo, hi in hoops:
+        r = lambda t: next(a[0] + (b[0] - a[0]) * (t - a[1]) / (b[1] - a[1]) for a, b in zip(profile, profile[1:]) if a[1] <= t <= b[1]) + 0.35
+        band = B.lathe([(r(lo) - 0.6, lo * high), (r(lo), lo * high), (r(hi), hi * high), (r(hi) - 0.6, hi * high)], P("b8bcc2", 0.3, 0.1), segs=seg, name="hoop")
+        for c in ("f4f6f8", "80868e"):
+            band.data.materials.append(P(c, 0.3, 0.1))
+        for p in band.data.polygons:
+            a = abs(math.degrees(math.atan2(p.center.x + 1.5, -p.center.y)))
+            p.material_index = 1 if a < 32 else 0 if a < 62 else 2
+        out.append(band)
+    return out
+
 
 def meal(part="ham"):
     """GSGOODS 2: slices of ham on a pewter plate, a green bottle, a loaf and an egg, each a layer."""
@@ -397,4 +565,214 @@ def bust(model, turn=-82, head=1.34, shoulders=0.8, neck=8.4, round_foot=False, 
                 p.material_index = 0
     if marble:
         objs.append(B.lathe([(0, -2.6), (3.8, -2.6), (3.8, -1.7), (2.4, -1.2), (2.2, 0.3), (0, 0.3)], stone, segs=12, name="foot"))
+    return objs
+
+
+def chest(part="body", lid=0):
+    """GSGOODS 1 and 16: the chest with a corner to the front, a ring on the end at the left, two hasps on the long side,
+    pale iron up its corners. lid is how far its lid stands open (degrees); part "gold" fills it, a heap of coins and
+    a string of blue beads that hangs down over the long side."""
+    long, wide, high, dome = 17.5, 11.4, 9.6, 5.4
+    if part == "gold":
+        rng, out = random.Random(4), []
+        gold = [P(c, 0.3) for c in ("ffc414", "ffe23c", "f49c0c", "fff2a0")]
+        for k in range(150):
+            x, y = rng.uniform(-1, 1), rng.uniform(-1, 1)
+            top = 5.2 * (1 - x * x) ** 0.6 * (1 - y * y) ** 0.6
+            out.append(B.cyl(1.9, 0.6, at=(x * (long / 2 - 1.5), y * (wide / 2 - 1.5), high - 0.4 + top * (0.55 + 0.45 * (k > 60))), material=gold[(0, 1, 2, 0, 1, 3)[k % 6]], segs=10,
+                             rot=(rng.uniform(-38, 38), rng.uniform(-38, 38), 0), name="coin"))
+        line = _through(((-7.0, 2.4, high + 2.6), (-4.6, -1.0, high + 5.2), (-1.8, -3.8, high + 4.0), (-0.8, -6.6, high + 0.6), (0.4, -6.7, 5.4), (3.0, -6.7, 1.7), (5.4, -6.7, 4.4), (5.8, -6.6, high + 0.5), (5.4, -3.6, high + 4.0), (3.4, 0.6, high + 6.0)), 1.45)
+        for k, p in enumerate(line):
+            out.append(B.uvsphere(0.82, at=p, material=P(("2458c0", "a6b4f0")[k % 2], 0.25), segs=8, rings=6, name="bead"))
+        return out
+    if part == "spill":
+        gold = [P(c, 0.3) for c in ("ffc414", "ffe23c", "f49c0c")]
+        return [B.cyl(1.7, 0.55, at=(x, y, z), material=gold[k % 3], segs=11, rot=(rx, ry, 0), name="coin")
+                for k, (x, y, z, rx, ry) in enumerate(((4.4, -8.6, 0.3, 0, 0), (7.0, -8.0, 0.3, 0, 0), (1.6, -9.6, 0.3, 0, 0), (5.4, -8.8, 1.1, 14, -18), (3.6, -11.2, 0.3, 0, 0), (6.4, -10.4, 0.4, 10, 8)))]
+    wood, iron = [P(c, 0.65) for c in ("8e5a28", "7c4a20", "9c6832", "6a3c1a")], [P(c, 0.35, 0.1) for c in ("b4b6ba", "8c8e94", "d8dade")]
+    out = []
+    def slab(x0, x1, y0, y1, z0, z1, m, name="board"):
+        out.append(B.box((x1 - x0, y1 - y0, z1 - z0), at=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), material=m, bevel=0.12, name=name))
+    L, W = long / 2, wide / 2
+    if part == "body":
+        for k in range(3):
+            z0, z1 = high * k / 3, high * (k + 1) / 3 - 0.12
+            slab(-L, L, -W, -W + 0.8, z0, z1, wood[k])
+            slab(-L, L, W - 0.8, W, z0, z1, wood[k])
+            slab(-L, -L + 0.8, -W, W, z0, z1, wood[(k + 1) % 3])
+            slab(L - 0.8, L, -W, W, z0, z1, wood[(k + 1) % 3])
+        slab(-L + 0.4, L - 0.4, -W + 0.4, W - 0.4, 0, 0.6 if lid else high - 0.3, wood[3], "floor")
+        for x in (-L, L):
+            for y in (-W, W):
+                slab(x - 0.75, x + 0.75, y - 0.75, y + 0.75, -0.1, high + 0.05, iron[0], "corner")
+        # The ring on the end, the hasps on the long side.
+        for y, z0, z1 in ((-2.6, 3.8, 7.0), (2.6, 3.8, 7.0)):
+            slab(-L - 0.7, -L, y - 0.55, y + 0.55, z0, z1, iron[2], "ring")
+        slab(-L - 0.8, -L, -3.1, 3.1, 3.0, 4.1, iron[0], "ring")
+        for x in (-3.6, 3.6):
+            slab(x - 0.75, x + 0.75, -W - 0.6, -W, 5.2, 8.6, iron[0], "hasp")
+            slab(x - 0.4, x + 0.4, -W - 0.9, -W, 5.0, 6.4, iron[2], "hasp")
+        return out
+    # The lid, a low vault in strips of board, hinged at the back.
+    n = 8
+    arc = [(-W - 0.15 + (wide + 0.3) * (1 - math.cos(math.pi * k / n)) / 2, dome * math.sin(math.pi * k / n) ** 0.8) for k in range(n + 1)]
+    shades = [P(c, 0.65) for c in ("94602a", "a87038", "b47e46", "bc8a50", "b07a40", "a06a34", "8c5a2a", "6a3e1c")]
+    dark = P("4a2814", 0.85)
+    def vault(x0, x1, grow, mats, name):
+        verts = [(x, y * (1 + grow / W), z + grow + 0.02) for x in (x0, x1) for y, z in arc]
+        m = n + 1
+        faces = [(k, k + 1, m + k + 1, m + k) for k in range(n)] + [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(0, m, 2 * m - 1, m - 1)]
+        return mesh(verts, faces, mats, lambda i, c: i if i < n else n + (i - n), name)
+    ends = [P("9a642e", 0.65), P("7c4a20", 0.65), dark]
+    made = [vault(-L - 0.25, L + 0.25, 0.0, shades + ends, "lid")]
+    for k in range(1, n):       # the joints of its boards
+        y, z = arc[k]
+        made.append(B.box((long + 0.7, 0.28, 0.28), at=(0, y, z), material=P("5c3416", 0.8), rot=(45, 0, 0), name="joint"))
+    # Open, it is seen shorter than it is, so that the chest and its gold fill the picture as the original's do.
+    turn = Matrix.Translation((0, W, high)) @ Matrix.Rotation(math.radians(-lid), 4, "X") @ Matrix.Diagonal((1, 0.62 if lid else 1, 0.7 if lid else 1, 1)) @ Matrix.Translation((0, -W, 0))
+    for o in made:
+        o.data.transform(turn)
+    return made
+
+
+def _through(points, step):
+    """Points a step apart along a smooth line in space."""
+    p = [Vector(points[0]) * 2 - Vector(points[1])] + [Vector(q) for q in points] + [Vector(points[-1]) * 2 - Vector(points[-2])]
+    fine = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1:i + 3]
+        for k in range(24):
+            t = k / 24
+            fine.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    out, gone = [fine[0]], 0.0
+    for a, b in zip(fine, fine[1:]):
+        gone += (b - a).length
+        if gone >= step:
+            out.append(b)
+            gone = 0.0
+    return out
+
+
+def soldiers(which="near"):
+    """GSGOODS 12: the two soldiers from the front, as broad as the original's, the left one a step behind; the Tripo
+    models, their coats a brighter blue and their breeches white."""
+    import bmesh
+    import numpy as np
+    objs = _tripo("../things/soldiers.glb")
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        near = which == "near"
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co.y > 0.0095) != near], context="VERTS")
+        for v in bm.verts:
+            x, y, z = v.co
+            mid = 0.225 if near else -0.215
+            v.co = Vector(((y - mid) * 24 * 1.28, -x * 24, z * 23)) + (Vector((5.6, 0, 0)) if near else Vector((-5.4, 4, 0)))
+        bm.to_mesh(o.data)
+        bm.free()
+        img, px = _texture(o)
+        # Their hats are blue as well: what is dark above the brow.
+        o.data.materials.append(P("2c50b4", 0.6))
+        uv = o.data.uv_layers.active.data
+        for p in o.data.polygons:
+            u, v = [sum(uv[i].uv[k] for i in p.loop_indices) / p.loop_total for k in (0, 1)]
+            if p.center.z > 20.4 and px[int(v % 1 * (px.shape[0] - 1)), int(u % 1 * (px.shape[1] - 1)), :3].max() < 0.34:
+                p.material_index = len(o.data.materials) - 1
+        if not img.get("bright"):
+            rgb = px[:, :, :3]
+            v, low = rgb.max(2), rgb.min(2)
+            sat = (v - low) / np.maximum(v, 1e-6)
+            blue = (rgb[:, :, 2] >= v - 1e-6) & (sat > 0.16) & (v > 0.06)
+            rgb[blue] = np.clip(rgb[blue] * np.float32([0.95, 1.05, 1.75]) + np.float32([0.0, 0.0, 0.04]), 0, 1)
+            pale = (sat < 0.24) & (v > 0.30) & ~((rgb[:, :, 2] >= v - 1e-6) & (sat > 0.07) & (v < 0.55))
+            rgb[pale] = np.clip(0.45 + rgb[pale] * 0.75, 0, 0.97)
+            img.pixels.foreach_set(px.reshape(-1))
+            img.update()
+            img["bright"] = 1
+    return objs
+
+
+def furcoat(part="body"):
+    """GSGOODS 4: a brown fur coat hung up straight from the front, its hood a ring of white fur round the dark, white
+    fur down both its edges and along its hem, the sleeves down at its sides, and behind it a red one. Four layers."""
+    brown, white, red = ("b47c4c", "a06a3c", "c48e5e", "905a30"), ("f2f0ec", "e0deda", "fafaf8", "cccac6"), ("a42c3c", "8a2430", "b83a4c")
+    fur = lambda pts, cols, high, seed, step=1.5, z=0.0, name="fur": pillow(pts, high, cols, step, high, z=z, seed=seed, rough=0.95, bump=0.22, name=name)
+    if part == "red":
+        return [fur(loop((3.0, 8.4), (3.6, 5.8), (6.4, 3.4), (12.0, 2.6), (17.6, 3.2), (20.2, 5.2), (22.6, 9.6), (22.9, 11.6), (20.8, 12.0), (18.6, 9.4), (12.0, 9.0), (5.6, 8.4)), red, 1.2, 3),
+                fur([(20.4, 11.0), (22.8, 10.6), (23.6, 13.0), (21.2, 13.4)], white, 0.9, 4, 1.2, 0.4)]
+    if part == "sleeves":
+        return [fur([(5.8, 6.2), (8.4, 8.4), (5.8, 11.6), (3.2, 15.2), (0.7, 13.8), (2.4, 9.8)], brown, 1.5, 5), fur([(0.2, 13.6), (3.4, 15.0), (2.7, 17.4), (-0.5, 16.2)], white, 1.4, 6, 1.2, 0.4),
+                fur([(17.4, 6.4), (15.4, 8.6), (17.4, 11.6), (19.4, 15.2), (22.0, 14.0), (20.4, 9.8)], brown, 1.5, 7), fur([(19.0, 15.2), (22.2, 13.9), (23.2, 16.4), (20.0, 17.6)], white, 1.4, 8, 1.2, 0.4)]
+    if part == "body":
+        dark = flat([(8.6, 8.0), (14.8, 8.0), (14.4, 21.4), (8.8, 21.4)], 0.4, P("26262a", 0.9), 0.0, name="lining")
+        out = [dark]
+        for k, m in enumerate((lambda x: x, lambda x: 23.2 - x)):
+            out += [fur([(m(x), y) for x, y in ((6.4, 6.6), (8.8, 9.0), (9.6, 12.0), (9.6, 20.6), (3.8, 20.6), (5.2, 14.0))], brown, 1.7, 9 + k, 1.6, 0.3),
+                    fur([(m(x), y) for x, y in ((8.2, 9.4), (9.6, 10.4), (10.3, 12.6), (10.3, 20.4), (8.6, 20.4), (8.6, 12.6))], white, 1.0, 11 + k, 1.1, 1.0),
+                    fur([(m(x), y) for x, y in ((2.8, 19.5), (10.4, 19.5), (10.4, 22.2), (2.4, 22.2))], white, 1.4, 13 + k, 1.3, 0.9)]
+        return out
+    ring = [(11.6 + 4.3 * math.cos(2 * math.pi * k / 18), 6.5 + 5.0 * math.sin(2 * math.pi * k / 18)) for k in range(18)]
+    rng = random.Random(5)
+    out = [flat(ring, 0.5, P("26262a", 0.9), 0.0, name="hood")]
+    for k in range(26):
+        a = 2 * math.pi * k / 26
+        if math.sin(a) > 0.86:        # open at the throat, where the two edges begin
+            continue
+        out.append(B.ico(rng.uniform(1.15, 1.4), at=(11.6 + 3.9 * math.cos(a), -6.5 - 4.6 * math.sin(a), 0.8), material=P(white[k % 4], 0.95), subdiv=1, name="tuft"))
+    return out
+
+
+def townsmen(which="near"):
+    """GSGOODS 11: the two townsmen from the front, as broad as the original's: the left one in grey with a dark hat, the
+    right one in brown with a pale sleeve, both in dark boots; the Tripo models."""
+    import bmesh
+    import numpy as np
+    objs = _tripo("../things/citizens_front.glb")
+    near = which == "near"
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        # The two are one model: the loose parts whose middle lies on this one's side.
+        seen, gone = set(), []
+        for v in bm.verts:
+            if v in seen:
+                continue
+            seen.add(v)
+            group, todo = [v], [v]
+            while todo:
+                for e in todo.pop().link_edges:
+                    for w in e.verts:
+                        if w not in seen:
+                            seen.add(w)
+                            group.append(w)
+                            todo.append(w)
+            if (sum(w.co.y for w in group) / len(group) < -0.02) != near:
+                gone += group
+        bmesh.ops.delete(bm, geom=gone, context="VERTS")
+        mid = -0.205 if near else 0.17
+        for v in bm.verts:
+            x, y, z = v.co
+            v.co = Vector(((y - mid) * 24 * 1.22 + (-5.4 if near else 5.4), -x * 24 + (0 if near else 5), z * 23))
+        bm.to_mesh(o.data)
+        bm.free()
+        img, px = _texture(o)
+        rgb = px[:, :, :3]
+        v, low = rgb.max(2), rgb.min(2)
+        sat = (v - low) / np.maximum(v, 1e-6)
+        if near:
+            pale = (sat < 0.38) & (v > 0.28)
+            green = (rgb[:, :, 1] >= v - 1e-6) & (sat > 0.45)
+            rgb[green] *= np.float32([0.66, 0.80, 0.9])
+            rgb[pale] = v[pale][:, None] * np.float32([0.60, 0.60, 0.63])
+        else:
+            rgb[:] = np.clip(rgb * np.float32([0.88, 0.84, 0.84]), 0, 1)
+        img.pixels.foreach_set(px.reshape(-1))
+        img.update()
+        o.data.materials.append(P("38383c", 0.6))
+        o.data.materials.append(P("c8c8ca", 0.8))
+        for p in o.data.polygons:
+            if p.center.z < 3.4:
+                p.material_index = len(o.data.materials) - 2
+            elif not near and p.center.x > 8.6 and 10.6 < p.center.z < 17.8:
+                p.material_index = len(o.data.materials) - 1
     return objs

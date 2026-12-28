@@ -20,10 +20,8 @@
 
     {"id": "treaty_x", "parts": [{"build": "cross", "args": {"width": 0.19}}], "view": {"elev": 90}},
 
-    {"id": "ptr_arrow", "parts": [{"build": "rapier", "rot": [0, 0, 45]}], "view": {"elev": 90}},
-    {"id": "ptr_wait", "parts": [{"build": "hourglass"}], "view": {"elev": 18}},
+    {"id": "ptr_arrow", "parts": [{"build": "pointer_sword"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "ptr_marker", "parts": [{"build": "marker"}], "view": {"elev": 90}},
-    {"id": "ptr_sword", "parts": [{"build": "gold_sword", "rot": [0, 0, -45]}], "view": {"elev": 90}},
     {"id": "ptr_door", "parts": [{"build": "exit_arch", "layer": 0}, {"build": "exit_arch", "args": {"part": "arrow"}, "at": [0, 0, 4], "layer": 1}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "ptr_up", "parts": [{"build": "arrowhead", "args": {"point": "up"}}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "ptr_down", "parts": [{"build": "arrowhead", "args": {"point": "down"}}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
@@ -42,8 +40,8 @@
      "card": [2, 1, 45, 31], "cross": [10, 1, 40, 30]},
     {"file": "assets/ui/cursors.png", "frame": [32, 32], "cursor": true,
      "frames": [[{"id": "ptr_arrow", "box": [0, 0, 24, 23], "align": "tl"}],
-                [{"id": "ptr_wait", "box": [9, 3, 24, 30]}],
-                [{"id": "ptr_marker", "box": [0, 0, 11, 11]}, {"id": "ptr_sword", "box": [7, 6, 31, 31]}],
+                [{"id": "commands:hourglass", "box": [9, 3, 24, 30]}],
+                [{"id": "ptr_marker", "box": [0, 0, 11, 11]}, {"id": "commands:sword", "box": [7, 6, 31, 31]}],
                 [{"id": "ptr_marker", "box": [0, 0, 11, 11]}, {"id": "battle:grapple", "box": [6, 9, 29, 31]}],
                 [{"id": "ptr_marker", "box": [0, 0, 11, 11]}, {"id": "battle:shield", "box": [14, 11, 28, 30]}],
                 [{"id": "ptr_marker", "box": [0, 0, 11, 11]}, {"id": "commands:sextant", "box": [6, 4, 32, 32]}],

@@ -19,6 +19,18 @@
   {"id": "statue", "parts": [{"build": "bust", "args": {"model": "ambassador", "shoulders": 1.12, "head": 1.36, "round_foot": true, "marble": true}}], "view": {"elev": 5, "sun": 215, "sunel": 42}},
   {"id": "woman", "parts": [{"glb": "../things/woman.glb", "rot": [0, 0, -90], "size": 24}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 17.5, "center": [0, 3.4]}},
   {"id": "pirate", "parts": [{"glb": "../things/pirate.glb", "rot": [0, 0, -84], "size": 24, "recolor": [{"hue": [34, 62], "to": 40, "sat": 0.25, "val": 0.45}]}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 17.6, "center": [0, 3.4]}},
-  {"id": "ambassador", "parts": [{"build": "bust", "args": {"model": "ambassador", "turn": -80, "shoulders": 0.92, "head": 1.5, "neck": 9.0}}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 23.4, "center": [0, 2.2]}}
+  {"id": "ambassador", "parts": [{"build": "bust", "args": {"model": "ambassador", "turn": -80, "shoulders": 0.92, "head": 1.5, "neck": 9.0}}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 23.4, "center": [0, 2.2]}},
+  {"id": "cotton", "parts": [{"build": "cotton"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "slaves", "parts": [{"build": "captive", "layer": 0}, {"build": "captive", "args": {"part": "ball"}, "at": [0, 0, 4], "layer": 1}, {"build": "captive", "args": {"part": "man"}, "orient": [0, 0, -100], "size": 16.2, "scale": [1.3, 1, 1], "rot": [-78, 0, 0], "at": [13.6, -18.0, 8], "layer": 2}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "textiles", "parts": [{"build": "garments", "layer": 0}, {"build": "garments", "args": {"part": "breeches"}, "at": [0, 0, 3], "layer": 1}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "spirits", "parts": [{"build": "bottle", "layer": 0}, {"build": "bottle", "args": {"kind": "green"}, "layer": 1}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "fish", "parts": [{"build": "fish"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "beer", "parts": [{"build": "cask"}], "view": {"elev": 14, "sun": 215, "sunel": 42}},
+  {"id": "powder", "parts": [{"build": "cask", "args": {"kind": "powder"}}], "view": {"elev": 3, "sun": 215, "sunel": 42}},
+  {"id": "chest", "parts": [{"build": "chest", "layer": 0}, {"build": "chest", "args": {"part": "lid"}, "layer": 1}], "view": {"elev": 22, "yaw": 45, "sun": 215, "sunel": 46}},
+  {"id": "treasure", "parts": [{"build": "chest", "args": {"part": "lid", "lid": 100}, "layer": 0}, {"build": "chest", "args": {"lid": 100}, "layer": 1}, {"build": "chest", "args": {"part": "gold"}, "layer": 1}, {"build": "chest", "args": {"part": "spill"}, "layer": 1}], "view": {"elev": 22, "yaw": 45, "sun": 215, "sunel": 46}},
+  {"id": "soldiers", "parts": [{"build": "soldiers", "args": {"which": "far"}, "layer": 0}, {"build": "soldiers", "layer": 1}], "view": {"elev": 4, "sun": 215, "sunel": 42}},
+  {"id": "furcoat", "parts": [{"build": "furcoat", "args": {"part": "red"}, "layer": 0}, {"build": "furcoat", "args": {"part": "sleeves"}, "at": [0, 0, 3], "layer": 1}, {"build": "furcoat", "at": [0, 0, 6], "layer": 2}, {"build": "furcoat", "args": {"part": "hood"}, "at": [0, 0, 10], "layer": 3}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "citizens", "parts": [{"build": "townsmen", "args": {"which": "far"}, "layer": 0}, {"build": "townsmen", "layer": 1}], "view": {"elev": 4, "sun": 215, "sunel": 42}}
  ]
 }

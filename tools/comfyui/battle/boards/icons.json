@@ -11,10 +11,10 @@
     {"id": "grapple", "parts": [{"build": "grapple"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "ram", "parts": [{"build": "ram_hammer", "layer": 0}, {"build": "ram_hammer", "args": {"part": "handle"}, "at": [0, 0, 3], "layer": 1}, {"build": "ram_hammer", "args": {"part": "head"}, "at": [0, 0, 6], "layer": 2}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "info", "same_as": "red_i"},
-    {"id": "flag", "parts": [{"build": "white_flag"}], "view": {"elev": 90, "sun": 60, "sunel": 45}},
+    {"id": "flag", "parts": [{"build": "furled_flag", "args": {"part": "pole"}, "layer": 0}, {"build": "furled_flag", "at": [0, 0, 2], "layer": 1}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "tick", "parts": [{"build": "thin_check", "args": {"col": "f03030"}}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "cross", "same_as": "red_x"},
-    {"id": "sextant_sword", "parts": [{"build": "sextant_and_sword"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+    {"id": "sextant_sword", "parts": [{"build": "sextant_and_sword", "layer": 0}, {"build": "sextant_and_sword", "args": {"part": "sword"}, "layer": 1}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "fort", "parts": [{"build": "castle"}], "view": {"elev": 40, "sun": 110, "sunel": 42}},
     {"id": "ship", "parts": [{"build": "ship_side", "layer": 0}, {"build": "ship_side", "args": {"part": "sails"}, "at": [0, 0, 2], "layer": 1}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "tri_left", "same_as": "tri_left"},
@@ -37,7 +37,7 @@
     {"id": "ship_galleon", "parts": [{"build": "ship_model", "args": {"path": "assets/models/ships/tripo/galleon.glb", "dress": true, "wood": [0.72, 1.4, 22]}}], "variants": [{"bare": false}, {"bare": true}], "gain": 0.92, "view": {"elev": 5, "yaw": 180, "width": 480, "height": 384, "sun": 225, "sunel": 40}},
     {"id": "ship_galleon_r", "parts": [{"build": "ship_model", "args": {"path": "assets/models/ships/tripo/galleon.glb", "dress": true, "wood": [0.72, 1.4, 22]}}], "variants": [{"bare": false}, {"bare": true}], "gain": 0.92, "view": {"elev": 5, "yaw": 0, "width": 480, "height": 384, "sun": 225, "sunel": 40}},
     {"id": "wreck", "parts": [{"build": "wreck"}], "variants": [{"seed": 0}, {"seed": 1}], "view": {"elev": 12, "width": 480, "height": 330, "sun": 135, "sunel": 40}},
-    {"id": "whirlpool", "parts": [{"build": "whirlpool"}], "view": {"elev": 32, "width": 480, "height": 330, "sun": 60, "sunel": 50}}
+    {"id": "whirlpool", "parts": [{"build": "whirlpool"}], "view": {"elev": 18, "width": 480, "height": 330, "sun": 225, "sunel": 45}}
   ],
   "sheets": [
     {"file": "menu.png", "frame": [24, 24], "columns": 17, "rows": 2, "lit_rows": [1], "fit": ["select", "anchor", "shield", "sextant", "sextant_plus", "sword", "grapple", "ram", "info", "flag", "tick", "cross", "sextant_sword", "fort", "ship", "tri_left", "tri_right"]},

@@ -7,34 +7,40 @@
   {
    "id": "cotton",
    "frame": 1,
-   "model": "01a264dd-5576-77eb-809a-456fe4efdc44",
-   "render": {
-    "yaw": -125
-   },
-   "prompt": "A single bale of raw white cotton, a roughly cube-shaped bundle of fluffy white cotton tied with thin rope bands, 18th century trade good, isolated object, stylized low poly game asset"
+   "ware": "cotton",
+   "until_december_28": {
+    "model": "01a264dd-5576-77eb-809a-456fe4efdc44",
+    "render": {
+     "yaw": -125
+    },
+    "prompt": "A single bale of raw white cotton, a roughly cube-shaped bundle of fluffy white cotton tied with thin rope bands, 18th century trade good, isolated object, stylized low poly game asset"
+   }
   },
   {
    "id": "slaves",
    "frame": 2,
-   "model": "8b695d8d-a2bb-4445-9b51-1919975a6c8e",
-   "render": {
-    "yaw": -100,
-    "elev": 18
-   },
-   "prompt": "tripo_make.json \"goods_slaves\"",
-   "glb": "slaves_figure.glb",
-   "until_december_24": {
-    "model": "01a264dd-4f00-7bda-ab66-15c3ec42c6dd",
-    "prompt": "A pair of old dark iron shackles, two open round manacle cuffs joined by a short heavy iron chain, lying on the ground, 18th century, isolated object, stylized low poly game asset"
-   },
-   "grade": {
-    "only": [
-     21,
-     36
-    ],
-    "sat": 0.62,
-    "val": 0.84,
-    "hue": -6
+   "ware": "slaves",
+   "until_december_28": {
+    "model": "8b695d8d-a2bb-4445-9b51-1919975a6c8e",
+    "render": {
+     "yaw": -100,
+     "elev": 18
+    },
+    "prompt": "tripo_make.json \"goods_slaves\"",
+    "glb": "slaves_figure.glb",
+    "until_december_24": {
+     "model": "01a264dd-4f00-7bda-ab66-15c3ec42c6dd",
+     "prompt": "A pair of old dark iron shackles, two open round manacle cuffs joined by a short heavy iron chain, lying on the ground, 18th century, isolated object, stylized low poly game asset"
+    },
+    "grade": {
+     "only": [
+      21,
+      36
+     ],
+     "sat": 0.62,
+     "val": 0.84,
+     "hue": -6
+    }
    }
   },
   {
@@ -60,16 +66,19 @@
   {
    "id": "textiles",
    "frame": 4,
-   "model": "abfbdb39-2531-40a2-9588-3d781a82a00c",
-   "render": {
-    "yaw": -90,
-    "elev": 12
-   },
-   "prompt": "tripo_make.json \"goods_textiles\"",
-   "glb": "textiles_pair.glb",
-   "until_december_24": {
-    "model": "01a264e6-92cf-75c5-a818-1d495cd8ead2",
-    "prompt": "A light blue long-sleeved linen shirt and a pair of tan beige trousers laid out flat together on the ground, the shirt above the trousers, a flat lay of plain 18th century clothes, nobody wearing them, isolated object, stylized low poly game asset"
+   "ware": "textiles",
+   "until_december_28": {
+    "model": "abfbdb39-2531-40a2-9588-3d781a82a00c",
+    "render": {
+     "yaw": -90,
+     "elev": 12
+    },
+    "prompt": "tripo_make.json \"goods_textiles\"",
+    "glb": "textiles_pair.glb",
+    "until_december_24": {
+     "model": "01a264e6-92cf-75c5-a818-1d495cd8ead2",
+     "prompt": "A light blue long-sleeved linen shirt and a pair of tan beige trousers laid out flat together on the ground, the shirt above the trousers, a flat lay of plain 18th century clothes, nobody wearing them, isolated object, stylized low poly game asset"
+    }
    }
   },
   {
@@ -223,47 +232,56 @@
   {
    "id": "spirits",
    "frame": 15,
-   "model": "01a264de-d2ae-70e3-bf6b-b85c52047cf6",
-   "render": {
-    "yaw": -110,
-    "elev": 20
-   },
-   "prompt": "Two old glass bottles of spirits side by side with corks: a round-bellied blue glass flask with a long neck and a tall green glass bottle, 18th century, isolated objects, stylized low poly game asset"
+   "ware": "spirits",
+   "until_december_28": {
+    "model": "01a264de-d2ae-70e3-bf6b-b85c52047cf6",
+    "render": {
+     "yaw": -110,
+     "elev": 20
+    },
+    "prompt": "Two old glass bottles of spirits side by side with corks: a round-bellied blue glass flask with a long neck and a tall green glass bottle, 18th century, isolated objects, stylized low poly game asset"
+   }
   }
  ],
  "goods_x": [
   {
    "id": "x_fish",
    "frame": 1,
-   "render": {
-    "yaw": -90,
-    "elev": 10,
-    "sky": 1.0
-   },
-   "prompt": "tripo_make.json \"goods_x_fish\"",
-   "grade": {
-    "sat": 1.0,
-    "contrast": 1.55,
-    "val": 1.22,
-    "tint": [
-     1.12,
-     1.0,
-     0.93
-    ]
+   "ware": "fish",
+   "until_december_28": {
+    "render": {
+     "yaw": -90,
+     "elev": 10,
+     "sky": 1.0
+    },
+    "prompt": "tripo_make.json \"goods_x_fish\"",
+    "grade": {
+     "sat": 1.0,
+     "contrast": 1.55,
+     "val": 1.22,
+     "tint": [
+      1.12,
+      1.0,
+      0.93
+     ]
+    }
    }
   },
   {
    "id": "x_beer",
    "frame": 2,
-   "render": {
-    "yaw": -90,
-    "elev": 22
-   },
-   "prompt": "tripo_make.json \"goods_x_beer\"",
-   "grade": {
-    "sat": 0.95,
-    "val": 0.74,
-    "contrast": 1.25
+   "ware": "beer",
+   "until_december_28": {
+    "render": {
+     "yaw": -90,
+     "elev": 22
+    },
+    "prompt": "tripo_make.json \"goods_x_beer\"",
+    "grade": {
+     "sat": 0.95,
+     "val": 0.74,
+     "contrast": 1.25
+    }
    }
   },
   {

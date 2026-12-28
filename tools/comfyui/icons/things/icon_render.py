@@ -9,7 +9,7 @@ this folder crops, outlines and shadows the masters into the sheets.
 IN is a .glb, or a shape built here:
     shot:N   a triangular pile of iron balls N layers high, a face to the camera at yaw=0
     ball     one red ball (the calibre dots over the cannons)
-    taxes    the taxes (GSGOODS 14): the chest of chest.glb, gold spilled from it, on the parchment it came
+    taxes    the taxes (GSGOODS 14): the chest of icons/wares, gold spilled from it, on the parchment it came
              with, whose white ribbon and red seal hang down before it
     prisoners  the two men of prisoners.glb (GSGOODS 13) as broad as the original's, an iron ball on a chain
              at the outer foot of each; the model has one ball, before the right man
@@ -66,17 +66,13 @@ def taxes():
     the parchment under both, 18 wide, and the seal at its foot. Built with the command icons' pieces."""
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, os.path.join(here, "..", "commands"))
+    sys.path.insert(0, os.path.join(here, "..", "wares"))
     import build as B
     import build_front as F
-    bpy.ops.import_scene.gltf(filepath=os.path.join(here, "chest.glb"))
-    bpy.context.view_layer.update()
-    chest = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    import build_wares as W
+    chest = W.chest() + W.chest("lid")
     for o in chest:
-        mw = o.matrix_world.copy()
-        o.parent = None
-        o.data.transform(mw)
-        o.matrix_world = Matrix.Identity(4)
-        o.data.transform(Matrix.Rotation(math.radians(-112), 4, "Z"))
+        o.data.transform(Matrix.Rotation(math.radians(45), 4, "Z"))
     pts = [v.co for o in chest for v in o.data.vertices]
     lo, hi = [Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max)]
     fit = Matrix.Translation((-3.6, 1.5, 0.5)) @ Matrix.Scale(14.5 / (hi.x - lo.x), 4) @ \

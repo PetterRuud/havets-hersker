@@ -1,6 +1,6 @@
 """Subjects built in Blender code for the small icons and pointers (small.json, "build"): the town's
 demolish button (the house the torch is held to), the treaty symbols' card, the wreath and the dove of peace and
-the hand with the money bag of trade, and the mouse pointers (the rapier, the target marker, the exit
+the hand with the money bag of trade, and the mouse pointers (the sword, the target marker, the exit
 door, the arrowheads and the coloured arrows). render.py adds them to the command icons' build.py,
 whose helpers and materials they use, before running its icon_render.py.
 
@@ -16,7 +16,7 @@ import random
 from mathutils import Vector
 
 import build_front as F
-from build import M, box, cyl, mat, slab, sword, torus, uvsphere
+from build import M, box, cyl, mat, slab, torus, uvsphere
 
 
 def S(kind):
@@ -271,18 +271,14 @@ def money_hand(part="bag"):
     return out
 
 
-def rapier(length=2.6):
-    """GCURSORS 0, the arrow: a slim sword lying along +y, pommel at the origin, a cup guard."""
-    out = [uvsphere(0.1, at=(0, 0, 0.1), material=M("steel"), segs=8, rings=6),
-           cyl(0.055, 0.42, at=(0, 0.3, 0.1), material=M("leather"), segs=7, rot=(90, 0, 0)),
-           box((0.56, 0.08, 0.08), at=(0, 0.54, 0.1), material=M("steel"), bevel=0.02, name="guard")]
-    for x in (-0.28, 0.28):
-        out.append(uvsphere(0.06, at=(x, 0.54, 0.1), material=M("steel"), segs=6, rings=4))
-    out.append(uvsphere(0.13, at=(0, 0.6, 0.1), material=M("steel"), segs=8, rings=5, scale=(1, 0.6, 0.8)))
-    b0, b1, w = 0.62, length, 0.07
-    out.append(slab([(-w, b0), (w, b0), (w * 0.55, b1 - 0.4), (0, b1), (-w * 0.55, b1 - 0.4)], 0.08, 0.0, M("steel"),
-                    at=(0, 0, 0.06), name="blade"))
-    return out
+def pointer_sword():
+    """GCURSORS 0, the arrow: a sword with its point in the frame's corner, a broad blade, a short steel guard across
+    it, a brown grip and a steel pommel, along the original's own pixels."""
+    steel, pale, wood = F.P("b8bec6", 0.35, 0.1), F.P("8c9298", 0.4, 0.1), F.P("8a4c1c", 0.6)
+    return [F.ridge([(0.2, 0.2), (2.6, 2.6), (13.6, 13.6)], [0.5, 2.7, 2.9], steel, 0.0, 1.5, "blade"),
+            F.ridge([(17.4, 11.0), (14.2, 14.2), (11.0, 17.4)], [2.0, 2.4, 2.0], pale, 0.8, 1.6, "guard"),
+            F.ridge([(15.0, 15.0), (20.2, 20.2)], [2.3, 2.1], wood, 0.2, 1.5, "grip"),
+            uvsphere(1.75, at=(21.3, -21.3, 0.8), material=pale, segs=9, rings=6, name="pommel")]
 
 
 def marker():
@@ -290,12 +286,6 @@ def marker():
     out = [torus(0.8, 0.17, at=(0, 0, 0.17), material=S("marker"), segs=20, rsegs=6, name="ring")]
     for a in (45, -45):
         out.append(box((1.3, 0.2, 0.12), at=(0, 0, 0.1), material=M("iron"), rot=(0, 0, a), name="cross"))
-    return out
-
-
-def gold_sword():
-    """GCURSORS 2: the battle's sword, its hilt gold."""
-    out = sword(length=2.4)
     return out
 
 

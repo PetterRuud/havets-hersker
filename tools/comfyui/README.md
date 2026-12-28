@@ -483,11 +483,11 @@ mill with its steel crank before a heap of ground spice, where there were a sack
 
 ### The wares built in code (2026-12-28)
 
-Ten goods (fine cloth, coffee, tobacco, sugar, silver and gold, food, weapons, ivory, carpets, hides) and eight
-mission objects (food, weapons, crown, document, statue, woman, pirate, ambassador) were the right subject but not
-the original's picture of it: the ham lay where a leg stands with its bone up, the swords crossed behind the
-shield, the carpet was half rolled. They are made in `icons/wares/` now, after the original's own pixels, as the
-command icons' "Straight on" ones are:
+Sixteen goods and most of the mission objects and armory icons. First came ten goods (fine cloth, coffee, tobacco,
+sugar, silver and gold, food, weapons, ivory, carpets, hides) and eight mission objects (food, weapons, crown,
+document, statue, woman, pirate, ambassador), which were the right subject but not the original's picture of it: the
+ham lay where a leg stands with its bone up, the swords crossed behind the shield, the carpet was half rolled. They
+are made in `icons/wares/` now, after the original's own pixels, as the command icons' "Straight on" ones are:
 
 - `build_wares.py` has the subjects, with `build_front.py`'s pieces. `pillow` rounds up a body in small facets from
   its outline in frame pixels (the ham, the loaf, the egg, the hide, the helmet, the sugar), `lying` turns one between two
@@ -504,7 +504,20 @@ command icons' "Straight on" ones are:
 - The document (GSGOODS 6 and 15) and the mission letter (PCOMMS 19) are one picture in the original, so
   `icons/commands/icons.json` takes the same master, `wares:letter`. It falls to the right as the original's does.
 
-    PYTHON -I tools/comfyui/icons/wares/masters.py [ID ...]     # the masters (all 18, about 25 s), then the two sheet makers
+The seventh round of the same day took the rest of both sheets and the armory's:
+
+- Cotton (`cotton`, round lumps close together with thin cords), textiles (`garments`), spirits (`bottle`, a round
+  flask before two green bottles), fish, beer and powder (`cask`), the closed chest and the open one (`chest`, its
+  `lid` in degrees), the fur coat (`furcoat`), the citizens (`townsmen`) and the soldiers (`soldiers`) are built.
+- The slave is `slaves_figure.glb` still, the man alone (`captive` takes the sand and the ball off him by the
+  texture's colours), turned as the original's, on a built heap of sand with a built ball.
+- The taxes' chest (`taxes` in `icons/things/icon_render.py`) is `chest` too.
+
+Kept: the grain, whose original can be read more than one way, and, the owner's choice, the shot piles and the cannons
+(GICONS 2 to 5 and 11, HCOMMS 4). The cannon was built in code too, blue-grey on pale wheels as the original's pixels
+are, and the owner found the model (`cannon.glb`) better.
+
+    PYTHON -I tools/comfyui/icons/wares/masters.py [ID ...]     # the masters (all 30, about a minute), then the two sheet makers
 
 ## The armory and object icons (2026-12-11)
 
@@ -531,8 +544,9 @@ Nexus v2 (`Nexus-v2.0-20260801`, textured, the default 5000-face quads), one pro
 exported as GLB and saved in `icons/things/` (which has a `.gdignore`). `icons/things/things.json`
 keeps each prompt, Studio model id and render option. Seventeen generations, none redone, and
 seventeen GLB exports; the MCP reports no credits, so the cost is an estimate: 20 to 40 credits a
-textured generation, 340 to 680 in all, plus the exports. Eight of the pictures are the wares' since
-2026-12-28 ("The wares built in code" above). Three cost nothing: the statue is
+textured generation, 340 to 680 in all, plus the exports. Most of the pictures are the wares' since
+2026-12-28 ("The wares built in code" above); of the models the crew, the apple and cheese, the cannon, the prisoners and
+the tax sack are still drawn. Three cost nothing: the statue is
 the ambassador's model in pale marble; the fleet's cannons are the cannon three times
 in a row; the shot piles and the calibre dots are built in Blender code (triangular piles of iron
 balls, which stand as steep as the original's heaps; one red ball).
@@ -569,8 +583,9 @@ ribbon and red seal (`taxes`, from `chest.glb` and the command icons' builders).
 got new models the same day, after the original's: a hooded coat, its arms out, open on a dark lining, with
 a red cape (`furcoat_hooded.glb`), and two townsmen facing the player, one in grey with green breeches and
 one in a tan coat with a broad hat (`citizens_front.glb`); two more generations and exports. The ones before
-are `furcoat.glb` and `citizens.glb`. The ship's cannons (GICONS 11) were three far apart, small and thin;
-they are three close behind each other now, stouter than the model (`sy`, `sz`) and as large in the frame as
+are `furcoat.glb` and `citizens.glb`. Later that day both, the powder, the two chests and the soldiers
+were built in code instead ("The wares built in code" above). The ship's cannons (GICONS 11) were three far apart, small
+and thin; they are three close behind each other now, stouter than the model (`sy`, `sz`) and as large in the frame as
 the original's.
 
 Rendering all 26 masters takes about 45 s, one Blender at a time. `.shots/check_icons_things.gd` opens
@@ -623,7 +638,7 @@ The captain's texture has purple patches where his face is; a part's `recolor` m
 render time.
 
 Everything else is built in Blender code, `icons/commands/build.py`: the symbols (the i with its ball,
-the straight arrow, the leaves of the door), the simple things (the bars, the hourglass, the sword) and the
+the straight arrow, the leaves of the door), the simple things and the
 wheel, and in
 `build_front.py` the ones that stand straight on (below). The wheel is built
 in the original's pixels, its rim on the ring's radius (12.9 of the 27 to the handles' tips), and
@@ -708,6 +723,20 @@ is seen from the front, its red slice drawn out towards us and the two bare swor
 (`lookout`) goes from corner to corner, its two arrows small. The mission letter is the missions' document
 ("The wares built in code" above).
 
+And the seventh: the bars of the statistics (`bar_front`), the hourglass (`brass_hourglass`) and the sword
+(`long_sword`) in the original's pixels. The pointers and the battle's menu show the same hourglass and sword, as the
+original does, and that menu has its white flag (`furled_flag`) and its sextant with a sword (`sextant_and_sword`)
+from here too. The AUSWERTUNG's whirlpool is in "The battle's boards" below. `chart_sides/table.py` still uses the
+first hourglass of `build.py`.
+
+**Icons painted into boards.** Some boards hold these icons as part of the picture (`icons` in `ui/dialogs_ny.json`
+and `battle/boards/boards_ny.json`), so they keep the old ones until they are built again. After a change of the arrows,
+the controls, the wheel or the armory's icons:
+
+    PYTHON -I tools/comfyui/ui/dialogs_ny.py KIT_DIR arsenal fleet_hold fleet_hold_own fort_board menu_board help_bar
+    PYTHON -I tools/comfyui/battle/boards/boards_ny.py KIT_DIR hold fort_hold
+    PYTHON -I tools/comfyui/menu_ny/menu_sheets.py arrows
+
 Rendering all the masters takes about 40 s in one Blender run. `.shots/check_icons_commands.gd` shoots
 the start menu, the chart's bar with a fleet card open, the ring two thirds round plain and lit, and
 the harbor, in Grafikk: ny (`.shots/icons_commands_*.png`).
@@ -782,9 +811,11 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   added from `build_battle.py`: the grapple and the ram (both in the
   original's pixels since 2026-12-28), the fort (`castle`, BMENUX 13: four towers round a yard, seen on its
   corner from 40 degrees up as the original's) and the ship (14, the one of the port's button, GCOMMS 4),
-  the white flag, the wind rose (its nine frames), the computer switch, the truce flags, the speed
-  bar's 22 steps, the boarding sabres (a slim blade, a dark guard, a brown grip and a grey bow on the inner side), the selection frame, the chart's ring, the five hulls under sail
-  and bare, from the one side and the other, the wreck and the whirlpool. The hulls are seen from the side, 5
+  the white flag (`furled_flag` of the command icons since 2026-12-28), the wind rose (its nine frames), the
+  computer switch, the truce flags, the speed bar's 22 steps, the boarding sabres (a slim blade, a dark guard, a
+  brown grip and a grey bow on the inner side), the selection frame, the chart's ring, the five hulls under sail and
+  bare, from the one side and the other, the wreck and the whirlpool (GSHIPS 22, sunk: water turning
+  down into its middle, the last of a mast with three torn sails out of it). The hulls are seen from the side, 5
   degrees up, as GSHIPS and TSHIPS draw them (until 2026-12-28 from 14 degrees and turned 22, so they read as
   other ships than the original's). `ship_model` does what that view needs when it is given `wood`: the
   square sails, edge on as the models come, are braced 50 degrees, the hull is pulled to the original's
@@ -1466,10 +1497,11 @@ The tools are in `icons/small/` (it has a `.gdignore`):
   grey-brown sheet), with its lower right corner cut on the diagonal and turned back over it, pale back
   up and rolled; the thick wreath, open at the top, the dove flying to the right with its wings raised, and the arm
   whose fist holds the money bag;
-  the pointers' rapier, target mark, gold-hilted sword, exit door
+  the pointers' slim sword (`pointer_sword`; the wait and battle pointers are the command icons' hourglass and
+  sword since 2026-12-28), target mark, exit door
   (a light arch round dark planks, a black gap between the leaves, a ring and a green arrow out to the left),
-  bronze arrowheads and the battle's slim coloured arrows. All but the card, the rapier, the mark and the
-  sword are in the original's own pixels since 2026-12-28, a layer for each part that lies over another.
+  bronze arrowheads and the battle's slim coloured arrows. All but the card and the mark are in the original's own
+  pixels since 2026-12-28, a layer for each part that lies over another.
 - `render.py`: renders the masters of `small.json` through `icons/commands/icon_render.py` (the
   command icons' camera, light and part placing), with the builders added to its `build` module.
 - `lots_render.py`: the two factories as line drawings. Each model is turned and seen as

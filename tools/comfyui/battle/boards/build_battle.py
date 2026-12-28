@@ -9,6 +9,7 @@ frame's middle, as the wheel is, so every frame of a sheet keeps one scale and c
 """
 import math
 import os
+import random
 import sys
 
 import bmesh
@@ -192,20 +193,6 @@ def cloth(w, h, waves, depth, material, bend=0.0):
         for j in range(nz):
             bm.faces.new([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]])
     return from_bmesh(bm, "cloth", material)
-
-
-def white_flag(material="cloth_white"):
-    """BMENUX 9, flee: a white flag on a pole leaning to the right, the cloth flying out to the right."""
-    out = [cyl(0.07, 2.1, at=(0, 0, 1.05), material=M("wood"), segs=8, name="pole")]
-    out.append(uvsphere(0.1, at=(0, 0, 2.12), material=M("brass"), segs=8, rings=5))
-    flag = cloth(1.25, 0.95, 1.2, 0.16, MB(material), bend=0.25)
-    place(flag, at=(0.05, 0, 2.0))
-    out.append(flag)
-    for o in out:
-        place(o, rot=(0, 28, 0))
-        place(o, at=(-0.55, 0, -0.1))
-        place(o, rot=(-90, 0, 0))
-    return out
 
 
 # --- The panel: the wind rose, the switch and the truce flags ------------------------------------
@@ -652,25 +639,48 @@ def wreck(seed=0):
 
 
 def whirlpool():
-    """GSHIPS 22, sunk: a whirlpool, rings of blue water stepping down into a funnel, white foam
-    curling round it, the last of a mast and a rag of sail going down in the middle."""
-    out = []
-    blues = ["2a4cc0", "3458d0", "2440a8", "4068e0", "1e3898"]
-    for k in range(5):
-        r0, r1 = 1.0 - k * 0.19, 1.0 - (k + 1) * 0.19
-        z0, z1 = -k * 0.05, -(k + 1) * 0.05
-        ring = B.lathe([(r1, z1), (r0, z0), (r0, z0 + 0.01), (r1, z1 + 0.01)], mat("pool%d" % k, blues[k], rough=0.25),
-                       segs=18, start=k * 11, name="pool")
-        out.append(ring)
-    for k in range(3):
-        pts = []
-        for i in range(14):
-            a = math.radians(k * 120 + i * 22)
-            r = 0.95 - i * 0.055
-            pts.append((r * math.cos(a), r * math.sin(a), 0.02 - i * 0.012))
-        out.append(B.tube(pts, 0.035, M("white"), segs=4, name="foam"))
-    out.append(cyl(0.035, 0.5, at=(0.05, 0.02, 0.1), material=M("wood"), segs=6, rot=(0, 18, 0), name="mast"))
-    rag = cloth(0.22, 0.2, 1.0, 0.03, MB("cloth_white"), bend=0.05)
-    place(rag, at=(0.1, 0.0, 0.32))
-    out.append(rag)
+    """GSHIPS 22, sunk: a broad whirl of dark and bright blue water with a ragged rim, turning down into its middle, and out
+    of it, leaning to the left, the last of a mast with three torn white sails across it. In the original's pixels."""
+    rng = random.Random(3)
+    blues = [F.P(c, 0.6) for c in ("185498", "264c6c", "2c2470", "3a62b4", "1c4288", "8c9ae0")]
+    rings, segs = 13, 66
+    verts, faces = [], []
+    for k in range(rings + 1):
+        r = 34.0 * (k / rings) ** 0.9
+        for i in range(segs):
+            a = 2 * math.pi * i / segs
+            q = r + (rng.uniform(-2.6, 1.2) if k == rings else rng.uniform(-0.5, 0.5) * (k > 0))
+            verts.append((q * math.cos(a), q * math.sin(a), -6.0 * (1 - k / rings) ** 1.7 + 0.45 * math.sin(3 * a + k * 1.5)))
+    for k in range(rings):
+        for i in range(segs):
+            j = (i + 1) % segs
+            faces.append((k * segs + i, k * segs + j, (k + 1) * segs + j, (k + 1) * segs + i))
+    def pick(i, c):
+        k, a = i // segs, i % segs
+        arm = (a * 3 / segs + k * 0.25) % 1.0             # three arms that wind in towards the middle
+        if arm > 0.90 and k > 2 and rng.random() < 0.55:
+            return 5
+        return 2 if arm < 0.16 else 1 if arm < 0.36 else 0 if arm < 0.62 else 4 if arm < 0.72 else 3 if rng.random() < 0.6 else 0
+    out = [F.mesh(verts, faces, blues, pick, "pool")]
+    foot, top = Vector((-1.0, 0, -3.0)), Vector((-17.0, 0, 13.5))
+    up = (top - foot).normalized()
+    across = Vector((-up.z, 0, up.x))
+    out.append(B.tube([tuple(foot), tuple(top)], 0.85, F.P("6a2c14", 0.6), segs=7, name="mast"))
+    white = [F.P(c, 0.8) for c in ("fafafa", "e2e2e4", "ccccd0")]
+    for t, wide, high in ((0.30, 4.6, 3.6), (0.66, 4.9, 4.0), (0.96, 2.4, 2.0)):
+        c = foot.lerp(top, t)
+        yard = c + up * high * 0.5
+        out.append(B.tube([tuple(yard - across * (wide + 0.5)), tuple(yard + across * (wide + 0.5))], 0.42, F.P("5a2812", 0.6), segs=6, name="yard"))
+        pts, quads, n = [], [], 6
+        for row in range(3):
+            for i in range(n + 1):
+                u = 2 * i / n - 1
+                tear = rng.uniform(0.0, 1.5) if row == 2 else 0
+                p = yard - up * (high * row / 2 - tear) + across * u * wide * (1 - 0.10 * row)
+                pts.append((p.x, -1.0 - 1.3 * math.sin(math.pi * row / 2.4) * (1 - u * u * 0.6), p.z))
+        for row in range(2):
+            for i in range(n):
+                q = row * (n + 1) + i
+                quads.append((q, q + 1, q + n + 2, q + n + 1))
+        out.append(F.mesh(pts, quads, white, lambda i, c: (i * 5 + i // 6) % 3, "sail"))
     return out

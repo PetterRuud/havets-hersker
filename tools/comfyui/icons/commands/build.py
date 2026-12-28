@@ -1,6 +1,6 @@
 """Subjects built in Blender code for the command and control icons (icons.json, "build"): the
-symbols (the arrow, the X, the i, the door), the simple objects (the charts, the hourglass, the sword,
-the telescope) and the ship's wheel. Imported by
+symbols (the arrow, the X, the i, the door), an hourglass with wooden posts (the chart table's,
+chart_sides/table.py) and the ship's wheel. Imported by
 icon_render.py inside Blender. The ones that stand straight on, in the original's own pixels, are in
 build_front.py.
 
@@ -326,17 +326,6 @@ def arrow(material="red", length=1.6, width=0.42, head=0.9, head_len=0.7, depth=
 
 # --- Objects -------------------------------------------------------------------------------------
 
-def bar_chart():
-    """PCOMMS 2: six bars, black to green, along the axes."""
-    out = [box((0.1, 1.9, 0.12), at=(-1.0, 0.0, 0.06), material=M("black")),
-           box((2.1, 0.1, 0.12), at=(0.0, -0.95, 0.06), material=M("black"))]
-    lengths = [0.55, 1.05, 0.95, 1.2, 1.7, 1.45]
-    for i, (n, c) in enumerate(zip(lengths, ["black", "white", "blue", "yellow", "red", "green"])):
-        y = 0.72 - i * 0.28
-        out.append(box((n, 0.22, 0.2), at=(-0.94 + n / 2, y, 0.1), material=M(c), bevel=0.02))
-    return out
-
-
 def hourglass():
     out = [cyl(0.55, 0.14, at=(0, 0, 0.07), material=M("wood"), segs=12, name="foot"),
            cyl(0.55, 0.14, at=(0, 0, 1.93), material=M("wood"), segs=12, name="cap")]
@@ -348,20 +337,6 @@ def hourglass():
     out.append(lathe([(0, 0.15), (0.34, 0.15), (0.37, 0.3), (0.3, 0.45), (0, 0.62)], M("sand"), segs=14, name="sand"))
     out.append(lathe([(0, 1.0), (0.28, 1.24), (0.33, 1.4), (0, 1.4)], M("sand"), segs=14, name="sand_top"))
     out.append(lathe(prof, M("glass"), segs=14, name="glass"))
-    return out
-
-
-def sword(blade="steel", length=2.4):
-    """A sword lying along +y, its pommel at the origin."""
-    out = [uvsphere(0.1, at=(0, 0, 0.1), material=M("brass"), segs=8, rings=6),
-           cyl(0.06, 0.42, at=(0, 0.3, 0.1), material=M("leather"), segs=8, rot=(90, 0, 0)),
-           box((0.62, 0.1, 0.1), at=(0, 0.53, 0.1), material=M("brass"), bevel=0.02, name="guard")]
-    b0, b1 = 0.58, length
-    w, t = 0.13, 0.05
-    pts = [(-w, b0), (w, b0), (w * 0.8, b1 - 0.3), (0, b1), (-w * 0.8, b1 - 0.3)]
-    out.append(slab(pts, t * 2, 0.0, M(blade), at=(0, 0, 0.06), name="blade"))
-    out.append(slab([(-w * 0.25, b0), (w * 0.25, b0), (w * 0.2, b1 - 0.3), (0, b1 - 0.05), (-w * 0.2, b1 - 0.3)],
-                    0.03, 0.0, M("steel"), at=(0, 0, 0.15), name="ridge"))
     return out
 
 

@@ -399,18 +399,83 @@ def sextant_front():
     return out
 
 
-def sextant_and_sword():
-    """BMENUX 12: the sextant, small, and a sword upright beside it, its point up."""
+def sextant_and_sword(part="sextant"):
+    """BMENUX 12: the sextant, small, and upright beside it a sword as high as the picture, its point up. Two layers."""
+    if part == "sword":
+        return long_sword((18.0, 0.9), (18.0, 22.2), guard=0.70, width=2.1, wings=4.4)
     out = sextant_front()
     for o in out:
         B.place(o, scale=0.62)
-    steel, dark, wood = P("dfe2e6", 0.35, 0.25), P("a4a8ae", 0.4, 0.25), P("8a5a24", 0.6)
-    x = 18.2
-    out.append(stroke([(x, 15.4), (x, 8.0), (x, 1.0)], [2.3, 2.2, 0.5], steel, 0.0, 1.2, "blade"))
-    out.append(flat([(x - 3.6, 14.8), (x + 3.6, 14.8), (x + 3.6, 16.6), (x - 3.6, 16.6)], 1.8, dark, 0.2, 0.3, "guard"))
-    out.append(bar((x, 16.4), (x, 20.4), 1.7, wood, 0.0, 1.4, "grip"))
-    out.append(B.uvsphere(1.25, at=(x, -21.0, 0.9), material=dark, segs=10, rings=6, name="pommel"))
     return out
+
+
+def long_sword(tip=(20.8, 1.2), end=(1.2, 20.8), guard=0.70, width=1.9, wings=4.6):
+    """PCOMMS 8, BMENUX 5 and GCURSORS 2: a long bright blade as wide at its point as at its hilt, a straight guard of steel
+    across it, a grip of golden brown without a pommel. Between two frame pixels, guard the share of the way."""
+    a, b = Vector(tip), Vector(end)
+    u = (b - a).normalized()
+    s = Vector((-u.y, u.x))
+    g = a.lerp(b, guard)
+    at = lambda k, side=0.0: tuple(g + u * k + s * side)
+    return [ridge([tuple(a), tuple(a + u * 1.3), at(0)], [0.5, width, width], P("eceef2", 0.3, 0.05), 0.0, 1.2, "blade"),
+            ridge([at(0.4, -wings), at(0.2, -wings * 0.6), at(0), at(0.2, wings * 0.6), at(0.4, wings)], [2.0, 1.7, 2.1, 1.7, 2.0], P("c4c8ce", 0.35, 0.1), 0.6, 1.4, "guard"),
+            ridge([at(0.8), tuple(b)], [1.9, 2.2], P("a87c3c", 0.5), 0.1, 1.4, "grip")]
+
+
+def bar_front(part="black"):
+    """PCOMMS 2: six bars from the axis to the right, as long as the original's, over the axes of line_graph."""
+    if part == "axes":
+        return line_graph("axes")
+    row, end, cols = {"black": (0, 9.0, ("0c0c0e", "2a2a2e", "56565a")), "white": (1, 14.0, ("b4b4b8", "ececee", "ffffff")), "blue": (2, 12.0, ("1c04a4", "4430d4", "7c68fc")), "yellow": (3, 14.0, ("f49a08", "fcc824", "fff61c")),
+                      "red": (4, 18.0, ("ac0808", "dc2424", "fc5c58")), "green": (5, 16.0, ("0c8408", "18ac10", "48d840"))}[part]
+    y = 3.0 + 3.0 * row
+    return bevelled([(2.1, y + 0.05), (end, y + 0.05), (end, y + 2.95), (2.1, y + 2.95)], 0.8, (cols[0], cols[0], cols[2], cols[2]), (cols[1],) * 3, None, name="bar")
+
+
+def brass_hourglass():
+    """PCOMMS 7 and GCURSORS 1: an hourglass turned all in brass, a broad plate at its head and its foot, between them two
+    slender glasses with a white gleam down the middle."""
+    brass, glass = ("744418", "9c642c", "dcac58", "4a2a10"), ("b0794a", "d8b074", "fffaf0", "7a5836")
+    half = [(5.7, 0.0), (6.0, 0.4), (5.8, 1.1), (4.2, 1.5), (3.2, 2.0), (3.0, 3.0), (2.9, 4.0), (3.0, 5.4), (2.9, 7.2), (2.1, 8.8), (0.8, 9.8)]
+    prof = [(0, 0.0)] + half + [(0.8, 10.6)] + [(r, 20.4 - z) for r, z in reversed(half[:-1])] + [(0, 20.4)]
+    o = B.lathe(prof, P(brass[0], 0.4, 0.1), segs=18, name="hourglass")
+    for c in brass[1:]:
+        o.data.materials.append(P(c, 0.4, 0.1))
+    for c in glass:
+        o.data.materials.append(P(c, 0.25))
+    for p in o.data.polygons:
+        c = p.center
+        a = math.degrees(math.atan2(c.x + 0.4, -c.y))
+        shade = 2 if abs(a) < 16 else 1 if -52 < a < 36 else 0 if a < 70 else 3
+        clear = 3.9 < c.z < 16.5
+        p.material_index = shade if not clear else 4 + {2: 2, 1: 1, 0: 0, 3: 3}[shade]
+    return [o]
+
+
+def furled_flag(part="cloth"):
+    """BMENUX 9, flee: a white flag hanging in folds from the upper half of a leaning pole. Two layers."""
+    if part == "pole":
+        return [bar((3.4, 20.6), (13.0, 2.2), 1.9, P("a86a34", 0.6), 0.0, 1.3, "pole")]
+    top, foot = curve((13.6, 3.2), (15.8, 6.2), (18.8, 8.2), (20.6, 11.0), (22.4, 14.2), n=3), curve((9.4, 12.2), (11.4, 14.2), (13.6, 15.4), (15.0, 18.0), (16.6, 20.8), n=3)
+    n, m = len(top), 5
+    verts, faces = [], []
+    for k in range(m + 1):
+        v = k / m
+        for i in range(n):
+            u = i / (n - 1)
+            a, b = Vector(top[i]), Vector(foot[i])
+            q = a.lerp(b, v)
+            verts.append((q.x, -q.y, 0.6 + 1.0 * math.sin(u * 13.0 + v * 1.6) * (0.25 + u)))
+    for k in range(m):
+        for i in range(n - 1):
+            c = k * n + i
+            faces += [(c, c + 1, c + n + 1), (c, c + n + 1, c + n)]
+    white = [P(c, 0.85) for c in ("ffffff", "f2f2f2", "d6d6d8", "c4c4c8")]
+    def pick(i, c):
+        u = (i // 2 % (n - 1) + 0.5) / (n - 1)
+        dark = u * 2.2 + 0.9 * math.sin(u * 13.0 + (i // 2 // (n - 1)) * 0.32 + 1.6)
+        return min(3, max(0, int(dark + 0.35 * (i % 2))))
+    return [mesh(verts, faces, white, pick, "flag")]
 
 
 def treaty_sheet():

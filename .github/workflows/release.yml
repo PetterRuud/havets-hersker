@@ -1,6 +1,7 @@
 # Tests the game, exports it for Windows, macOS and Linux, signs the Mac app and publishes the three files as a release when a
 # tag v<version> is pushed. Run by hand (Actions, Release, Run workflow) it does all but the publishing: a trial.
-# How to, and the secrets it needs: DEVELOPMENT.md, "Releases". From Sea Legends.
+# How to, and the secrets it needs, the repository's own or those of second-voyage: DEVELOPMENT.md, "Releases". From Sea
+# Legends.
 name: Release
 
 on:

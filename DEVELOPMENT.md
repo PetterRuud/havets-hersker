@@ -206,7 +206,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 - To try all of it without publishing: `gh workflow run release.yml`. The files stay in the run for a day.
 - In a private repository the minutes are counted, those on a Mac ten times and those on Windows twice.
 - Linux minds the case of names. To try that on a Mac: `diskutil image create blank --fs "Case-sensitive APFS" --size 8g <file>`, a clone of the repository on it, and the import from a copy with names in small letters, as Linux shows the disc.
-- It needs these secrets of the repository (Settings, Secrets and variables, Actions). Without the first four the Mac app is not signed, and macOS asks the player to allow it; without the last nothing is scanned. Both only warn.
+- It needs these secrets, of the repository or of the organization second-voyage (Settings, Secrets and variables, Actions, of either). Without the first four the Mac app is not signed, and macOS asks the player to allow it; without the last nothing is scanned. Both only warn.
 
   | Secret | |
   | --- | --- |

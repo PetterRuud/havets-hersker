@@ -3,8 +3,8 @@
 # RecompLauncher look at these. From Sea Legends, after Open Fire.
 # release.yml runs it when it has published a release, or without a tag for a trial: then the table is only in the
 # summary of the run. By hand: Actions, VirusTotal, Run workflow, with the tag of a release.
-# It needs the secret VIRUSTOTAL_API_KEY; without it, it warns and stops. It takes about 15 minutes, because the free API
-# allows 4 requests a minute. Whatever is uploaded there can be seen by others.
+# It needs the secret VIRUSTOTAL_API_KEY, the repository's own or that of second-voyage; without it, it warns and stops. It
+# takes about 15 minutes, because the free API allows 4 requests a minute. Whatever is uploaded there can be seen by others.
 name: VirusTotal
 
 on:

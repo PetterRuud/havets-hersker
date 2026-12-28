@@ -49,6 +49,7 @@ func _check_settings(settings: Array) -> void:
 	for key: String in ["effects", "speech", "music"]:
 		turned[key] = [[0, SoundOptions.VOLUME_STEP, 100], func(value: int) -> void: SoundOptions.values[key] = value]
 	_same("the settings", _sorted(settings.map(func(setting: Dictionary) -> String: return setting["id"])), _sorted(turned.keys()))
+	GameText.set_language(GameText.FIRST)
 	var first := _written(file, false)
 	for setting: Dictionary in settings:
 		var id: String = setting["id"]

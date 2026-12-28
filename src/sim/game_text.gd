@@ -2,8 +2,9 @@ class_name GameText
 extends RefCounted
 ## The game's own texts by TEXT file and key, from src/data/text/<language>.json
 ## (tools/convert_text.py). A text the language lacks comes back empty, and the caller keeps what
-## it has. Norwegian is the game's language and the default; English is the other choice, on the
-## Innstillinger board (RemakeOptions keeps it in setup.ini, section REMAKE).
+## it has. Norwegian is the game's own language. The remake comes up in English (FIRST) until the
+## player chooses, on the first screen or the Innstillinger board (RemakeOptions keeps it in
+## setup.ini, section REMAKE).
 ##
 ## English is the fan translation (en.json, which convert_text.py writes again from oldgame-en/TEXT)
 ## with the remake's own English over it (en_own.json, written by hand): what the fan translation
@@ -18,10 +19,13 @@ extends RefCounted
 const LOCALE := "no"
 ## The languages of the choice, the game's own first.
 const LANGUAGES: Array[String] = ["no", "en"]
+## The one the game comes up in before any is chosen (the owner's word, 2026-12-28).
+const FIRST := "en"
 ## Each language's name, in itself, as the Innstillinger board shows it.
 const LANGUAGE_NAMES := {"no": "norsk", "en": "English"}
 
-static var language := "no"
+## The game's own until RemakeOptions has read the choice, so also under a script (the tests).
+static var language := LOCALE
 static var _tables := {}
 static var _started := false
 ## The files a language adds over its table, by hand: the remake's own words.
@@ -123,7 +127,7 @@ static func start() -> void:
 ## Switches every text: the game's own tables at once, and Godot's labels and buttons, which
 ## translate themselves again, once start() has run. The screens drawn by hand redraw themselves.
 static func set_language(to: String) -> void:
-	language = to if to in LANGUAGES else LANGUAGES[0]
+	language = to if to in LANGUAGES else FIRST
 	if _started:
 		TranslationServer.set_locale(_locale())
 

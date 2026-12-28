@@ -36,7 +36,12 @@ func _setting() -> void:
 	var scratch := UserFiles.at("language_setup.ini")
 	DirAccess.remove_absolute(scratch)
 	RemakeOptions.path = scratch
-	_expect(GameText.language == "no", "the default language is %s" % GameText.language)
+	RemakeOptions.keep_language()
+	_expect(GameText.language == "en", "with nothing chosen the game comes up in %s" % GameText.language)
+	GameText.set_language("no")
+	RemakeOptions.save()
+	RemakeOptions.keep_language()
+	_expect(GameText.language == "no", "the chosen Norwegian became %s" % GameText.language)
 	GameText.set_language("en")
 	RemakeOptions.save()
 	GameText.set_language("no")
@@ -45,13 +50,15 @@ func _setting() -> void:
 	var file := ConfigFile.new()
 	file.load(scratch)
 	_expect(str(file.get_value("REMAKE", "language", "")) == "en", "setup.ini holds %s" % file.encode_to_text())
-	# A language the game has not falls back to the game's own.
+	# A language the game has not falls back to the first.
 	file.set_value("REMAKE", "language", "de")
 	file.save(scratch)
+	GameText.set_language("no")
 	RemakeOptions.read()
-	_expect(GameText.language == "no", "an unknown language gave %s" % GameText.language)
+	_expect(GameText.language == "en", "an unknown language gave %s" % GameText.language)
 	DirAccess.remove_absolute(scratch)
 	RemakeOptions.path = kept
+	GameText.set_language("no")
 
 
 ## A text from each source in both languages.

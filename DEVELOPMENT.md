@@ -154,7 +154,7 @@ The whole table for the pictures is `ROWS` in `src/original/original_pictures.gd
 
 ## Text and language
 
-Norwegian is the game's language and English the player's other choice. `notes/remake.md`, "Text and language", is the full account; the parts that bite:
+The game comes up in English (`GameText.FIRST`); Norwegian, the original's own language, is the player's other choice, and what the tests and tools run in unless they say otherwise. `notes/remake.md`, "Text and language", is the full account; the parts that bite:
 
 - `src/data/text/no.json` is 1.3's text, made by `tools/convert_text.py` from `oldgame-no`.
 - `src/data/text/en.json` is the fan translation, rebuilt by `tools/convert_text.py` from `oldgame-en/TEXT` and never edited by hand. It is HenrytheSlav's, and may ship with the game with its translator named (the owner's word, issue #81).
@@ -226,7 +226,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 - Play passes `-- --play`: the start menu, after the sharp pictures on the first start, and never the question for the copy. If the import is not usable, the game quits with code 20, which the launcher has words for.
 - From the launcher's Big Picture mode (`RECOMPLAUNCHER_MODE`) the game is in fullscreen until the player leaves it, whatever they have chosen for the desktop (`WindowPlace.big_picture`).
 - Its page for the game has the look, fullscreen, the volumes and the language, and writes them to `setup.ini`. `tests/recomp_launcher.gd` holds every key, value and default there against what the game itself writes, and the programs' names against the export presets.
-- `dumps` is left out: Redump does not have the Norwegian disc (notes/ghidra/norwegian.md).
+- `dumps` is left out until someone has set the game up with a disc that Redump knows. That is the one of the Swedish box, which seems to be the same for all four Nordic boxes (notes/ghidra/norwegian.md).
 
 To check a change: validate the file against its schema (https://recomplauncher.com/schema/recomplauncher.json), put it beside an exported app, and in the launcher turn on Settings, Developers, Developer tools and choose "Add a build". The launcher can also be driven by a script in a home folder of its own, so the player's library is left alone: start a copy of it with `HOME` and `CFFIXED_USER_HOME` set to an empty folder, `RL_API=http://127.0.0.1:9` and a token in `RECOMPLAUNCHER_TEST_CONTROL` (its [test control](https://github.com/elripalda/RecompLauncher/blob/main/docs/TEST-CONTROL.md); the commands are `dev_add`, `dev_check`, `setup_copy`, `set_game_setting`, `play`).
 

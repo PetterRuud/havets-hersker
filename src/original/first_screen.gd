@@ -109,7 +109,7 @@ func _init() -> void:
 func open(given := "") -> void:
 	if not OriginalPack.about().is_empty():
 		_write(_told, AGAIN)
-	_say_in(RemakeOptions.first_language())
+	_say_in()
 	get_window().files_dropped.connect(func(files: PackedStringArray) -> void: begin(files[0]))
 	_first.grab_focus()
 	var path := given if given != "" else OriginalCopy.known()
@@ -119,7 +119,7 @@ func open(given := "") -> void:
 
 ## Shown when the copy is read already and only the sharp pictures are left.
 func open_sharp() -> void:
-	_say_in(RemakeOptions.first_language())
+	_say_in()
 	_sharpen()
 
 
@@ -224,8 +224,8 @@ func _choose(mode: FileDialog.FileMode) -> void:
 	_dialog.popup_centered_ratio(0.7)
 
 
-## The game after it is in the language read here.
-func _say_in(language: String) -> void:
+## The game after it is in the language read here: the one given, or the one chosen before.
+func _say_in(language := "") -> void:
 	RemakeOptions.keep_language(language)
 	for node: Control in _written:
 		node.set("text", _said(_written[node]))

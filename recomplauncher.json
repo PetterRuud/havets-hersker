@@ -81,7 +81,7 @@
         { "label": "Norsk", "set": { "REMAKE/language": "\"no\"" } },
         { "label": "English", "set": { "REMAKE/language": "\"en\"" } }
       ],
-      "defaults": { "REMAKE/language": "\"no\"" }
+      "defaults": { "REMAKE/language": "\"en\"" }
     }
   ],
   "saves": ["{data}/saves", "{data}/hiscore.dat", "{data}/first_help.txt", "{data}/setup.ini"],

@@ -7,7 +7,7 @@ extends RefCounted
 ## the world, as setup.ini is the machine's and a hot seat or online game shares one world. Kept in
 ## user://setup.ini, section REMAKE, beside the status line. The battle's speed is the exception:
 ## its default became the original's on 2026-12-19. The language (GameText.language) is
-## kept here too: Norwegian, the game's own, or English.
+## kept here too: English until another is chosen, or Norwegian, the game's own.
 
 static var path := UserFiles.at("setup.ini")
 ## In the route input a right click opens the stop box, the remake's own. The original's right
@@ -39,26 +39,20 @@ static func load_file() -> void:
 ## The choices kept at path, whoever asks (load_file, and the tests with a path of their own).
 static func read() -> void:
 	var file := ConfigFile.new()
-	if file.load(path) != OK:
-		return
+	# Without the file each stays as it is, and the language is the first.
+	file.load(path)
 	route_right_click = bool(file.get_value("REMAKE", "route_right_click", route_right_click))
 	battle_dashes = bool(file.get_value("REMAKE", "battle_dashes", battle_dashes))
 	battle_calm = bool(file.get_value("REMAKE", "battle_calm", battle_calm))
 	battle_smooth = bool(file.get_value("REMAKE", "battle_smooth", battle_smooth))
-	GameText.set_language(str(file.get_value("REMAKE", "language", GameText.language)))
+	GameText.set_language(str(file.get_value("REMAKE", "language", GameText.FIRST)))
 
 
-## The language chosen before, or the machine's: Norwegian for its neighbours too, as the choice is only
-## between the two.
-static func first_language() -> String:
-	var file := ConfigFile.new()
-	if file.load(path) == OK and file.has_section_key("REMAKE", "language"):
-		return str(file.get_value("REMAKE", "language"))
-	return "no" if OS.get_locale_language() in ["nb", "nn", "no", "da", "sv"] else "en"
-
-
-static func keep_language(language: String) -> void:
+## Reads the choices, and writes them all down with this language, or with the one chosen before.
+static func keep_language(language := "") -> void:
 	read()
+	if language == "":
+		language = GameText.language
 	GameText.set_language(language)
 	save()
 

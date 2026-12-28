@@ -19,25 +19,25 @@ Havets Hersker is a strategy game of trade and war at sea that begins around the
 The remake follows the original screen by screen and rule by rule: its rules and its computer opponents are recovered from the original program, not guessed. It has:
 
 - All eleven charts: Østersjøen, the historical world map, and nine more.
-- Two looks, switched while you play: **klassisk**, the original's pictures made four times as sharp on your own machine, and **ny**, drawn anew in low-poly.
-- Norwegian, the game's language, or English.
+- Two looks, switched while you play: **classic**, the original's pictures made four times as sharp on your own machine, and **new**, drawn anew in low-poly.
+- English or Norwegian. The speech is Norwegian in both, as it comes from your copy.
 - Play against the computer, or against friends on the same machine in a hot seat. Online play is built on the hot seat but has not yet been tried between two machines.
 - The original's films, music and speech, from your own copy.
 - A few comforts of its own: an autosave every month, quick save and quick load, wide windows, and a window that comes back as you left it.
 
 ## Screenshots
 
-| | Klassisk | Ny |
+| | Classic | New |
 | --- | --- | --- |
-| The chart | ![The chart with a fleet's card, klassisk](docs/screenshots/chart-classic.jpg) | ![The chart with a fleet's card, ny](docs/screenshots/chart-ny.jpg) |
-| A harbor | ![London's harbor, klassisk](docs/screenshots/harbor-classic.jpg) | ![London's harbor, ny](docs/screenshots/harbor-ny.jpg) |
-| The town | ![London's town and its lots, klassisk](docs/screenshots/town-classic.jpg) | ![London's town and its lots, ny](docs/screenshots/town-ny.jpg) |
-| The kontor | ![The kontor, where goods are traded, klassisk](docs/screenshots/kontor-classic.jpg) | ![The kontor, where goods are traded, ny](docs/screenshots/kontor-ny.jpg) |
-| A sea battle | ![A sea battle, klassisk](docs/screenshots/battle-classic.jpg) | ![A sea battle, ny](docs/screenshots/battle-ny.jpg) |
+| The chart | ![The chart with a fleet's card, classic look](docs/screenshots/chart-classic.jpg) | ![The chart with a fleet's card, new look](docs/screenshots/chart-ny.jpg) |
+| A harbor | ![London's harbor, classic look](docs/screenshots/harbor-classic.jpg) | ![London's harbor, new look](docs/screenshots/harbor-ny.jpg) |
+| The town | ![London's town and its lots, classic look](docs/screenshots/town-classic.jpg) | ![London's town and its lots, new look](docs/screenshots/town-ny.jpg) |
+| The kontor | ![The kontor, where goods are traded, classic look](docs/screenshots/kontor-classic.jpg) | ![The kontor, where goods are traded, new look](docs/screenshots/kontor-ny.jpg) |
+| A sea battle | ![A sea battle, classic look](docs/screenshots/battle-classic.jpg) | ![A sea battle, new look](docs/screenshots/battle-ny.jpg) |
 
 ## Getting started
 
-You need your own copy of the original: the Norwegian *Havets Hersker*, version 1.3. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The German *Herrscher der Meere* will not do. Nothing of the original's is in the repository: the game reads your copy once, on its first start, and changes nothing in it.
+You need your own copy of the original: the Norwegian *Havets Hersker*, version 1.3. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The Swedish *Havets Vargar*, the Danish *Havets Herre* and the Finnish *Merien Valtias* seem to hold the same disc, with Norwegian on it, and should do too, but none has been tried. The German *Herrscher der Meere* will not do. Nothing of the original's is in the repository: the game reads your copy once, on its first start, and changes nothing in it.
 
 1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
 2. Start it and point at your copy, or drop it on the window. Reading it takes some seconds.
@@ -45,8 +45,8 @@ You need your own copy of the original: the Norwegian *Havets Hersker*, version 
 
 ### Playing
 
-- The game starts in Norwegian. For English, open **Innstillinger** on the start menu and turn **Språk / Language**.
-- **Grafikk** on the same board (**Graphics** in English) switches between the looks klassisk and ny (classic and new).
+- The game starts in English. For Norwegian, press **norsk** on the first screen, or open **Settings** on the start menu and turn **Language**.
+- **Graphics** on the same board switches between the looks classic and new.
 - F1 opens the help at the page about where you are, and F3 searches it. New to the game? Its page Kom i gang (Getting Started) takes you from the start menu to your first profit.
 - F5 saves quickly and F9 loads that save. F11 switches fullscreen. F2 switches a status line at the foot of the screen.
 

@@ -2,12 +2,12 @@ extends SceneTree
 
 ## The README's pictures: a game on Østersjøen played ROUNDS on by the computers, then the chart
 ## with a fleet's card, a harbor, its kontor, its town and a sea battle, in the classic look or in
-## "Grafikk: ny". Writes docs/screenshots/<scene>-<look>.jpg (docs/ has a .gdignore). Needs a
+## "Grafikk: ny", in the language the game comes up in. Writes docs/screenshots/<scene>-<look>.jpg (docs/ has a .gdignore). Needs a
 ## window, once for each look:
 ##
 ##   Godot --path . --resolution 1280x960 -s tools/readme_shots.gd [-- ny]
 ##
-## With "page" the same for the web page: wide, in English and without loss to .shots/page/, and the harbor
+## With "page" the same for the web page: wide and without loss to .shots/page/, and the harbor
 ## without its boards for the top of the page. tools/page_pictures.py makes the page's files of them:
 ##
 ##   Godot --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page [ny]
@@ -37,8 +37,7 @@ var page := false
 func _initialize() -> void:
 	look = "ny" if OS.get_cmdline_user_args().has("ny") else "classic"
 	page = OS.get_cmdline_user_args().has("page")
-	if page:
-		GameText.set_language("en")
+	GameText.set_language(GameText.FIRST)
 	GraphicsOptions.scenes = look == "ny"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PAGE_OUT if page else OUT))
 	game = (load("res://src/view/game.tscn") as PackedScene).instantiate()

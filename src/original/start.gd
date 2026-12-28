@@ -21,7 +21,7 @@ func _ready() -> void:
 			copy = arg.trim_prefix(COPY)
 	if args.has("--prepare"):
 		# RecompLauncher's page then shows the language the game comes up in.
-		RemakeOptions.keep_language(RemakeOptions.first_language())
+		RemakeOptions.keep_language()
 		get_tree().quit(OriginalPrepare.run(copy))
 		return
 	var ready := OriginalPack.is_ready()

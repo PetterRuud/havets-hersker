@@ -3,40 +3,22 @@ added to tools/comfyui/icons/commands/build.py's (whose helpers and materials th
 tools/comfyui/battle/boards/build_battle.py's (the Tripo hulls, the wreck) by kontor_render.py before
 the command icons' icon_render.py runs.
 
-As the command icons: each subject about two units across, standing on z = 0 with its front to -y,
-flat shaded, or in the original's own pixels and straight on, as build_front.py's. The ship of these
+Every subject is built in the original's own pixels and straight on, as build_front.py's. The ship of these
 buttons is build_front.py's ship_side, and little_ship where there are two or three.
 
 - sinking: the ship broken in two, her mast and the sea before her (TCOMMS 1), in the original's pixels;
 - coin_stacks: the gold a ship is sold for (HCOMMS 0), in the original's pixels;
-- fort_wall: a short stretch of curtain wall with three round towers under red caps and a gate, the
-  fort as HCOMMS 1 to 3 draw it under their tools;
-- torch: a burning torch, the fuse of FestungAbreissen (HCOMMS 1);
-- hammer, saw: crossed over the wall (HCOMMS 2);
-- trowel, heap: a mason's trowel over a heap of mortar (HCOMMS 3).
+- low_fort: the two towers and the low wall of HCOMMS 1 to 3, in the original's pixels, as their tools:
+- torch: the burning torch of FestungAbreissen (HCOMMS 1);
+- repair: the hammer and the saw (HCOMMS 2);
+- mortar: the heap of mortar and the trowel on it (HCOMMS 3).
 """
 import math
-import random
 
-import bmesh
+from mathutils import Vector
 
 import build as B
 import build_front as F
-from build import M, box, cyl, slab, place, mat, from_bmesh
-
-
-def MK(kind):
-    """The kontor pieces' own materials (beside build.M's)."""
-    table = {
-        "wall": dict(col="9a968e", col2="7e7a72", tex="noise", scale=7.0, rough=0.85),
-        "wall_dark": dict(col="3a3632", rough=0.85),
-        "cap": dict(col="c8301e", rough=0.5),
-        "flame": dict(col="ff8a10", rough=0.5, emit=2.0),
-        "flame_core": dict(col="fff0a0", rough=0.5, emit=3.0),
-        "rag": dict(col="4a3a2a", rough=0.9),
-        "mortar": dict(col="e8c890", col2="d0ac70", tex="noise", scale=5.0, rough=0.9),
-    }
-    return mat("k_" + kind, **table[kind])
 
 
 def sinking(part="mast"):
@@ -75,95 +57,78 @@ def coin_stacks(stacks=((14.6, 23.0, 6), (18.0, 22.6, 12), (21.2, 23.0, 8))):
     return out
 
 
-def fort_wall(w=2.0, h=0.62, towers=3):
-    """A stretch of curtain wall with merlons, a dark gate, and towers under red caps."""
+def low_fort():
+    """The fort of HCOMMS 1 to 3 in the original's pixels, 12 wide and 11 high: two round towers with a red flag
+    on each and a low wall of stones between them, straight on."""
+    light, mid, dark = F.P("b4b2ae", 0.85), F.P("8c8a88", 0.85), F.P("5c5a58", 0.9)
+    moss, pole, red = F.P("7c7048", 0.9), F.P("a8683c", 0.7), F.P("ee1010", 0.45)
     out = []
-    out.append(box((w, 0.34, h), at=(0, 0, h / 2), material=MK("wall"), bevel=0.01, name="wall"))
-    n = 7
+    for x in (11.5, 19.5):
+        out.append(B.cyl(1.62, 5.0, at=(x, -20.5, 0), material=mid, segs=14, rot=(90, 0, 0), name="shaft"))
+        out.append(B.cyl(1.8, 0.8, at=(x, -18.4, 0), material=moss, segs=14, rot=(90, 0, 0), name="band"))
+        out.append(B.cyl(2.45, 2.0, at=(x, -17.0, 0), material=light, segs=14, rot=(90, 0, 0), name="head"))
+        for dx, w in ((-1.85, 1.0), (0, 1.3), (1.85, 1.0)):
+            out.append(B.box((w, 0.9, 1.6), at=(x + dx, -15.7, 1.4 - 0.5 * abs(dx)), material=light, name="merlon"))
+        out.append(F.bar((x, 16.0), (x, 12.4), 0.7, pole, 0.2, 0.7, "pole"))
+        out.append(F.flat([(x - 0.1, 12.3), (x - 1.2, 12.7), (x - 2.3, 12.4), (x - 2.3, 14.1), (x - 1.2, 14.4), (x - 0.1, 14.0)], 0.5, red, 0.5, 0.1, "flag"))
+    out.append(F.flat([(12.6, 19.9), (18.4, 19.9), (18.4, 23.0), (12.6, 23.0)], 0.5, dark, name="wall"))
+    for j, y in enumerate((20.0, 21.02, 22.04)):
+        for i in range(-1, 5):
+            x0, x1 = max(12.7, 13.0 + i * 1.3 + 0.65 * (j % 2)), min(18.3, 14.2 + i * 1.3 + 0.65 * (j % 2))
+            if x1 - x0 > 0.3:
+                out.append(F.flat([(x0, y), (x1, y), (x1, y + 0.92), (x0, y + 0.92)], 0.5, (light, moss, mid)[(i + 2 * j) % 3], 0.4, 0.08, "stone"))
+    return out
+
+
+def torch(part="flame"):
+    """HCOMMS 1: the fuse at the fort, a leaning stick, and on its end a tall flame that burns straight up. Two layers."""
+    if part == "stick":
+        return [F.bar((1.9, 19.4), (10.0, 11.2), 2.0, F.P("9c5c34", 0.65), 0.0, 1.0, "stick"),
+                F.bar((7.4, 13.8), (10.2, 10.9), 2.5, F.P("6a2030", 0.75), 0.2, 1.1, "rag")]
+    tongue = lambda pts, col, z: F.flat(F.curve(*pts, n=4), 0.5, F.P(col, 0.6), z, 0.12, "flame")
+    return [tongue([(9.6, 12.0), (8.7, 9.6), (7.8, 7.0), (8.0, 4.8), (9.0, 3.4), (9.6, 4.4), (10.4, 2.2), (12.2, -0.4), (12.9, 1.8), (12.8, 3.6), (13.8, 3.2),
+                    (14.9, 5.4), (14.6, 7.8), (13.4, 9.6), (11.6, 11.6)], "ff9a08", 0.0),
+            tongue([(9.9, 11.2), (9.2, 9.0), (8.8, 7.0), (9.2, 5.6), (10.2, 6.0), (10.7, 3.8), (11.7, 1.8), (12.0, 4.4), (12.4, 5.6), (13.4, 5.4), (13.4, 7.4),
+                    (12.2, 9.2), (11.0, 11.0)], "ffe014", 0.5),
+            tongue([(10.2, 10.2), (9.9, 8.6), (10.5, 7.6), (11.0, 5.8), (11.6, 7.6), (11.8, 8.8), (11.0, 10.2)], "fffbd0", 1.0)]
+
+
+def repair(part="hammer"):
+    """HCOMMS 2: a hammer, its head up to the left, and over its handle a saw with its grip down to the left. Two layers."""
+    steel, face, deep, wood = F.P("d4d4d4", 0.35, 0.2), F.P("f2f2f0", 0.35, 0.1), F.P("8a888c", 0.45, 0.2), F.P("8a4c1c", 0.65)
+    if part == "hammer":
+        return [F.bar((5.4, 4.8), (14.0, 14.6), 1.9, wood, 0.0, 1.0, "handle"),
+                F.flat([(6.6, 0.9), (8.8, 2.6), (8.8, 4.0), (3.6, 8.8), (1.0, 6.2)], 1.6, steel, bevel=0.3, name="head"),
+                F.flat([(6.6, 1.2), (7.5, 1.9), (2.4, 7.0), (1.5, 6.2)], 0.3, face, 1.6, name="shine"),
+                F.flat([(4.2, 5.2), (8.5, 3.0), (8.5, 3.9), (3.6, 8.4), (2.7, 7.4)], 0.2, deep, 1.6, name="side")]
+    a, b, w0, w1 = Vector((5.0, 12.4)), Vector((15.4, 3.0)), 5.0, 3.6
+    u = (b - a).normalized()
+    v = Vector((-u.y, u.x))
+    back, teeth, n = [a - v * w0 / 2, b - v * w1 / 2], [], 9
     for i in range(n):
-        x = -w / 2 + (i + 0.5) * w / n
-        out.append(box((w / n * 0.55, 0.34, 0.14), at=(x, 0, h + 0.07), material=MK("wall"), name="merlon"))
-    out.append(box((0.36, 0.05, 0.42), at=(0, -0.17, 0.21), material=MK("wall_dark"), name="gate"))
-    for i in range(towers):
-        x = -w / 2 + w * i / (towers - 1)
-        th = h + 0.32
-        out.append(cyl(0.2, th, at=(x, -0.02, th / 2), material=MK("wall"), segs=8, name="tower"))
-        out.append(cyl(0.24, 0.26, at=(x, -0.02, th + 0.13), material=MK("cap"), segs=8, r2=0.0, name="cap"))
-    return out
+        p, q = [a.lerp(b, (i + k) / n) + v * (w0 + (w1 - w0) * (i + k) / n) / 2 for k in (0, 0.55)]
+        teeth += [p, q + v * 0.75]
+    blade = F.flat([tuple(q) for q in back + [b + v * w1 / 2] + teeth[::-1]], 0.6, F.P("b8b8ba", 0.35, 0.2), name="blade")
+    ridge = F.flat([tuple(q) for q in (a - v * w0 * 0.44, b - v * w1 * 0.4, b - v * w1 * 0.12, a - v * w0 * 0.2)], 0.12, face, 0.6, name="shine")
+    closed = lambda pts: F.curve(*(pts + pts[:1]), n=3)[:-1]
+    grip = closed([(4.4, 10.7), (6.6, 11.7), (7.9, 13.8), (6.6, 15.6), (5.2, 17.6), (3.0, 18.1), (1.2, 16.8), (0.8, 14.6), (2.2, 12.6)])
+    hole = closed([(3.2, 13.7), (4.6, 13.2), (5.1, 14.2), (4.1, 15.7), (2.7, 16.1), (2.2, 15.0)])
+    return [blade, ridge, F.flat(grip, 1.3, F.P("a4602a", 0.6), bevel=0.25, name="grip"), F.flat(hole, 0.1, F.P("2c1608", 0.9), 1.3, name="hole")]
 
 
-def torch(length=1.9):
-    """A torch: a wooden stick, a wrapped head and a flame, upright (lean it with rot)."""
-    out = [cyl(0.07, length, at=(0, 0, length / 2), material=M("wood"), segs=6, name="stick")]
-    out.append(cyl(0.13, 0.3, at=(0, 0, length - 0.02), material=MK("rag"), segs=7, name="head"))
-    rnd = random.Random(5)
-    # The flame: three tongues round a yellow core, faceted.
-    for k, (dx, h, r) in enumerate(((0.0, 1.0, 0.34), (-0.2, 0.62, 0.22), (0.2, 0.7, 0.22))):
-        bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=0.0, depth=h)
-        for v in bm.verts:
-            if v.co.z > -h / 2 + 0.01:
-                v.co.x += rnd.uniform(-0.04, 0.04)
-                v.co.y += rnd.uniform(-0.04, 0.04)
-        flame = from_bmesh(bm, "flame", MK("flame"))
-        place(flame, at=(dx, 0.02 * k, length + 0.05 + h / 2))
-        out.append(flame)
-    out.append(cyl(0.18, 0.55, at=(0, -0.2, length + 0.32), material=MK("flame_core"), segs=6, r2=0.0, name="core"))
-    return out
-
-
-def hammer(length=1.7):
-    """A hammer, its handle along +z, its head across x."""
-    out = [cyl(0.06, length, at=(0, 0, length / 2), material=M("wood"), segs=6, name="handle")]
-    out.append(box((0.8, 0.26, 0.3), at=(0.08, 0, length), material=M("steel"), bevel=0.02, name="head"))
-    out.append(box((0.18, 0.22, 0.26), at=(-0.4, 0, length), material=M("steel_dark"), bevel=0.02, name="face"))
-    return out
-
-
-def saw(length=1.6):
-    """A hand saw: a tapering steel blade with teeth along its lower edge, a wooden grip at its end,
-    the blade along +z."""
-    w0, w1 = 0.5, 0.24
-    pts = [(-w0 / 2, 0), (w0 / 2, 0), (w1 / 2 + 0.1, length), (-w1 / 2 + 0.1, length)]
-    teeth = []
-    n = 16
-    for i in range(n + 1):
-        t = i / n
-        y = t * length
-        x = -(w0 / 2) * (1 - t) + (-(w1 / 2) + 0.1) * t
-        teeth.append((x, y))
-        if i < n:
-            t2 = (i + 0.5) / n
-            teeth.append((-(w0 / 2) * (1 - t2) + (-(w1 / 2) + 0.1) * t2 - 0.045, t2 * length))
-    outline = [(w0 / 2, 0), (w1 / 2 + 0.1, length)] + list(reversed(teeth))
-    blade = slab(outline, 0.03, 0.0, M("steel"), name="blade", rounded=False)
-    place(blade, rot=(90, 0, 0))
-    grip = slab([(-0.32, 0), (0.32, 0), (0.28, -0.5), (-0.28, -0.5)], 0.12, 0.03, M("wood"), name="grip",
-                holes=([(-0.16, -0.12), (-0.16, -0.36), (0.16, -0.36), (0.16, -0.12)],))
-    place(grip, rot=(90, 0, 0), at=(0, 0.06, 0))
-    return [blade, grip]
-
-
-def trowel():
-    """A mason's trowel: a flat pointed steel blade pointing down, its neck and wooden handle above."""
-    blade = slab([(-0.32, 0), (0.0, -0.8), (0.32, 0)], 0.03, 0.0, M("steel"), name="blade", rounded=False)
-    place(blade, rot=(90, 0, 0))
-    neck = B.tube([(0, 0, 0.0), (0, -0.04, 0.18), (0, -0.04, 0.3)], 0.035, M("steel_dark"), segs=5, name="neck")
-    handle = cyl(0.08, 0.62, at=(0, -0.04, 0.6), material=M("wood"), segs=6, name="handle")
-    return [blade, neck, handle]
-
-
-def heap(r=0.9, h=0.55, seed=4):
-    """A heap of mortar or sand, a low faceted cone."""
-    rnd = random.Random(seed)
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=9, radius1=r, radius2=0.0, depth=h)
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
-    for v in bm.verts:
-        if v.co.z > -h / 2 + 0.01:
-            v.co.x += rnd.uniform(-0.06, 0.06)
-            v.co.y += rnd.uniform(-0.06, 0.06)
-            v.co.z += rnd.uniform(-0.04, 0.04)
-    o = from_bmesh(bm, "heap", MK("mortar"))
-    place(o, at=(0, 0, h / 2))
-    return [o]
+def mortar(part="heap"):
+    """HCOMMS 3: a heap of pale mortar, the trowel laid on it with its wooden grip up to the left. Two layers."""
+    if part == "heap":
+        edge = [(6.0, 9.6), (12.0, 9.2), (15.8, 10.4), (17.2, 13.4), (17.0, 18.4), (9.6, 19.4), (5.2, 19.6), (2.4, 18.4), (0.9, 16.2), (1.8, 13.8), (3.8, 11.4)]
+        mid, tops = (8.2, 14.0), ("9c8448", "c8a45c", "e8c878", "ffdc8c")
+        verts = [(mid[0], -mid[1], 4.0)] + [((x + 1.6 * mid[0]) / 2.6, -(y + 1.6 * mid[1]) / 2.6, 3.1) for x, y in edge] + [(x, -y, 0) for x, y in edge]
+        n = len(edge)
+        faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]
+        return [F.mesh(verts, faces, [F.P(c, 0.9) for c in tops],
+                       lambda i, c: 0 if c.x > 11 else (3 if i < n else (2 if c.x > 3.6 and -c.y < 18 else 1)), "heap")]
+    steel, dark = F.P("b4b2b4", 0.35, 0.2), F.P("7a787c", 0.45, 0.2)
+    blade = F.mesh([(7.6, -3.6, 1.2), (5.4, -8.2, 0.8), (20.2, -8.9, 0.8), (9.6, -6.4, 2.2), (6.4, -9.8, 0.2), (18.4, -9.8, 0.2)],
+                   [(0, 1, 3), (0, 3, 2), (1, 2, 3), (1, 4, 5, 2)], [steel, dark, F.P("d6d6d6", 0.35, 0.2)], lambda i, c: (2, 0, 0, 1)[i], "blade")
+    wood = F.P("b07838", 0.6)
+    return [blade, F.stroke([(6.6, 1.9), (7.8, 2.2), (8.2, 3.6), (8.4, 5.4)], [1.1, 1.2, 1.3, 1.5], F.P("d8d8d8", 0.35, 0.2), 1.4, 0.9, "neck"),
+            F.bar((1.9, 1.9), (7.0, 1.9), 2.2, wood, 1.4, 1.2, "grip")]

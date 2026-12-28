@@ -202,16 +202,22 @@ def recolour(obj, rgb, tune=(1.0, 1.0, WOOD_HUE)):
 
 # brace() is render_ships.py's, but that the sails set along the ship (the jibs) stay where they are: turned with a
 # mast near them they were torn, and a scrap of the corvette's hung in the air before its bow.
-def brace(obj, degrees):
+def brace(obj, degrees, floor=0.0):
     """Turns the square sails and their yards about each mast by degrees, as a ship braced on a
     tack: the Tripo hulls carry them square across the deck, so seen from the side they were edge
     on and the album's colour all but gone. The square sails are the sail faces facing along the
     ship (x); they are grouped by mast along x, and everything in a group's slab above its lowest
-    sail is turned about the vertical through the mast (the mast itself turns about its own axis)."""
+    sail is turned about the vertical through the mast (the mast itself turns about its own axis).
+    Nothing under floor, a share of the ship's height, is taken for a sail or turned: the corvette's pale
+    trim is under its sails, and its bow was torn open with them."""
     me = obj.data
     attr = me.color_attributes["Color"]
+    ground = min(v.co.z for v in me.vertices)
+    floor = ground + floor * (max(v.co.z for v in me.vertices) - ground)
     square, along = [], set()
     for poly in me.polygons:
+        if poly.center.z < floor:
+            continue
         cols = [attr.data[i].color for i in poly.loop_indices]
         avg = [sum(c[k] for c in cols) / len(cols) for k in range(3)]
         if is_sail(avg) and abs(poly.normal.x) > 0.6 and poly.area > 1e-4:
@@ -234,7 +240,7 @@ def brace(obj, degrees):
             continue
         x0 = min(p.center.x for p in g) - 0.25
         x1 = max(p.center.x for p in g) + 0.25
-        z0 = min(min(me.vertices[v].co.z for v in p.vertices) for p in g) - 0.15
+        z0 = max(floor, min(min(me.vertices[v].co.z for v in p.vertices) for p in g) - 0.15)
         mx = sorted(p.center.x for p in g)[len(g) // 2]
         rot = Matrix.Rotation(turn, 3, "Z")
         for poly in me.polygons:
@@ -248,6 +254,31 @@ def brace(obj, degrees):
                 me.vertices[v].co = Vector((d.x + mx, d.y, d.z))
     me.update()
     print("BRACE", obj.name, len(groups), "masts", len(moved), "faces")
+
+
+HULL_TOP = 0.22     # the share of a ship's height that is hull
+
+
+def paint(obj, tune=(1.0, 1.0, WOOD_HUE), trim=None, canvas=None):
+    """Turns everything but obj's sails towards the original's wood; trim (linear) goes on the pale parts of the hull,
+    which are no sails (the corvette's), and canvas evenly on the sails (the fluyt's have grey squares)."""
+    me = obj.data
+    attr = me.color_attributes["Color"]
+    low, top = [f(v.co.z for v in me.vertices) for f in (min, max)]
+    for poly in me.polygons:
+        cols = [attr.data[i].color for i in poly.loop_indices]
+        if not is_sail([sum(c[k] for c in cols) / len(cols) for k in range(3)]):
+            for i in poly.loop_indices:
+                attr.data[i].color = wood(attr.data[i].color, tune)
+        elif trim and poly.center.z < low + HULL_TOP * (top - low):
+            for i in poly.loop_indices:
+                attr.data[i].color = trim
+        elif canvas:
+            for i in poly.loop_indices:
+                attr.data[i].color = canvas
+        poly.use_smooth = False
+    me.materials.clear()
+    me.materials.append(vertex_colour_material(obj.name + "_vc"))
 
 
 # --- One master --------------------------------------------------------------------------------------

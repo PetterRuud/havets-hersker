@@ -35,8 +35,8 @@ kontor and transfer".
     to the left so the sea does not mirror it into a white glare.
 - `wings.py`: cuts the sides after `dialogs_ny.py` has laid the boards, and carries the paper's shadow
   at the board's edge out over the first pixels, so no line shows at the join.
-- `build_kontor.py`: the buttons' subjects built in code (the sinking ship, the stacks of gold, the fort's
-  wall with its towers, the torch, hammer, saw, trowel and heap of mortar), added to the command icons'
+- `build_kontor.py`: the buttons' subjects built in code in the original's pixels (the sinking ship, the
+  stacks of gold, the low fort with its two towers, the torch, the hammer and saw, the mortar and trowel), added to the command icons'
   builders, of which `build_front.py` has the ships of the buttons and their arrows.
 - `icons.json`: the masters, each a list of parts as in `icons/commands/icons.json` (a Tripo hull,
   `icons/things/cannon.glb`, or a builder), with its view; a part's `layer` as there.

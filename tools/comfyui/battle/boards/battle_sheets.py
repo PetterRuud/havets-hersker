@@ -112,7 +112,7 @@ def white_sails(rgb):
     low = rgb.min(axis=2)
     sat = (high - low) / np.maximum(high, 1e-4)
     canvas = np.clip((0.2 - sat) / 0.08, 0, 1) * np.clip((high - 0.3) / 0.15, 0, 1)
-    return np.clip(rgb + (1 - rgb) * (0.62 * canvas)[..., None], 0, 1)
+    return np.clip(rgb + (1 - rgb) * (0.35 * canvas)[..., None], 0, 1)
 
 
 def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=None, ship=False, line_w=cmd.LINE_W):
@@ -126,7 +126,7 @@ def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=No
         return None
     fh, fw = orig_frame.shape[:2]
     x0, y0, x1, y1 = [v * X for v in box]
-    pad = int(np.ceil(cmd.LINE_W))
+    pad = int(np.ceil(line_w))
     step = cmd.STEP if shadow else 0
     iw, ih = x1 - x0 - 2 * pad - step, y1 - y0 - 2 * pad - step
     stretch = icon_id.startswith("tri_")
@@ -136,9 +136,8 @@ def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=No
     if stretch:
         nw, nh = iw, ih
     elif ship:
-        # A hull seen three quarters on is taller for its length than GSHIPS' broadside: as long as the
-        # original's, as tall as the frame allows, standing where the original's keel is.
-        s = min(iw * 1.05 / mw, (fh * X - 2 * pad) / mh)
+        # As long as the original's, as tall as the frame allows, standing where the original's keel is.
+        s = min((x1 - x0) / mw, (fh * X - 2 * pad) / mh)
         nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
     else:
         s = min(iw / mw, ih / mh)
@@ -202,13 +201,15 @@ def make_sheet(sheet):
     if "fit" in sheet:
         ids = [e if isinstance(e, str) else e[0] for e in sheet["fit"]]
         for row in range(sheet.get("rows", 1)):
+            # A ship's lit frame takes the plain one's place (picture_box misses the lit wreck's brightest pieces).
+            by = 0 if sheet.get("ship_fit") else row
             for i, entry in enumerate(sheet["fit"]):
-                fr = orig[row * fh:(row + 1) * fh, i * fw:(i + 1) * fw]
+                fr = orig[by * fh:(by + 1) * fh, i * fw:(i + 1) * fw]
                 partner, partner_frame = None, None
                 if not isinstance(entry, str):
                     partner = entry[1]
                     k = ids.index(partner)
-                    partner_frame = orig[row * fh:(row + 1) * fh, k * fw:(k + 1) * fw]
+                    partner_frame = orig[by * fh:(by + 1) * fh, k * fw:(k + 1) * fw]
                 f = fitted(ids[i], fr, row in sheet.get("lit_rows", []), sheet.get("shadow", True), partner, partner_frame,
                            sheet.get("ship_fit", False) and ids[i].startswith("ship_"), sheet.get("line", cmd.LINE_W))
                 if f is not None:

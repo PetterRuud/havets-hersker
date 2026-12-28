@@ -8,7 +8,7 @@
      "prompt": "A round green apple with a short brown stem and a large wedge of yellow cheese lying beside it, isolated objects, stylized low poly game asset"},
     {"id": "cannon", "src": "cannon.glb", "model": "01a264fb-95a9-70a8-9597-e5fb627f1651", "render": {"yaw": 140, "elev": 25},
      "prompt": "An 18th century naval cannon on a wooden truck carriage with four small wooden wheels, a long dark grey iron barrel pointing forward, isolated object, stylized low poly game asset"},
-    {"id": "cannons", "src": "cannon.glb", "render": {"yaw": -155, "elev": 25, "dup": 3, "dupx": -0.35, "dupy": 0.8}},
+    {"id": "cannons", "src": "cannon.glb", "render": {"yaw": 160, "elev": 30, "sy": 1.15, "sz": 1.1, "dup": 3, "dupx": -0.04, "dupy": 0.86}},
     {"id": "ball", "src": "ball", "render": {"elev": 30}},
     {"id": "shot6", "src": "shot:6", "render": {"yaw": 20, "elev": 25}},
     {"id": "shot5", "src": "shot:5", "render": {"yaw": 20, "elev": 25}},

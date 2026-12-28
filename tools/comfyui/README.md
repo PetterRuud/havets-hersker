@@ -544,7 +544,9 @@ ribbon and red seal (`taxes`, from `chest.glb` and the command icons' builders).
 got new models the same day, after the original's: a hooded coat, its arms out, open on a dark lining, with
 a red cape (`furcoat_hooded.glb`), and two townsmen facing the player, one in grey with green breeches and
 one in a tan coat with a broad hat (`citizens_front.glb`); two more generations and exports. The ones before
-are `furcoat.glb` and `citizens.glb`.
+are `furcoat.glb` and `citizens.glb`. The ship's cannons (GICONS 11) were three far apart, small and thin;
+they are three close behind each other now, stouter than the model (`sy`, `sz`) and as large in the frame as
+the original's.
 
 Rendering all 26 masters takes about 45 s, one Blender at a time. `.shots/check_icons_things.gd` opens
 the kontor in Grafikk: ny and draws every frame of both sheets over it through `Style`
@@ -648,6 +650,13 @@ the same ones in both places: the crew (`icons/things/crew.glb`, GICONS 0), the 
 (`apple_cheese.glb`, GICONS 1) and the heap of five layers (GICONS 7), each turned and seen as there. The
 owner saw that the cheese did not match the stores' and chose the other two of A and B.
 
+The same day's third round went outside these sheets, by the same rule: the three buttons of the fort
+(HCOMMS 1 to 3) in the original's pixels, the ships of the kontor, the transfer, the
+AUSWERTUNG and the yard list from the side ("The kontor and transfer" below), the fort and the ship of the
+battle's menu, the fleets on the chart and the ship's cannons. The owner kept the wreck as it was, a raft
+of planks with two rags of sail, over one with the original's pieces, and saw that the fleets came stern
+first where the original's come bow first.
+
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render            # all masters, the sheets, the comparison
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render floppy     # one master again, then the sheets
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py                   # the sheets from the masters there are
@@ -725,10 +734,18 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   anchor, sextants, sword, i, tick (in red), X and wooden triangles BMENUX shares, and whose
   `sextant_and_sword` is BMENUX 12) with the battle's own subjects
   added from `build_battle.py`: the selection corners, the shield, the grapple and the ram (both in the
-  original's pixels since 2026-12-28), the white
-  flag, the wind rose (its nine frames), the computer switch, the truce flags, the speed
+  original's pixels since 2026-12-28), the fort (`castle`, BMENUX 13: four towers round a yard, seen on its
+  corner from 40 degrees up as the original's) and the ship (14, the one of the port's button, GCOMMS 4),
+  the white flag, the wind rose (its nine frames), the computer switch, the truce flags, the speed
   bar's 22 steps, the boarding swords, the selection frame, the chart's ring, the five hulls under sail
-  and bare, seen from either side, the wreck and the whirlpool.
+  and bare, from the one side and the other, the wreck and the whirlpool. The hulls are seen from the side, 5
+  degrees up, as GSHIPS and TSHIPS draw them (until 2026-12-28 from 14 degrees and turned 22, so they read as
+  other ships than the original's). `ship_model` does what that view needs when it is given `wood`: the
+  square sails, edge on as the models come, are braced 50 degrees, the hull is pulled to the original's
+  brown, bands (`strakes`) follow its side, and the fluyt, whose sails have holes in the model, gets new ones
+  (`sails`). `galleon_dress` gives the galleon what the original's has over the Tripo model: third sails, a
+  fourth mast, gilt bands at the stern and two rows of gun ports. Without `wood` it is the plain hull the
+  book, the mission letter and the boards' drawings use.
 
       Blender -b -P tools/comfyui/battle/boards/battle_render.py -- tools/comfyui/battle/boards/render [ID ...]
 
@@ -871,9 +888,11 @@ as low-poly renders in the originals' grids at four times their pixels in `asset
 has the commands).
 
 - **On the chart** (`Chart`): PICONS chunk 0, `picons.png` and the lit `picons_selected.png`: the six
-  fleets as the harbor's Tripo galleon seen from nearly astern with its sails in the nation's colour
-  (red, blue, yellow, green, the pirates' black, white; the brig, corvette, fluyt and frigate were
-  tried and read thinner at 16 px), the six harbors as a pennant on a pole in a small cairn, its foot
+  fleets as a ship that comes straight at us, two broad sails in the nation's colour (red, blue, yellow,
+  green, the pirates' black, white) over her bow, whose stem and bowsprit are the original's dark line down
+  the middle, its one side in the light and the other in the shade; built in the original's pixels since
+  2026-12-28 (`ship` in `render_markers.py`; before it the Tripo galleon from astern, thinner and smaller
+  than the original's), the six harbors as a pennant on a pole in a small cairn, its foot
   where the original's pole stands, and the red X (the command icons' master). Each is fitted into its
   original frame's box with a see-through shadow, the harbors and the X with the overhaul's dark line
   too (the fleets had it until 2026-12-28); the lit sheet lifts the colours and adds the thin warm line
@@ -919,7 +938,10 @@ foam and the livelier sea. No model or painting was made again.
   `FAR_SHIP_NY`); the widgets keep the original's boxes.
 - The kontor's and transfer's ships have a thin foam where the hull meets the water (`foamed` in
   `kontor_ny/kontor_sheets.py`).
-- `mm_kit.brace` no longer turns the sails that lie along the ship, which tore the corvette's jib.
+- `mm_kit.brace` no longer turns the sails that lie along the ship, which tore the corvette's jib, nor
+  anything below `HULL_TOP`: the corvette's pale rail counted as sail and tore her bow. `mm_kit.paint` pulls
+  a hull's wood to a brown and gives the sails one even white; the view's ships and the ones from the side
+  (`battle/boards/build_battle.py`) share both.
 - The harbor's 3D ships and the sea battle's followed the same day, the owner's choice again from
   variants beside each other (`.shots/ship_line/`, `.shots/check_ship_line.gd`). The harbor's (which had
   had the line since 2026-11-14) have a ring of foam at the waterline in its place (`FOAM_SHADER`,
@@ -1074,8 +1096,8 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
   date, which lie on it where the original has them, could not be read; it is brown and wet at the water
   now, as the original's shore.
 - The ships, `assets/transfer/ny/x4/tships.png` and `tships_lit.png` (TSHIPS, `Style.tships_frame`):
-  the harbor's five Tripo hulls under sail at the AUSWERTUNG's view (`battle/boards`, `result_ships`:
-  elevation 14, 22 degrees off broadside), frames 0-4 facing right (fluyt, corvette, brig, frigate,
+  the harbor's five Tripo hulls under sail from the side, as the AUSWERTUNG's (`battle/boards`,
+  `result_ships`; since 2026-12-28, "The battle's boards" above), frames 0-4 facing right (fluyt, corvette, brig, frigate,
   galleon), 5-9 facing left, 10 and 11 the battle boards' wreck; each as long as the original's and
   standing where its keel stands, the canvas lifted to white, with foam at the hull and no line (until
   2026-12-28 the dark one) and no shadow. The lit sheet (the marked ship blinks) is lifted as the
@@ -1084,11 +1106,12 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
   arrows; sink, a ship broken in two behind the sea, one sail left on her mast; to the left and to the
   right, a ship under two red arrows; the whole fleet, three ships) and
   `assets/harbor/ny/x4/hcomms.png` (HCOMMS: sell, a ship and a red arrow into stacks of gold; demolish,
-  a burning torch over the fort's wall; hammer and saw over the wall; a trowel over a heap of mortar and
-  the wall; gun size, two of the armory's cannon and the turning arrows), with their `_lit` twins,
-  through the command icons' renderer, fit and outline (`icons/commands/`). Since 2026-12-28 all but the
-  three of the fort are built in the original's pixels, side on and bow to the right as there, in place of
-  the Tripo hulls seen at a slant ("Straight on, as the original's", above).
+  a burning torch at the fort; hammer and saw at the fort; a trowel in a heap of mortar at the fort; gun
+  size, two of the armory's cannon and the turning arrows), with their `_lit` twins, through the command
+  icons' renderer, fit and outline (`icons/commands/`). Since 2026-12-28 all are built in the original's
+  pixels, the ships side on and bow to the right as there, the fort two round towers with a red flag on each
+  and a low wall between them ("Straight on, as the original's", above). Both rows are laid by the plain
+  frames' places: measured on the lit ones the marked wreck came out a fifth smaller.
 - The kontor's fort button, `assets/harbor/ny/x4/fort1_damage.png` .. `fort7_damage.png` (HFORT1-7
   chunk 0, all six damage frames): `map_markers/town_models.py`'s Tripo forts since 2026-12-24 (two in
   sandstone, the grey castle growing, the white one with gilt domes, the same seven as the original's;

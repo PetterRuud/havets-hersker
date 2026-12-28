@@ -26,6 +26,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 
 # The square sails turned on their masts (degrees), so they show broad from the side as the original's.
 BRACE = 50
+TRIM = {"corvette": K.srgb(0xb0, 0x7c, 0x48)}     # the pale parts of her hull
 
 
 def ships(out, samples):
@@ -36,19 +37,9 @@ def ships(out, samples):
             K.scene(size=384, samples=samples, sky=0.7)
             obj = K.import_joined(os.path.join(ROOT, "assets", "models", "ships", "tripo", kind + ".glb"))
             obj.name = kind
-            K.brace(obj, BRACE)
+            K.brace(obj, BRACE, K.HULL_TOP)
+            K.paint(obj, (1.0, 1.3, K.WOOD_HUE), TRIM.get(kind))
             me = obj.data
-            attr = me.color_attributes["Color"]
-            for poly in me.polygons:
-                cols = [attr.data[i].color for i in poly.loop_indices]
-                avg = [sum(c[k] for c in cols) / len(cols) for k in range(3)]
-                if not K.is_sail(avg):
-                    for i in poly.loop_indices:
-                        attr.data[i].color = K.wood(attr.data[i].color, (1.0, 1.3, K.WOOD_HUE))
-            me.materials.clear()
-            me.materials.append(K.vertex_colour_material(kind + "_vc"))
-            for p in me.polygons:
-                p.use_smooth = False
             # Bow (+x) to the right for the near ships, to the left for the far; turned a little
             # towards the camera.
             turn = math.radians(180 - 12) if far else math.radians(12)

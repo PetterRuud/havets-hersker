@@ -112,31 +112,27 @@ def ship_frame(icon_id, orig_frame, lit):
         return None
     fh, fw = orig_frame.shape[:2]
     x0, y0, x1, y1 = [v * X for v in box]
-    pad = int(np.ceil(cmd.LINE_W))
-    iw = x1 - x0 - 2 * pad
     m = cropped(img)
     mh, mw = m.shape[:2]
-    if icon_id.startswith("ship_"):
-        s = min(iw * 1.05 / mw, (fh * X - 2 * pad) / mh)
-    else:
-        s = min(iw / mw, (y1 - y0 - 2 * pad) / mh)
+    s = min((x1 - x0) / mw, (fh * X if icon_id.startswith("ship_") else y1 - y0) / mh)
     nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
     m = cv2.resize(m, (nw, nh), interpolation=cv2.INTER_AREA)
     rgb, a = colour(m, SPEC[icon_id].get("gain", 1.0), icon_id.startswith("ship_"))
-    at = (int(np.clip(x0 + pad + (iw - nw) // 2, 0, fw * X - nw)), int(np.clip(y1 - pad - nh, 0, fh * X - nh)))
+    at = (int(np.clip(x0 + (x1 - x0 - nw) // 2, 0, fw * X - nw)), int(np.clip(y1 - nh, 0, fh * X - nh)))
     frame, plain = [bs.compose(rgb, a, (fw * X, fh * X), at, l, line_w=0, shadow=False) for l in (lit, False)]
     return foamed(frame, plain, sum(icon_id.encode())) if icon_id.startswith("ship_") else frame
 
 
 def foamed(frame, plain, seed):
-    """The frame with a thin broken line of foam where the hull meets the water. The hull is seen three quarters on, so
-    the line follows its lower edge (the plain frame's, as a lit one has a glow round it), from the stern to where the
-    edge leaves the water under the bow."""
+    """The frame with a thin broken line of foam where the hull meets the water. The line follows its lower edge
+    (the plain frame's, as a lit one has a glow round it), from the stern to where the edge leaves the water
+    under the bow."""
     h, w = frame.shape[:2]
     solid = plain[:, :, 3] > 200
     cols = np.nonzero(solid.any(0))[0]
     low = np.array([np.nonzero(solid[:, c])[0].max() for c in cols], np.float32)
-    keel = int(np.argmax(low))
+    middle = len(low) // 4
+    keel = middle + int(np.argmax(low[middle:-middle]))     # not the rudder
     first = last = keel
     while first > 0 and abs(low[first - 1] - low[first]) < 2.5 and low[first - 1] > low[keel] - 20:
         first -= 1
@@ -183,12 +179,14 @@ def button_frame(icon_id, orig_frame, lit):
 def make_sheet(sheet):
     fw, fh = sheet["frame"]
     made = {}
+    # Both sheets are laid by the plain frames: a lit one's bright pieces have none of the dark picture_box looks for.
+    plain = cmd.to_bgra(cv2.imread(os.path.join(ROOT, sheet["file"]), cv2.IMREAD_UNCHANGED))
     for name, lit in ((sheet["file"], False), (sheet["lit"], True)):
         orig = cmd.to_bgra(cv2.imread(os.path.join(ROOT, name), cv2.IMREAD_UNCHANGED))
         new = np.zeros((orig.shape[0] * X, orig.shape[1] * X, 4), np.uint8)
         missing = []
         for i, icon_id in enumerate(sheet["frames"]):
-            fr = orig[:, i * fw:(i + 1) * fw]
+            fr = plain[:, i * fw:(i + 1) * fw]
             f = (ship_frame if sheet.get("ships") else button_frame)(icon_id, fr, lit)
             if f is None:
                 missing.append(icon_id)

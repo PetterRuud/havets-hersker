@@ -5,12 +5,11 @@ make_sheets.py to fit into the originals' frames.
     Blender -b -P render_markers.py -- OUT_DIR [ID ...]
 
 IDs (all of them when none is given):
-    ship_<colour>   a fleet: a Tripo hull from astern, its sails in the colour (frames 0..5)
+    ship_<colour>   a fleet: a ship from right ahead, her sails in the colour (frames 0..5)
     flag_<colour>   a harbor: a pennant on a pole in a cairn (frames 6..11)
     dot             the route's bead
     ring_<n>        the route's end, n 0..2: rings of radius 1.5, 2.5 and 3.5 chart pixels
-    hull_<kind>     a hull from astern in white, to compare the five (not in the sheets)
-Options: hull=galleon (the fleets' hull; the brig, corvette, fluyt and frigate tried too), yaw=DEG (its turn off astern), elev=DEG, size=PX.
+Options: elev=DEG, size=PX, and for the flags yaw=DEG.
 
 The colours are the original's (measured on PICONS: the median and the light of each frame's own
 colour), so a nation reads as it did: red, blue, yellow, green, the pirates' black, white.
@@ -27,7 +26,6 @@ sys.path.insert(0, HERE)
 import mm_kit as K  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-HULLS = ["brig", "corvette", "frigate", "fluyt", "galleon"]
 # sRGB. Sails: a little above the original's median sail colour, as the facets' shade darkens them.
 SAILS = {
     "red": (214, 44, 38),
@@ -53,19 +51,91 @@ RINGS = [(1.5, (255, 255, 40)), (2.5, (236, 230, 30)), (3.5, (222, 214, 24))]
 FINE = 32
 
 
+def sail(name, z0, z1, foot, head, cloth, belly=3.6, nx=6, nz=4):
+    """A square sail filled towards us, from z1 at its yard to z0 at its foot, foot and head wide: broad and round as
+    the original's, its lower edge cut up in a bow, creased into triangles."""
+    verts, faces = [], []
+    for j in range(nz + 1):
+        v = j / nz
+        w = head + (foot - head) * v + 0.9 * math.sin(math.pi * v)
+        for i in range(nx + 1):
+            u = i / nx
+            round_ = math.sin(math.pi * (0.06 + 0.88 * u)) * math.sin(math.pi * (0.12 + 0.72 * v))
+            verts.append((w * (u - 0.5), -belly * round_, z1 + (z0 - z1) * v + 0.55 * v * v * math.sin(math.pi * u)))
+    for j in range(nz):
+        for i in range(nx):
+            a, b = j * (nx + 1) + i, (j + 1) * (nx + 1) + i
+            faces += [(a, a + 1, b + 1), (a, b + 1, b)] if (i < nx / 2) == (j % 2 == 0) else [(a, a + 1, b), (a + 1, b + 1, b)]
+    return K.mesh_object(name, verts, faces, cloth)
+
+
+# The bow from the water up: half its breadth, and how far the stem has come forward.
+BOW = [(0.0, 2.1, 0.6), (1.1, 3.1, 1.1), (2.3, 3.5, 1.7), (3.4, 3.65, 2.3), (4.5, 3.75, 3.0)]
+SHEER = 1.1
+
+
+def bow_at(z):
+    """The bow's outline z over the water, from the stem aft along the right side; the planks rise to the stem."""
+    for (z0, b0, s0), (z1, b1, s1) in zip(BOW, BOW[1:]):
+        if z <= z1:
+            break
+    k = (z - z0) / (z1 - z0)
+    half, stem = b0 + (b1 - b0) * k, s0 + (s1 - s0) * k
+    rise = SHEER * z / BOW[-1][0]
+    return [(0.0, -stem, z + rise), (0.5 * half, 2.0 - stem, z + 0.55 * rise), (0.88 * half, 4.6 - stem, z + 0.15 * rise), (half, 7.5, z)]
+
+
+def bow_band(name, levels, mats, out=0.0):
+    """The bow's two sides between the levels, out of the hull by out, in the two materials: the right one lies in the shade."""
+    verts, faces = [], []
+    for z in levels:
+        ring = bow_at(z)
+        verts += [(-x - out, y - out, h) for x, y, h in reversed(ring[1:])] + [(0, ring[0][1] - 1.4 * out, ring[0][2])] + [(x + out, y - out, h) for x, y, h in ring[1:]]
+    n = 7
+    for j in range(len(levels) - 1):
+        for i in range(n - 1):
+            a = j * n + i
+            faces += [(a, a + 1, a + n + 1), (a, a + n + 1, a + n)] if i < n // 2 else [(a, a + 1, a + n), (a + 1, a + n + 1, a + n)]
+    o = K.mesh_object(name, verts, faces, mats[0])
+    o.data.materials.append(mats[1])
+    for p in o.data.polygons:
+        p.material_index = int(p.center.x > 0)
+    return o
+
+
 def ship(colour, opts):
-    kind = opts.get("hull", "galleon")
-    obj = K.import_joined(os.path.join(ROOT, "assets", "models", "ships", "tripo", kind + ".glb"))
-    obj.name = kind
-    K.recolour(obj, SAILS.get(colour, (236, 236, 230)), (1.0, 1.3, K.WOOD_HUE))
-    obj.data.materials.clear()
-    obj.data.materials.append(K.vertex_colour_material(kind + "_vc"))
-    for p in obj.data.polygons:
-        p.use_smooth = False
-    # The bow (+x) away from the camera, turned a little so the side shows.
-    yaw = math.radians(90.0 + float(opts.get("yaw", 10)))
-    obj.data.transform(Matrix.Rotation(yaw, 4, "Z"))
-    return [obj], float(opts.get("elev", 16))
+    """A fleet as the original draws it, in its pixels (9 wide, 15 high): a ship that comes straight at us, two sails
+    that fill the frame, under them the bow with its dark stem and the bowsprit before the sail, and the wave
+    she throws up to both sides, lit from the left."""
+    rgb = SAILS[colour]
+    cloth = K.flat("cloth", rgb, rough=0.8)
+    wood, light = [[K.flat(n, c, rough=0.6) for c in pair] for n, pair in (("wood", ((176, 116, 60), (128, 74, 36))), ("light", ((222, 176, 106), (170, 118, 62))))]
+    dark = K.flat("dark", (36, 24, 16), rough=0.8)
+    top, foam = K.flat("top", (120, 70, 32), rough=0.7), K.flat("foam", (236, 242, 244), rough=0.6)
+    objs = [sail("course", 4.7, 9.5, 8.9, 7.8, cloth), sail("topsail", 9.9, 14.2, 7.0, 5.6, cloth)]
+    for z, half in ((9.65, 4.3), (14.3, 3.0)):
+        yard = K.cylinder("yard", 0.24, 2 * half, dark, segs=6, at=(0, 0, -half))
+        yard.data.transform(Matrix.Translation((0, 0.2, z)) @ Matrix.Rotation(math.radians(90), 4, "Y"))
+        objs.append(yard)
+    objs += [K.cylinder("mast", 0.34, 13.2, dark, segs=6, at=(0, 0.7, 2.0)), K.cylinder("top", 2.1, 0.9, top, segs=10, at=(0, 0.9, 9.5), r2=2.5)]
+    objs += [bow_band("hull", [z for z, _b, _s in BOW], wood), bow_band("rail", [4.0, 4.5], light, 0.16), bow_band("wale", [2.1, 2.5], light, 0.1)]
+    stem = [Vector(bow_at(z)[0]) + Vector((0, -0.1, 0)) for z, _b, _s in BOW]
+    objs += [beam("stem", a, b, 0.4, 0.4, dark) for a, b in zip(stem, stem[1:])]
+    objs.append(beam("bowsprit", stem[-1] + Vector((0, 0.4, -0.5)), stem[-1] + Vector((0, -5.5, 2.4)), 0.42, 0.26, dark))
+    for side in (-1, 1):
+        ring = [(0.3, -1.0, 0.25), (1.2, -0.8, 0.6), (2.2, 0.0, 0.8), (3.1, 1.2, 0.6), (3.8, 2.4, 0.05)]
+        verts = [(side * x, y - 0.5, -0.35) for x, y, _z in ring] + [(side * x, y, z) for x, y, z in ring]
+        n = len(ring)
+        objs.append(K.mesh_object("wave", verts, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], foam))
+    return objs, float(opts.get("elev", 7))
+
+
+def beam(name, a, b, r, r2, mat):
+    """A six-sided spar from a to b."""
+    d = b - a
+    o = K.cylinder(name, r, d.length, mat, segs=6, r2=r2)
+    o.data.transform(Matrix.Translation(a) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4())
+    return o
 
 
 def flag(colour, opts):
@@ -143,15 +213,14 @@ def main():
             K.camera(objs, elev=90.0 - 1e-3, ortho=8.0 if ident != "dot" else 2.6, centre=(0, 0, 0))
         else:
             sc = K.scene(size=size, samples=64)
-            if ident.startswith("hull_"):
-                objs, elev = ship("white", dict(opts, hull=ident[5:]))
-            elif ident.startswith("ship_"):
+            if ident.startswith("ship_"):
                 objs, elev = ship(ident[5:], opts)
             elif ident.startswith("flag_"):
                 objs, elev = flag(ident[5:], opts)
             else:
                 raise SystemExit("unknown id " + ident)
-            K.sun(bearing=float(opts.get("sun", 230)), height=float(opts.get("sunel", 45)), energy=4.0)
+            fleet = ident.startswith("ship_")
+            K.sun(bearing=250.0 if fleet else 230.0, height=30.0 if fleet else 45.0, energy=4.0)
             K.camera(objs, elev=elev, fill=0.94)
         K.render(os.path.join(out_dir, ident + ".png"))
         print("MASTER", ident)

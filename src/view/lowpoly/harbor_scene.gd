@@ -24,9 +24,13 @@ const AT := Vector3(2.0, 0.0, -8.0)
 const FOV := 50.0
 ## About the size of the original's 50 x 40 ship sprites.
 const SHIP_SCALE := 0.3
-## Every ship faces the same way: bow to the right and turned away from the viewer, so the fleet
-## heads in towards the harbor, as the user's pictures have it (2026-11-13).
+## Which way the 3D piers and the boats at them lie, and a ship until it is placed: bow to the right
+## and turned away from the viewer, as the user's pictures have it (2026-11-13).
 const HEADING := 0.75
+## The chosen fleet's ships are turned further, seen from astern as the original's sprites are, which
+## are 44 wide and 77 high: at HEADING a galleon was 74 wide, and those at the ten places
+## (Harbor.SHIP_SLOTS) ran into each other (the owner, 2026-12-28; tests/harbor_ships_apart.gd).
+const FLEET_HEADING := 1.4
 ## The hulls for sale at the user's picture's piers lie as its ships did: bow to the left, a little
 ## towards the viewer.
 const PIER_HEADING := PI + 0.3
@@ -919,6 +923,7 @@ func show_fleet(ships: Array) -> void:
 		var ship := _ship(str(entry[1]))
 		ship.position = _afloat_at(entry[2])
 		ship.scale = Vector3.ONE * SHIP_SCALE * HarborLand.keep_size(ship.position) * (PICTURE_SHIP_SIZE if picture_mode else 1.0)
+		ship.rotation.y = FLEET_HEADING
 		_fleet[str(entry[0])] = ship
 		_parts[str(entry[0])] = ship
 	_refloat()

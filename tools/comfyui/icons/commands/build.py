@@ -1,6 +1,6 @@
 """Subjects built in Blender code for the command and control icons (icons.json, "build"): the
-symbols (arrows, the X, the i, the plus, the door), the simple objects (the charts, coins, the
-hourglass, the sword, the telescope, the anchor, the magnifier) and the ship's wheel. Imported by
+symbols (the arrow, the X, the i, the door), the simple objects (the charts, the hourglass, the sword,
+the telescope) and the ship's wheel. Imported by
 icon_render.py inside Blender. The ones that stand straight on, in the original's own pixels, are in
 build_front.py.
 
@@ -77,33 +77,25 @@ def M(kind):
         "wood_dark": dict(col="5a3418", col2="4a2a12", tex="wood", scale=1.6, rough=0.6),
         "red": dict(col="d81e1e", rough=0.35),
         "green": dict(col="38b030", rough=0.35),
-        "green_dark": dict(col="1e8a20", rough=0.4),
         "white": dict(col="ececec", rough=0.45),
         "beige": dict(col="d8d2c0", rough=0.5),
         "beige_dark": dict(col="a8a090", rough=0.5),
         "screen": dict(col="2a52c8", rough=0.25),
-        "screen_light": dict(col="9ab8f0", rough=0.3),
         "black": dict(col="202020", rough=0.5),
         "blue": dict(col="3a48d0", rough=0.4),
         "yellow": dict(col="f0cc20", rough=0.4),
         "steel": dict(col="b8bcc4", rough=0.3, metal=0.6),
-        "steel_dark": dict(col="6e7a88", rough=0.4, metal=0.5),
         "iron": dict(col="3a3c42", rough=0.45, metal=0.4),
         "brass": dict(col="c89a40", rough=0.35, metal=0.7),
         "gold": dict(col="f0b828", rough=0.3, metal=0.75),
         "leather": dict(col="5a3018", rough=0.7),
         "glass": dict(col="e0eef8", rough=0.08, alpha=0.4),
-        "lens": dict(col="a8c0d8", rough=0.05, alpha=0.8),
         "sand": dict(col="e0a840", rough=0.8),
         "parchment": dict(col="d8c088", col2="c0a068", tex="noise", scale=4.0, rough=0.8),
         "ink": dict(col="4a3a2a", rough=0.8),
         "stone": dict(col="8a8278", col2="6a6058", tex="noise", scale=9.0, rough=0.85),
-        "stone_dark": dict(col="3c3632", rough=0.8),
         "floppy": dict(col="5a6cc8", rough=0.4),
         "label": dict(col="e4e4e4", rough=0.6),
-        "apple": dict(col="7aae2a", rough=0.45),
-        "cheese": dict(col="ecc838", rough=0.6),
-        "rind": dict(col="d8a020", rough=0.6),
         "wheel": dict(col="46300f", rough=0.6),
         "wheel_handle": dict(col="5a3816", rough=0.34),
         "wheel_brass": dict(col="a08040", rough=0.4, metal=0.35),
@@ -307,44 +299,12 @@ def triangle(w=2.0, h=1.3, depth=0.4, bevel=0.2, material="wood", point="up", at
     return [slab(pts, depth, bevel, M(material), at=at, rot=(0, 0, rot), name="triangle", rounded=False)]
 
 
-def bar(w=0.35, h=1.3, depth=0.4, bevel=0.12, material="wood", at=(0, 0, 0)):
-    return [slab([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], depth, bevel,
-                 M(material), at=at, name="bar", rounded=False)]
-
-
-def skip(point="left", w=1.4, h=1.6):
-    """The |< sign: a bar and a triangle pointing at it."""
-    out = bar(0.34, h, at=(-0.75, 0, 0))
-    out += triangle(h, w, point=point, at=(0.25, 0, 0))
-    return out
-
-
-def step(point="left", w=1.3, h=1.6):
-    """The controls' .< sign: a small square and a triangle."""
-    out = bar(0.34, 0.34, at=(-0.95, -0.55, 0))
-    out += triangle(h, w, point=point, at=(0.15, 0, 0))
-    return out
-
-
-def double(point="up", w=1.8, h=1.0, gap=0.12):
-    out = triangle(w, h, point=point, at=(0, (h + gap) / 2, 0))
-    out += triangle(w, h, point=point, at=(0, -(h + gap) / 2, 0))
-    return out
-
-
 def cross(material="red", length=2.0, width=0.36):
     out = []
     for k, a in enumerate((40, -40)):
         out.append(box((length, width, 0.26), at=(0, 0, 0.13 + 0.02 * k), material=M(material), bevel=0.06,
                        rot=(0, 0, a), name="cross"))
     return out
-
-
-def plus(material="red", length=1.6, width=0.5):
-    w, l = width / 2, length / 2
-    pts = [(-w, -l), (w, -l), (w, -w), (l, -w), (l, w), (w, w), (w, l), (-w, l), (-w, w), (-l, w),
-           (-l, -w), (-w, -w)]
-    return [slab(pts, 0.3, 0.07, M(material), name="plus")]
 
 
 def info(material="red"):
@@ -362,48 +322,6 @@ def arrow(material="red", length=1.6, width=0.42, head=0.9, head_len=0.7, depth=
     s = length - head_len
     pts = [(0, -w), (s, -w), (s, -hw), (length, 0), (s, hw), (s, w), (0, w)]
     return [slab(pts, depth, 0.05, M(material), name="arrow")]
-
-
-def door_arch(material="wood", planks=5, w=1.4, h=2.0, gap=0.04):
-    """The controls' arched door of upright planks."""
-    r = w / 2
-    cy = h / 2 - r
-    out = []
-    step = w / planks
-    for i in range(planks):
-        x0 = -r + i * step + gap / 2
-        x1 = -r + (i + 1) * step - gap / 2
-        n = 6
-        top = [(x1 - (x1 - x0) * k / n, cy + math.sqrt(max(r * r - (x1 - (x1 - x0) * k / n) ** 2, 0)))
-               for k in range(n + 1)]
-        pts = [(x0, -h / 2), (x1, -h / 2)] + top
-        out.append(slab(pts, 0.22, 0.03, M(material), name="plank"))
-    return out
-
-
-def plank_door(material="wood", w=1.2, h=1.9, planks=3):
-    """GCOMMS 21: an upright board of planks with a light edge, in a frame."""
-    out = []
-    step = w / planks
-    for i in range(planks):
-        x0 = -w / 2 + i * step + 0.015
-        out.append(box((step - 0.03, h, 0.2), at=(x0 + (step - 0.03) / 2, 0, 0.1), material=M(material),
-                       bevel=0.03, name="plank"))
-    out.append(box((0.1, h + 0.06, 0.26), at=(-w / 2 - 0.02, 0, 0.13), material=M("wood_light"), bevel=0.03))
-    return out
-
-
-def magnifier(handle="wood", with_arrow=False):
-    out = [torus(0.62, 0.09, at=(-0.25, 0.25, 0.09), material=M("steel"), segs=28, rsegs=6, name="rim"),
-           cyl(0.58, 0.05, at=(-0.25, 0.25, 0.08), material=M("lens"), segs=28, name="lens")]
-    d = Vector((1, -1, 0)).normalized()
-    start = Vector((-0.25, 0.25, 0.09)) + d * 0.68
-    out.append(torus(0.4, 0.045, at=(-0.25, 0.25, 0.12), material=M("white"), segs=10, rsegs=4, arc=(105, 165), name="glint"))
-    out.append(cyl(0.1, 0.25, at=start + d * 0.1, material=M("steel"), segs=10, rot=(90, 0, 45)))
-    out.append(cyl(0.11, 0.8, at=start + d * 0.62, material=M(handle), segs=10, rot=(90, 0, 45), name="handle"))
-    if with_arrow:
-        out += triangle(0.6, 0.45, 0.2, 0.06, "wood", "right", at=(0.75, 0.9, 0))
-    return out
 
 
 # --- Objects -------------------------------------------------------------------------------------
@@ -500,36 +418,6 @@ def telescope():
             place(o, at=(-0.375, 0, 0), rot=(0, 0, rot))
             place(o, at=at)
             out.append(o)
-    return out
-
-
-def anchor(material="steel_dark"):
-    """An anchor lying in the xy plane, its ring at the top."""
-    m = M(material)
-    out = [box((0.16, 1.7, 0.16), at=(0, 0.05, 0.08), material=m, bevel=0.03, name="shank"),
-           torus(0.17, 0.05, at=(0, 1.05, 0.08), material=m, segs=14, rsegs=5, name="ring"),
-           box((1.0, 0.13, 0.13), at=(0, 0.66, 0.08), material=m, bevel=0.03, name="stock")]
-    for x in (-0.5, 0.5):
-        out.append(uvsphere(0.08, at=(x, 0.66, 0.08), material=m, segs=8, rings=5))
-    out.append(torus(0.72, 0.08, at=(0, -0.08, 0.08), material=m, segs=16, rsegs=5, arc=(200, 340), name="arms"))
-    for side in (1, -1):
-        a = math.radians(200 if side < 0 else 340)
-        cx, cy = 0.72 * math.cos(a), -0.08 + 0.72 * math.sin(a)
-        pts = [(cx - 0.16 * side, cy - 0.1), (cx + 0.12 * side, cy - 0.02), (cx + 0.06 * side, cy + 0.42)]
-        if side < 0:
-            pts = list(reversed(pts))
-        out.append(slab(pts, 0.12, 0.02, m, at=(0, 0, 0.02), name="fluke"))
-    out.append(cyl(0.12, 0.16, at=(0, -0.8, 0.08), material=m, segs=8, name="crown"))
-    return out
-
-
-def coins(stacks=((0, 0, 7), (0.62, -0.25, 4), (-0.5, -0.38, 3))):
-    out = []
-    m = M("gold")
-    for x, y, n in stacks:
-        for k in range(n):
-            j = 0.03 * math.sin(k * 2.3 + x * 5)
-            out.append(cyl(0.3, 0.1, at=(x + j, y + 0.6 * j, 0.05 + k * 0.11), material=m, segs=14, name="coin"))
     return out
 
 

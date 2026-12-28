@@ -6,10 +6,10 @@ make_sheets.py to fit into the originals' frames.
 
 IDs (all of them when none is given):
     ship_<colour>   a fleet: a ship from right ahead, her sails in the colour (frames 0..5)
-    flag_<colour>   a harbor: a pennant on a pole in a cairn (frames 6..11)
+    flag_<colour>   a harbor: a pennant on a leaning pole (frames 6..11), in the original's own pixels
     dot             the route's bead
     ring_<n>        the route's end, n 0..2: rings of radius 1.5, 2.5 and 3.5 chart pixels
-Options: elev=DEG, size=PX, and for the flags yaw=DEG.
+Options: elev=DEG, size=PX.
 
 The colours are the original's (measured on PICONS: the median and the light of each frame's own
 colour), so a nation reads as it did: red, blue, yellow, green, the pirates' black, white.
@@ -23,7 +23,9 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "icons", "commands"))
 import mm_kit as K  # noqa: E402
+import build_front as F  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 # sRGB. Sails: a little above the original's median sail colour, as the facets' shade darkens them.
@@ -139,42 +141,17 @@ def beam(name, a, b, r, r2, mat):
 
 
 def flag(colour, opts):
-    rgb = FLAGS[colour]
-    cloth = K.flat("cloth", rgb, rough=0.7)
-    pole_mat = K.flat("pole", (120, 78, 40), rough=0.6)
-    gold = K.flat("gold", (230, 176, 60), rough=0.35, metal=0.6)
-    stone = K.flat("stone", (132, 126, 116), rough=0.9)
-    h, w, fh = 1.55, 1.3, 0.86
-    pole = K.cylinder("pole", 0.055, h, pole_mat, segs=6)
-    knob = K.blob("knob", 0.1, gold, seed=2, subdiv=1, jitter=0.05, at=(0, 0, h + 0.05))
-    cairn = K.blob("cairn", 0.34, stone, seed=7, subdiv=1, squash=(1.15, 1.0, 0.55), jitter=0.22, at=(0, 0, 0.06))
-    # The pennant: flies to -x from the pole's top, a grid of quads waving across y, split into
-    # triangles so every fold is a flat facet; it tapers a little and droops at its end.
-    cols, rows = 5, 2
-    verts, faces = [], []
-    for i in range(cols + 1):
-        u = i / cols
-        x = -w * u
-        wave = 0.22 * math.sin(u * math.pi * 1.7 + 0.3) * u ** 0.7
-        top = h - 0.04 - 0.1 * u * u
-        bot = top - fh * (1.0 - 0.28 * u)
-        for j in range(rows + 1):
-            v = j / rows
-            verts.append((x, wave + 0.03 * math.sin(v * 3.0 + u * 4.0), top + (bot - top) * v))
-    for i in range(cols):
-        for j in range(rows):
-            a = i * (rows + 1) + j
-            b = a + rows + 1
-            if (i + j) % 2:
-                faces += [(a, b, b + 1), (a, b + 1, a + 1)]
-            else:
-                faces += [(a, b, a + 1), (b, b + 1, a + 1)]
-    cloth_obj = K.mesh_object("cloth", verts, faces, cloth)
-    objs = [pole, knob, cairn, cloth_obj]
-    turn = Matrix.Rotation(math.radians(float(opts.get("yaw", -28))), 4, "Z")
-    for o in objs:
-        o.data.transform(turn)
-    return objs, float(opts.get("elev", 28))
+    """A harbor's pennant in the original's own pixels (16 x 16): a three-cornered cloth swept back to the left from the
+    top of a pole that leans to the right."""
+    base = FLAGS[colour]
+    tone = lambda k: tuple(int(c * k) if k <= 1 else int(c + (255 - c) * (k - 1)) for c in base)
+    lit, plain, dark = [F.P("%02x%02x%02x" % tone(k), 0.6) for k in (1.3, 1.0, 0.68)]
+    pole = F.ridge([(7.4, 0.0), (8.5, 4.2), (9.2, 8.6)], [1.1, 1.1, 1.1], F.P("c07820", 0.6), 0.0, 0.6, "pole")
+    # The cloth's upper and lower edge from the pole to its point, a fold between each two.
+    top, low, rise = [(7.6, 0.2), (5.8, 1.5), (3.6, 2.4), (1.7, 3.7)], [(8.7, 5.3), (6.5, 5.0), (4.2, 6.1), (2.2, 6.5)], [0.4, 1.3, 0.5, 1.2]
+    verts = [(x, -y, h) for (x, y), h in zip(top + low, rise * 2)] + [(-0.4, -5.5, 0.6)]
+    cloth = F.mesh(verts, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 8, 7)], [plain, dark, lit], lambda i, c: (0, 1, 2, 0)[i], "cloth")
+    return [pole, cloth], 90.0 - 1e-3
 
 
 def dot(opts):
@@ -220,7 +197,7 @@ def main():
             else:
                 raise SystemExit("unknown id " + ident)
             fleet = ident.startswith("ship_")
-            K.sun(bearing=250.0 if fleet else 230.0, height=30.0 if fleet else 45.0, energy=4.0)
+            K.sun(bearing=250.0 if fleet else 225.0, height=30.0 if fleet else 45.0, energy=4.0)
             K.camera(objs, elev=elev, fill=0.94)
         K.render(os.path.join(out_dir, ident + ".png"))
         print("MASTER", ident)

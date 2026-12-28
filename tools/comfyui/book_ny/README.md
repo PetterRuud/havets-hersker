@@ -11,7 +11,7 @@ The pieces come from existing models and from Blender code:
 |---|---|---|
 | `quill.png` | 161 x 146, the ink and quill (FassPos 65/320) | The chart sides' Tripo inkwell (`chart_sides/models/inkwell.glb`) without its tray, the quill leant over to the upper left and darkened to the original's black feather |
 | `rose.png` | 70 x 88, the speed page's rose (chunk 4) | The ship from above, bow up, built in code in the original's pixels (a brown hull, white sails along her, two yards across), and eight thin arrows at the original arrows' places and colours: black ahead, red on the bows, yellow abeam, green on the quarters, blue astern |
-| `list_slider.png` | 96 x 24, the list's slider, plain and lit | A red gem in a gold bezel between two red arrows; the lit frame has an amber gem, as the original's does, with the lit treatment |
+| `list_slider.png` | 96 x 24, the list's slider, plain and lit | A red gem in a gold bezel between two red arrows; in the lit frame gem and arrows are amber, as the original's are, with the lit treatment |
 | `scrollbar.png` | 8 x 204, the list's scroll bar | An eight-sided wooden rod with brass ends |
 | `slider.png` | 21 x 33, a small scroll (the game does not draw it) | A parchment sheet between two rolls |
 | `marks.png` | 150 x 15, ten yellow rings, radius 1 to 6 and back (the game does not draw it) | An eight-sided gold ring at each radius |

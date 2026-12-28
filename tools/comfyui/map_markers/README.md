@@ -18,7 +18,7 @@ crumble to half their height by the last. `town_house` and `building` give the t
 
 | Sheet | What | Made by |
 | --- | --- | --- |
-| `picons.png`, `picons_selected.png` | the six fleets (a ship from right ahead, two broad sails in the nation's colour over her bow), the six harbors (a pennant on a pole in a cairn), the red X; the chosen fleet and blinking harbor lit | `render_markers.py`, `make_sheets.py` |
+| `picons.png`, `picons_selected.png` | the six fleets (a ship from right ahead, two broad sails in the nation's colour over her bow), the six harbors (a pennant swept to the left from a leaning pole, its shadow on the ground), the red X; the chosen fleet and blinking harbor lit | `render_markers.py`, `make_sheets.py` |
 | `route_dots.png`, `route_ring.png` | the route's orange bead by heading, the yellow ring at its end | same |
 | `pans.jpg` | the view's panorama in three weathers (fair, storm, calm) | `view_paint.py` |
 | `harbors.png` | the town on the pan's hill at its seven sizes, in cells of 175 x 64 | `view_paint.py` |

@@ -10,9 +10,8 @@ the battle (tools/comfyui/battle/ships/render_fort.py, read through its source a
 kontor_ny/fort_render.py does). The battle paper's ships are painted (tools/comfyui/papers_ny).
 
     kontor_card     the port card's kontor button (PSECT's 57 x 54): the original's three red-roofed
-                    blocks built as the town views' houses, a tall house between a lower wing in front
-                    on the left and a low one behind on the right, seen low from the front left in the
-                    town factories' light
+                    houses side by side, built in its own pixels: a tall one between a lower one on the left
+                    and a low one on the right, their fronts straight on
     yard_0, yard_1  the port card's yard (PSECT chunk 2, two frames of 54 x 38), built in the frames' own
                     pixels: a patch of sand with the scaffold's posts round the ship, the front ones on
                     slanting feet; frame 0 a hull in frame, round ribs under a thin rail and the great
@@ -53,7 +52,6 @@ sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/icons/commands"))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/battle/boards"))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/battle/ships"))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/book_ny"))
-sys.path.insert(0, os.path.join(ROOT, "tools/blender"))
 import build as B  # noqa: E402
 import build_battle as BB  # noqa: E402
 import build_front as FR  # noqa: E402
@@ -207,14 +205,6 @@ def _hsv_to_rgb(h, s, v):
     return np.stack([r, g, b], 1).astype(np.float32)
 
 
-# The Tripo kontor's walls (pale green-grey) to the originals' stone, its roof (pink) to tile red.
-KONTOR_CARD_GRADE = [
-    {"hue": [330, 25], "min_sat": 0.08, "to": 6, "sat_k": 1.0, "sat_add": 0.42, "val": 0.78},
-    {"hue": [40, 200], "max_sat": 0.35, "to": 34, "sat_k": 0.0, "sat_add": 0.26, "val": 0.92},
-    {"hue": [60, 170], "min_sat": 0.35, "to": 24, "sat_k": 0.0, "sat_add": 0.5, "val": 0.55},
-]
-
-
 def factory_light(sky=0.6, sun=FACTORY_SUN, energy=4.0):
     plain_world(sky)
     BR.sun(sun[0], sun[1], energy)
@@ -222,61 +212,70 @@ def factory_light(sky=0.6, sun=FACTORY_SUN, energy=4.0):
 
 # --- The port card -------------------------------------------------------------------------------
 
-def town_mesh(mesh, name="house"):
-    """A town_buildings.Mesh (faces with their own sRGB colours) as a Blender object, flat-shaded."""
-    mat = bpy.data.materials.get("town_flat")
-    if mat is None:
-        mat = bpy.data.materials.new("town_flat")
-        mat.use_nodes = True
-        attr = mat.node_tree.nodes.new("ShaderNodeAttribute")
-        attr.attribute_name = "col"
-        bsdf = mat.node_tree.nodes["Principled BSDF"]
-        mat.node_tree.links.new(attr.outputs["Color"], bsdf.inputs["Base Color"])
-        bsdf.inputs["Roughness"].default_value = 0.92
-
-    def lin(c):
-        c = c / 255.0
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(mesh.v, [], mesh.f)
-    col = me.color_attributes.new("col", "FLOAT_COLOR", "CORNER")
-    k = 0
-    for f, c in zip(mesh.f, mesh.c):
-        for _ in f:
-            col.data[k].color = (lin(c[0]), lin(c[1]), lin(c[2]), 1.0)
-            k += 1
-    me.materials.append(mat)
-    o = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(o)
-    return o
+CARD_KONTOR = (57, 54)
 
 
 def kontor_card(out):
-    """The original's three blocks, built as the town views' houses (tools/blender/town_buildings.py,
-    pale stone under red tiles): the tall house in the middle, three storeys, its gable to the front
-    right; a lower wing of two in front of it on the left, its long side to the front left; a low one
-    behind it on the right. (The Tripo kontor three times, the first cut, was one house thrice.)"""
-    import town_buildings as TB
-    rng = random.Random(11)
-    # The original's walls are a warm grey-brown stone (the town's palest stones read grey-green
-    # under the factories' sky here).
-    wall, roof = (188, 164, 130), TB.ROOFS[0]
-    blocks = [  # (w, l, storeys, yaw degrees, at)
-        (0.56, 0.74, 3, -60, (0.0, 0.0)),
-        (0.54, 0.92, 2, 30, (-0.5, -0.36)),
-        (0.5, 0.7, 1, -60, (0.56, 0.36)),
-    ]
+    """PSECT's kontor in its own pixels: three houses side by side with their fronts straight on. The tall one in the
+    middle, its gable to us and its red roof falling to the left, three rows of two windows; the lower one at the left
+    with its roof falling the same way; and at the right a low one under a roof that falls towards us."""
+    stone = B.mat("card_stone", "8d7a64", 0.9, col2="7c6a55", tex="noise", scale=0.5)
+    shade = B.mat("card_shade", "735a43", 0.9, col2="644d39", tex="noise", scale=0.5)
+    dark, slit, glass, sill = FR.P("4e3f28", 0.9), FR.P("2c2218", 0.8), FR.P("465024", 0.4), FR.P("a8957a", 0.8)
     parts = []
-    for w, l, storeys, yaw, at in blocks:
-        o = town_mesh(TB.house(rng, w=w, l=l, storeys=storeys, pitch=math.radians(56), timbered=False,
-                               roof=roof, wall=wall, chimney=storeys == 3), "block")
-        o.data.transform(Matrix.Rotation(math.radians(yaw), 4, "Z"))
-        o.data.transform(Matrix.Translation(Vector((at[0], at[1], 0))))
-        parts.append(o)
-    factory_light()
-    # Lower than the town factories' view, as the original's blocks are seen nearly from the side.
-    BR.ortho_view(parts, 18, 512, fill=0.92)
-    render(out, 96)
+    add = lambda points, material, z, depth=0.6, bevel=0.0: parts.append(FR.flat(points, depth, material, z, bevel, "part"))
+
+    def tiled(corner, along, down, rows, colours, z):
+        """A roof's slope from one corner, its courses of tiles running along and laid one over the other down it."""
+        corner, along, down = Vector(corner), Vector(along), Vector(down)
+        for k in range(rows):
+            a, b = corner + down * (k / rows), corner + down * ((k + 1.0) / rows)
+            verts = [(p.x, -p.y, z + h) for p, h in ((a, 0.1), (a + along, 0.1), (b + along, 0.5), (b, 0.5), (b + along, -0.4), (b, -0.4))]
+            parts.append(FR.mesh(verts, [(0, 1, 2, 3), (3, 2, 4, 5)], [colours[k % len(colours)]], lambda i, c: 0, "tiles"))
+
+    def window(x, y, w=3.4, h=3.8, z=5.6):
+        add([(x - 0.4, y - 0.4), (x + w + 0.4, y - 0.4), (x + w + 0.4, y + h + 0.4), (x - 0.4, y + h + 0.4)], dark, z, 0.1)
+        add([(x, y), (x + w, y), (x + w, y + h * 0.55), (x, y + h * 0.55)], slit, z + 0.1, 0.1)
+        add([(x, y + h * 0.65), (x + w, y + h * 0.65), (x + w, y + h), (x, y + h)], glass, z + 0.1, 0.1)
+        add([(x - 0.7, y + h + 0.4), (x + w + 0.7, y + h + 0.4), (x + w + 0.7, y + h + 1.0), (x - 0.7, y + h + 1.0)], sill, z, 0.5)
+
+    red, deep = [FR.P(c, 0.7) for c in ("9c3626", "8a2c1c", "943020")], FR.P("6a1e22", 0.7)
+    rose = [FR.P(c, 0.7) for c in ("b03c40", "a13336")]
+    # The wing at the right.
+    add([(40.0, 33.0), (52.4, 33.0), (52.4, 46.0), (40.0, 46.0)], stone, 4.8)
+    add([(46.6, 33.0), (52.4, 33.0), (52.4, 46.0), (47.6, 46.0)], shade, 4.9)
+    for x in (42.0, 47.0):
+        window(x, 36.4, 2.8, 3.4)
+    for k in range(4):
+        y0, y1 = 25.0 + 2.2 * k, 25.0 + 2.2 * (k + 1)
+        right = lambda y: 47.0 + (y - 25.0) * 0.72
+        verts = [(40.0, -y0, 5.8), (right(y0), -y0, 5.8), (right(y1), -y1, 6.2), (40.0, -y1, 6.2), (right(y1), -y1, 5.4), (40.0, -y1, 5.4)]
+        parts.append(FR.mesh(verts, [(0, 1, 2, 3), (3, 2, 4, 5)], [rose[k % 2]], lambda i, c: 0, "tiles"))
+    add([(40.0, 33.6), (53.2, 33.6), (53.2, 34.6), (40.0, 34.6)], deep, 5.6)
+    # The house at the left: its side in the shade, its front and its roof.
+    add([(3.8, 25.0), (9.6, 33.6), (11.4, 34.0), (11.4, 46.0), (9.0, 45.4), (4.4, 38.4)], dark, 4.6)
+    add([(11.0, 33.0), (21.6, 26.0), (21.6, 46.0), (11.0, 46.0)], stone, 4.9)
+    for x in (12.4, 17.2):
+        window(x, 36.8, 2.8, 3.4)
+    tiled((15.4, 16.2), (6.8, 9.6), (-13.0, 8.0), 6, red, 6.0)
+    add([(1.8, 24.2), (2.9, 23.4), (9.9, 33.4), (8.6, 34.4)], deep, 6.2)
+    # The tall house: its side, its front, and the roof's two slopes, the right one seen nearly from its edge.
+    add([(15.2, 10.0), (24.4, 21.0), (24.4, 48.8), (21.2, 47.8), (21.2, 25.6), (15.2, 17.0)], dark, 5.0)
+    add([(24.0, 22.0), (32.0, 13.6), (40.8, 20.8), (40.8, 48.8), (24.0, 48.8)], stone, 5.2)
+    add([(33.0, 14.6), (40.8, 20.8), (40.8, 48.8), (34.0, 48.8)], shade, 5.35, 0.5)
+    for x in (27.0, 34.4):
+        for y in (22.8, 30.2, 37.6):
+            window(x, y, z=6.0)
+    tiled((22.6, 1.2), (9.2, 12.2), (-8.6, 8.8), 7, red, 6.6)
+    add([(22.2, 1.0), (24.2, 1.4), (42.2, 20.4), (41.6, 22.4), (40.0, 21.8), (31.4, 13.6)], deep, 6.9, 0.5, 0.1)
+    add([(13.6, 10.6), (14.5, 9.6), (23.6, 21.8), (22.8, 22.8)], deep, 6.9)
+    w, h = CARD_KONTOR
+    for o in parts:
+        o.data.transform(Matrix.Translation(Vector((-w / 2, h / 2, 0))))
+    plain_world(0.6)
+    BR.sun(-45, 45, 4.0)
+    BR.ortho_top(w, h)
+    render(out, 64, width=w * 8, height=h * 8)
 
 
 # --- The port card's yard ------------------------------------------------------------------------

@@ -65,8 +65,8 @@ def rose(out, samples):
         objs = []
         for i in range(8):
             long = i % 2 == 0
-            r = 11.0 if long else 7.0
-            wd = 2.2 if long else 1.7
+            r = 11.0 if long else 8.8
+            wd = 2.2 if long else 2.0
             objs += star_point(i * 45.0, r, wd, 1.3, red, dark)
         objs.append(K.blob("stud", 1.6, gold, seed=1, subdiv=1, jitter=0.03, at=(0, 0, 1.2)))
         if frame > 0:

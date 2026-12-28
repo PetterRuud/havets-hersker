@@ -365,16 +365,18 @@ def piece_rose(out):
 
 
 def piece_gem(out, lit=False):
-    """The list slider (48 x 24): a gem in a gold bezel, a red arrow either side pointing out."""
+    """The list slider (48 x 24): a gem in a gold bezel, an arrow either side pointing out, red and, lit, orange as the gem."""
     cx, cy = 24.0, 12.0
     gem = mat("gem_lit" if lit else "gem", "ffa018" if lit else "c8141c", rough=0.12)
+    arrows = mat("arrows_lit", "ffb818", rough=0.3) if lit else B.M("red")
     c = px(23.5, 11.5, cx, cy)
     B.uvsphere(3.9, at=(c[0], c[1], 1.6), material=gem, segs=8, rings=4, scale=(1, 1, 0.6), name="gem")
     B.torus(4.4, 0.95, at=(c[0], c[1], 1.2), material=B.M("gold"), segs=16, rsegs=4, name="bezel")
     for tip, base, point in ((10.6, 17.0, "left"), (37.0, 30.6, "right")):
         length = abs(base - tip)
         mid = px((tip + base) / 2, 11.5, cx, cy)
-        B.triangle(w=7.0, h=length, depth=2.0, bevel=0.6, material="red", point=point, at=(mid[0], mid[1], 0.2))
+        for o in B.triangle(w=7.0, h=length, depth=2.0, bevel=0.6, point=point, at=(mid[0], mid[1], 0.2)):
+            o.data.materials[0] = arrows
     world("c8d4e0", 0.6)
     sun(60, 35, 4.0)
     ortho_top(48, 24)

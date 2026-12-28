@@ -38,8 +38,6 @@ def MB(kind):
         "cloth_brown": dict(col="8a5530", rough=0.75),
         "truce_white": dict(col="c9cad0", rough=0.8),
         "truce_brown": dict(col="6e5028", rough=0.7),
-        "shield_red": dict(col="d42a20", rough=0.4),
-        "shield_yellow": dict(col="f0c828", rough=0.4),
         "screen_off": dict(col="181c24", rough=0.2),
         "screen_on": dict(col="5a5cf0", rough=0.2, emit=0.6),
         "led_red": dict(col="ff2a1a", rough=0.3, emit=1.5),
@@ -74,71 +72,6 @@ def closed_tube(points, r, material, segs=6, name="ring"):
 
 
 # --- BMENUX symbols ------------------------------------------------------------------------------
-
-def corners(material="red"):
-    """BMENUX 0, select: four L-shaped corners of a square."""
-    out = []
-    a, t, n = 1.0, 0.22, 0.62
-    for sx in (1, -1):
-        for sy in (1, -1):
-            pts = [(a, a), (a - n, a), (a - n, a - t), (a - t, a - t), (a - t, a - n), (a, a - n)]
-            pts = [(x * sx, y * sy) for x, y in pts]
-            if sx * sy < 0:
-                pts.reverse()
-            out.append(slab(pts, 0.24, 0.05, M(material), name="corner"))
-    return out
-
-
-def shield():
-    """BMENUX 2, guard: a heater shield quartered red and yellow under a light cross, in a steel rim."""
-    def outline(scale):
-        pts = [(-0.85, 1.0), (0.85, 1.0)]
-        pts += [(0.85 * math.cos(math.radians(a)) * 1.0, 0.25 + 1.2 * math.sin(math.radians(a)))
-                for a in (-12, -30, -50, -70)]
-        pts += [(0.0, -1.05)]
-        pts += [(-x, y) for x, y in reversed(pts[2:-1])]
-        return [(x * scale, y * scale + (1 - scale) * 0.0) for x, y in pts]
-    out = [slab(outline(1.0), 0.18, 0.05, M("steel"), name="rim")]
-    inner = outline(0.86)
-    # The four quarters, cut from the inner outline by the cross.
-    for qx, qy, col in ((-1, 1, "shield_red"), (1, 1, "shield_yellow"), (-1, -1, "shield_yellow"), (1, -1, "shield_red")):
-        poly = clip_quarter(inner, qx, qy, 0.07)
-        if len(poly) >= 3:
-            o = slab(poly, 0.08, 0.02, MB(col), at=(0, 0, 0.16), name="quarter")
-            out.append(o)
-    out.append(box((0.12, 1.85, 0.1), at=(0, 0.0, 0.2), material=M("white"), bevel=0.02, name="cross"))
-    out.append(box((1.5, 0.12, 0.1), at=(0, 0.3, 0.215), material=M("white"), bevel=0.02, name="cross"))
-    return out
-
-
-def clip_quarter(poly, qx, qy, gap):
-    """The part of a polygon in one quarter (x * qx > gap, (y - 0.3) * qy > gap), by clipping against
-    the two half planes (Sutherland-Hodgman)."""
-    def clip(pts, inside, cut):
-        out = []
-        for i in range(len(pts)):
-            p, q = pts[i - 1], pts[i]
-            if inside(q):
-                if not inside(p):
-                    out.append(cut(p, q))
-                out.append(q)
-            elif inside(p):
-                out.append(cut(p, q))
-        return out
-
-    def cut_x(p, q):
-        x0 = gap * qx
-        t = (x0 - p[0]) / (q[0] - p[0])
-        return (x0, p[1] + t * (q[1] - p[1]))
-
-    def cut_y(p, q):
-        y0 = 0.3 + gap * qy
-        t = (y0 - p[1]) / (q[1] - p[1])
-        return (p[0] + t * (q[0] - p[0]), y0)
-    pts = clip(poly, lambda p: p[0] * qx > gap, cut_x)
-    pts = clip(pts, lambda p: (p[1] - 0.3) * qy > gap, cut_y)
-    return pts
-
 
 def grapple():
     """BMENUX 6, board: the grappling hook in the original's pixels, its shaft from the lower left, a steel
@@ -480,44 +413,43 @@ SWORDS = [
 ]
 
 
-def sabre(hilt, tip, frame_size, curve=1.0, z=1.0):
-    """A sabre from hilt to tip (pixels, y down in a frame of frame_size): a curved steel blade, a
-    brass knuckle bow and a dark grip below the hilt."""
-    w, h = frame_size
-    H = Vector((hilt[0] - w / 2.0, h / 2.0 - hilt[1], 0))
-    T = Vector((tip[0] - w / 2.0, h / 2.0 - tip[1], 0))
+def sabre(hilt, tip, frame_size, inward, z=1.0, over=None):
+    """A sabre from hilt to tip (pixels, y down in a frame of frame_size), as the original's: a slim steel blade, across
+    its foot a dark guard, a brown grip, and from the guard down to the pommel a grey bow on the side
+    inward (1 to the right, -1 to the left). over, the other blade's hilt and tip: where this one crosses it, a dark
+    line on either side."""
+    H, T = Vector(hilt), Vector(tip)
     d = (T - H).normalized()
-    n = Vector((-d.y, d.x, 0))
-    L = (T - H).length
-    pts_a, pts_b = [], []
-    for k in range(9):
-        f = k / 8.0
-        bow = curve * 1.6 * math.sin(math.pi * f * 0.9) * f
-        width = 1.7 * (1 - f) ** 0.6 + 0.25
-        c = H + d * (L * f) + n * bow
-        pts_a.append(c + n * width * 0.5)
-        pts_b.append(c - n * width * 0.25)
-    poly = [(p.x, p.y) for p in pts_a] + [(p.x, p.y) for p in reversed(pts_b)]
-    if _area(poly) < 0:
-        poly.reverse()
-    out = [slab(poly, 0.5, 0.0, M("steel"), at=(0, 0, z), name="blade")]
-    g = H - d * 2.6
-    out.append(cyl(0.65, 3.2, at=(g.x, g.y, 1.2), material=M("leather"), segs=6, rot=(90, 0, math.degrees(math.atan2(d.y, d.x)) - 90)))
-    bow = torus(2.0, 0.42, at=(H.x - d.x * 2.2 + n.x * 1.2, H.y - d.y * 2.2 + n.y * 1.2, 1.3), material=M("brass"),
-                segs=12, rsegs=4, name="bow")
-    out.append(bow)
+    n = Vector((-d.y, d.x)) * inward
+    if n.x * inward < 0:
+        n = -n
+    foot, pommel = H + d * 3.0, H - d * 2.8
+    steel, grey, dark = F.P("f4f6f8", 0.35, 0.1), F.P("a2a6ae", 0.4, 0.2), F.P("3c3c42", 0.5, 0.2)
+    at = lambda q: (q.x, q.y)
+    out = [F.ridge([at(foot), at(foot.lerp(T, 0.55) - n * 0.5), at(foot.lerp(T, 0.85) - n * 0.3), at(T)], [1.9, 1.8, 1.4, 0.4], steel, z, 0.9, "blade"),
+           F.ridge([at(foot), at(pommel)], [2.1, 1.9], F.P("c08444", 0.6), z, 1.3, "grip"),
+           F.bar(at(foot - n * 2.0), at(foot + n * 3.2), 1.3, dark, z + 0.4, 1.2, "guard"),
+           F.stroke([at(q) for q in (foot + n * 2.4, foot + n * 3.9 - d * 2.0, foot + n * 3.6 - d * 4.4, pommel + n * 0.2 - d * 0.6)], [1.2, 1.4, 1.4, 1.2], grey, z + 0.2, 1.1, "bow"),
+           F.flat([at(pommel + v) for v in (d * 0.6 - n * 1.3, d * 0.6 + n * 1.3, -d * 0.9 + n * 1.0, -d * 0.9 - n * 1.0)], 1.2, dark, z, 0.2, "pommel")]
+    if over:
+        A, B2 = Vector(over[0]), Vector(over[1])
+        e = B2 - A
+        den = (T.x - H.x) * e.y - (T.y - H.y) * e.x
+        if abs(den) > 1e-6:
+            t = ((A.x - H.x) * e.y - (A.y - H.y) * e.x) / den
+            u = ((A.x - H.x) * (T.y - H.y) - (A.y - H.y) * (T.x - H.x)) / den
+            if 0.15 < t < 0.95 and 0.15 < u < 0.95:
+                c = H.lerp(T, t) - n * 0.4
+                out.append(F.flat([at(c + v) for v in (d * 1.9 - n * 1.5, d * 1.9 + n * 1.5, -d * 1.9 + n * 1.5, -d * 1.9 - n * 1.5)], 0.1, F.P("0c0c0c", 0.9), z - 0.05, name="line"))
+    w, h = frame_size
+    for o in out:
+        place(o, at=(-w / 2.0, h / 2.0, 0))
     return out
-
-
-def _area(poly):
-    return sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly))) / 2.0
 
 
 def swords(frame=0):
-    out = []
-    for side, (hilt, tip) in enumerate(SWORDS[frame]):
-        out += sabre(hilt, tip, SWORDS_FRAME, curve=1.0 if side == 0 else -1.0, z=1.0 + 0.7 * side)
-    return out
+    left, right = SWORDS[frame]
+    return sabre(*right, SWORDS_FRAME, -1) + sabre(*left, SWORDS_FRAME, 1, 3.0, right)
 
 
 RETICLE_FRAME = (79, 79)

@@ -1,56 +1,34 @@
 """Subjects built in Blender code for the small icons and pointers (small.json, "build"): the town's
-demolish button (a torch over a house), the treaty symbols' card, laurel, dove and iron ball,
-and the mouse pointers (the rapier, the target marker, the boarding hook, the shield, the exit
-door, the spear points and the coloured arrows). render.py adds them to the command icons' build.py,
+demolish button (the house the torch is held to), the treaty symbols' card, the wreath and the dove of peace and
+the hand with the money bag of trade, and the mouse pointers (the rapier, the target marker, the exit
+door, the arrowheads and the coloured arrows). render.py adds them to the command icons' build.py,
 whose helpers and materials they use, before running its icon_render.py.
 
 Units as in build.py: an object about two units across, standing on z = 0 with its front to -y; the
 flat ones (the treaty card and everything laid on it, the pointers) lie in the xy plane, x right and
-y up in a view from straight above, their thickness along +z.
+y up in a view from straight above, their thickness along +z. The house, the wreath, the dove, the hand and the
+bag, the door, the arrowheads and the coloured arrows are built in the original frame's own pixels with
+build_front.py's helpers (F).
 """
 import math
 import random
 
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
-from build import M, arrow, box, cyl, door_arch, ico, lathe, mat, place, slab, sword, torus, tube, uvsphere
+import build_front as F
+from build import M, box, cyl, mat, slab, sword, torus, uvsphere
 
 
 def S(kind):
     """This folder's materials, beside build.M's."""
     table = {
-        "flame_out": dict(col="ff7a10", rough=0.6, emit=2.2),
-        "flame_mid": dict(col="ffb020", rough=0.6, emit=2.6),
-        "flame_in": dict(col="fff080", rough=0.6, emit=3.0),
-        "pitch": dict(col="2a2018", rough=0.8),
-        "roof": dict(col="c0402a", col2="a83424", tex="noise", scale=7.0, rough=0.7),
-        "wall": dict(col="a8a29a", col2="8c867e", tex="noise", scale=9.0, rough=0.85),
-        "window": dict(col="1c1a20", rough=0.4),
         # The treaty card: the original's grey-brown speckled sheet (PICONS chunk 2, its mean
         # 9a8a78 with 7a6a5a and b0a090 specks), its rolled edges lighter.
         "card": dict(col="9c8a74", col2="85735f", tex="noise", scale=14.0, rough=0.85),
         "card_roll": dict(col="c8beae", col2="aea392", tex="noise", scale=10.0, rough=0.7),
         "card_back": dict(col="e2ddd2", rough=0.6),
         "gilt": dict(col="d8b050", rough=0.35, metal=0.7),
-        "leaf": dict(col="3aa83a", rough=0.5),
-        "leaf_dark": dict(col="228a2c", rough=0.5),
-        "stem": dict(col="4a6a20", rough=0.6),
-        "dove": dict(col="f2f0ea", rough=0.55),
-        "dove_shade": dict(col="d8d8dc", rough=0.55),
-        "beak": dict(col="d89040", rough=0.5),
-        "skin": dict(col="e0a070", rough=0.6),
-        "skin_dark": dict(col="c88858", rough=0.6),
-        "sleeve": dict(col="6a3c1c", col2="5a3216", tex="noise", scale=8.0, rough=0.75),
-        "cuff": dict(col="ece6d6", rough=0.6),
         "marker": dict(col="c8ccd2", rough=0.3, metal=0.6),
-        "shield_red": dict(col="d42020", rough=0.4),
-        "shield_yellow": dict(col="f0d020", rough=0.4),
-        "point": dict(col="c89048", rough=0.3, metal=0.8),
-        "shaft": dict(col="8a5a2a", col2="74481e", tex="wood", scale=1.6, rough=0.6),
-        "ptr_red": dict(col="d81818", rough=0.35),
-        "ptr_blue": dict(col="1c28d0", rough=0.35),
-        "ptr_green": dict(col="18b018", rough=0.35),
-        "ptr_yellow": dict(col="f0e010", rough=0.35),
     }
     return mat("s_" + kind, **table[kind])
 
@@ -67,65 +45,24 @@ def _mesh_from(verts, faces, name, material):
     return o
 
 
-# --- The demolish button: a torch over a house ---------------------------------------------------
+# --- The demolish button ---------------------------------------------------------------------------
 
-def flame(h=1.0, r=0.32):
-    """A low-poly flame: three nested teardrops, the outer orange, the core pale yellow, each
-    twisted a little and leaning, so their facets flicker in the light."""
-    out = []
-    for k, (kind, s) in enumerate((("flame_out", 1.0), ("flame_mid", 0.74), ("flame_in", 0.48))):
-        prof = [(0, 0), (r * s * 0.7, 0.08 * h), (r * s, 0.25 * h * s), (r * s * 0.82, 0.48 * h * s),
-                (r * s * 0.45, 0.75 * h * s), (0, h * s)]
-        o = lathe(prof, S(kind), segs=7, start=k * 17, name="flame")
-        place(o, at=(0, -0.04 * k, 0.0))
-        out.append(o)
-    # Two tongues beside the main flame.
-    for side in (-1, 1):
-        o = lathe([(0, 0), (r * 0.42, 0.1 * h), (r * 0.3, 0.32 * h), (0, 0.52 * h)], S("flame_out"), segs=5,
-                  name="tongue")
-        place(o, rot=(0, 28 * side, 0), at=(0.12 * side, 0.02, 0.1 * h))
-        out.append(o)
-    return out
-
-
-def torch(length=2.0):
-    """A torch standing on z = 0: a tapered wooden handle, a wrapped head of pitch, the flame."""
-    out = [cyl(0.07, length, at=(0, 0, length / 2), material=M("wood"), segs=7, r2=0.1, name="handle"),
-           cyl(0.15, 0.32, at=(0, 0, length + 0.1), material=S("pitch"), segs=7, r2=0.18, name="head")]
-    for z in (length - 0.02, length + 0.2):
-        out.append(torus(0.16, 0.035, at=(0, 0, z), material=M("iron"), segs=10, rsegs=4, name="band"))
-    for o in flame(1.75, 0.5):
-        place(o, at=(0, 0, length + 0.2))
-        out.append(o)
-    return out
-
-
-def house():
-    """A small stone house with a red gabled roof, its gable to the front (-y): two dark windows and
-    a door in the front, a window in the side."""
-    w, d, h = 1.3, 1.5, 0.95
-    out = [box((w, d, h), at=(0, 0, h / 2), material=S("wall"), bevel=0.02, name="walls")]
-    # The gable: a triangle on each end, the roof two slabs along y.
-    rise = 0.62
-    for y in (-d / 2, d / 2):
-        g = slab([(-w / 2, 0), (w / 2, 0), (0, rise)], 0.02, 0.0, S("wall"), name="gable")
-        place(g, rot=(90, 0, 0), at=(0, y + 0.01, h))
-        out.append(g)
-    slope = math.hypot(w / 2 + 0.12, rise + 0.08)
-    ang = math.degrees(math.atan2(rise + 0.08, w / 2 + 0.12))
-    for side in (-1, 1):
-        r = box((slope, d + 0.24, 0.09), material=S("roof"), bevel=0.015, name="roof")
-        place(r, rot=(0, ang * side, 0))
-        place(r, at=(side * (w / 2 + 0.12) / 2, 0, h + rise / 2 + 0.02))
-        out.append(r)
-    out.append(box((0.08, d + 0.26, 0.08), at=(0, 0, h + rise + 0.06), material=S("roof"), name="ridge"))
-    # Openings on the front (y = -d/2) and on the right side (x = w/2).
-    for x in (-0.38, 0.38):
-        out.append(box((0.22, 0.04, 0.26), at=(x, -d / 2 - 0.01, 0.6), material=S("window")))
-    out.append(box((0.26, 0.04, 0.42), at=(0, -d / 2 - 0.01, 0.21), material=M("wood_dark")))
-    for y in (-0.3, 0.35):
-        out.append(box((0.04, 0.22, 0.26), at=(w / 2 + 0.01, y, 0.6), material=S("window")))
-    out.append(box((0.04, 0.22, 0.26), at=(0, -d / 2 - 0.01, h + 0.2), material=S("window")))
+def torched_house():
+    """TCOMMS 1: the house the torch is held to, turned a little to the right: its light front with two rows of two
+    dark windows, its side in the shade, and the red roof whose slope one sees."""
+    front, side, dark, slit = F.P("a4a29e", 0.8), F.P("66625c", 0.85), F.P("48484a", 0.85), F.P("30241e", 0.8)
+    red, deep, light = F.P("b83848", 0.6), F.P("6e1c24", 0.7), F.P("f06058", 0.5)
+    out = [F.flat([(9.0, 13.0), (12.8, 8.8), (17.4, 4.6), (22.0, 9.8), (21.2, 16.6), (16.2, 22.0), (9.0, 22.0)], 0.5, dark, -0.2, name="under"),
+           F.flat([(9.0, 13.0), (16.2, 14.6), (16.2, 22.0), (9.0, 22.0)], 0.6, front, name="front"),
+           F.flat([(9.0, 13.2), (12.8, 9.6), (16.4, 14.8), (16.2, 15.0)], 0.6, F.P("86827c", 0.8), name="gable"),
+           F.flat([(16.2, 14.6), (21.2, 10.0), (21.2, 16.6), (16.2, 22.0)], 0.6, side, name="side"),
+           F.flat([(17.4, 15.6), (19.2, 13.8), (19.2, 17.0), (17.4, 19.0)], 0.1, dark, 0.6, name="window")]
+    for x in (10.2, 13.2):
+        for y in (14.6, 18.0):
+            out.append(F.flat([(x, y), (x + 1.9, y), (x + 1.9, y + 1.8), (x, y + 1.8)], 0.1, slit, 0.6, name="window"))
+    out += [F.flat([(12.8, 8.8), (17.4, 4.6), (22.2, 9.8), (16.6, 15.0)], 0.6, red, 0.7, 0.1, "roof"),
+            F.flat([(12.2, 9.6), (17.0, 4.8), (17.6, 5.2), (13.4, 10.2)], 0.3, deep, 1.3, name="ridge"),
+            F.flat([(14.4, 10.2), (18.2, 6.6), (18.9, 7.5), (15.2, 11.2)], 0.1, light, 1.3, name="shine")]
     return out
 
 
@@ -251,72 +188,87 @@ def _flap(xr, yb, cut):
     return [o]
 
 
-def _leaf(length=0.34, width=0.13, material=None):
-    pts = [(0, 0), (length * 0.3, -width / 2), (length * 0.75, -width * 0.38), (length, 0),
-           (length * 0.75, width * 0.38), (length * 0.3, width / 2)]
-    return slab(pts, 0.05, 0.012, material, name="leaf")
+def _leaf(at, heading, length, width, z):
+    """A thick leaf from its foot in frame pixels, folded along the middle: one half light, the other dark."""
+    d, foot = Vector((math.cos(heading), math.sin(heading))), Vector(at)
+    n = Vector((-d.y, d.x))
+    rib = [foot, foot + d * length * 0.5, foot + d * length]
+    left, right = [[foot + d * length * k + n * width * w * side for k, w in ((0.22, 0.42), (0.58, 0.5))] for side in (-1, 1)]
+    verts = [(q.x, -q.y, z + h) for q, h in ((rib[0], 0.2), (rib[1], 0.8), (rib[2], 0.1), (left[0], 0), (left[1], 0), (right[0], 0), (right[1], 0))]
+    faces = [(0, 3, 1), (3, 4, 1), (4, 2, 1), (0, 1, 5), (5, 1, 6), (6, 1, 2)]
+    up = (left[1] - rib[1]).dot(Vector((-0.6, -0.8))) > 0      # the half towards the light
+    mats = [F.P("46d840", 0.5), F.P("14a014", 0.55)]
+    return F.mesh(verts, faces, mats, lambda i, c: 0 if (i < 3) == up else 1, "leaf")
 
 
-def laurel(R=1.0, leaves=8, gap=26):
-    """Two laurel branches from the bottom round to the top, open there (the original's green
-    wreath): a thin stem on the circle, pairs of pointed leaves along it, the outer row a shade
-    darker, each tilted so its facets catch the light."""
+def wreath():
+    """PICONS, peace: the thick green wreath, two branches from the foot up to the open top."""
+    cx, cy, rx, ry = 23.6, 15.2, 11.7, 11.4
+    at = lambda a: (cx + rx * math.cos(a), cy + ry * math.sin(a))
     out = []
-    rnd = random.Random(5)
     for side in (-1, 1):
-        a0, a1 = -90, 90 - gap
-        pts = []
-        for i in range(25):
-            a = math.radians(a0 + (a1 - a0) * i / 24)
-            pts.append((side * R * math.cos(a), R * math.sin(a), 0.06))
-        out.append(tube(pts, 0.025, S("stem"), segs=4))
-        for i in range(leaves):
-            t = (i + 0.6) / (leaves + 0.2)
-            a = math.radians(a0 + (a1 - a0) * t)
-            px, py = side * R * math.cos(a), R * math.sin(a)
-            # The tangent along the branch towards its tip.
-            tx, ty = -math.sin(a) * side, math.cos(a)
-            heading = math.degrees(math.atan2(ty, tx))
-            size = 1.0 - 0.25 * t
-            for k, (off, kind, splay) in enumerate(((1, "leaf_dark", 38), (-1, "leaf", -38))):
-                leaf = _leaf(0.36 * size, 0.15 * size, S(kind))
-                place(leaf, rot=(rnd.uniform(-14, 14), 0, 0))
-                place(leaf, rot=(0, 0, heading + splay * side))
-                place(leaf, at=(px, py, 0.07 + 0.01 * k))
-                out.append(leaf)
-        # The tip: one leaf along the branch.
-        a = math.radians(a1)
-        tip = _leaf(0.3, 0.13, S("leaf"))
-        place(tip, rot=(0, 0, math.degrees(math.atan2(math.cos(a), -math.sin(a) * side))))
-        place(tip, at=(side * R * math.cos(a), R * math.sin(a), 0.08))
-        out.append(tip)
+        ends = (90, 90 + side * 143)
+        angles = [math.radians(ends[0] + (ends[1] - ends[0]) * i / 16) for i in range(17)]
+        out.append(F.ridge([at(a) for a in angles], [1.6] * 16 + [0.8], F.P("0c7814", 0.6), 0.0, 0.6, "branch"))
+        for i in range(10):
+            a = math.radians(90 + side * (2 + 14.6 * i))
+            heading = a + side * math.pi / 2
+            for k, splay in enumerate((0.52, -0.52)):
+                out.append(_leaf(at(a + side * 0.1 * k), heading + splay, 4.0 - 0.06 * i, 2.5, 0.5 + 0.04 * i + 0.25 * k))
+        a = math.radians(ends[1] - side * 4)
+        out.append(_leaf(at(a), a + side * math.pi / 2, 3.2, 2.2, 1.4))
     return out
 
 
-def dove():
-    """A white dove in flight to the right, seen from its side (lying in the xy plane): the body
-    and head, a short beak, the tail fanned behind, both wings raised, the far one behind."""
-    out = [uvsphere(0.5, at=(0, 0, 0.3), material=S("dove"), segs=10, rings=6, scale=(1.0, 0.46, 0.5), name="body")]
-    place(out[0], rot=(0, 0, 14))
-    out.append(uvsphere(0.2, at=(0.5, 0.2, 0.34), material=S("dove"), segs=8, rings=5, name="head"))
-    b = cyl(0.07, 0.17, at=(0, 0, 0), material=S("beak"), segs=5, r2=0.0, name="beak")
-    place(b, rot=(0, 90, 0), at=(0.74, 0.18, 0.36))
-    out.append(b)
-    out.append(uvsphere(0.032, at=(0.57, 0.26, 0.52), material=M("black"), segs=6, rings=4, name="eye"))
-    tail = slab([(-0.3, 0.03), (-0.95, -0.05), (-1.02, -0.2), (-0.94, -0.33), (-0.3, -0.16)], 0.06, 0.012,
-                S("dove"), at=(0, 0, 0.26), name="tail")
-    out.append(tail)
-    for k, (z, s, rot, kind) in enumerate(((0.12, 0.86, 18, "dove_shade"), (0.5, 1.0, 0, "dove"))):
-        pts = [(0.25, 0.08), (0.05, 0.42), (-0.25, 0.78), (-0.58, 1.02), (-0.72, 0.92), (-0.62, 0.74),
-               (-0.74, 0.62), (-0.6, 0.48), (-0.68, 0.36), (-0.48, 0.24), (-0.5, 0.12), (-0.25, 0.02)]
-        wing = slab([(x * s, y * s) for x, y in pts], 0.06, 0.015, S(kind), name="wing")
-        place(wing, rot=(rot - 10, 0, rot), at=(0.1 if k else 0.18, 0.05, z))
-        out.append(wing)
+def peace_dove():
+    """PICONS, peace: the white dove flying to the right, its wings raised to the upper left, the tail spread at the
+    lower left, a yellow beak and the feet drawn up."""
+    white, pale, grey, shade = F.P("fafaf8", 0.5), F.P("dcdcdc", 0.55), F.P("b0b2b6", 0.6), F.P("8c929c", 0.6)
+    feet = F.P("b87818", 0.6)
+    out = [F.faceted([(24.2, 13.6), (22.8, 10.0), (23.6, 6.6), (25.4, 8.6), (26.6, 11.8), (27.2, 13.8)], (24.6, 10.6), [shade, grey, grey, shade], 0.0, 0.5, name="far wing"),
+           F.faceted([(21.6, 15.6), (19.6, 17.4), (16.0, 17.6), (15.8, 18.8), (17.0, 20.0), (20.0, 19.4), (23.6, 18.8)], (19.4, 18.4), [pale, white, grey, pale, grey, shade, grey], 0.2, 0.6, name="tail"),
+           F.bar((25.4, 17.8), (24.6, 19.8), 1.0, feet, 0.0, 0.6, "foot"), F.bar((27.2, 17.6), (26.6, 19.6), 1.0, feet, 0.0, 0.6, "foot"),
+           F.faceted([(20.0, 17.2), (21.6, 14.4), (24.6, 13.0), (27.4, 12.8), (30.0, 13.8), (30.4, 15.4), (28.6, 17.6), (25.0, 19.0), (21.6, 18.8)], (25.6, 15.4),
+                     [pale, white, white, white, pale, pale, grey, grey, pale], 0.6, 1.0, name="body"),
+           F.faceted([(27.4, 12.6), (28.6, 11.4), (30.2, 11.4), (31.2, 12.4), (31.0, 14.2), (29.6, 15.2), (27.8, 14.6)], (29.4, 13.0), [white, white, white, pale, pale, pale, white], 1.2, 0.9, name="head"),
+           F.faceted([(30.8, 12.0), (33.2, 13.2), (30.9, 14.0)], (31.6, 13.0), [F.P("f8c848", 0.5), F.P("d08c20", 0.5), F.P("e8b038", 0.5)], 1.2, 0.5, name="beak"),
+           F.flat([(29.5, 12.4), (30.2, 12.4), (30.2, 13.1), (29.5, 13.1)], 0.2, F.P("101014", 0.4), 2.0, name="eye"),
+           F.faceted([(26.2, 16.2), (25.2, 12.4), (22.8, 9.2), (19.6, 5.8), (18.8, 9.0), (18.0, 9.6), (18.8, 12.0), (18.2, 13.0), (20.0, 15.0), (22.8, 16.8)], (21.6, 11.8),
+                     [grey, white, white, white, pale, pale, white, grey, pale, grey], 1.8, 0.7, name="wing")]
+    for a, b in (((19.4, 9.4), (21.4, 13.4)), ((20.8, 8.4), (23.2, 13.6))):
+        out.append(F.bar(a, b, 0.5, grey, 2.4, 0.3, "feather"))
     return out
 
 
-def iron_ball(r=0.62):
-    return [ico(r, at=(0, 0, r), material=M("iron"), subdiv=2, name="ball")]
+def money_hand(part="bag"):
+    """PICONS, trade: an arm in a black sleeve and a white cuff, its fist round the tied neck of a brown money bag.
+    Four layers, back to front: the bag, the sleeve, the cuff and the hand."""
+    if part == "bag":
+        tan, brown, umber, deep = F.P("a4763e", 0.75), F.P("85592a", 0.8), F.P("664018", 0.8), F.P("48300f", 0.85)
+        out = [F.faceted([(26.0, 7.0), (22.8, 3.4), (24.8, 3.6), (25.6, 1.4), (27.2, 2.8), (29.2, 1.4), (29.6, 3.4), (31.4, 3.4), (29.8, 7.0)], (27.6, 5.0),
+                         [umber, brown, tan, umber, tan, brown, umber, deep], 0.0, 0.6, name="tuft"),
+               F.faceted([(25.8, 12.0), (30.0, 12.0), (31.6, 15.2), (34.2, 19.0), (35.2, 23.0), (33.8, 26.4), (30.6, 27.8), (25.8, 27.8), (22.8, 26.2), (21.8, 23.0), (22.8, 19.0), (24.8, 15.4)],
+                         (27.6, 21.0), [brown, umber, umber, deep, deep, deep, deep, umber, brown, tan, tan, tan], 0.0, 2.2, name="bag")]
+        for pts in ([(26.8, 12.6), (25.8, 16.6), (25.4, 20.4)], [(28.2, 12.6), (28.6, 16.0), (28.4, 19.4)], [(29.4, 12.8), (31.2, 16.8), (32.0, 20.4)]):
+            out.append(F.stroke(pts, [1.0, 0.8, 0.2], deep, 1.4, 1.0, "fold"))
+        return out
+    if part == "sleeve":
+        black, soft, edge = F.P("060608", 0.75), F.P("121216", 0.7), F.P("24242c", 0.65)
+        return [F.faceted([(18.6, 9.4), (20.4, 14.0), (23.0, 20.4), (20.4, 21.8), (16.0, 23.0), (12.6, 21.6), (10.4, 18.6), (10.2, 14.6), (12.0, 11.6), (15.2, 10.4)], (15.0, 15.4),
+                          [black, black, soft, black, black, soft, soft, edge, edge, soft], 0.0, 1.4, name="sleeve")]
+    if part == "cuff":
+        white, pale, blue = F.P("fafafa", 0.55), F.P("d4d8de", 0.6), F.P("8ea0b4", 0.6)
+        out = [F.flat([(18.2, 9.2), (21.6, 8.0), (24.0, 11.8), (25.6, 17.0), (24.8, 20.8), (22.4, 21.4), (20.6, 17.2), (19.0, 13.0)], 0.5, white, name="cuff")]
+        for a, b, m in (((19.6, 9.4), (23.8, 20.4), blue), ((21.2, 9.0), (24.8, 18.6), pale)):
+            out.append(F.bar(a, b, 0.8, m, 0.5, 0.4, "pleat"))
+        return out
+    skin, light, warm, dark = F.P("f0bc88", 0.55), F.P("fcd8a4", 0.5), F.P("dc9468", 0.6), F.P("a45c38", 0.7)
+    out = [F.faceted([(21.8, 8.6), (23.4, 6.0), (27.0, 5.4), (30.8, 5.8), (31.6, 9.4), (31.0, 12.6), (27.4, 13.6), (23.6, 13.0), (22.2, 11.4)], (25.4, 9.4),
+                     [light, light, dark, dark, dark, dark, warm, skin, skin], 0.0, 1.0, name="fist")]
+    for k, (x0, y, x1) in enumerate(((25.0, 6.6, 31.2), (25.2, 8.6, 32.2), (25.2, 10.6, 32.0), (25.4, 12.4, 30.8))):
+        out.append(F.bar((x0, y), (x1, y + 0.2), 1.75, (light, skin, skin, warm)[k], 0.9, 1.1, "finger"))
+    out.append(F.stroke([(22.6, 9.6), (24.4, 7.4), (27.2, 7.0)], [2.0, 2.0, 1.2], light, 1.8, 0.8, "thumb"))
+    return out
 
 
 def rapier(length=2.6):
@@ -347,109 +299,54 @@ def gold_sword():
     return out
 
 
-# How square the hook's blade bends (1 a circle, lower squarer).
-SQUARE = 0.6
-
-
-def hook():
-    """GCURSORS 3: a boarding hook as the original's: a wooden pole lying along +y, a long iron shank
-    out of its socket, and at the top a broad, flat iron blade curving over to the right and down,
-    tapering to its point (a thin crook on a pole read as a walking cane)."""
-    out = [cyl(0.075, 1.55, at=(0, 0.78, 0.08), material=S("shaft"), segs=7, rot=(90, 0, 0), name="pole")]
-    out.append(torus(0.085, 0.025, at=(0, 0.55, 0.08), material=M("iron"), segs=8, rsegs=4, rot=(90, 0, 0)))
-    out.append(cyl(0.11, 0.32, at=(0, 1.6, 0.1), material=M("iron"), segs=7, r2=0.09, rot=(90, 0, 0), name="socket"))
-    out.append(box((0.17, 0.72, 0.14), at=(0, 2.04, 0.1), material=M("steel_dark"), bevel=0.03, name="shank"))
-    # The blade: a wide squared arc about c from just left of the shank's top (160 degrees) over the top and
-    # down the right side to 70 degrees below it, nearly to the socket's height, its width falling
-    # from 0.44 to a point.
-    c, r_out = (0.62, 2.02), 0.84
-    outer, inner = [], []
-    n = 22
-    for k in range(n + 1):
-        t = k / n
-        a = math.radians(160 - 230 * t)
-        w = 0.44 * (1 - t) ** 0.8 + 0.02
-        # A squared arc (a superellipse), the top a bar and a corner over the right, as the original's.
-        cx, sy = math.cos(a), math.sin(a)
-        sq = (math.copysign(abs(cx) ** SQUARE, cx), math.copysign(abs(sy) ** SQUARE, sy))
-        outer.append((c[0] + r_out * sq[0], c[1] + r_out * sq[1]))
-        inner.append((c[0] + (r_out - w) * sq[0], c[1] + (r_out - w) * sq[1]))
-    # Clockwise as built, so reversed for slab's counter-clockwise outline.
-    # The original's head is grey, shining iron: the icons' dark steel.
-    out.append(slab(list(reversed(outer)) + inner, 0.16, 0.03, M("steel_dark"), at=(0, 0, 0.02), name="blade"))
+def exit_arch(part="door"):
+    """GCURSORS 6: the way out, a light wooden arch round a door of dark planks with a black gap between its leaves, a ring
+    on the left one, and over the gap (a layer of its own) the green arrow out to the left."""
+    if part == "arrow":
+        return [F.flat([(14.8, 17.2), (18.6, 13.6), (18.6, 15.8), (23.2, 15.8), (23.2, 18.8), (18.6, 18.8), (18.6, 21.0)], 0.6, F.P("34c02c", 0.45), bevel=0.15, name="arrow"),
+                F.flat([(15.9, 17.4), (23.0, 17.4), (23.0, 18.6), (18.4, 18.6), (18.4, 20.2)], 0.1, F.P("46801c", 0.5), 0.6, name="shade")]
+    # The arch's outline from its left foot over the top to the right one, at its outer and its inner edge.
+    outer = [(4.0, 31.4)] + F.curve((4.0, 9.4), (5.4, 6.2), (8.6, 3.2), (12.6, 1.4), (18.2, 1.4), (22.2, 3.2), (25.4, 6.2), (26.8, 9.4), n=2) + [(26.8, 31.4)]
+    inner = [(6.6, 31.4)] + F.curve((6.6, 10.0), (7.6, 7.6), (9.8, 5.4), (13.0, 3.9), (17.8, 3.9), (21.0, 5.4), (23.2, 7.6), (24.2, 10.0), n=2) + [(24.2, 31.4)]
+    n = len(outer)
+    mid = [((a + c) / 2, (b + d) / 2) for (a, b), (c, d) in zip(outer, inner)]
+    verts = [(x, -y, z) for row, z in ((outer, 1.0), (mid, 1.7), (inner, 1.0)) for x, y in row]
+    faces = [(k * n + i, k * n + i + 1, (k + 1) * n + i + 1, (k + 1) * n + i) for k in (0, 1) for i in range(n - 1)]
+    wood = [F.P("c4945a", 0.65), F.P("9a653a", 0.65)]
+    out = [F.mesh(verts, faces, wood, lambda i, c: i // (n - 1), "arch"), F.flat(inner, 0.3, F.P("0a0808", 0.9), name="dark")]
+    def top(x):
+        # The height of the inner arch over x.
+        for (x0, y0), (x1, y1) in zip(inner, inner[1:]):
+            if x0 <= x <= x1 and x1 > x0:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return inner[1][1]
+    for left, planks in ((6.9, ("6e3a14", "865422", "5e3214", "90602a")), (16.4, ("42200e", "553010", "6a3a16", "7c4c20"))):
+        w = 1.78
+        for k, col in enumerate(planks):
+            a, b = left + k * w, left + (k + 1) * w - 0.22
+            out.append(F.flat([(a, 31.4), (a, top(a) + 0.4), (b, top(b) + 0.4), (b, 31.4)], 0.3, F.P(col, 0.75), 0.3, 0.06, "plank"))
+    out.append(torus(1.25, 0.42, at=(12.3, -17.4, 0.9), material=F.P("b4b6ba", 0.35, 0.2), segs=10, rsegs=4, name="ring"))
     return out
 
 
-def shield():
-    """GCURSORS 4: a heater shield in a steel rim, quartered red and yellow under a steel cross."""
-    pts = [(-0.75, 0.95), (0.75, 0.95), (0.75, 0.1), (0.6, -0.45), (0.3, -0.85), (0, -1.05),
-           (-0.3, -0.85), (-0.6, -0.45), (-0.75, 0.1)]
-    out = [slab(pts, 0.14, 0.05, M("steel"), name="rim")]
-    inner = [(x * 0.84, y * 0.86 + 0.02) for x, y in pts]
-    quads = [("shield_red", lambda x, y: x < 0 and y > 0), ("shield_yellow", lambda x, y: x >= 0 and y > 0),
-             ("shield_yellow", lambda x, y: x < 0 and y <= 0), ("shield_red", lambda x, y: x >= 0 and y <= 0)]
-    for kind, test in quads:
-        part = _clip_quadrant(inner, test)
-        if len(part) >= 3:
-            out.append(slab(part, 0.06, 0.0, S(kind), at=(0, 0, 0.14), name="field"))
-    out.append(box((0.16, 1.75, 0.06), at=(0, -0.05, 0.22), material=M("steel"), bevel=0.02, name="pale"))
-    out.append(box((1.3, 0.16, 0.06), at=(0, 0.0, 0.22), material=M("steel"), bevel=0.02, name="fess"))
-    return out
+def arrowhead(point="up"):
+    """GCURSORS 7 and 8: a slender bronze arrowhead with drawn back barbs on its shaft, light down its left side and
+    dark down its right (so also when it points down)."""
+    gold, bright, tan, brown, umber = (F.P(c, r) for c, r in (("e4b870", 0.4), ("fce4a4", 0.35), ("a0682e", 0.5), ("5c3410", 0.55), ("3c1e08", 0.6)))
+    at = (lambda x, y: (x, y)) if point == "up" else (lambda x, y: (x + 1.0, 31.4 - y))
+    piece = lambda pts, z: [(*(lambda q: (q[0], -q[1]))(at(x, y)), z + h) for x, y, h in pts]
+    def facets(pts, faces, mats, z, name):
+        return F.mesh(piece(pts, z), faces, mats, lambda i, c: i, name)
+    shaft = facets([(11.2, 14, 0), (12.6, 14, 0.8), (14.6, 14, 1.0), (17.6, 14, 0), (11.2, 30, 0), (12.6, 30, 0.8), (14.6, 30, 1.0), (17.6, 30, 0)],
+                   [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)], [tan, gold, brown], 0.0, "shaft")
+    head = facets([(14.2, 1.4, 0), (7.0, 15.2, 0), (7.6, 17.2, 0), (11.6, 19.0, 0), (14.2, 16.8, 1.7), (21.6, 15.2, 0), (21.0, 17.2, 0), (17.0, 19.0, 0), (14.2, 19.0, 0.9), (11.9, 7.6, 0), (16.7, 8.0, 0)],
+                  [(0, 9, 4), (9, 1, 4), (1, 2, 4), (2, 3, 4), (3, 8, 4), (0, 4, 10), (10, 4, 5), (5, 4, 6), (6, 4, 7), (7, 4, 8)],
+                  [gold, gold, tan, tan, bright, brown, umber, gold, tan, umber], 0.9, "head")
+    shine = F.flat([at(13.3, 5.4), at(13.8, 6.2), at(13.0, 11.4), at(11.6, 12.6)], 0.1, bright, 1.6, name="shine")
+    return [shaft, head, shine]
 
 
-def _clip_quadrant(pts, test):
-    """The part of a convex polygon in one quadrant about the origin (Sutherland-Hodgman on x = 0
-    and y = 0)."""
-    def clip(poly, keep, cross):
-        out = []
-        for i in range(len(poly)):
-            a, b = poly[i], poly[(i + 1) % len(poly)]
-            ka, kb = keep(a), keep(b)
-            if ka:
-                out.append(a)
-            if ka != kb:
-                out.append(cross(a, b))
-        return out
-    sx = 1 if test(1, 1) or test(1, -1) else -1
-    sy = 1 if test(1, 1) or test(-1, 1) else -1
-    if not test(sx, sy):
-        sy = -sy
-    poly = clip(pts, lambda p: p[0] * sx >= 0,
-                lambda a, b: (0.0, a[1] + (b[1] - a[1]) * (0 - a[0]) / (b[0] - a[0])))
-    poly = clip(poly, lambda p: p[1] * sy >= 0,
-                lambda a, b: (a[0] + (b[0] - a[0]) * (0 - a[1]) / (b[1] - a[1]), 0.0))
-    return poly
-
-
-def exit_door():
-    """GCURSORS 6: the arched wooden door, a dark seam between its two leaves, a ring handle and a
-    green arrow pointing out to the left."""
-    out = door_arch(planks=6, w=1.5, h=2.1)
-    out.append(box((0.05, 2.0, 0.26), at=(0.0, -0.05, 0.13), material=M("wood_dark"), name="seam"))
-    out.append(torus(0.08, 0.025, at=(-0.18, -0.1, 0.27), material=M("steel"), segs=10, rsegs=4, name="ring"))
-    for o in arrow("green", length=0.58, width=0.2, head=0.44, head_len=0.3, depth=0.12):
-        place(o, at=(0.29, 0, 0), rot=(0, 0, 180))
-        place(o, at=(0.38, -0.1, 0.24))
-        out.append(o)
-    return out
-
-
-def spear(point="up"):
-    """GCURSORS 7 and 8: a bronze spear point on a short wooden shaft, its blade a broad flat diamond
-    with a raised middle rib (the original's is 15 wide and 28 tall, the head over half of it)."""
-    out = [cyl(0.19, 1.0, at=(0, -0.42, 0.2), material=S("shaft"), segs=7, rot=(90, 0, 0), name="shaft")]
-    out.append(cyl(0.23, 0.34, at=(0, 0.2, 0.22), material=S("point"), segs=7, r2=0.17, rot=(-90, 0, 0), name="socket"))
-    blade = [(0, 1.75), (-0.66, 0.62), (-0.56, 0.36), (0, 0.5), (0.56, 0.36), (0.66, 0.62)]
-    out.append(slab(blade, 0.16, 0.04, S("point"), at=(0, 0, 0.12), name="blade"))
-    out.append(slab([(0, 1.68), (-0.13, 0.62), (0, 0.4), (0.13, 0.62)], 0.14, 0.03, S("point"), at=(0, 0, 0.22),
-                    name="rib"))
-    if point == "down":
-        for o in out:
-            place(o, rot=(0, 0, 180))
-    return out
-
-
-def pointer(colour="red"):
-    """GCURSORS 9..12: the battle's coloured arrow, its point at the top left, a pale bevel."""
-    pts = [(0, 0), (0, -1.5), (0.36, -1.16), (0.64, -1.78), (0.92, -1.64), (0.64, -1.04), (1.12, -1.04)]
-    return [slab(pts, 0.18, 0.05, S("ptr_" + colour), name="pointer")]
+def battle_arrow(edges, face):
+    """GCURSORS 9 to 12: the battle's slim coloured arrow, its point at the top left, white along its upper right and grey
+    along its lower left edges."""
+    return F.bevelled([(0.8, 0.8), (12.7, 6.5), (10.3, 8.1), (14.8, 12.5), (12.5, 14.8), (8.3, 10.5), (6.5, 12.7)], 0.8, edges, face, None, (0.71, -0.71), mid=(7.6, 7.4))

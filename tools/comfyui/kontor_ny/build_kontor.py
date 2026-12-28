@@ -80,19 +80,6 @@ def low_fort():
     return out
 
 
-def torch(part="flame"):
-    """HCOMMS 1: the fuse at the fort, a leaning stick, and on its end a tall flame that burns straight up. Two layers."""
-    if part == "stick":
-        return [F.bar((1.9, 19.4), (10.0, 11.2), 2.0, F.P("9c5c34", 0.65), 0.0, 1.0, "stick"),
-                F.bar((7.4, 13.8), (10.2, 10.9), 2.5, F.P("6a2030", 0.75), 0.2, 1.1, "rag")]
-    tongue = lambda pts, col, z: F.flat(F.curve(*pts, n=4), 0.5, F.P(col, 0.6), z, 0.12, "flame")
-    return [tongue([(9.6, 12.0), (8.7, 9.6), (7.8, 7.0), (8.0, 4.8), (9.0, 3.4), (9.6, 4.4), (10.4, 2.2), (12.2, -0.4), (12.9, 1.8), (12.8, 3.6), (13.8, 3.2),
-                    (14.9, 5.4), (14.6, 7.8), (13.4, 9.6), (11.6, 11.6)], "ff9a08", 0.0),
-            tongue([(9.9, 11.2), (9.2, 9.0), (8.8, 7.0), (9.2, 5.6), (10.2, 6.0), (10.7, 3.8), (11.7, 1.8), (12.0, 4.4), (12.4, 5.6), (13.4, 5.4), (13.4, 7.4),
-                    (12.2, 9.2), (11.0, 11.0)], "ffe014", 0.5),
-            tongue([(10.2, 10.2), (9.9, 8.6), (10.5, 7.6), (11.0, 5.8), (11.6, 7.6), (11.8, 8.8), (11.0, 10.2)], "fffbd0", 1.0)]
-
-
 def repair(part="hammer"):
     """HCOMMS 2: a hammer, its head up to the left, and over its handle a saw with its grip down to the left. Two layers."""
     steel, face, deep, wood = F.P("d4d4d4", 0.35, 0.2), F.P("f2f2f0", 0.35, 0.1), F.P("8a888c", 0.45, 0.2), F.P("8a4c1c", 0.65)

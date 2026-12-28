@@ -48,7 +48,11 @@ BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 X = 4
 PAD = int(math.ceil(cm.LINE_W))
 SPEC = json.load(open(os.path.join(HERE, "small.json")))
+# Another folder's masters, by the word before the colon in a layer's id: the pointers show the battle's own symbols.
+OTHERS = {"commands": COMMANDS, "battle": os.path.join(HERE, "..", "..", "battle", "boards")}
 ICONS = {i["id"]: i for i in SPEC["icons"]}
+for word, folder in OTHERS.items():
+    ICONS.update({"%s:%s" % (word, i["id"]): i for i in json.load(open(os.path.join(folder, "icons.json")))["icons"]})
 SHOTS = os.path.join(ROOT, ".shots", "small_icons")
 # The symbols' own line on the card is a little finer than the frame's, and their shadow on the
 # paper half as strong as the frame's on the board.
@@ -62,11 +66,9 @@ def render(ids):
 
 
 def master(icon_id):
-    """A master of render/, or of the command icons' render/ for "commands:<id>"."""
-    if icon_id.startswith("commands:"):
-        f = os.path.join(COMMANDS, "render", icon_id.split(":", 1)[1] + ".png")
-    else:
-        f = os.path.join(HERE, "render", icon_id + ".png")
+    """A master of render/, or of another folder's (OTHERS) for "battle:<id>"."""
+    word, _, name = icon_id.rpartition(":")
+    f = os.path.join(OTHERS.get(word, HERE), "render", name + ".png")
     return cv2.imread(f, cv2.IMREAD_UNCHANGED) if os.path.exists(f) else None
 
 
@@ -124,11 +126,11 @@ def lined(rgb, a, width=SYMBOL_LINE, shadow=SYMBOL_SHADOW):
     return cm.over(c, al, rgb, a)
 
 
-def finish(rgb, a, lit):
+def finish(rgb, a, lit, parts=()):
     """The frame's treatment, as the command icons': the line, the shadow and, lit, the lighter
-    picture with the warm line."""
+    picture with the warm line; parts, an icon's own layers, each with its line on those behind it."""
     h, w = a.shape
-    out = cm.compose(rgb, a, (w, h), (0, 0), lit)
+    out = cm.compose(rgb, a, (w, h), (0, 0), lit, parts=parts)
     return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
@@ -143,14 +145,16 @@ def layers_frame(layers, orig_frame, lit):
     size = (fw * X, fh * X)
     c = np.zeros((size[1], size[0], 3), np.float32)
     a = np.zeros((size[1], size[0]), np.float32)
+    parts = []
     for layer in layers:
         img = master(layer["id"])
         if img is None:
             return None
-        lc, la, _ = place(img, box4(layer["box"], orig_frame), size, layer.get("align", "center"),
-                          ICONS.get(layer["id"], {}).get("gain", 1.0))
+        box, align, gain = box4(layer["box"], orig_frame), layer.get("align", "center"), ICONS[layer["id"]].get("gain", 1.0)
+        lc, la, fit = place(img, box, size, align, gain)
         c, a = cm.over(c, a, lc, la)
-    return finish(c, a, lit)
+        parts += [place(own, box, size, align, gain, ref=fit)[:2] for own in cm.layers(layer["id"], master)]
+    return finish(c, a, lit, parts)
 
 
 def treaty_frame(sheet, orig_frame, symbol, state, lit):
@@ -165,8 +169,13 @@ def treaty_frame(sheet, orig_frame, symbol, state, lit):
     cc, ca, fit = place(card, card_box, size)
     if state == 1:
         cc, ca, _ = place(master("card_curl"), card_box, size, ref=fit)
-    sc, sa, _ = place(sym, tuple(v * X for v in symbol["box"]), size, step=0)
-    sc, sa = lined(sc, sa)
+    sym_box = tuple(v * X for v in symbol["box"])
+    sc, sa, sym_fit = place(sym, sym_box, size, step=0)
+    # A symbol in layers has a line round each of them.
+    pieces = [place(own, sym_box, size, step=0, ref=sym_fit)[:2] for own in cm.layers(symbol["id"], master)] or [(sc, sa)]
+    sc, sa = lined(*pieces[0])
+    for piece in pieces[1:]:
+        sc, sa = cm.over(sc, sa, *lined(*piece))
     if state == 1:
         # The symbol stays on the paper; the cut corner takes its part off.
         sa = sa * np.clip(ca * 1.5, 0, 1)

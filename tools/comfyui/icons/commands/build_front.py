@@ -1,6 +1,6 @@
 """Subjects for the command icons that stand straight on, as the original's do: the harbor gate, the
-computer, the treaties' sheet, the options' scroll, the sextant, the diskette, the thin check and X,
-and the arrows that lie over them. icon_render.py looks here for a "build" that build.py has not.
+computer, the treaties' sheet, the options' scroll, the sextant, the diskette, the wooden arrows, the
+magnifiers, the anchor, the shield, the thin check and X, and the arrows that lie over them. icon_render.py looks here for a "build" that build.py has not.
 
 Every subject is built in the original's own pixels, read off its 24 x 24 frame, so its parts have
 the original's proportions. The flat ones lie in the xy plane, the frame's (px, py) at (px, -py), seen
@@ -115,7 +115,162 @@ def stroke(points, widths, material, z=0.0, depth=1.2, name="stroke"):
     return ridge(pts, grown(widths, len(pts)), material, z, depth, name)
 
 
+def faceted(points, centre, mats, z=0.0, height=0.6, order=None, name="facets"):
+    """A shape by its outline in frame pixels, cut like a stone: a facet from every edge up to the centre, in the
+    colours of mats by turns (or by order, a number for each edge)."""
+    n = len(points)
+    verts = [(centre[0], -centre[1], z + height)] + [(x, -y, z) for x, y in points] + [(x, -y, z - 0.5) for x, y in points]
+    faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]
+    return mesh(verts, faces, mats, lambda i, c: (order[i % n] if order else i) % len(mats), name)
+
+
+# --- The wooden arrows ---------------------------------------------------------------------------
+
+# From the edge that lies away from the light to the one that faces it, and the face between them.
+WOOD_EDGE = ("4e2204", "6c3808", "94581e", "e2a878")
+WOOD_FACE = ("87522a", "8e5a30", "986238")
+
+
+def bevelled(points, cut=0.95, edges=WOOD_EDGE, face=WOOD_FACE, gleam="f4d494", light=(-0.71, -0.71), z=0.0, mid=None, name="wood"):
+    """A raised piece (its outline in frame pixels, its middle where mid is or in the middle of them) with its edges cut slanting, each as bright as it faces
+    the light, a gleam along the brightest, and its face in low facets: how the original draws its
+    wooden arrows and boards."""
+    pts = [Vector(p) for p in points]
+    n = len(pts)
+    mid = Vector(mid) if mid else sum(pts, Vector((0, 0))) / n
+    if sum(a.x * b.y - b.x * a.y for a, b in zip(pts, pts[1:] + pts[:1])) < 0:
+        pts.reverse()
+    out = []            # the outward normal of every edge (y down, the outline clockwise as seen)
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        d = (b - a).normalized()
+        out.append(Vector((d.y, -d.x)))
+    inner = []
+    for i in range(n):
+        p, q = out[i - 1], out[i]
+        k = cut / (1 + p.dot(q))
+        inner.append(pts[i] - (p + q) * k)
+    turned = [q.dot(Vector(light)) for q in out]
+    verts = [(p.x, -p.y, z) for p in pts] + [(p.x, -p.y, z + 0.38) for p in inner] + [(mid.x, -mid.y, z + 0.46)]
+    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
+    step = lambda t, m: min(m - 1, max(0, int(round((t + 1) / 2 * (m - 1)))))
+    mats = [P(c, 0.6) for c in edges + face]
+    made = [mesh(verts, faces, mats, lambda i, c: step(turned[i % n], len(edges)) if i < n else len(edges) + step(turned[i % n], len(face)), name)]
+    if gleam:
+        i = max(range(n), key=lambda k: turned[k])
+        a, b, c, d = pts[i], pts[(i + 1) % n], inner[(i + 1) % n], inner[i]
+        at = lambda u, v: a.lerp(b, u).lerp(d.lerp(c, u), v)
+        made.append(flat([tuple(q) for q in (at(0.2, 0.3), at(0.72, 0.3), at(0.68, 0.72), at(0.26, 0.72))], 0.08, P(gleam, 0.4), z + 0.3, name="gleam"))
+    return made
+
+
+ARROWS = {"left": [(7.0, 12.0), (15.0, 4.2), (15.0, 19.8)], "right": [(17.0, 12.0), (9.0, 19.8), (9.0, 4.2)],
+          "up": [(12.0, 14.0), (19.6, 22.0), (4.4, 22.0)], "down": [(12.0, 10.0), (4.4, 2.0), (19.6, 2.0)]}
+
+
+def wood_arrow(point="up"):
+    return bevelled(ARROWS[point])
+
+
+def wood_skip():
+    """GCOMMS 15 and CONTROLS 0, to the first: a thin upright bar, and clear of it the arrow."""
+    return bevelled([(5.9, 4.0), (8.1, 4.0), (8.1, 19.8), (5.9, 19.8)], 0.75) + bevelled([(10.0, 11.9), (17.6, 4.4), (17.6, 19.4)])
+
+
+def wood_step():
+    """CONTROLS 1, one back: a small block at the foot, and clear of it the arrow."""
+    return bevelled([(9.9, 16.1), (12.1, 16.1), (12.1, 20.1), (9.9, 20.1)], 0.75) + bevelled([(13.9, 12.9), (21.8, 5.2), (21.8, 20.4)])
+
+
+def wood_double(point="up"):
+    """CONTROLS 3 and 4: two arrows, one over the other."""
+    up = [(15.9, 5.2), (22.9, 12.9), (8.9, 12.9)] if point == "up" else [(15.9, 12.8), (8.9, 5.1), (22.9, 5.1)]
+    return bevelled(up, 0.9) + bevelled([(x, y + 9.1) for x, y in up], 0.9)
+
+
+def wood_board():
+    """GCOMMS 21: one thick upright board."""
+    return bevelled([(8.0, 5.0), (16.8, 5.0), (16.8, 19.0), (8.0, 19.0)], 1.5)
+
+
+# The magnifiers share one frame, so that their gleams are laid where the glass is.
+def clear_magnifier(part="glass", again=False):
+    """CONTROLS 2 and 8, search and search again: a steel ring one sees through, a wooden handle, and by the second a
+    small arrow to the right. The two gleams on the glass (part "gleams") are laid on without a line."""
+    cx, cy = (13.2, 10.5) if again else (14.2, 10.5)
+    if part == "gleams":
+        white = P("fafafa", 0.4)
+        return [stroke([(cx - 3.9, cy - 0.2), (cx - 3.0, cy - 2.6), (cx - 0.6, cy - 3.9)], [0.7, 1.7, 0.6], white, 0.0, 0.3),
+                stroke([(cx + 3.7, cy + 1.0), (cx + 2.8, cy + 2.8), (cx + 1.0, cy + 3.8)], [0.4, 0.9, 0.4], P("c8ccd2", 0.4), 0.0, 0.3)]
+    n = 20
+    ring, shades = [], [P(c, 0.35, 0.2) for c in ("8a8e94", "b4b8be", "e8eaee")]
+    for r, h in ((7.5, 0.0), (6.6, 0.8), (5.6, 0.0)):
+        ring += [(cx + r * math.cos(2 * math.pi * i / n), -cy - r * math.sin(2 * math.pi * i / n), h) for i in range(n)]
+    faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in (0, 1) for i in range(n)]
+    def pick(i, c):
+        # The outer slope is light towards the upper left, the inner one towards the lower right.
+        t = (-(c.x - cx) + (c.y + cy)) / 9.6 * (1 if i < n else -1)
+        return 2 if t > 0.45 else 1 if t > -0.45 else 0
+    a, b = (cx + 5.0, cy + 5.0), (cx + 12.0, cy + 11.6)
+    out = [mesh(ring, faces, shades, pick, "ring"), bar(a, (cx + 6.6, cy + 6.5), 2.0, P("b4b8be", 0.35, 0.2), 0.0, 1.0, "socket"),
+           bar((cx + 6.4, cy + 6.3), b, 2.4, P("a86c3c", 0.6), 0.1, 1.2, "handle"),
+           bar((cx + 7.4, cy + 6.5), (cx + 11.6, cy + 10.5), 0.6, P("eec08c", 0.5), 0.9, 0.5, "shine")]
+    if again:
+        out += bevelled([(24.0, 3.0), (28.2, 7.3), (24.0, 11.0)], 1.1)
+    return out
+
+
 # --- Signs that lie flat -------------------------------------------------------------------------
+
+def stout_anchor():
+    """PCOMMS 10, BMENUX 1, GCOMMS 11 and the menu's bullet: the anchor as the original's, its shank upright under the
+    ring, the broad palm of the near fluke at the left and the far arm swinging up at the right."""
+    steel, pale, dark = P("7f93a4", 0.4, 0.2), P("b9c6d2", 0.35, 0.2), P("55677a", 0.45, 0.2)
+    ring = B.torus(1.75, 0.62, at=(10.9, -5.2, 0.7), material=pale, segs=14, rsegs=5, name="ring")
+    return [stroke([(10.6, 19.4), (14.2, 18.9), (18.0, 16.0), (20.6, 11.4)], [2.2, 2.3, 2.0, 1.4], steel, 0.0, 1.3, "arm"),
+            faceted([(20.9, 8.6), (22.3, 11.0), (21.7, 13.4), (19.2, 14.6), (19.4, 11.2)], (20.7, 11.6), [pale, dark, steel, steel, pale], 0.6, 0.8, name="far palm"),
+            faceted([(3.2, 8.6), (5.0, 9.0), (6.8, 12.0), (9.6, 13.0), (10.4, 17.6), (9.8, 20.8), (7.0, 18.6), (5.2, 15.4), (3.4, 11.6)], (7.2, 15.0),
+                    [pale, steel, steel, dark, dark, dark, steel, pale, pale], 0.4, 1.0, name="palm"),
+            bar((10.9, 7.0), (10.9, 20.4), 2.3, steel, 1.0, 1.5, "shank"), bar((10.5, 7.4), (10.5, 17.6), 0.6, P("dfe7ee", 0.35), 2.0, 0.4, "shine"), ring]
+
+
+def quartered_shield():
+    """BMENUX 2 and GCURSORS 4: a broad steel shield, two red and two yellow fields let into it."""
+    rim, pale = P("a6a8ac", 0.4, 0.2), P("dcdee2", 0.35, 0.2)
+    red, deep, yellow, gold = P("e83a30", 0.45), P("b81414", 0.5), P("fff03a", 0.45), P("dcb410", 0.5)
+    outline = [(8.4, 4.0), (17.6, 4.0), (19.0, 5.4), (19.0, 14.0), (17.8, 16.8), (15.6, 19.2), (13.0, 21.0), (10.4, 19.2), (8.2, 16.8), (7.0, 14.0), (7.0, 5.4)]
+    out = [flat(outline, 0.8, rim, bevel=0.25, name="shield"),
+           flat([(8.6, 4.4), (17.2, 4.4), (16.6, 5.0), (9.0, 5.0)], 0.1, pale, 0.8, name="shine"), flat([(7.4, 5.8), (7.9, 6.2), (7.9, 13.6), (7.4, 13.8)], 0.1, pale, 0.8, name="shine"),
+           flat([(12.4, 5.6), (12.9, 5.6), (12.9, 19.6), (12.4, 19.2)], 0.1, pale, 0.8, name="shine")]
+    for quarter, centre, a, b in (([(8.2, 5.6), (12.0, 5.6), (12.0, 11.3), (8.2, 11.3)], (10.6, 9.4), red, deep), ([(14.0, 5.6), (17.8, 5.6), (17.8, 11.3), (14.0, 11.3)], (16.4, 9.4), yellow, gold),
+                                  ([(8.2, 12.9), (12.0, 12.9), (12.0, 19.0), (9.5, 16.9), (8.2, 14.5)], (10.8, 15.6), yellow, gold),
+                                  ([(14.0, 12.9), (17.8, 12.9), (17.8, 14.5), (16.5, 16.9), (14.0, 19.0)], (15.8, 15.2), red, deep)):
+        out.append(faceted(quarter, centre, [a, b, b, a] if len(quarter) == 4 else [a, b, b, a, a], 0.9, 0.35, name="field"))
+    return out
+
+
+def torch(part="flame"):
+    """HCOMMS 1 (the fuse at the fort) and TCOMMS 1 (the demolished factory): a leaning stick, and on its end a tall flame that
+    burns straight up. Two layers."""
+    if part == "stick":
+        return [bar((1.9, 19.4), (10.0, 11.2), 2.0, P("9c5c34", 0.65), 0.0, 1.0, "stick"),
+                bar((7.4, 13.8), (10.2, 10.9), 2.5, P("6a2030", 0.75), 0.2, 1.1, "rag")]
+    tongue = lambda pts, col, z: flat(curve(*pts, n=4), 0.5, P(col, 0.6), z, 0.12, "flame")
+    return [tongue([(9.6, 12.0), (8.7, 9.6), (7.8, 7.0), (8.0, 4.8), (9.0, 3.4), (9.6, 4.4), (10.4, 2.2), (12.2, -0.4), (12.9, 1.8), (12.8, 3.6), (13.8, 3.2),
+                    (14.9, 5.4), (14.6, 7.8), (13.4, 9.6), (11.6, 11.6)], "ff9a08", 0.0),
+            tongue([(9.9, 11.2), (9.2, 9.0), (8.8, 7.0), (9.2, 5.6), (10.2, 6.0), (10.7, 3.8), (11.7, 1.8), (12.0, 4.4), (12.4, 5.6), (13.4, 5.4), (13.4, 7.4),
+                    (12.2, 9.2), (11.0, 11.0)], "ffe014", 0.5),
+            tongue([(10.2, 10.2), (9.9, 8.6), (10.5, 7.6), (11.0, 5.8), (11.6, 7.6), (11.8, 8.8), (11.0, 10.2)], "fffbd0", 1.0)]
+
+
+def corner_marks():
+    """BMENUX 0, select: the four thin corners of a square."""
+    m, out = P("d80a0a", 0.45), []
+    for sx in (0, 1):
+        for sy in (0, 1):
+            pts = [(3.0, 3.0), (7.4, 3.0), (7.4, 4.3), (4.3, 4.3), (4.3, 7.4), (3.0, 7.4)]
+            out.append(flat([(22.8 - x if sx else x, 22.8 - y if sy else y) for x, y in pts], 0.8, m, bevel=0.15, name="corner"))
+    return out
+
 
 def thin_check(col="38b42c"):
     """GCOMMS 6: two brush strokes, the long one bowed and running out to a point."""

@@ -191,6 +191,12 @@ def icon_frame(icon_id, orig_frame, lit, stretch):
     oh, ow = a.shape
     at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
     out = compose(rgb, a, (fw * X, fh * X), at, lit, parts=parts)
+    if "gleams" in ICONS[icon_id]:
+        # Light on clear glass: laid on without a line of its own.
+        light, own = fit(master(ICONS[icon_id]["gleams"]), iw, ih, stretch, img)
+        gc, ga = np.zeros((fh * X, fw * X, 3), np.float32), np.zeros((fh * X, fw * X), np.float32)
+        gc[at[1]:at[1] + oh, at[0]:at[0] + ow], ga[at[1]:at[1] + oh, at[0]:at[0] + ow] = light, own
+        out = np.dstack(over(out[:, :, :3], out[:, :, 3], gc, ga))
     return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
 
 

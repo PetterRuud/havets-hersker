@@ -2,9 +2,9 @@
   "_": "The battle's symbols and controls for Grafikk: ny (battle_render.py renders the masters with tools/comfyui/icons/commands/icon_render.py and build_battle.py's subjects; battle_sheets.py lays them into assets/battle/ny/x4/ in the originals' layouts). icons: as the command icons' icons.json; same_as copies one of that file's icons (its parts, view and gain); variants renders the icon once per entry, build args merged into its first part, as <id>_<k>. sheets: where each master goes, frame by frame (fit: into the box the original frame's picture fills (ship_fit: as wide as that box, as tall as the frame allows, standing on its bottom); fixed: the master is the whole frame, rendered on the frame's pixels).",
   "view": {"sky": 0.6, "size": 192, "samples": 64},
   "icons": [
-    {"id": "select", "parts": [{"build": "corners"}], "view": {"elev": 90}},
+    {"id": "select", "parts": [{"build": "corner_marks"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "anchor", "same_as": "anchor"},
-    {"id": "shield", "parts": [{"build": "shield"}], "view": {"elev": 90, "sun": 60, "sunel": 45}},
+    {"id": "shield", "parts": [{"build": "quartered_shield"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
     {"id": "sextant", "same_as": "sextant"},
     {"id": "sextant_plus", "same_as": "sextant_plus"},
     {"id": "sword", "same_as": "sword"},

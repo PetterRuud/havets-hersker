@@ -146,7 +146,7 @@ def to8(img):
     return np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
-def boxed(ident, frame, lit, align="centre", halo=False, line_w=LINE_W):
+def boxed(ident, frame, lit, halo=False, line_w=LINE_W):
     """The master fitted into the original frame's picture box (less the line and shadow)."""
     fh, fw = frame.shape[:2]
     x0, y0, x1, y1 = [v * X for v in box_of(frame)]
@@ -154,12 +154,27 @@ def boxed(ident, frame, lit, align="centre", halo=False, line_w=LINE_W):
     iw, ih = x1 - x0 - 2 * pad - STEP, y1 - y0 - 2 * pad - STEP
     rgb, a = fit(master(ident), iw, ih)
     oh, ow = a.shape
-    if align == "foot":
-        # The harbor's pennant: its pole's foot in the box's lower right, where the original's stands.
-        at = (x0 + pad + iw - ow, y0 + pad + ih - oh)
-    else:
-        at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
+    at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
     return to8(compose(rgb, a, (fw * X, fh * X), at, lit, halo, line_w=line_w))
+
+
+# The original's pennant, without the shadow it throws on the ground, and that shadow (chart pixels).
+FLAG_BOX = (0, 0, 10, 9)
+FLAG_SHADOW = [(0.8, 9.9), (2.0, 8.6), (5.4, 8.3), (9.6, 7.9), (9.9, 8.8), (5.4, 9.2), (4.2, 10.1)]
+
+
+def pennant(ident, lit):
+    """A harbor's frame: the shadow flat on the ground, from the pole's foot to the left, and over it the pennant."""
+    x0, y0, x1, y1 = [v * X for v in FLAG_BOX]
+    pad = int(math.ceil(LINE_W))
+    rgb, a = fit(master(ident), x1 - x0 - 2 * pad, y1 - y0 - 2 * pad)
+    fine = 8
+    ground = np.zeros((16 * X * fine, 16 * X * fine), np.uint8)
+    cv2.fillPoly(ground, [np.int32(np.float32(FLAG_SHADOW) * X * fine)], 255, cv2.LINE_AA)
+    ground = cv2.resize(ground.astype(np.float32) / 255, (16 * X, 16 * X), interpolation=cv2.INTER_AREA) * SHADOW_A * 1.3
+    img = compose(rgb, a, (16 * X, 16 * X), (x0 + pad, y0 + pad), lit, shadow=False)
+    c, al = over(np.zeros_like(img[:, :, :3]), ground, img[:, :, :3], img[:, :, 3])
+    return to8(np.dstack([c, al]))
 
 
 def picons(lit):
@@ -174,7 +189,7 @@ def picons(lit):
             # The lit fleet's box is the plain one's (the original's selected adds the halo round it).
             frames.append(boxed("ship_" + ORDER[f], plain[:, f * 16:(f + 1) * 16], lit, halo=lit, line_w=0))
         else:
-            frames.append(boxed("flag_" + ORDER[f - 6], orig, lit, align="foot"))
+            frames.append(pennant("flag_" + ORDER[f - 6], lit))
     return np.hstack(frames)
 
 

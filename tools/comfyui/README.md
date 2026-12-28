@@ -579,7 +579,7 @@ GCOMMS: 0 to 3 the shares (three sailors, an apple and a cheese, a pile of shot,
 inside two red arrows coming down either side), 4 Flottentransfer (a galleon, a red arrow), 5 the
 harbor gate with a red arrow, 6 the green tick, 7 the red X, 8, 9 and 12 to 17 the wooden arrows (15 is
 |<), 10 the red i, 11 the delete sign (an anchor crossed out), 18 a computer player (the computer
-under a tricorne), 19 a human player (the captain), 20 nobody (the hat), 21 a board of planks.
+under a tricorne), 19 a human player (the captain), 20 nobody (the hat), 21 one thick upright board.
 Frames 8, 9, 12 and 13 hold stray white pixels round their arrows in the original; the new ones are
 clean. The controls are |<, .<, the magnifier, double and single arrows, the double door,
 the magnifier with an arrow, left and right.
@@ -597,10 +597,9 @@ credits, so the cost is an estimate: 20 to 40 credits a generation, 140 to 280 i
 The captain's texture has purple patches where his face is; a part's `recolor` moves that hue to skin at
 render time.
 
-Everything else is built in Blender code, `icons/commands/build.py`: the symbols (the wooden
-triangles with one flat chamfer all round, the |< and .< signs, the i with its ball,
-the plus, the straight arrow, the arched door, the planks), the simple things (the
-charts, the hourglass, the sword, the telescope, the anchor, the magnifier) and the wheel, and in
+Everything else is built in Blender code, `icons/commands/build.py`: the symbols (the i with its ball,
+the straight arrow, the leaves of the door), the simple things (the charts, the hourglass, the sword, the
+telescope) and the wheel, and in
 `build_front.py` the ones that stand straight on (below). The wheel is built
 in the original's pixels, its rim on the ring's radius (12.9 of the 27 to the handles' tips), and
 rendered from above at GANIM's ten angles, frame k turned 6k degrees clockwise (measured on the
@@ -612,8 +611,7 @@ throughout, with a second ring inside the rim and thicker handles.
 
 `icons/commands/icon_render.py` renders an icon of `icons.json` from its parts (a model, or a builder
 of `build.py` with its args), each turned upright, scaled, turned and placed, in the goods' camera and
-factory light (sky 0.6); the flat wooden symbols, seen from straight above, are lit lower and
-from the upper right (sun 60, height 35) so their chamfers read.
+factory light (sky 0.6).
 
 `icons/commands/make_sheets.py` fits each icon into the box the original frame's picture fills (its
 alpha's bounds, leaving out parts with none of the dark outline), so every icon stands where the
@@ -664,6 +662,15 @@ the tricorne's own model, as the original draws the same hat in both frames. The
 leaves of planks (`door_leaf`), a layer each, so the gap between them keeps its dark line. With them went the
 ships of the fleet card, the speed page's rose, the first lot outline and the port card's yard
 ("The ships without a line", "The book", "The small icons and pointers" and "The boards' drawings" below).
+
+And the fifth: the wooden arrows (`wood_arrow`, `wood_skip`, `wood_step`, `wood_double`) have no grain but the
+original's cut edges. `bevelled` gives each edge its brown by how far it turns from the light at the upper
+left, with a gleam along the brightest; the bar of |<, the block of .< and the two arrows of a pair stand
+clear of each other; the plank button is one block (`wood_board`). The anchor (`stout_anchor`) stands upright with its near
+palm broad at the left, in PCOMMS 10, GCOMMS 11, the menu's bullet and the battle's menu alike. One sees through
+the magnifiers' glass, whose gleams are a master of their own (`gleams` in `icons.json`) laid on without a line.
+With them went the battle's corners, shield and sabres, the treaties, the demolish button and the pointers, the harbors
+and the wind rose on the chart, the kontor on the port card, the book's lit slider and two flags.
 
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render            # all masters, the sheets, the comparison
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render floppy     # one master again, then the sheets
@@ -739,13 +746,13 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
 
 - `battle_render.py` (Blender): the masters of the symbols and controls (`icons.json`) into
   `render/`, through the command icons' renderer and builders (`tools/comfyui/icons/commands/`, whose
-  anchor, sextants, sword, i, tick (in red), X and wooden triangles BMENUX shares, and whose
-  `sextant_and_sword` is BMENUX 12) with the battle's own subjects
-  added from `build_battle.py`: the selection corners, the shield, the grapple and the ram (both in the
+  anchor, sextants, sword, i, tick (in red), X and wooden arrows BMENUX shares, and whose
+  `sextant_and_sword`, `corner_marks` and `quartered_shield` are BMENUX 12, 0 and 2) with the battle's own subjects
+  added from `build_battle.py`: the grapple and the ram (both in the
   original's pixels since 2026-12-28), the fort (`castle`, BMENUX 13: four towers round a yard, seen on its
   corner from 40 degrees up as the original's) and the ship (14, the one of the port's button, GCOMMS 4),
   the white flag, the wind rose (its nine frames), the computer switch, the truce flags, the speed
-  bar's 22 steps, the boarding swords, the selection frame, the chart's ring, the five hulls under sail
+  bar's 22 steps, the boarding sabres (a slim blade, a dark guard, a brown grip and a grey bow on the inner side), the selection frame, the chart's ring, the five hulls under sail
   and bare, from the one side and the other, the wreck and the whirlpool. The hulls are seen from the side, 5
   degrees up, as GSHIPS and TSHIPS draw them (until 2026-12-28 from 14 degrees and turned 22, so they read as
   other ships than the original's). `ship_model` does what that view needs when it is given `wood`: the
@@ -900,8 +907,9 @@ has the commands).
   green, the pirates' black, white) over her bow, whose stem and bowsprit are the original's dark line down
   the middle, its one side in the light and the other in the shade; built in the original's pixels since
   2026-12-28 (`ship` in `render_markers.py`; before it the Tripo galleon from astern, thinner and smaller
-  than the original's), the six harbors as a pennant on a pole in a small cairn, its foot
-  where the original's pole stands, and the red X (the command icons' master). Each is fitted into its
+  than the original's), the six harbors as a pennant swept to the left from a pole that leans to the right, its
+  shadow flat on the ground (`flag`, in the original's pixels too since 2026-12-28; before it a square flag
+  in a cairn), and the red X (the command icons' master). Each is fitted into its
   original frame's box with a see-through shadow, the harbors and the X with the overhaul's dark line
   too (the fleets had it until 2026-12-28); the lit sheet lifts the colours and adds the thin warm line
   or, for the fleets, the original's pale blue halo. The route's bead (`route_dots.png`, eight
@@ -922,7 +930,8 @@ has the commands).
   in two steps: all in its place (`sights_drawn`), then in the harbor's facets (`sights`). Rendered, as before: the five hulls broadside with
   their square sails braced (`view_ships.png`, `view_ships_lit.png`, `view_far_ships.png`; below, "The
   ships without a line") and the red
-  wind rose with its pale blade (`view_rose.png`, frame 1 north as the original's).
+  wind rose with its pale blade (`view_rose.png`, frame 1 north as the original's), its slanting points nearly as long as
+  the straight ones.
 - **Left alone**: `assets/ui/ships.png` (no code draws it; the chart's fleets are PICONS) and
   `assets/ui/compass.png` (the same picture as `view_rose.png`; `Chart` fetches it but never draws it).
 
@@ -971,7 +980,7 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
     - the speed page's rose: the ship from above, bow up, built in the original's pixels (a brown hull
       with its wells, white sails along her, two yards across; until 2026-12-28 the harbor's Tripo galleon,
       whose sails were lost from above), and eight thin arrows at the original arrows' places and colours;
-    - the list's slider: a red gem in a gold bezel between two red arrows, the lit frame amber;
+    - the list's slider: a red gem in a gold bezel between two red arrows, gem and arrows amber in the lit frame;
     - the scroll bar: an eight-sided wooden rod with brass ends;
     - the small scroll and the ten rings (`slider.png`, `marks.png`), which the game does not draw.
   - The quill is the chart sides' Tripo inkwell without its tray, the quill leant to the upper left
@@ -1413,22 +1422,22 @@ demolish button (`assets/town/demolish.png`, `demolish_lit.png`), the treaty sym
 and 3, `assets/treaty/icons.png`, `icons_lit.png`), the mouse pointers (GCURSORS chunk 0,
 `assets/ui/cursors.png`) and the lot outline the town shows while a build button is armed (GCURSORS
 chunk 1, `assets/ui/cursor_lots.png`). Each has a twin at four times the pixels in its folder's
-`ny/x4/`, in the original's frames and order. The models are the money sack of `icons/things/`
-(`taxsack.glb`), the sextant of `icons/commands/models/`, the town's two factories
+`ny/x4/`, in the original's frames and order. The models are the town's two factories
 (`town/tripo/factory_a.glb`, `factory_b.glb`) and the clasped hands (`icons/small/models/handshake.glb`);
 everything else is built in Blender code.
 
 The tools are in `icons/small/` (it has a `.gdignore`):
 
-- `build_small.py`: the builders: the torch (a wooden handle, a head of pitch, a flame of three
-  nested low-poly teardrops that glow) and the stone house with its red gabled roof; the treaty card,
+- `build_small.py`: the builders: the house the torch is held to, its front, its side in the shade and the red
+  slope of its roof (the torch is the fort button's, `torch` in `build_front.py`); the treaty card,
   a small scroll lying flat (faceted paper between two rolls, a gilt line top and bottom, the original's
   grey-brown sheet), with its lower right corner cut on the diagonal and turned back over it, pale back
-  up and rolled; the laurel (two branches of paired leaves, open at the top), the dove (in flight to the
-  right, seen from the side, wings raised), the iron ball;
-  the pointers' rapier, target mark, gold-hilted sword, boarding hook, quartered shield, exit door
-  (arched, a dark seam, a ring and a green arrow out to the left), bronze spear points and the
-  battle's coloured arrows.
+  up and rolled; the thick wreath, open at the top, the dove flying to the right with its wings raised, and the arm
+  whose fist holds the money bag;
+  the pointers' rapier, target mark, gold-hilted sword, exit door
+  (a light arch round dark planks, a black gap between the leaves, a ring and a green arrow out to the left),
+  bronze arrowheads and the battle's slim coloured arrows. All but the card, the rapier, the mark and the
+  sword are in the original's own pixels since 2026-12-28, a layer for each part that lies over another.
 - `render.py`: renders the masters of `small.json` through `icons/commands/icon_render.py` (the
   command icons' camera, light and part placing), with the builders added to its `build` module.
 - `lots_render.py`: the two factories as line drawings. Each model is turned and seen as
@@ -1438,8 +1447,9 @@ The tools are in `icons/small/` (it has a `.gdignore`):
   degrees), and Freestyle draws the visible silhouette, borders and creases over a holdout. It is kept as
   the source of the corners below; the sheets do not read its drawings.
 - `make_small.py`: the sheets and the comparisons. Each frame is a list of layers in `small.json`,
-  a master fitted into a box of the original frame, so it stands where the original's did and as
-  large, with the command icons' treatment (`icons/commands/make_sheets.py`): the 2.5 px dark line and
+  a master (`battle:` and `commands:` before an id are those folders', so the hook, the shield and the sextant
+  are the very ones of the battle's menu, as in the original) fitted into a box of the original frame, so it
+  stands where the original's did and as large, with the command icons' treatment (`icons/commands/make_sheets.py`): the 2.5 px dark line and
   the brown shadow three pixels down and right, and in the lit frames the lighter picture, the browns
   towards gold and the warm line. The pointers whose hotspot is a tip are pinned to that corner or
   edge of their box (`align`): the arrow's tip lies on (1, 1), the up and down spears' on (15, 2) and
@@ -1451,15 +1461,12 @@ The tools are in `icons/small/` (it has a `.gdignore`):
   drawings, which had strokes left of windows, tiles and ledges), a pale line (ece2d4) with a dark edge, as the
   original's 141 grey line between 68 grey.
 
-What the frames show, as read off the originals at 12x: the treaty's trade symbol is a black iron
-ball with a shine beside a money sack whose open top shows its gold (the brief's "cannon"); the
-cooperation symbol is two hands clasped between brown sleeves, a gold button on the left cuff (a Tripo
+What the frames show, as read off the originals at 12x: the treaty's trade symbol is an arm in a black
+sleeve and a white cuff whose fist holds a brown money bag by its tied neck (until 2026-12-28 the sleeve was read as
+a black iron ball beside a sack, and drawn so); the cooperation symbol is two hands clasped between brown sleeves, a gold button on the left cuff (a Tripo
 model since 2026-12-24, where hands of blocks built in code stood in).
 GCURSORS 0 is a slim sword, not an arrow; 2 to 5 carry the target mark at their top left (the hotspot,
-(5, 5)) over a sword, a boarding hook (it looks like a pick; the code calls it the anchor; its head a
-broad, squared blade of grey steel as the original's since 2026-12-12, where a thin crook read as a
-walking cane), a quartered
-shield and a sextant. HDM.EXE never makes 2 to 5 the mouse; they are drawn for the sheet's sake.
+(5, 5)) over a sword, the battle's boarding hook, its quartered shield and a sextant. HDM.EXE never makes 2 to 5 the mouse; they are drawn for the sheet's sake.
 
 The pointers bypassed `Style.art`: `Style.cursor_image` reads the sheet's pixels from the file (a
 texture on the GPU gives nothing back), and it now takes `assets/ui/ny/x4/<sheet>` while
@@ -1498,13 +1505,11 @@ boards read in `pieces/` are kept):
 
 - `art_render.py` (Blender) renders the masters; `make_art.py` (OpenCV) makes the pictures from them.
 - **The port card** (`Style.art` draws both in the original's place; no code changed):
-  - `assets/map/ny/x4/card_kontor.png` (57 x 54): the original's three red-roofed blocks, built by
-    the town views' house builder (`tools/blender/town_buildings.py` `house`, `town_mesh`): a tall
-    narrow house of three storeys between a lower wing of two in front on the left and a low one
-    behind on the right, in a warm grey-brown stone under the town's tile red, seen 18 degrees down
-    in the town factories' light, fitted into the box the original's picture fills with the icons'
-    line and shadow. (The first cut was the Tripo kontor three times, one house thrice; replaced
-    2026-12-12.)
+  - `assets/map/ny/x4/card_kontor.png` (57 x 54): the original's three red-roofed houses, built again on
+    2026-12-28 in its own pixels: a tall one with its gable to us and three rows of two windows, a lower
+    one on the left whose roof falls the same way, to the left, and a low one on the right, their fronts
+    straight on, in a warm grey-brown stone, fitted into the box the original's picture fills with the icons'
+    line and shadow. (Before it the town views' house builder made three houses seen from a corner.)
   - `assets/map/ny/x4/card_yard.png` (two frames of 54 x 38), built again on 2026-12-28 in the original's own
     pixels (`yard_at` puts a part on a frame pixel at a depth of its own, so the light and the
     shadows are true): a patch of sand, the scaffold's posts behind the ship and before her, the front ones on

@@ -410,13 +410,13 @@ def letter_n(at, w, h):
 
 def cog(at, size):
     """The Hanse's cog: hull, mast, sail and pennant, in -1..1."""
-    hull = path("M -0.74 0.04 L -0.5 0.04 L -0.48 0.18 L 0.46 0.18 L 0.5 0.04 L 0.76 0.04 L 0.66 0.22 "
-                "Q 0.5 0.52 0.3 0.54 L -0.3 0.54 Q -0.52 0.52 -0.66 0.22 Z")
+    hull = path("M -0.82 0.02 L -0.54 0.02 L -0.52 0.18 L 0.5 0.18 L 0.54 0.02 L 0.84 0.02 L 0.76 0.28 "
+                "Q 0.58 0.7 0.26 0.74 L -0.26 0.74 Q -0.6 0.7 -0.76 0.28 Z")
     mast = rect(-0.03, -0.8, 0.03, 0.2)
     sail = path("M -0.3 -0.62 Q 0.08 -0.7 0.46 -0.62 Q 0.56 -0.24 0.46 0.08 Q 0.08 0.02 -0.3 0.08 "
                 "Q -0.2 -0.24 -0.3 -0.62 Z")
     pennant = path("M 0.03 -0.8 L 0.34 -0.74 L 0.03 -0.68 Z")
-    planks = [np.asarray([(-0.56, 0.3), (0.56, 0.3)]), np.asarray([(-0.44, 0.42), (0.44, 0.42)])]
+    planks = [np.asarray([(-0.7, 0.34), (0.7, 0.34)]), np.asarray([(-0.58, 0.52), (0.58, 0.52)])]
     return [place(x, at, size) for x in (hull, mast, sail, pennant, planks)]
 
 
@@ -507,9 +507,9 @@ def denmark(small):
 
 def hanse(small):
     cv = Canvas(RED_HANSE)
-    cv.charge(ellipse(60, 45, 37, 37, 96), RING, INK, 1.0)
-    cv.charge(ellipse(60, 45, 30, 30, 96), RED_HANSE, INK, 0.8)
-    hull, mast, sail, pennant, planks = cog((60, 46), (25, 25))
+    cv.charge(ellipse(60, 45, 42, 42, 96), RING, INK, 1.0)
+    cv.charge(ellipse(60, 45, 34.5, 34.5, 96), RED_HANSE, INK, 0.8)
+    hull, mast, sail, pennant, planks = cog((60, 47.5), (40, 42))
     cv.charge(mast, MAST, INK, 0.6)
     cv.charge(sail, WHITE, INK, 0.9)
     cv.charge(pennant, WHITE, INK, 0.5)
@@ -520,12 +520,12 @@ def hanse(small):
 
 def montague(small):
     cv = Canvas(BLUE_MO)
-    w = 15.0
+    w = 18.0
     for a, b in (((0, 0), (GW, GH)), ((0, GH), (GW, 0))):
         d = np.subtract(b, a)
         n = np.array([-d[1], d[0]]) / np.linalg.norm(d) * w / 2
         cv.poly([np.asarray([np.add(a, n), np.add(b, n), np.subtract(b, n), np.subtract(a, n)])], WHITE)
-    draw_sun(cv, (60, 45), 13, 28, 21, centre=rgb("f4e6a8"))
+    draw_sun(cv, (60, 45), 21, 34, 28, centre=rgb("f4e6a8"))
     return cv.result()
 
 

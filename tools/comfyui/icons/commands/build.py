@@ -1,7 +1,8 @@
 """Subjects built in Blender code for the command and control icons (icons.json, "build"): the
-symbols (arrows, the check, the X, the i, the plus, the door), the simple objects (the computer,
-the charts, the floppy disk, coins, shot, the hourglass, the sword, the telescope, the anchor, the
-magnifier, chains) and the ship's wheel. Imported by icon_render.py inside Blender.
+symbols (arrows, the X, the i, the plus, the door), the simple objects (the charts, coins, the
+hourglass, the sword, the telescope, the anchor, the magnifier) and the ship's wheel. Imported by
+icon_render.py inside Blender. The ones that stand straight on, in the original's own pixels, are in
+build_front.py.
 
 Every builder returns a list of mesh objects in the scene, flat shaded (the low-poly look). Units:
 an object is built about two units across, standing on z = 0 with its front to -y; the flat symbols
@@ -277,20 +278,6 @@ def slab(points, depth, bevel=0.0, material=None, at=(0, 0, 0), rot=(0, 0, 0), n
     return place(o, at, rot)
 
 
-def text(body, size, depth, bevel=0.0, material=None, at=(0, 0, 0), rot=(0, 0, 0), name="text"):
-    cu = bpy.data.curves.new(name, "FONT")
-    cu.body = body
-    cu.size = size
-    cu.align_x = "CENTER"
-    cu.align_y = "CENTER"
-    cu.extrude = max(depth / 2 - bevel, 1e-4)
-    cu.bevel_depth = bevel
-    cu.bevel_resolution = 1 if bevel else 0
-    o = _curve_to_mesh(cu, name, material)
-    place(o, (0, 0, depth / 2))
-    return place(o, at, rot)
-
-
 def tube(points, r, material=None, segs=6, name="tube"):
     """A round line through 3D points."""
     cu = bpy.data.curves.new(name, "CURVE")
@@ -343,11 +330,6 @@ def double(point="up", w=1.8, h=1.0, gap=0.12):
     out = triangle(w, h, point=point, at=(0, (h + gap) / 2, 0))
     out += triangle(w, h, point=point, at=(0, -(h + gap) / 2, 0))
     return out
-
-
-def check(material="green"):
-    pts = [(-1.0, 0.05), (-0.62, 0.42), (-0.22, 0.0), (0.68, 1.0), (1.02, 0.66), (-0.22, -0.78)]
-    return [slab(pts, 0.3, 0.07, M(material), name="check")]
 
 
 def cross(material="red", length=2.0, width=0.36):
@@ -449,38 +431,6 @@ def magnifier(handle="wood", with_arrow=False):
 
 # --- Objects -------------------------------------------------------------------------------------
 
-def computer(screen_arrow=True):
-    """A beige desktop case with a CRT on it, the screen blue with a white arrow to the left."""
-    out = [box((1.9, 1.3, 0.42), at=(0, 0, 0.21), material=M("beige"), bevel=0.03, name="case")]
-    out.append(box((0.12, 0.03, 0.06), at=(-0.62, -0.66, 0.2), material=M("green")))
-    out.append(box((0.12, 0.03, 0.06), at=(-0.44, -0.66, 0.2), material=M("red")))
-    out.append(box((0.6, 0.03, 0.05), at=(0.45, -0.66, 0.26), material=M("black")))
-    out.append(box((0.6, 0.03, 0.05), at=(0.45, -0.66, 0.14), material=M("beige_dark")))
-    # The monitor: its front frame, the tube behind it and the stand.
-    out.append(box((1.0, 0.7, 0.08), at=(0, 0.05, 0.46), material=M("beige_dark"), bevel=0.02))
-    out.append(box((1.56, 0.5, 1.22), at=(0, -0.2, 1.11), material=M("beige"), bevel=0.04, name="bezel"))
-    out.append(box((1.1, 0.7, 0.9), at=(0, 0.35, 1.08), material=M("beige_dark"), bevel=0.06, name="tube"))
-    out.append(box((1.26, 0.04, 0.92), at=(0, -0.46, 1.13), material=M("screen"), bevel=0.02, name="screen"))
-    if screen_arrow:
-        a = arrow("screen_light", length=0.8, width=0.2, head=0.5, head_len=0.32, depth=0.04)[0]
-        place(a, at=(-0.4, 0, 0))
-        place(a, rot=(90, 0, 180))
-        place(a, at=(0.0, -0.49, 1.13))
-        out.append(a)
-    else:
-        out.append(box((0.5, 0.03, 0.12), at=(-0.25, -0.485, 1.42), material=M("screen_light"), rot=(0, 25, 0)))
-    return out
-
-
-def tablet_vp():
-    """PCOMMS 1: a stone plaque with its right corner cut and folded, VP cut in it."""
-    pts = [(-1.0, -0.62), (0.62, -0.62), (1.0, -0.2), (1.0, 0.62), (-1.0, 0.62)]
-    out = [slab(pts, 0.22, 0.04, M("stone"), name="plaque")]
-    out.append(slab([(0.62, -0.62), (0.66, -0.24), (1.0, -0.2)], 0.3, 0.02, M("stone"), name="fold"))
-    out.append(text("VP", 0.95, 0.06, 0.012, M("stone_dark"), at=(-0.1, 0.0, 0.21), name="vp"))
-    return out
-
-
 def bar_chart():
     """PCOMMS 2: six bars, black to green, along the axes."""
     out = [box((0.1, 1.9, 0.12), at=(-1.0, 0.0, 0.06), material=M("black")),
@@ -515,25 +465,6 @@ def pie_chart():
             mid = math.radians((a0 + a1) / 2)
             place(o, at=(0.2 * math.cos(mid), 0.2 * math.sin(mid), 0))
         out.append(o)
-    return out
-
-
-def ledger():
-    """PCOMMS 5 (options): a parchment list in a dark wooden frame, red and green marks by its lines."""
-    out = [box((2.0, 1.6, 0.14), at=(0, 0, 0.07), material=M("wood_dark"), bevel=0.03, name="frame"),
-           box((1.76, 1.36, 0.06), at=(0, 0, 0.16), material=M("parchment"), name="sheet")]
-    marks = ["red", "green", "green", "green"]
-    for i, c in enumerate(marks):
-        y = 0.45 - i * 0.3
-        if c == "red":
-            out.append(box((0.16, 0.16, 0.05), at=(-0.68, y, 0.2), material=M("red")))
-        else:
-            o = check("green")[0]
-            place(o, at=(0, 0, 0), scale=(0.11, 0.11, 0.15))
-            place(o, at=(-0.68, y, 0.18))
-            out.append(o)
-        for k, (x0, x1) in enumerate([(-0.48, -0.05), (0.05, 0.55)]):
-            out.append(box((x1 - x0, 0.07, 0.03), at=((x0 + x1) / 2, y, 0.2), material=M("ink")))
     return out
 
 
@@ -615,29 +546,6 @@ def anchor(material="steel_dark"):
     return out
 
 
-def anchor_crossed():
-    out = anchor()
-    for o in out:
-        place(o, rot=(0, 0, 0), scale=0.85)
-    for o in cross("red", length=2.3, width=0.3):
-        place(o, at=(0, 0, 0.2))
-        out.append(o)
-    return out
-
-
-def floppy():
-    """PCOMMS 15: a blue diskette, its label with the red bar, the metal shutter below."""
-    pts = [(-1.0, -1.0), (1.0, -1.0), (1.0, 0.86), (0.86, 1.0), (-1.0, 1.0)]
-    out = [slab(pts, 0.14, 0.03, M("floppy"), name="disk"),
-           box((1.4, 1.0, 0.04), at=(0, 0.42, 0.15), material=M("label"), name="label"),
-           box((1.4, 0.18, 0.05), at=(0, 0.84, 0.16), material=M("red"), name="bar")]
-    for k in range(3):
-        out.append(box((1.1, 0.05, 0.02), at=(0, 0.5 - k * 0.2, 0.18), material=M("beige_dark")))
-    out.append(box((1.0, 0.62, 0.04), at=(0.05, -0.66, 0.15), material=M("steel"), name="shutter"))
-    out.append(box((0.24, 0.42, 0.03), at=(-0.18, -0.66, 0.18), material=M("iron"), name="window"))
-    return out
-
-
 def coins(stacks=((0, 0, 7), (0.62, -0.25, 4), (-0.5, -0.38, 3))):
     out = []
     m = M("gold")
@@ -645,44 +553,6 @@ def coins(stacks=((0, 0, 7), (0.62, -0.25, 4), (-0.5, -0.38, 3))):
         for k in range(n):
             j = 0.03 * math.sin(k * 2.3 + x * 5)
             out.append(cyl(0.3, 0.1, at=(x + j, y + 0.6 * j, 0.05 + k * 0.11), material=m, segs=14, name="coin"))
-    return out
-
-
-def cannonballs():
-    out = []
-    r = 0.34
-    m = M("iron")
-    rows = [(0, 0), (2 * r, 0), (4 * r, 0), (r, r * math.sqrt(3)), (3 * r, r * math.sqrt(3)), (2 * r, 2 * r * math.sqrt(3))]
-    cx, cy = 2 * r, 2 * r * math.sqrt(3) / 3
-    for x, y in rows:
-        out.append(ico(r, at=(x - cx, y - cy, r), material=m, subdiv=2))
-    h = r * math.sqrt(8 / 3)
-    second = [(r, r * math.sqrt(3) / 3), (3 * r, r * math.sqrt(3) / 3), (2 * r, r * math.sqrt(3) * 4 / 3)]
-    for x, y in second:
-        out.append(ico(r, at=(x - cx, y - cy, r + h), material=m, subdiv=2))
-    out.append(ico(r, at=(2 * r - cx, 2 * r * math.sqrt(3) / 3 - cy, r + 2 * h), material=m, subdiv=2))
-    return out
-
-
-def provisions():
-    """GCOMMS 1: an apple and a wedge of cheese (the original's green fruit and yellow cheese)."""
-    out = [uvsphere(0.52, at=(-0.35, 0.25, 0.5), material=M("apple"), segs=12, rings=8, scale=(1, 1, 0.92)),
-           cyl(0.035, 0.3, at=(-0.33, 0.25, 1.05), material=M("leather"), segs=6, rot=(0, 12, 0))]
-    leaf = slab([(0, 0), (0.25, 0.08), (0.32, 0.0), (0.25, -0.08)], 0.03, 0.0, M("green_dark"))
-    place(leaf, rot=(0, -30, 0), at=(-0.3, 0.25, 1.05))
-    out.append(leaf)
-    w = lathe([(0, 0), (0.95, 0), (0.95, 0.5), (0, 0.5)], M("cheese"), segs=6, start=-110, sweep=70, name="cheese")
-    place(w, at=(0.15, -0.1, 0))
-    out.append(w)
-    return out
-
-
-def chain(n=7, R=0.16, r=0.05):
-    out = []
-    for i in range(n):
-        o = torus(R, r, material=M("steel"), segs=12, rsegs=5, sx=1.6, rot=(90 if i % 2 else 0, 0, 0), name="link")
-        place(o, at=(-(n - 1) * R * 1.25 + i * R * 2.5, 0, 0))
-        out.append(o)
     return out
 
 

@@ -1,5 +1,5 @@
 {
-  "_": "The armory icons (GICONS, assets/ui/gicons.png and its twin supplies.png) and the mission objects (GSGOODS, assets/ui/objects.png) for Grafikk: ny. masters: each picture rendered by icon_render.py with `light` and then `render` as its options; src is a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured, `model` its Studio model id, `prompt` its text) saved here as a .glb, another folder's model, or a shape icon_render.py builds (shot:N, ball). icons: per sheet, the frame each master is drawn in (box: its share of the 84 px box; align: center, bottom or bottom-left; crop: the top share of its height kept, a bust cut at the chest; dots: the calibre's red balls; tall: the box's height over its width). make_sheets.py reads this.",
+  "_": "The armory icons (GICONS, assets/ui/gicons.png and its twin supplies.png) and the mission objects (GSGOODS, assets/ui/objects.png) for Grafikk: ny. masters: each picture rendered by icon_render.py with `light` and then `render` as its options; src is a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured, `model` its Studio model id, `prompt` its text) saved here as a .glb, another folder's model, or a shape icon_render.py builds (shot:N, ball, prisoners, taxes). icons: per sheet, the frame each master is drawn in (box: its share of the 84 px box; align: center, bottom or bottom-left; crop: the top share of its height kept, a bust cut at the chest; dots: the calibre's red balls; tall: the box's height over its width). make_sheets.py reads this.",
   "light": {"sky": 0.6},
   "masters": [
     {"id": "crew", "src": "crew.glb", "model": "01a264fb-b825-7eae-800e-b382f517ecd4", "render": {"yaw": -90, "elev": 12},
@@ -40,9 +40,10 @@
      "prompt": "Two 18th century townsmen standing side by side, full body: one in a grey coat with green breeches and a black tricorn hat, the other in a long tan coat and a broad-brimmed brown hat, plain burghers, stylized low poly game asset"},
     {"id": "soldiers", "src": "soldiers.glb", "model": "01a26502-6b4e-7a21-9977-bd5520f83ce4", "render": {"yaw": -65, "elev": 8},
      "prompt": "Two 18th century soldiers standing side by side at attention, full body, dark blue coats with white cross belts over the chest, white breeches, black tricorn hats, each holding a musket upright at his side, stylized low poly game asset"},
-    {"id": "prisoners", "src": "../../goods/slaves.glb", "render": {"yaw": -120, "elev": 45}},
+    {"id": "prisoners", "src": "prisoners", "model": "01a2bd9f-2822-73de-8a7b-3cb0b6283191", "render": {"yaw": -90, "elev": 6, "sun": 222, "sunel": 42}, "prompt": "Two prisoners standing side by side shoulder to shoulder, facing forward, full body, arms hanging at their sides, each in a loose prison shirt and trousers with wide horizontal light grey and dark grey stripes and a small round striped cap, barefoot, a black iron ball chained to the outer ankle of each and lying on the ground beside his foot, tired unshaven faces, stylized low poly game asset"},
     {"id": "taxsack", "src": "taxsack.glb", "model": "01a264fe-9b9b-7ead-91e5-0b72e887a876", "render": {"yaw": -90, "elev": 25},
      "prompt": "A brown leather money sack full of gold coins, tied at the neck with a cord that carries a round red wax seal, the sack's mouth open with gold coins showing, a few gold coins spilled on the ground in front, isolated object, stylized low poly game asset"},
+    {"id": "taxes", "src": "taxes", "render": {"yaw": 0, "elev": 24, "sun": 222, "sunel": 42}},
     {"id": "treasure", "src": "treasure.glb", "model": "01a264fc-e8b3-749c-bd97-35c83404ea2f", "render": {"yaw": -145, "elev": 35},
      "prompt": "An open wooden treasure chest overflowing with gold coins, gold bars and a string of white pearls, brown wood with iron bands, the lid standing open behind, a few gold coins spilled in front, isolated object, stylized low poly game asset"}
   ],
@@ -74,8 +75,8 @@
       "10": {"master": "ambassador", "align": "bottom", "crop": 0.86},
       "11": {"master": "citizens", "align": "bottom"},
       "12": {"master": "soldiers", "align": "bottom"},
-      "13": {"master": "prisoners"},
-      "14": {"master": "taxsack"},
+      "13": {"master": "prisoners", "align": "bottom"},
+      "14": {"master": "taxes"},
       "15": {"master": "scroll"},
       "16": {"master": "treasure"}
     }

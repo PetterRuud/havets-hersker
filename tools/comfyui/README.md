@@ -473,7 +473,11 @@ touches just the pixels of those hues (the slaves' sand).
 sheet too,
 `assets/ui/ny/x4/goods_x.png` (`goods.json` `goods_x`). Eight of its fifteen pictures are pixel for pixel
 the first set's and take those renders (`same`); fish, beer, iron, hemp, timber, grain and the luxury
-goods' diamond are models of their own (`x_*.glb`). Comparison: `.shots/goods_x_compare.png`.
+goods' diamond are models of their own (`x_*.glb`). Comparison: `.shots/goods_x_compare.png`. The diamond
+is cut in Blender code since 2026-12-28 (`goods/cut_gem.py` writes `x_luxury_cut.glb`): the original's
+stone, wide at the shoulder and drawn in to a blunt foot, white on the left and deep blue down its right
+side, where the Tripo one was a jeweller's brilliant seen at a slant. It is seen straight on, and a ware's
+`box` is its own share of the 84 px box, as the original draws this one smaller.
 
 ## The armory and object icons (2026-12-11)
 
@@ -491,8 +495,8 @@ The frames are what the code reads them as, which is not always what they look l
 its one to four red dots, 6 to 9 the shot pile of each type (the balls larger, the pile the same
 size), 10 a barrel, 11 the fleet's cannons (several on their carriages). GSGOODS has the objects by
 their code (`Missions.OBJECT_FRAMES`, SOBJNAME): 1 chest, 2 food, 3 weapons, 4 fur coats, 5 crown,
-6 document, 7 statue, 8 woman, 9 pirate, 10 ambassador, 11 citizens, 12 soldiers, 13 prisoners, 14
-taxes (a sealed money sack), 15 the escort's scroll (the same picture as 6 in the original, so the
+6 document, 7 statue, 8 woman, 9 pirate, 10 ambassador, 11 citizens, 12 soldiers, 13 prisoners (two men
+in striped clothes, each with an iron ball), 14 taxes (a chest and gold on a sealed parchment), 15 the escort's scroll (the same picture as 6 in the original, so the
 same icon here) and 16 the treasure (Schatz).
 
 The models come from Tripo Studio through its MCP server as the goods did: text to model, Smart Mesh
@@ -500,8 +504,7 @@ Nexus v2 (`Nexus-v2.0-20260801`, textured, the default 5000-face quads), one pro
 exported as GLB and saved in `icons/things/` (which has a `.gdignore`). `icons/things/things.json`
 keeps each prompt, Studio model id and render option. Seventeen generations, none redone, and
 seventeen GLB exports; the MCP reports no credits, so the cost is an estimate: 20 to 40 credits a
-textured generation, 340 to 680 in all, plus the exports. Four pictures cost nothing: the prisoners
-are the goods' `slaves.glb` (the shackles, the parent agent's call, as for the goods); the statue is
+textured generation, 340 to 680 in all, plus the exports. Three pictures cost nothing: the statue is
 the ambassador's model in pale marble on a round foot; the fleet's cannons are the cannon three times
 in a row; the shot piles and the calibre dots are built in Blender code (triangular piles of iron
 balls, which stand as steep as the original's heaps; one red ball).
@@ -530,7 +533,14 @@ along the object's edge inside the dark line, so the outline keeps its shape. It
     PYTHON -I tools/comfyui/icons/things/make_sheets.py                 # the sheets from the masters there are
     Blender -b -P tools/comfyui/icons/things/icon_render.py -- shot:4 out.png yaw=20 elev=25 sky=0.6
 
-Rendering all 25 masters takes about 45 s, one Blender at a time. `.shots/check_icons_things.gd` opens
+**After the originals (2026-12-28, the owner: "need to be more like the original").** The prisoners were
+the goods' shackles and the taxes a sealed sack. Now the prisoners are the original's two men in stripes
+(`prisoners.glb`, one more Studio generation and export), made a third broader and each given a ball at his
+outer foot by `icon_render.py`'s `prisoners`, and the taxes its chest, gold and parchment with the white
+ribbon and red seal (`taxes`, from `chest.glb` and the command icons' builders). Both face the player.
+`taxsack` stays for the treaty board's icon and the trade table's purse.
+
+Rendering all 26 masters takes about 45 s, one Blender at a time. `.shots/check_icons_things.gd` opens
 the kontor in Grafikk: ny and draws every frame of both sheets over it through `Style`
 (`.shots/icons-things-kontor.png`).
 
@@ -550,40 +560,40 @@ symbols under the mouse), `wheel.png` (GANIM's ten turns,
 and `harbor.gd`'s `_small_arrow` too), so nothing in `src/` changed.
 
 The frames are what the code and the notes read them as, which is not always what they look like at
-24 px. PCOMMS: 0 the main menu (a computer, an arrow to the left on its screen), 1 the treaties (a
-stone plaque cut with VP), 2 to 4 the statistics (bars, lines, a pie under crossed swords), 5 the
-options (a parchment list with red and green marks), 6 and 12 Hafentafel (the globe, the kontor, each
+24 px. PCOMMS: 0 the main menu (a computer, an arrow to the left on its screen), 1 the treaties (an
+old parchment with VP on it, rolled in at the left, its lower right corner turned over), 2 to 4 the statistics (bars, lines, a pie under crossed swords), 5 the
+options (a parchment list with red and green marks), 6 and 12 Hafentafel (the globe, the harbor gate, each
 with the red i), 7 an hourglass, 8 Angriff (a sword), 9 Ausguck (a telescope between red arrows
-forward and back; it is no sword), 10 Ankern (an anchor), 11 and 20 a sextant, 13 the kontor behind a
-chain, 14 the kontor with coins, 15 a floppy disk, 16 InHafen (the kontor, a green arrow), 17 a red
+forward and back; it is no sword), 10 Ankern (an anchor), 11 and 20 a sextant, 13 the harbor gate behind a
+chain, 14 the gate with coins, 15 a floppy disk, 16 InHafen (the gate, a green arrow into it), 17 a red
 X, 18 a red i, 19 the mission letter (a scroll with a red seal), 21 the sextant with a red plus.
 GCOMMS: 0 to 3 the shares (three sailors, an apple and a cheese, a pile of shot, the computer, each
 inside two red arrows coming down either side), 4 Flottentransfer (a galleon, a red arrow), 5 the
-kontor with a red arrow, 6 the green tick, 7 the red X, 8, 9 and 12 to 17 the wooden arrows (15 is
+harbor gate with a red arrow, 6 the green tick, 7 the red X, 8, 9 and 12 to 17 the wooden arrows (15 is
 |<), 10 the red i, 11 the delete sign (an anchor crossed out), 18 a computer player (the computer
 under a tricorne), 19 a human player (the captain), 20 nobody (the hat), 21 a board of planks.
 Frames 8, 9, 12 and 13 hold stray white pixels round their arrows in the original; the new ones are
 clean. The controls are |<, .<, the magnifier, double and single arrows, the arched door, the
 magnifier with an arrow, left and right.
 
-Seven subjects come from Tripo Studio through its MCP server as the goods did: text to model, Smart
-Mesh Nexus v2 (`Nexus-v2.0-20260801`, textured, the default 5000-face quads), exported as GLB and
-saved in `icons/commands/models/` (`icons/commands/` has a `.gdignore`): the globe, the sextant, the
-captain, the kontor (the original's sign, two spired towers and a gate on a quay; the remake's
-`assets/models/buildings/tripo/kontor.glb` is a townhouse), the tricorne, the sailor (three in a row
-for GCOMMS 0) and the scroll. `icons/commands/icons.json` keeps each prompt and Studio model id. None
-was redone. Seven textured generations and seven exports; the MCP reports no credits, so the cost is
-an estimate: 20 to 40 credits a generation, 140 to 280 in all, plus the exports. The galleon is the
-harbor's `assets/models/ships/tripo/galleon.glb`. The captain's texture has purple patches where his
-face is; a part's `recolor` moves that hue to skin at render time. The kontor is stretched 1.3 times
-upwards and its colours lifted 1.75 times (`gain`), as the model is low and dark beside the
-original's tall grey towers.
+The harbor gate is the sign of a port in PCOMMS 12, 13, 14 and 16 and GCOMMS 5: two round towers of grey
+stone with pale pointed roofs, a wooden gate under a small pale roof between them, all standing in water.
+
+Seven subjects come from Tripo Studio through its MCP server as the goods did: text to model, Smart Mesh
+Nexus v2 (`Nexus-v2.0-20260801`, textured, the default 5000-face quads), exported as GLB and saved in
+`icons/commands/models/` (`icons/commands/` has a `.gdignore`): the globe, the sextant and the kontor
+(neither used by these icons since 2026-12-28), the captain, the tricorne, the sailor (GCOMMS 0 until
+2026-12-28; the news films use it still) and the scroll. `icons/commands/icons.json` keeps each prompt
+and Studio model id. None was redone. Seven textured generations and seven exports; the MCP reports no
+credits, so the cost is an estimate: 20 to 40 credits a generation, 140 to 280 in all, plus the exports.
+The captain's texture has purple patches where his face is; a part's `recolor` moves that hue to skin at
+render time.
 
 Everything else is built in Blender code, `icons/commands/build.py`: the symbols (the wooden
-triangles with one flat chamfer all round, the |< and .< signs, the tick, the X, the i with its ball,
+triangles with one flat chamfer all round, the |< and .< signs, the i with its ball,
 the plus, the straight and the ring arrows, the arched door, the planks), the simple things (the
-computer, the plaque, the charts, the list, the hourglass, the sword, the telescope, the anchor, the
-floppy, coins, shot, the apple and cheese, the chain, the magnifier) and the wheel. The wheel is built
+charts, the hourglass, the sword, the telescope, the anchor, the magnifier) and the wheel, and in
+`build_front.py` the ones that stand straight on (below). The wheel is built
 in the original's pixels, its rim on the ring's radius (12.9 of the 27 to the handles' tips), and
 rendered from above at GANIM's ten angles, frame k turned 6k degrees clockwise (measured on the
 original: the handles' six-fold phase steps 6 degrees a frame, frame 0 upright), in one fixed frame.
@@ -615,12 +625,29 @@ then dark red and red, the steps smoothed; in the lit row the orange goes yellow
 does. It also writes `.shots/icons_commands_compare.png`: each sheet, the original at 4x over the new
 one, the ring every tenth frame over the wheel.
 
+**Straight on, as the original's (2026-12-28).** The owner went through a table of every icon beside its
+original: closer to the original, not tilted where the original is not, the subject and not its arrows in
+the focus, and a thinner tick and X. The computer, the treaties' sheet, the options' scroll, the sextant,
+the diskette, the harbor gate, the shares, the ship of GCOMMS 4, the tick and the X are built again in
+`build_front.py`, each in the original's own pixels read off its 24 x 24 frame. The flat ones are seen from
+straight above, lit from the upper left; the ones that stand are seen from the front, 5 to 15 degrees up,
+with no yaw. A colour read off the original goes through `P`, which takes it down by what the light adds.
+
+A part's `layer` keeps the original's dark lines inside an icon. `icon_render.py` renders each layer once
+more by itself (`<id>_L0.png`, `_L1.png`), and `make_sheets.py` lays them over the first with a line of
+their own, so the arrow, the chain or the coins stand off the gate behind them as they do in the original.
+
+The shares of GCOMMS 0 to 2 are the stores' own pictures with the arrows over them, as the original draws
+the same ones in both places: the crew (`icons/things/crew.glb`, GICONS 0), the apple and cheese
+(`apple_cheese.glb`, GICONS 1) and the heap of five layers (GICONS 7), each turned and seen as there. The
+owner saw that the cheese did not match the stores' and chose the other two of A and B.
+
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render            # all masters, the sheets, the comparison
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render floppy     # one master again, then the sheets
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py                   # the sheets from the masters there are
     Blender -b -P tools/comfyui/icons/commands/icon_render.py -- tools/comfyui/icons/commands/icons.json OUTDIR wheel
 
-Rendering all 58 masters takes about 30 s in one Blender run. `.shots/check_icons_commands.gd` shoots
+Rendering all the masters takes about 40 s in one Blender run. `.shots/check_icons_commands.gd` shoots
 the start menu, the chart's bar with a fleet card open, the ring two thirds round plain and lit, and
 the harbor, in Grafikk: ny (`.shots/icons_commands_*.png`).
 
@@ -689,9 +716,10 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
 
 - `battle_render.py` (Blender): the masters of the symbols and controls (`icons.json`) into
   `render/`, through the command icons' renderer and builders (`tools/comfyui/icons/commands/`, whose
-  anchor, sextants, sword, i, X and wooden triangles BMENUX shares) with the battle's own subjects
+  anchor, sextants, sword, i, tick (in red), X and wooden triangles BMENUX shares, and whose
+  `sextant_and_sword` is BMENUX 12) with the battle's own subjects
   added from `build_battle.py`: the selection corners, the shield, the grapple, the ram, the white
-  flag, the tick, the wind rose (its nine frames), the computer switch, the truce flags, the speed
+  flag, the wind rose (its nine frames), the computer switch, the truce flags, the speed
   bar's 22 steps, the boarding swords, the selection frame, the chart's ring, the five hulls under sail
   and bare, seen from either side, the wreck and the whirlpool.
 

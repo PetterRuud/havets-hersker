@@ -104,12 +104,13 @@ def fit(master, box):
     return np.clip(rgb, 0, 1), a[:, :, 0]
 
 
-def icon(master, scale):
+def icon(master, scale, share=1.0):
     """One frame: the fitted object in the middle of the frame's top-left (frame - step) square, its
-    line round it and the shadow of both a step down and right."""
+    line round it and the shadow of both a step down and right. share is the ware's own part of the
+    box ("box" in goods.json), for one that the original draws smaller than the rest."""
     p = SCALES[scale]
     n = p["frame"]
-    rgb, a = fit(master, p["box"])
+    rgb, a = fit(master, p["box"] * share)
     if scale == 1:
         # A little crisper before the hard alpha, as the original's pixels are.
         blur = cv2.GaussianBlur(rgb, (0, 0), 0.6)
@@ -170,13 +171,14 @@ def masters_of(wares):
 def sheets(wares, source, names, compare):
     """The sheets of one set: names by scale, in the layout of the original's source, and the comparison."""
     masters = masters_of(wares)
+    shares = {g["frame"]: g.get("box", 1.0) for g in wares}
     frames = {}
     original = cv2.imread(os.path.join(ROOT, "assets/ui", source), cv2.IMREAD_UNCHANGED)
     for scale in (4, 1):
         n = SCALES[scale]["frame"]
         sheet = np.zeros((4 * n, 10 * n, 4), np.uint8)
         for frame, master in masters.items():
-            ic = icon(master, scale)
+            ic = icon(master, scale, shares[frame])
             frames[(frame, scale)] = ic
             r, c = divmod(frame, 10)
             sheet[r * n:(r + 1) * n, c * n:(c + 1) * n] = ic

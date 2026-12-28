@@ -9,6 +9,10 @@ this folder crops, outlines and shadows the masters into the sheets.
 IN is a .glb, or a shape built here:
     shot:N   a triangular pile of iron balls N layers high, a face to the camera at yaw=0
     ball     one red ball (the calibre dots over the cannons)
+    taxes    the taxes (GSGOODS 14): the chest of chest.glb, gold spilled from it, on the parchment it came
+             with, whose white ribbon and red seal hang down before it
+    prisoners  the two men of prisoners.glb (GSGOODS 13) as broad as the original's, an iron ball on a chain
+             at the outer foot of each; the model has one ball, before the right man
 
 The options as goods_icon.py's: yaw, elev, rx/ry/rz, sx/sy/sz, sun, sunel, energy, sky, fill, samples,
 size. And:
@@ -18,8 +22,10 @@ size. And:
     plinth=F              a round marble foot under it, F of its width across
 """
 import math
+import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -55,6 +61,92 @@ def ball(loc, r, mat):
     return o
 
 
+def taxes():
+    """The original's picture in its own pixels: the chest 14 wide at the upper left, the gold to its right,
+    the parchment under both, 18 wide, and the seal at its foot. Built with the command icons' pieces."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.join(here, "..", "commands"))
+    import build as B
+    import build_front as F
+    bpy.ops.import_scene.gltf(filepath=os.path.join(here, "chest.glb"))
+    bpy.context.view_layer.update()
+    chest = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    for o in chest:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.data.transform(mw)
+        o.matrix_world = Matrix.Identity(4)
+        o.data.transform(Matrix.Rotation(math.radians(-112), 4, "Z"))
+    pts = [v.co for o in chest for v in o.data.vertices]
+    lo, hi = [Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max)]
+    fit = Matrix.Translation((-3.6, 1.5, 0.5)) @ Matrix.Scale(14.5 / (hi.x - lo.x), 4) @ \
+        Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))
+    for o in chest:
+        o.data.transform(fit)
+    # The parchment: a sheet of facets, its ends curling up.
+    paper = [F.P(c, 0.85) for c in ("d8be8c", "c8aa74", "e2cc9c")]
+    nx, ny, verts, faces = 8, 5, [], []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx, j / ny
+            verts.append((-10.6 + 20.4 * u + 0.5 * math.sin(j * 2.1), -10.5 + 13.0 * v + 0.5 * math.sin(i * 1.7),
+                          0.35 * math.sin(i * 2.4 + j) + 2.4 * abs(2 * u - 1) ** 5))
+    for j in range(ny):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            faces += [(a, a + 1, a + nx + 2), (a, a + nx + 2, a + nx + 1)]
+    F.mesh(verts, faces, paper, lambda i, c: (i * 5 + i // 7) % 3, "parchment")
+    # The gold: a heap before and beside the chest.
+    light, deep = F.P("ffcc20", 0.35), F.P("ec9a0c", 0.4)
+    heap = [(4.6, -4.6, 0.9, 0), (8.0, -4.0, 0.9, 1), (6.4, -6.6, 0.8, 1), (10.4, -2.6, 0.9, 0), (9.6, -5.8, 0.7, 0), (5.8, -4.0, 2.0, 1),
+            (8.6, -3.0, 2.0, 0), (6.6, -3.0, 3.1, 0), (8.2, -3.4, 3.2, 1), (6.0, -2.4, 4.2, 1), (7.4, -2.2, 5.0, 0), (2.4, -6.6, 0.8, 0)]
+    for k, (x, y, z, m) in enumerate(heap):
+        B.cyl(2.05, 0.85, at=(x, y, z), material=(light, deep)[m], segs=14, rot=(24 * math.sin(k * 2.3) + 14, 22 * math.sin(k * 1.3), 0),
+              name="coin")
+    # The ribbon and the seal hang from the sheet's front edge.
+    white, red, dark = F.P("f0eeea", 0.7), F.P("d81c1c", 0.35), F.P("a01010", 0.4)
+    F.upright([F.flat([(-1.9, -0.4), (1.7, -0.4), (2.6, 4.6), (1.2, 3.8), (0.2, 4.8), (-1.0, 3.8), (-2.4, 4.6)], 0.3, white)], 0.4, -11.0, 0.2)
+    seal = [(2.75 * (1 + 0.07 * math.sin(k * 4.4)) * math.cos(2 * math.pi * k / 14), 2.75 * math.sin(2 * math.pi * k / 14)) for k in range(14)]
+    F.upright([F.flat(seal, 1.1, red, bevel=0.25)], -4.2, -11.4, 0.0)
+    F.upright([B.torus(1.5, 0.28, material=dark, segs=14, rsegs=5)], -4.2, -12.6, 0.0)
+
+
+def prisoners():
+    """The model's own ball goes, the men are made a third broader, and each gets a ball outside his outer foot,
+    as the original's two have. The model faces +x, the right man (seen from the front) at +y."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(here, "prisoners.glb"))
+    bpy.context.view_layer.update()
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(o.matrix_world)
+        # The model stands on z = 0, 1.0 high; its ball is all that lies before x = 0.055.
+        front = [v for v in bm.verts if v.co.x > 0.055]
+        gone = set(front)
+        while front:
+            v = front.pop()
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w not in gone:
+                    gone.add(w)
+                    front.append(w)
+        bmesh.ops.delete(bm, geom=list(gone), context="VERTS")
+        for v in bm.verts:
+            v.co.y *= BROAD
+        o.parent = None
+        o.matrix_world = Matrix.Identity(4)
+        bm.to_mesh(o.data)
+        bm.free()
+    iron, link = material("iron", (0.17, 0.17, 0.18), 0.32, 0.55), material("link", (0.05, 0.05, 0.055), 0.5, 0.5)
+    for side in (-1, 1):
+        ball((0.05, side * 0.445, 0.075), 0.075, iron)
+        for k in range(3):
+            ball((0.03, side * (0.33 + 0.03 * k), 0.05 + 0.012 * k), 0.017, link)
+
+
+BROAD = 1.32
+
 if src.startswith("shot:"):
     # A triangular pile (the original's are steep, pointed heaps): layer k from the ground is a
     # triangle of n - k balls a side, resting in the hollows of the one below, r * sqrt(8/3) higher.
@@ -70,6 +162,10 @@ if src.startswith("shot:"):
             ball(((x - cx) * 2, (y - cy) * 2, 1 + k * math.sqrt(8 / 3)), 1, iron)
 elif src == "ball":
     ball((0, 0, 1), 1, material("red", (0.55, 0.012, 0.01), 0.25))
+elif src == "taxes":
+    taxes()
+elif src == "prisoners":
+    prisoners()
 else:
     bpy.ops.import_scene.gltf(filepath=src)
 bpy.context.view_layer.update()

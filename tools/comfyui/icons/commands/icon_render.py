@@ -14,7 +14,11 @@ light): an orthographic camera elev degrees above the ground looking along +y, t
 sun (80: from the right, a little behind) and height sunel (50), energy 4 and the sky's fill sky
 (0.6). The frame is fitted to the outline (fill 0.9 of its larger side) unless the view gives
 "frame" (the ortho scale) and "center" (x, y on the picture), as the wheel's turns keep one frame.
+
+Parts with a "layer" (0 the hindmost) are rendered once more a layer at a time in the same frame, to
+render/<id>_L<n>.png, so make_sheets.py can put a dark line round each where they lie over each other.
 """
+import glob
 import json
 import math
 import os
@@ -27,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, HERE)
 import build  # noqa: E402
+import build_front  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 spec = json.load(open(argv[0]))
@@ -69,8 +74,8 @@ def rot_matrix(r):
 
 def recolor(objs, rule):
     """Moves the texture pixels whose hue lies in rule["hue"] (degrees, from, to) to the hue
-    rule["to"], their saturation times rule["sat"] (a Tripo texture with patches of a wrong colour,
-    the captain's purple skin)."""
+    rule["to"], their saturation times rule["sat"] and their value times rule["val"] (a Tripo texture
+    with patches of a wrong colour, the captain's purple skin, or one darker than the original's)."""
     import numpy as np
     done = set()
     for o in objs:
@@ -94,7 +99,7 @@ def recolor(objs, rule):
                 sel = (h >= lo) & (h <= hi) & (s > 0.15)
                 h2 = np.where(sel, rule["to"], h)
                 s2 = np.where(sel, s * rule.get("sat", 1.0), s)
-                v = mx
+                v = np.where(sel, np.minimum(mx * rule.get("val", 1.0), 1.0), mx)
                 c = v * s2
                 hp = (h2 / 60) % 6
                 x = c * (1 - np.abs(hp % 2 - 1))
@@ -122,7 +127,8 @@ def add_part(part):
         for rule in part.get("recolor", []):
             recolor(objs, rule)
     else:
-        objs = getattr(build, part["build"])(**part.get("args", {}))
+        maker = getattr(build, part["build"], None) or getattr(build_front, part["build"])
+        objs = maker(**part.get("args", {}))
     transform(objs, rot_matrix(part.get("orient", (0, 0, 0))))
     if "glb" in part or "size" in part:
         lo, hi = bounds(objs)
@@ -141,8 +147,12 @@ def render(icon, out, turn=None):
     reset()
     view = {**VIEW, **icon.get("view", {})}
     objs = []
+    layers = {}
     for part in icon["parts"]:
-        objs += add_part(part)
+        new = add_part(part)
+        objs += new
+        if "layer" in part:
+            layers.setdefault(part["layer"], []).extend(new)
     yaw = view.get("yaw", 0) + (turn or 0)
     transform(objs, Matrix.Rotation(math.radians(yaw), 4, "Z"))
 
@@ -202,6 +212,13 @@ def render(icon, out, turn=None):
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)
     print("RENDERED", out)
+    for old in glob.glob(glob.escape(out[:-4]) + "_L[0-9].png"):
+        os.remove(old)
+    for n, own in sorted(layers.items()):
+        for o in objs:
+            o.hide_render = o not in own
+        sc.render.filepath = out[:-4] + "_L%d.png" % n
+        bpy.ops.render.render(write_still=True)
 
 
 def model_path(path):

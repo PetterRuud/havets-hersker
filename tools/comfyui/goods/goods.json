@@ -1,5 +1,5 @@
 {
- "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026, and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this.",
+ "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026 (the luxury goods' diamond cut by cut_gem.py since December 28; until_december_28 is the one before; box: its share of the 84 px box), and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this.",
  "light": {
   "sky": 0.6
  },
@@ -307,21 +307,20 @@
   {
    "id": "x_luxury",
    "frame": 12,
+   "glb": "x_luxury_cut.glb",
+   "box": 0.9,
    "render": {
-    "yaw": -75,
-    "elev": 18,
-    "sy": 0.8,
-    "sx": 0.8,
-    "sky": 0.35,
-    "sun": -55,
-    "sunel": 8,
-    "energy": 3
+    "yaw": -90,
+    "elev": 0,
+    "sz": 0.95,
+    "sun": 222,
+    "sunel": 40
    },
-   "prompt": "tripo_make.json \"goods_x_luxury\"",
-   "grade": {
-    "sat": 0.55,
-    "contrast": 1.7,
-    "val": 1.12
+   "until_december_28": {
+    "glb": "x_luxury.glb",
+    "prompt": "tripo_make.json \"goods_x_luxury\"",
+    "render": {"yaw": -75, "elev": 18, "sy": 0.8, "sx": 0.8, "sky": 0.35, "sun": -55, "sunel": 8, "energy": 3},
+    "grade": {"sat": 0.55, "contrast": 1.7, "val": 1.12}
    }
   },
   {

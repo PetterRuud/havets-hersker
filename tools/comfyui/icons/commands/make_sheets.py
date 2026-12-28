@@ -86,10 +86,18 @@ def picture_box(frame):
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def fit(img, w, h, stretch=False):
+def layers(icon_id):
+    """The icon's masters a layer at a time, the hindmost first (icon_render.py's "layer")."""
+    n = 0
+    while (img := master("%s_L%d" % (icon_id, n))) is not None:
+        yield img
+        n += 1
+
+
+def fit(img, w, h, stretch=False, of=None):
     """The master cropped to its alpha and scaled (premultiplied, by area) into w x h; straight BGR
-    and alpha as floats 0-1."""
-    a = img[:, :, 3]
+    and alpha as floats 0-1. A layer is cropped as the whole master (of) it belongs to is."""
+    a = (img if of is None else of)[:, :, 3]
     ys, xs = np.nonzero(a > 8)
     m = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32) / 255
     m[:, :, :3] *= m[:, :, 3:4]
@@ -127,9 +135,10 @@ def brighten(rgb):
     return np.clip(cv2.cvtColor(np.dstack([h, sat, v]).astype(np.float32), cv2.COLOR_HSV2BGR), 0, 1)
 
 
-def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP, line_w=LINE_W):
+def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP, line_w=LINE_W, parts=()):
     """One frame (size w, h) with the object at `at` (its top left): the shadow, the line and the
-    object, back to front (no shadow with shadow_step 0)."""
+    object, back to front (no shadow with shadow_step 0). parts, the object's layers (colour, alpha),
+    are laid over it one by one, each but the first with a line of its own on those behind it."""
     w, h = size
     obj = np.zeros((h, w), np.float32)
     col = np.zeros((h, w, 3), np.float32)
@@ -148,6 +157,14 @@ def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP, line_w=LINE_W
     out_a = shadow
     out_c, out_a = over(out_c, out_a, np.zeros_like(col) + LINE / 255, shape)
     out_c, out_a = over(out_c, out_a, col, obj)
+    for k, (part_rgb, part_a) in enumerate(parts):
+        own = np.zeros((h, w), np.float32)
+        own[y0:y0 + oh, x0:x0 + ow] = part_a
+        col[y0:y0 + oh, x0:x0 + ow] = brighten(part_rgb) if lit else part_rgb
+        if k:
+            d_own = cv2.distanceTransform(1 - (own >= 0.3).astype(np.uint8), cv2.DIST_L2, 5)
+            out_c, out_a = over(out_c, out_a, np.zeros_like(col) + LINE / 255, np.clip(line_w + 0.5 - d_own, 0, 1) * shape)
+        out_c, out_a = over(out_c, out_a, col, own)
     if lit:
         # The overhaul's lit mark: a thin warm line along the object's edge, inside the dark one.
         d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
@@ -167,10 +184,12 @@ def icon_frame(icon_id, orig_frame, lit, stretch):
     pad = int(math.ceil(LINE_W))
     iw, ih = x1 - x0 - 2 * pad - STEP, y1 - y0 - 2 * pad - STEP
     rgb, a = fit(img, iw, ih, stretch)
-    rgb = np.clip(rgb * ICONS[icon_id].get("gain", 1.0), 0, 1)
+    gain = ICONS[icon_id].get("gain", 1.0)
+    rgb = np.clip(rgb * gain, 0, 1)
+    parts = [(np.clip(c * gain, 0, 1), pa) for c, pa in (fit(own, iw, ih, stretch, img) for own in layers(icon_id))]
     oh, ow = a.shape
     at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
-    out = compose(rgb, a, (fw * X, fh * X), at, lit)
+    out = compose(rgb, a, (fw * X, fh * X), at, lit, parts=parts)
     return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
 
 

@@ -1,4 +1,4 @@
-# Publishes the web page, https://petterruud.github.io/havets-hersker/: docs/index.html with its pictures and fonts, as
+# Publishes the web page, https://second-voyage.github.io/havets-hersker/: docs/index.html with its pictures and fonts, as
 # they are. DEVELOPMENT.md, "The web page". It does nothing while the repository is private. From Sea Legends.
 name: Web page
 

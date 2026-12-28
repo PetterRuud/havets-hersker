@@ -8,7 +8,7 @@
 
 # Havets Hersker
 
-[The game's web page](https://petterruud.github.io/havets-hersker/)
+[The game's web page](https://second-voyage.github.io/havets-hersker/)
 
 A remake, in Godot 4, of the 1997 strategy game *Herrscher der Meere*, as it played in its Norwegian edition, *Havets Hersker* (version 1.3).
 
@@ -39,7 +39,7 @@ The remake follows the original screen by screen and rule by rule: its rules and
 
 You need your own copy of the original: the Norwegian *Havets Hersker*, version 1.3. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The German *Herrscher der Meere* will not do. Nothing of the original's is in the repository: the game reads your copy once, on its first start, and changes nothing in it.
 
-1. Download the file for your system from the [latest release](https://github.com/PetterRuud/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
+1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
 2. Start it and point at your copy, or drop it on the window. Reading it takes some seconds.
 3. Your graphics card then sharpens the pictures of the classic look, which takes a minute or two and can go on another day.
 
@@ -74,7 +74,7 @@ Letters come up on the screen where a name is typed. In a battle between two pla
 2. Clone the repository. It is a large clone, as the art of the new look is in it.
 
    ```bash
-   git clone https://github.com/PetterRuud/havets-hersker.git
+   git clone https://github.com/second-voyage/havets-hersker.git
    ```
 
 3. Open `project.godot` in Godot. The first time, Godot imports the art, which takes a while.

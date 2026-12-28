@@ -31,7 +31,7 @@ The English texts are [HenrytheSlav's translation](https://github.com/HenrytheSl
 | --- | --- | --- |
 | [Godot Engine](https://godotengine.org) | runs everything | MIT |
 | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) by Xintao Wang | the network that sharpens the original's pictures | BSD 3-Clause |
-| [godot-rendezvous](https://github.com/PetterRuud/godot-rendezvous) by PetterRuud | play by code | MIT |
+| [godot-rendezvous](https://github.com/second-voyage/godot-rendezvous) by PetterRuud | play by code | MIT |
 | [webrtc-native](https://github.com/godotengine/webrtc-native) by the Godot Engine contributors | the connection between two players | MIT |
 
 webrtc-native ships as a library beside the program and contains [libdatachannel](https://github.com/paullouisageneau/libdatachannel) and [libjuice](https://github.com/paullouisageneau/libjuice) (Mozilla Public License 2.0), [usrsctp](https://github.com/sctplab/usrsctp) and [libsrtp](https://github.com/cisco/libsrtp) (BSD 3-Clause), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache 2.0) and [plog](https://github.com/SergiusTheBest/plog) (MIT). Their source, unchanged, is at these links.

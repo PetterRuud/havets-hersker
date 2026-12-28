@@ -2,7 +2,7 @@
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
   "name": "Havets Hersker",
-  "repo": "PetterRuud/havets-hersker",
+  "repo": "second-voyage/havets-hersker",
   "inputs": [
     {
       "id": "game",

@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-	The game's web page, https://petterruud.github.io/havets-hersker/. .github/workflows/pages.yml publishes this file, images/ and fonts/ as
+	The game's web page, https://second-voyage.github.io/havets-hersker/. .github/workflows/pages.yml publishes this file, images/ and fonts/ as
 	they are. It loads nothing from others. The script at the end asks GitHub for the latest release and puts in its version and files, so a
 	release needs no change here. Until there is one, the page says so. Where the pictures come from: DEVELOPMENT.md, "The web page".
 -->
@@ -11,13 +11,13 @@
 <title>Havets Hersker</title>
 <meta name="description" content="A remake of the 1997 strategy game of trade and war at sea, also known as Herrscher der Meere. For Windows, macOS and Linux, with your own copy of the original.">
 <meta name="theme-color" content="#b0d7de">
-<link rel="canonical" href="https://petterruud.github.io/havets-hersker/">
+<link rel="canonical" href="https://second-voyage.github.io/havets-hersker/">
 <link rel="icon" href="images/icon.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Havets Hersker">
 <meta property="og:description" content="A remake of the 1997 strategy game of trade and war at sea. For Windows, macOS and Linux, with your own copy of the original.">
-<meta property="og:url" content="https://petterruud.github.io/havets-hersker/">
-<meta property="og:image" content="https://petterruud.github.io/havets-hersker/images/share.jpg">
+<meta property="og:url" content="https://second-voyage.github.io/havets-hersker/">
+<meta property="og:image" content="https://second-voyage.github.io/havets-hersker/images/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/im_fell_english.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -133,9 +133,9 @@ footer p { max-width: 46em; margin-inline: auto; text-wrap: balance; }
 
 <div class="get wrap">
 	<nav aria-label="Download">
-		<a class="plank" id="windows" href="https://github.com/PetterRuud/havets-hersker/releases/latest"><b>Windows</b><small>zip</small></a>
-		<a class="plank" id="mac" href="https://github.com/PetterRuud/havets-hersker/releases/latest"><b>macOS</b><small>zip</small></a>
-		<a class="plank" id="linux" href="https://github.com/PetterRuud/havets-hersker/releases/latest"><b>Linux</b><small>tar.gz</small></a>
+		<a class="plank" id="windows" href="https://github.com/second-voyage/havets-hersker/releases/latest"><b>Windows</b><small>zip</small></a>
+		<a class="plank" id="mac" href="https://github.com/second-voyage/havets-hersker/releases/latest"><b>macOS</b><small>zip</small></a>
+		<a class="plank" id="linux" href="https://github.com/second-voyage/havets-hersker/releases/latest"><b>Linux</b><small>tar.gz</small></a>
 	</nav>
 	<p class="version" id="version">Free, for your own copy of the original</p>
 </div>
@@ -200,18 +200,18 @@ footer p { max-width: 46em; margin-inline: auto; text-wrap: balance; }
 			<div><h3>Linux</h3><p>Start HavetsHersker.x86_64.</p></div>
 			<div><h3>New versions</h3><p>Download them here. The game does not have to read your copy again, unless it says so.</p></div>
 			<div><h3>Your saved games</h3><p>They stay in a folder of their own, apart from the game and from your copy.</p></div>
-			<div><h3>From source</h3><p>It is made with Godot. <a href="https://github.com/PetterRuud/havets-hersker#from-source">How to run it</a></p></div>
+			<div><h3>From source</h3><p>It is made with Godot. <a href="https://github.com/second-voyage/havets-hersker#from-source">How to run it</a></p></div>
 		</div>
 	</section>
 </main>
 
 <footer class="wrap">
 	<ul>
-		<li><a href="https://github.com/PetterRuud/havets-hersker">GitHub</a></li>
-		<li><a href="https://github.com/PetterRuud/havets-hersker/releases">All versions</a></li>
-		<li><a href="https://github.com/PetterRuud/havets-hersker/issues">Report a mistake</a></li>
-		<li><a href="https://github.com/PetterRuud/havets-hersker/blob/master/CREDITS.md">Credits</a></li>
-		<li><a href="https://github.com/PetterRuud/havets-hersker/blob/master/LICENSE">License</a></li>
+		<li><a href="https://github.com/second-voyage/havets-hersker">GitHub</a></li>
+		<li><a href="https://github.com/second-voyage/havets-hersker/releases">All versions</a></li>
+		<li><a href="https://github.com/second-voyage/havets-hersker/issues">Report a mistake</a></li>
+		<li><a href="https://github.com/second-voyage/havets-hersker/blob/master/CREDITS.md">Credits</a></li>
+		<li><a href="https://github.com/second-voyage/havets-hersker/blob/master/LICENSE">License</a></li>
 	</ul>
 	<p>Herrscher der Meere was designed by Jens Peter Evers and Matthias Koranda and produced by Attic Entertainment Software in 1997. Target Games produced the Scandinavian edition. This remake is a fan project and is not connected to them.</p>
 </footer>
@@ -254,7 +254,7 @@ wheel.addEventListener("input", () => {
 	both.style.setProperty("--turn", wheel.value);
 });
 
-fetch("https://api.github.com/repos/PetterRuud/havets-hersker/releases/latest")
+fetch("https://api.github.com/repos/second-voyage/havets-hersker/releases/latest")
 	.then((answer) => answer.ok ? answer.json().then(show) : answer.status === 404 && show_none())
 	.catch(() => {});  // the links above lead to the latest release too
 </script>

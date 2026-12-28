@@ -34,8 +34,8 @@ Then `Godot --headless --path . --import` for new pictures.
 - `flag_render.py` (Blender) builds the cloth from the vertex grid it is given, flat shaded with
   alternating diagonals, and renders each texture on it at 8x with a clear background.
 - `make_sheets.py` makes the textures and the cloths, runs Blender once per cloth, then fits each
-  render into the box the original frame's picture fills (less the line and shadow), outlines it,
-  lights the lit sheets and writes the sheets and the comparisons in `.shots/flags_ny/`.
+  render into the box the original frame's picture fills (less the shadow), lays
+  a soft shadow under it (no dark line, as the original's have none), lights the lit sheets and writes the sheets and the comparisons in `.shots/flags_ny/`.
 - `game_sheet.py` lays `.shots/check_flags_ny.gd`'s shots side by side.
 
 `tex/` and `render/` are regenerable and not kept.

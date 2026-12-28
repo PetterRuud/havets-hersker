@@ -6,7 +6,7 @@ the way tools/comfyui/goods/make_sheet.py makes the goods.
     PYTHON -I tools/comfyui/icons/things/make_sheets.py [render] [ID ...]
 
 render first renders the masters (render/<id>.png, 192 px) with icon_render.py, one Blender at a time,
-for the given master ids or all; the sheets and the comparison are then made from whatever masters
+for the given master ids or all (the ones built in code, "ware", with icons/wares/masters.py); the sheets and the comparison are then made from whatever masters
 there are:
 
     assets/ui/ny/x4/gicons.png    1152 x 96, GICONS: 12 frames of 96 px (crew, provisions, the cannon
@@ -30,6 +30,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "wares"))
+import masters as wares  # noqa: E402
+
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 N = 96                                              # a frame at 4x
 BOX = 84                                            # the box an object is fitted in (the goods')
@@ -63,8 +66,12 @@ masters, LIGHT = _spec["masters"], _spec.get("light", {})
 
 
 def render(ids):
+    built = [m["ware"] for m in masters if "ware" in m and (not ids or m["id"] in ids)]
+    if built:
+        wares.render(built)
+        print("rendered", ", ".join(built))
     for m in masters:
-        if ids and m["id"] not in ids:
+        if "ware" in m or ids and m["id"] not in ids:
             continue
         src = m["src"]
         if src.endswith(".glb"):
@@ -79,16 +86,11 @@ def render(ids):
         print("rendered", m["id"])
 
 
-def fit(master, w, h, crop=1.0):
-    """The master cropped to its alpha (and to the top `crop` of its height: a bust cut off at the
-    chest, as the original's portraits are) and scaled (premultiplied, by area) to fit w x h;
+def fit(master, w, h):
+    """The master cropped to its alpha and scaled (premultiplied, by area) to fit w x h;
     straight BGR and alpha as floats 0-1."""
-    a = master[:, :, 3]
-    ys, xs = np.nonzero(a > 8)
-    bottom = ys.min() + round((ys.max() + 1 - ys.min()) * crop)
-    m = master[ys.min():bottom, :].astype(np.float32) / 255
-    xs = np.nonzero(m[:, :, 3].max(0) > 8 / 255)[0]
-    m = m[:, xs.min():xs.max() + 1]
+    ys, xs = np.nonzero(master[:, :, 3] > 8)
+    m = master[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32) / 255
     m[:, :, :3] *= m[:, :, 3:4]
     mh, mw = m.shape[:2]
     s = min(w / mw, h / mh)
@@ -114,7 +116,7 @@ def layers(icon, renders):
     obj = np.zeros((N, N), np.float32)
     inner = N - STEP
     box = icon.get("box", 1.0)
-    rgb, a = fit(renders[icon["master"]], BOX * box, BOX * box * icon.get("tall", 1.0), icon.get("crop", 1.0))
+    rgb, a = fit(renders[icon["master"]], BOX * box, BOX * box * icon.get("tall", 1.0))
     if icon.get("flip"):
         rgb, a = rgb[:, ::-1], a[:, ::-1]
     h, w = a.shape
@@ -186,7 +188,9 @@ def main():
     renders = {}
     for m in masters:
         f = os.path.join(HERE, "render", m["id"] + ".png")
-        if os.path.exists(f):
+        if "ware" in m:
+            renders[m["id"]] = wares.master(m["ware"])
+        elif os.path.exists(f):
             renders[m["id"]] = cv2.imread(f, cv2.IMREAD_UNCHANGED)
     os.makedirs(os.path.join(ROOT, "assets/ui/ny/x4"), exist_ok=True)
     parts = []

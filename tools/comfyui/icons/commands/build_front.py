@@ -12,7 +12,7 @@ import math
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import build as B
 
@@ -122,6 +122,44 @@ def faceted(points, centre, mats, z=0.0, height=0.6, order=None, name="facets"):
     verts = [(centre[0], -centre[1], z + height)] + [(x, -y, z) for x, y in points] + [(x, -y, z - 0.5) for x, y in points]
     faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]
     return mesh(verts, faces, mats, lambda i, c: (order[i % n] if order else i) % len(mats), name)
+
+
+def lying(profile, a, b, colours, pick=None, z=0.0, segs=12, rough=0.6, lift=0.0, name="turned"):
+    """A turned body lying from frame pixel a to b: (radius, share of the way) pairs, in colours by pick(share, up),
+    up from -1 at its lower right to 1 at its upper left. lift raises the end b (degrees)."""
+    a, b = Vector((a[0], -a[1])), Vector((b[0], -b[1]))
+    along = b - a
+    o = B.lathe([(r, t * along.length) for r, t in profile], P(colours[0], rough), segs=segs, name=name)
+    for c in colours[1:]:
+        o.data.materials.append(P(c, rough))
+    turn = Matrix.Rotation(math.atan2(along.y, along.x) - math.pi / 2, 4, "Z") @ Matrix.Rotation(math.radians(lift - 90), 4, "X")
+    o.data.transform(turn)
+    o.data.update()
+    side = Vector((-along.y, along.x)).normalized()
+    if side.dot(Vector((-1, 1))) < 0:
+        side = -side
+    big = max(r for r, _ in profile)
+    if pick:
+        for p in o.data.polygons:
+            c = p.center.xy
+            p.material_index = min(len(colours) - 1, max(0, int(pick(c.dot(along) / along.length_squared, c.dot(side) / big))))
+    o.data.transform(Matrix.Translation((a.x, a.y, z)))
+    return o
+
+
+def blade(tip, pommel, guard=0.70, width=1.5, wings=3.6, bow=1.8, grip="8a5a30"):
+    """A sword between two frame pixels, guard the share of the way from the tip to its guard, whose ends bow
+    back towards the pommel."""
+    a, b = Vector(tip), Vector(pommel)
+    u = (b - a).normalized()
+    s = Vector((-u.y, u.x))
+    g = a.lerp(b, guard)
+    steel, pale = P("d2d6dc", 0.35, 0.1), P("a8acb4", 0.4, 0.1)
+    return [ridge([tuple(a), tuple(a + u * 2.0), tuple(g)], [0.4, width, width], steel, 0.0, 1.3, "blade"),
+            ridge(curve(tuple(g - s * wings + u * bow), tuple(g - s * wings * 0.5 + u * 0.3), tuple(g), tuple(g + s * wings * 0.5 + u * 0.3), tuple(g + s * wings + u * bow)),
+                  grown([1.2, 1.4, 1.6, 1.4, 1.2], 25), pale, 0.4, 1.3, "guard"),
+            ridge([tuple(g), tuple(b)], [1.6, 1.8], P(grip, 0.6), 0.2, 1.3, "grip"),
+            B.uvsphere(1.0, at=(b.x, -b.y, 0.8), material=pale, segs=8, rings=6, name="pommel")]
 
 
 # --- The wooden arrows ---------------------------------------------------------------------------
@@ -270,6 +308,54 @@ def corner_marks():
             pts = [(3.0, 3.0), (7.4, 3.0), (7.4, 4.3), (4.3, 4.3), (4.3, 7.4), (3.0, 7.4)]
             out.append(flat([(22.8 - x if sx else x, 22.8 - y if sy else y) for x, y in pts], 0.8, m, bevel=0.15, name="corner"))
     return out
+
+
+def line_graph(part="axes"):
+    """PCOMMS 3: four thin lines over two thin axes, along the original's own points, each a layer."""
+    if part == "axes":
+        dark = P("1c1a14", 0.7)
+        out = [flat([(1.0, 2.0), (2.0, 2.0), (2.0, 23.0), (1.0, 23.0)], 0.8, dark, name="axis"), flat([(1.0, 20.9), (22.4, 20.9), (22.4, 22.0), (1.0, 22.0)], 0.8, dark, name="axis")]
+        return out + [flat([(x, 21.6), (x + 1.0, 21.6), (x + 1.0, 23.0), (x, 23.0)], 0.8, dark, name="tick") for x in (4.2, 7.2, 10.2, 13.2, 16.2, 19.2)]
+    points, col = {"green": ([(2.3, 10.6), (7.5, 5.4), (13.4, 11.4), (19.4, 17.5), (22.2, 17.5)], "44c024"), "blue": ([(2.3, 14.7), (4.5, 12.5), (11.2, 19.4), (14.9, 19.4), (19.6, 14.5), (22.2, 14.5)], "7a68ff"),
+                   "yellow": ([(2.3, 5.3), (9.6, 12.6), (10.9, 12.6), (14.5, 9.2), (18.5, 13.4), (20.4, 11.5), (22.2, 11.5)], "f4ee10"),
+                   "red": ([(2.3, 17.7), (8.5, 11.4), (11.5, 14.5), (17.5, 8.4), (19.5, 10.5), (21.2, 8.8)], "e8480c")}[part]
+    return [ridge(points, [1.1] * len(points), P(col, 0.5), 0.0, 0.5, part)]
+
+
+PIE = {"blue": (70, 180, "5c78dc", "3c50a4"), "green": (-64, 70, "3cd430", "1c9410"), "yellow": (180, 242, "fcf410", "a89410"), "red": (242, 296, "ee1010", "a81408")}
+
+
+def pie_front(part="rest"):
+    """PCOMMS 4: a thick pie from the front and a little above, its red slice drawn out towards us. With part "left" or "right",
+    one of the two bare swords that cross over it."""
+    if part in ("left", "right"):
+        out = blade((7.2, -0.4), (17.6, 12.0), 0.70, 1.35, 2.0, 0.5, "b88a48") if part == "left" else blade((16.4, -0.4), (6.0, 12.0), 0.70, 1.35, 2.0, 0.5, "b88a48")
+        return upright(out, 21.6, -1.0 - (part == "right"), -11.8)
+    out = []
+    for name, (a0, a1, top, side) in PIE.items():
+        if (name == "red") != (part == "red"):
+            continue
+        o = B.lathe([(0, 0), (11.0, 0), (11.0, 6.4), (0, 6.4)], P(side, 0.5), segs=max(3, round((a1 - a0) / 12)), start=a0, sweep=a1 - a0, name="pie")
+        o.data.materials.append(P(top, 0.45))
+        for p in o.data.polygons:
+            p.material_index = int(p.normal.z > 0.5)
+        if name == "red":
+            mid = math.radians((a0 + a1) / 2)
+            B.place(o, at=(1.7 * math.cos(mid), 1.7 * math.sin(mid), 0))
+        out.append(o)
+    return out
+
+
+def lookout():
+    """PCOMMS 9: the telescope across the whole frame, wide at the upper left and drawn out thin to the lower right, a small
+    red arrow forward and one back in the two free corners."""
+    steel = ("8e9298", "b4b8be", "e4e6ea", "6c7076")
+    pick = lambda t, up: 3 if up < -0.5 else 0 if up < -0.05 else 2 if up < 0.45 else 1
+    out = [lying([(0, 0.0), (2.6, 0.0), (3.35, 0.0), (3.35, 0.07), (2.95, 0.08), (2.75, 0.36), (3.0, 0.37), (3.0, 0.41), (2.1, 0.42), (2.0, 0.68), (2.25, 0.69), (2.25, 0.73), (1.45, 0.74), (1.35, 0.93), (1.8, 0.94),
+                  (1.8, 1.0), (0, 1.0)], (3.2, 3.4), (20.6, 20.8), steel, pick, segs=12, rough=0.35, name="telescope")]
+    red = P("f03030", 0.4)
+    arrow = [(15.8, 3.1), (18.0, 3.1), (18.0, 1.4), (22.2, 4.5), (18.0, 7.6), (18.0, 5.9), (15.8, 5.9)]
+    return out + [flat(arrow, 1.3, red, bevel=0.3, name="arrow"), flat([(23.2 - x, 21.6 - y) for x, y in arrow], 1.3, red, bevel=0.3, name="arrow")]
 
 
 def thin_check(col="38b42c"):

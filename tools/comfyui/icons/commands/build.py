@@ -337,32 +337,6 @@ def bar_chart():
     return out
 
 
-def line_chart():
-    """PCOMMS 3: four coloured lines over the axes."""
-    out = [box((0.08, 1.9, 0.1), at=(-1.0, 0.0, 0.05), material=M("black")),
-           box((2.1, 0.08, 0.1), at=(0.0, -0.95, 0.05), material=M("black"))]
-    lines = {"green": [0.2, 0.55, 0.15, 0.6, 0.45, 0.8], "yellow": [-0.3, 0.1, 0.35, -0.05, 0.3, 0.1],
-             "red": [0.5, 0.05, -0.2, 0.25, -0.15, -0.35], "blue": [-0.6, -0.3, -0.55, -0.45, -0.1, -0.6]}
-    for c, ys in lines.items():
-        pts = [(-0.9 + 1.85 * i / (len(ys) - 1), y, 0.08) for i, y in enumerate(ys)]
-        out.append(tube(pts, 0.04, M(c), segs=6))
-    return out
-
-
-def pie_chart():
-    """PCOMMS 4: a pie in blue, green, yellow and red, its red share drawn out."""
-    out = []
-    parts = [("blue", 20, 130), ("green", 130, 235), ("yellow", 235, 300), ("red", 300, 380)]
-    for c, a0, a1 in parts:
-        o = lathe([(0, 0), (0.95, 0), (0.95, 0.35), (0, 0.35)], M(c), segs=max(3, int((a1 - a0) / 10)),
-                  start=a0, sweep=a1 - a0, name="pie")
-        if c == "red":
-            mid = math.radians((a0 + a1) / 2)
-            place(o, at=(0.2 * math.cos(mid), 0.2 * math.sin(mid), 0))
-        out.append(o)
-    return out
-
-
 def hourglass():
     out = [cyl(0.55, 0.14, at=(0, 0, 0.07), material=M("wood"), segs=12, name="foot"),
            cyl(0.55, 0.14, at=(0, 0, 1.93), material=M("wood"), segs=12, name="cap")]
@@ -388,36 +362,6 @@ def sword(blade="steel", length=2.4):
     out.append(slab(pts, t * 2, 0.0, M(blade), at=(0, 0, 0.06), name="blade"))
     out.append(slab([(-w * 0.25, b0), (w * 0.25, b0), (w * 0.2, b1 - 0.3), (0, b1 - 0.05), (-w * 0.2, b1 - 0.3)],
                     0.03, 0.0, M("steel"), at=(0, 0, 0.15), name="ridge"))
-    return out
-
-
-def crossed_swords():
-    out = []
-    for a in (35, -35):
-        for o in sword():
-            place(o, at=(0, -1.2, 0))
-            place(o, rot=(0, 0, a))
-            out.append(o)
-    return out
-
-
-def telescope():
-    """PCOMMS 9 (lookout): a brass-bound telescope across the frame, red arrows forward and back."""
-    out = []
-    secs = [(0.34, 0.9, "steel"), (0.27, 0.7, "steel"), (0.2, 0.55, "steel"), (0.14, 0.25, "brass")]
-    x = -1.2
-    for r, n, m in secs:
-        out.append(cyl(r, n, at=(x + n / 2, 0, r + 0.02), material=M(m), segs=12, rot=(0, 90, 0)))
-        out.append(cyl(r + 0.035, 0.08, at=(x + n - 0.04, 0, r + 0.02), material=M("brass"), segs=12, rot=(0, 90, 0)))
-        x += n
-    out.append(cyl(0.39, 0.1, at=(-1.2, 0, 0.36), material=M("brass"), segs=12, rot=(0, 90, 0)))
-    for o in out:
-        place(o, rot=(0, 0, -40))
-    for at, rot in (((0.85, 0.75, 0), 0), ((-0.85, -0.75, 0), 180)):
-        for o in arrow("red", length=0.7, width=0.24, head=0.55, head_len=0.4, depth=0.2):
-            place(o, at=(-0.375, 0, 0), rot=(0, 0, rot))
-            place(o, at=at)
-            out.append(o)
     return out
 
 

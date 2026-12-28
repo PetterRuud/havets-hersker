@@ -425,7 +425,7 @@ Three were made twice, as the first came out wrong (`first_try` in goods.json): 
 figure with feet and blue trousers (the second, asked for as a flat lay, came out as empty clothes
 standing, with no feet, and is seen from the front); ivory, four tusks fixed to a bar like a rake;
 carpets, a scroll split down the middle. Eighteen textured generations and eighteen GLB exports in
-all. The MCP does not report credits, so the cost is an estimate: 20 to 40 credits a textured
+all. Ten of the fifteen are built in code since 2026-12-28 ("The wares built in code" below). The MCP does not report credits, so the cost is an estimate: 20 to 40 credits a textured
 generation, 360 to 720 in all, plus whatever the exports cost.
 
 `tools/blender/goods_icon.py` renders one model: joined, two units across, turned by `yaw` (a Tripo
@@ -481,6 +481,31 @@ side, where the Tripo one was a jeweller's brilliant seen at a slant. It is seen
 both sets, are built in code too (`goods/spice_mill.py` writes `spices_mill.glb`): the original's pepper
 mill with its steel crank before a heap of ground spice, where there were a sack and a jar.
 
+### The wares built in code (2026-12-28)
+
+Ten goods (fine cloth, coffee, tobacco, sugar, silver and gold, food, weapons, ivory, carpets, hides) and eight
+mission objects (food, weapons, crown, document, statue, woman, pirate, ambassador) were the right subject but not
+the original's picture of it: the ham lay where a leg stands with its bone up, the swords crossed behind the
+shield, the carpet was half rolled. They are made in `icons/wares/` now, after the original's own pixels, as the
+command icons' "Straight on" ones are:
+
+- `build_wares.py` has the subjects, with `build_front.py`'s pieces. `pillow` rounds up a body in small facets from
+  its outline in frame pixels (the ham, the loaf, the egg, the hide, the helmet, the sugar), `lying` turns one between two
+  frame pixels (the leg, the pipe's bowl, the bottle, the letter), `blade` is a sword between two. The cloths and
+  the bars stand in space.
+- `wares.json` lists them with their views, parts and layers, and `render.py` gives them to the command icons'
+  `icon_render.py`.
+- `masters.py` renders them, and `master(id)` gives the two sheet makers one picture with the original's dark
+  lines between its layers already drawn, as wide as the sheets' own line will be. `goods/goods.json` and
+  `icons/things/things.json` name it as `ware` and keep the model from before in `until_december_28`.
+- The heads are the Tripo models still, seen as close as the original's. `bust` makes the ambassador's head larger
+  on narrower shoulders, and the statue is he in marble, its shoulders curved in over a short foot. The pirate's
+  hat has lost its gold edge, which the original's has not.
+- The document (GSGOODS 6 and 15) and the mission letter (PCOMMS 19) are one picture in the original, so
+  `icons/commands/icons.json` takes the same master, `wares:letter`. It falls to the right as the original's does.
+
+    PYTHON -I tools/comfyui/icons/wares/masters.py [ID ...]     # the masters (all 18, about 25 s), then the two sheet makers
+
 ## The armory and object icons (2026-12-11)
 
 New icons for the armory and stores (GICONS, `assets/ui/gicons.png`, `Style.armory_icon`) and the
@@ -506,8 +531,9 @@ Nexus v2 (`Nexus-v2.0-20260801`, textured, the default 5000-face quads), one pro
 exported as GLB and saved in `icons/things/` (which has a `.gdignore`). `icons/things/things.json`
 keeps each prompt, Studio model id and render option. Seventeen generations, none redone, and
 seventeen GLB exports; the MCP reports no credits, so the cost is an estimate: 20 to 40 credits a
-textured generation, 340 to 680 in all, plus the exports. Three pictures cost nothing: the statue is
-the ambassador's model in pale marble on a round foot; the fleet's cannons are the cannon three times
+textured generation, 340 to 680 in all, plus the exports. Eight of the pictures are the wares' since
+2026-12-28 ("The wares built in code" above). Three cost nothing: the statue is
+the ambassador's model in pale marble; the fleet's cannons are the cannon three times
 in a row; the shot piles and the calibre dots are built in Blender code (triangular piles of iron
 balls, which stand as steep as the original's heaps; one red ball).
 
@@ -518,8 +544,7 @@ factory light, sky 0.6) with what these need besides: `shot:N` and `ball` built 
 
 `icons/things/make_sheets.py` is the goods' `make_sheet.py` at 4x for these two albums: the 84 px box,
 saturation 1.15, a 2.5 px line in their 0c0c0c (the goods' is 1c1810) and the outlined shape again in
-482410 3 px down and right. The busts are cut at the chest (`crop` 0.86) and stand on the frame's
-foot, as the original's portraits do. The cannons are fitted at 0.86 to 1.0 of the box at the bottom
+482410 3 px down and right. The busts stand on the frame's foot, as the original's portraits do. The cannons are fitted at 0.86 to 1.0 of the box at the bottom
 left, growing with the gun type as the original's do, under red balls at the original's dot centres.
 
 The lit row: the original's lit frames have the same outline, with every colour one step up its
@@ -531,7 +556,7 @@ along the object's edge inside the dark line, so the outline keeps its shape. It
 `.shots/icons_things_compare.png`: each original frame at 4x beside the new one, plain and lit.
 
     PYTHON -I tools/comfyui/icons/things/make_sheets.py render          # all masters, the sheets, the comparison
-    PYTHON -I tools/comfyui/icons/things/make_sheets.py render crown    # one master again, then the sheets
+    PYTHON -I tools/comfyui/icons/things/make_sheets.py render chest    # one master again, then the sheets
     PYTHON -I tools/comfyui/icons/things/make_sheets.py                 # the sheets from the masters there are
     Blender -b -P tools/comfyui/icons/things/icon_render.py -- shot:4 out.png yaw=20 elev=25 sky=0.6
 
@@ -598,8 +623,8 @@ The captain's texture has purple patches where his face is; a part's `recolor` m
 render time.
 
 Everything else is built in Blender code, `icons/commands/build.py`: the symbols (the i with its ball,
-the straight arrow, the leaves of the door), the simple things (the charts, the hourglass, the sword, the
-telescope) and the wheel, and in
+the straight arrow, the leaves of the door), the simple things (the bars, the hourglass, the sword) and the
+wheel, and in
 `build_front.py` the ones that stand straight on (below). The wheel is built
 in the original's pixels, its rim on the ring's radius (12.9 of the 27 to the handles' tips), and
 rendered from above at GANIM's ten angles, frame k turned 6k degrees clockwise (measured on the
@@ -676,6 +701,12 @@ and the wind rose on the chart, the kontor on the port card, the book's lit slid
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py render floppy     # one master again, then the sheets
     PYTHON -I tools/comfyui/icons/commands/make_sheets.py                   # the sheets from the masters there are
     Blender -b -P tools/comfyui/icons/commands/icon_render.py -- tools/comfyui/icons/commands/icons.json OUTDIR wheel
+
+And the sixth: the lines of the statistics run along the original's own points over thin axes (`line_graph`), with
+a thinner line round them (`line` in `icons.json`; the original's have none) and no warm one when they are lit. The pie (`pie_front`)
+is seen from the front, its red slice drawn out towards us and the two bare swords crossing over it. The telescope
+(`lookout`) goes from corner to corner, its two arrows small. The mission letter is the missions' document
+("The wares built in code" above).
 
 Rendering all the masters takes about 40 s in one Blender run. `.shots/check_icons_commands.gd` shoots
 the start menu, the chart's bar with a fleet card open, the ring two thirds round plain and lit, and
@@ -1066,12 +1097,13 @@ England, Sweden, Denmark, the Hanse (Østersjøen, `_n`); Montague, Kreuzheim, E
   out flat and as bright as the lit ones; now their mean value is 0.83 against the original's 0.77
   (England) and 0.73 against 0.69 (Castile), and the folds read.
 - **The sheets** (`make_sheets.py`): each render is fitted into the box the original frame's picture
-  fills, less the line and shadow, so every flag stands where the original's stood and as large.
-  Then the icons' treatment: a line of 0c0c0c round the outline and the outlined shape again in
-  482410 one step down and right (2.5 and 3 px at 4x for the large flags, 2 and 2 for the small).
-  The lit sheets take the original's lit step, measured on all four lit sheets as V' = 1 - (1 - V)^1.85
-  with the hue and saturation kept, the lit shadow 613c1c and the overhaul's lit mark inside the
-  dark line (ffdc80, 1.5 px).
+  fills, less the shadow, so every flag stands where the original's stood and as large. They have no
+  dark line round them since 2026-12-28 (the owner: "could we try without the outline"), as the
+  original's have none. A soft shadow in 482410 lies one step down and right (3 px at 4x for the large
+  flags, 2 for the small), so that a white flag stands off the parchment. The lit sheets take the
+  original's lit step, measured on all four lit sheets as V' = 1 - (1 - V)^1.85 with the hue and
+  saturation kept, and the large ones a soft warm glow (ffdc80) in the shadow's place, as the chart's
+  ships have. The masthead flags of the harbor are cut from the small ones (`HarborScene.FLAG_CLOTH`).
 
 Two places differ from the original on purpose. XFLAGS2's frames 15, 17 and 18 (the made-up set's
 pirates under a master out of play) hold a coloured Montague and the Baltic set's grey Denmark and

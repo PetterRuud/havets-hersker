@@ -1,4 +1,5 @@
-"""The new goods icons: the renders of the fifteen Tripo models (goods.json) made into sheets in the
+"""The new goods icons: the renders of the Tripo models (goods.json) and of the goods built in code
+("ware", icons/wares/) made into sheets in the
 original's layout (assets/ui/goods.png: frames in rows of 10, frame 0 empty, a good at its frame of
 src/data/trade_goods.json), outlined and shadowed as the original's are: a dark line round the
 outline and a dark brown copy of both one step down and to the right (the original's 1c1810 and
@@ -7,7 +8,7 @@ outline and a dark brown copy of both one step down and to the right (the origin
     PYTHON -I tools/comfyui/goods/make_sheet.py [render] [ID ...]
 
 render first renders the masters (render/<id>.png, 192 px) with tools/blender/goods_icon.py, one
-Blender at a time, for the given ids or all; the sheets and the comparison are then made from
+Blender at a time, and the wares' with icons/wares/masters.py, for the given ids or all; the sheets and the comparison are then made from
 whatever masters there are:
 
     assets/ui/ny/x4/goods.png  960 x 384, 96 px frames (4x; the frames without a new icon, 16 and up,
@@ -30,6 +31,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "icons", "wares"))
+import masters as wares  # noqa: E402
+
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 LINE = np.array([0x10, 0x18, 0x1c], np.float32)    # BGR of the original's 1c1810
 SHADOW = np.array([0x10, 0x24, 0x48], np.float32)  # BGR of its 482410
@@ -43,8 +47,12 @@ goods, goods_x, LIGHT = _spec["goods"], _spec["goods_x"], _spec.get("light", {})
 
 
 def render(ids):
+    built = [g["ware"] for g in goods if "ware" in g and (not ids or g["id"] in ids)]
+    if built:
+        wares.render(built)
+        print("rendered", ", ".join(built))
     for g in goods + [g for g in goods_x if "id" in g]:
-        if ids and g["id"] not in ids:
+        if "ware" in g or ids and g["id"] not in ids:
             continue
         src = os.path.join(HERE, g.get("glb", g["id"] + ".glb"))
         if not os.path.exists(src):
@@ -156,22 +164,25 @@ def on_paper(img):
     return (img[:, :, :3] * a + bg * (1 - a)).astype(np.uint8)
 
 
-def masters_of(wares):
-    """The graded masters by frame; a ware that is the first set's ("same") takes its."""
+def masters_of(kinds):
+    """The graded masters by frame; a good that is the first set's ("same") takes its, and one built in code
+    ("ware") the one of icons/wares."""
     first = {g["id"]: g for g in goods}
     masters = {}
-    for ware in wares:
-        g = first[ware["same"]] if "same" in ware else ware
+    for kind in kinds:
+        g = first[kind["same"]] if "same" in kind else kind
         f = os.path.join(HERE, "render", g["id"] + ".png")
-        if os.path.exists(f):
-            masters[ware["frame"]] = grade(cv2.imread(f, cv2.IMREAD_UNCHANGED), g.get("grade", {}))
+        if "ware" in g:
+            masters[kind["frame"]] = wares.master(g["ware"])
+        elif os.path.exists(f):
+            masters[kind["frame"]] = grade(cv2.imread(f, cv2.IMREAD_UNCHANGED), g.get("grade", {}))
     return masters
 
 
-def sheets(wares, source, names, compare):
+def sheets(kinds, source, names, compare):
     """The sheets of one set: names by scale, in the layout of the original's source, and the comparison."""
-    masters = masters_of(wares)
-    shares = {g["frame"]: g.get("box", 1.0) for g in wares}
+    masters = masters_of(kinds)
+    shares = {g["frame"]: g.get("box", 1.0) for g in kinds}
     frames = {}
     original = cv2.imread(os.path.join(ROOT, "assets/ui", source), cv2.IMREAD_UNCHANGED)
     for scale in (4, 1):
@@ -186,7 +197,7 @@ def sheets(wares, source, names, compare):
             cv2.imwrite(os.path.join(ROOT, "assets/ui/ny", names[scale]), sheet)
     # The comparison: per good the original at 4x (nearest), the new 4x, the new 1x at 4x (nearest).
     cells = []
-    for g in wares:
+    for g in kinds:
         r, c = divmod(g["frame"], 10)
         o = cv2.resize(original[r * 24:(r + 1) * 24, c * 24:(c + 1) * 24], (96, 96), interpolation=cv2.INTER_NEAREST)
         n4 = frames.get((g["frame"], 4), np.zeros((96, 96, 4), np.uint8))

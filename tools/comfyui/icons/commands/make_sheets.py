@@ -15,7 +15,7 @@ Each icon takes the place of the original's: it is fitted into the box the origi
 fills (its alpha's bounds, less stray pixels), so it stands where the original stood and as large,
 and outlined and shadowed as the goods icons are (tools/comfyui/goods/make_sheet.py: a dark line
 round the outline, 2.5 px, in these albums' 0c0c0c, and the outlined shape again in their 482410
-three pixels down and right). A frame without an icon stays empty: none of the original's pixels may be in here.
+three pixels down and right; an icon of thin strokes has a thinner line, "line" in icons.json). A frame without an icon stays empty: none of the original's pixels may be in here.
 
 The lit frames (the _lit sheets, arrows.png's frames 0 and 1, bullets.png's lower row) are drawn
 as the original's are against their plain twins: the picture lighter (its value about 1.35 times,
@@ -53,6 +53,9 @@ PARCHMENT = (150, 190, 215)
 
 SPEC = json.load(open(os.path.join(HERE, "icons.json")))
 ICONS = {i["id"]: i for i in SPEC["icons"]}
+# The mission letter is the missions' document (GSGOODS 6), so its master is the wares' ("wares:letter").
+WARES = os.path.join(HERE, "..", "wares")
+ICONS.update({"wares:" + i["id"]: i for i in json.load(open(os.path.join(WARES, "wares.json")))["icons"]})
 
 
 def render(ids):
@@ -62,7 +65,8 @@ def render(ids):
 
 
 def master(icon_id):
-    f = os.path.join(HERE, "render", icon_id + ".png")
+    word, _, name = icon_id.rpartition(":")
+    f = os.path.join(WARES if word == "wares" else HERE, "render", name + ".png")
     return cv2.imread(f, cv2.IMREAD_UNCHANGED) if os.path.exists(f) else None
 
 
@@ -166,7 +170,7 @@ def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP, line_w=LINE_W
             d_own = cv2.distanceTransform(1 - (own >= 0.3).astype(np.uint8), cv2.DIST_L2, 5)
             out_c, out_a = over(out_c, out_a, np.zeros_like(col) + LINE / 255, np.clip(line_w + 0.5 - d_own, 0, 1) * shape)
         out_c, out_a = over(out_c, out_a, col, own)
-    if lit:
+    if lit and line_w >= WARM_W:
         # The overhaul's lit mark: a thin warm line along the object's edge, inside the dark one.
         d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
         warm = np.clip(WARM_W + 0.5 - d_in, 0, 1) * obj
@@ -182,7 +186,8 @@ def icon_frame(icon_id, orig_frame, lit, stretch):
         return None
     fh, fw = orig_frame.shape[:2]
     x0, y0, x1, y1 = [v * X for v in box]
-    pad = int(math.ceil(LINE_W))
+    line_w = ICONS[icon_id].get("line", LINE_W)
+    pad = int(math.ceil(line_w))
     iw, ih = x1 - x0 - 2 * pad - STEP, y1 - y0 - 2 * pad - STEP
     rgb, a = fit(img, iw, ih, stretch)
     gain = ICONS[icon_id].get("gain", 1.0)
@@ -190,7 +195,7 @@ def icon_frame(icon_id, orig_frame, lit, stretch):
     parts = [(np.clip(c * gain, 0, 1), pa) for c, pa in (fit(own, iw, ih, stretch, img) for own in layers(icon_id))]
     oh, ow = a.shape
     at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
-    out = compose(rgb, a, (fw * X, fh * X), at, lit, parts=parts)
+    out = compose(rgb, a, (fw * X, fh * X), at, lit, line_w=line_w, parts=parts)
     if "gleams" in ICONS[icon_id]:
         # Light on clear glass: laid on without a line of its own.
         light, own = fit(master(ICONS[icon_id]["gleams"]), iw, ih, stretch, img)

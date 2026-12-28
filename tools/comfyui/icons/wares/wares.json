@@ -1,0 +1,24 @@
+{
+ "_": "The trade goods and mission objects built in code for Grafikk: ny (README, \"The wares built in code\"): what icons/commands/icon_render.py renders through render.py, each a list of parts of build_wares.py and its view. goods/goods.json and icons/things/things.json name them as \"ware\"; masters.py draws the lines between the layers.",
+ "view": {"sky": 0.6, "size": 256, "samples": 64},
+ "icons": [
+  {"id": "cloth", "parts": [{"build": "cloth", "args": {"part": "blue"}, "layer": 0}, {"build": "cloth", "args": {"part": "red"}, "layer": 1}], "view": {"elev": 24, "sun": 150, "sunel": 42}},
+  {"id": "coffee", "parts": [{"build": "bean", "args": {"at": [7.6, 16.6], "size": [6.2, 5.2], "seed": 0}, "layer": 0}, {"build": "bean", "args": {"at": [17.0, 11.8], "size": [6.6, 5.2], "turn": 4, "seed": 2}, "layer": 1}, {"build": "bean", "args": {"at": [8.0, 6.4], "size": [6.6, 5.4], "seed": 1}, "layer": 2}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "tobacco", "parts": [{"build": "pipe", "args": {"part": "smoke"}, "layer": 0}, {"build": "pipe", "args": {"part": "stem"}, "layer": 1}, {"build": "pipe", "args": {"part": "bowl"}, "layer": 2}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "sugar", "parts": [{"build": "sugar", "args": {"part": "loaf"}}, {"build": "sugar", "args": {"part": "heap"}, "at": [0, 0, 4]}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "metal", "parts": [{"build": "ingot", "args": {"kind": "gold"}, "layer": 0}, {"build": "ingot", "args": {"kind": "silver"}, "layer": 1}, {"build": "ingot", "args": {"kind": "copper"}, "layer": 2}], "view": {"elev": 34, "yaw": 33, "sun": 215, "sunel": 46}},
+  {"id": "food", "parts": [{"build": "drumstick"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "weapons", "parts": [{"build": "shield", "layer": 0}, {"build": "blade", "args": {"tip": [19.8, 2.6], "pommel": [3.6, 20.6]}, "layer": 1}, {"build": "blade", "args": {"tip": [3.4, 2.6], "pommel": [19.6, 20.6]}, "layer": 2}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "ivory", "parts": [{"build": "tusk", "args": {"which": 3}, "layer": 0}, {"build": "tusk", "args": {"which": 2}, "layer": 1}, {"build": "tusk", "args": {"which": 1}, "layer": 2}, {"build": "tusk", "args": {"which": 0}, "layer": 3}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "carpets", "parts": [{"build": "carpet"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "hides", "parts": [{"build": "hide"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "provisions", "parts": [{"build": "meal", "args": {"part": "ham"}, "layer": 0}, {"build": "meal", "args": {"part": "bottle"}, "layer": 1}, {"build": "meal", "args": {"part": "loaf"}, "layer": 2}, {"build": "meal", "args": {"part": "egg"}, "layer": 3}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "helmet", "parts": [{"build": "helm", "args": {"part": "crest"}, "layer": 0}, {"build": "helm", "args": {"part": "collar"}, "layer": 1}, {"build": "helm", "args": {"part": "skull"}, "layer": 2}, {"build": "blade", "args": {"tip": [15.8, 8.4], "pommel": [2.2, 22.4], "width": 1.25, "wings": 2.4, "guard": 0.76}, "layer": 3}, {"build": "blade", "args": {"tip": [8.6, 8.4], "pommel": [22.2, 22.4], "width": 1.25, "wings": 2.4, "guard": 0.76}, "layer": 4}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "crown", "parts": [{"build": "crown"}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "letter", "parts": [{"build": "letter", "args": {"part": "roll"}, "layer": 0}, {"build": "letter", "args": {"part": "ribbon"}, "layer": 1}, {"build": "letter", "args": {"part": "seal"}, "layer": 2}], "view": {"elev": 90, "sun": -45, "sunel": 45}},
+  {"id": "statue", "parts": [{"build": "bust", "args": {"model": "ambassador", "shoulders": 1.12, "head": 1.36, "round_foot": true, "marble": true}}], "view": {"elev": 5, "sun": 215, "sunel": 42}},
+  {"id": "woman", "parts": [{"glb": "../things/woman.glb", "rot": [0, 0, -90], "size": 24}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 17.5, "center": [0, 3.4]}},
+  {"id": "pirate", "parts": [{"glb": "../things/pirate.glb", "rot": [0, 0, -84], "size": 24, "recolor": [{"hue": [34, 62], "to": 40, "sat": 0.25, "val": 0.45}]}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 17.6, "center": [0, 3.4]}},
+  {"id": "ambassador", "parts": [{"build": "bust", "args": {"model": "ambassador", "turn": -80, "shoulders": 0.92, "head": 1.5, "neck": 9.0}}], "view": {"elev": 5, "sun": 215, "sunel": 42, "frame": 23.4, "center": [0, 2.2]}}
+ ]
+}

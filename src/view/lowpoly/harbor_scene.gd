@@ -993,10 +993,10 @@ const FLAG_SIZE := Vector2(1.4, 1.0)
 ## sails, as along the hull they are seen edge on (FLEET_HEADING).
 const FLEET_FLAG := -0.2
 ## The small flags of the boards (Balance.flag_sheet) are cells of 20 x 15, 12 in a row; FLAG_CLOTH is
-## the cloth in one, without the dark frame and the shadow round it.
+## the cloth in one, without its soft edge and the shadow under it.
 const FLAG_CELL := Vector2i(20, 15)
 const FLAG_COLUMNS := 12
-const FLAG_CLOTH := Rect2(0.5, 0.5, 18.25, 13.25)
+const FLAG_CLOTH := Rect2(0.25, 0.25, 18.75, 13.75)
 const FLAG_SHADER := """
 shader_type spatial;
 render_mode cull_disabled;
@@ -1075,7 +1075,7 @@ static func flag_material(owner: String, lit: bool) -> ShaderMaterial:
 	return _flag_materials[key][1 if lit else 0]
 
 
-## One flag of the sheet without its frame, with mipmaps, as it is seen small.
+## One flag of the sheet without its edge, with mipmaps, as it is seen small.
 static func flag_picture(sheet: String, frame: int) -> Texture2D:
 	var image := Style.art(sheet).get_image()
 	if image.is_compressed():

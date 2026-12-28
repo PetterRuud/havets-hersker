@@ -1,5 +1,5 @@
 {
- "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026 (the luxury goods' diamond cut by cut_gem.py and the spices built by spice_mill.py since December 28; until_december_28 is the one before; box: its share of the 84 px box), and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this.",
+ "_": "The fifteen trade goods' icons (frames 1-15 of assets/ui/goods.png, ids of src/data/trade_goods.json): each a Tripo Studio text-to-model (Smart Mesh Nexus v2, textured) saved as <id>.glb, or as its \"glb\" (slaves, metal and textiles: made again from a picture on December 24, 2026 by tools/comfyui/tripo_make.py; until_december_24 is the model before), rendered by tools/blender/goods_icon.py with `light` and then `render` as its options (light: the factories' sun, the sky fill doubled so faces turned from the sun are not murky on the paper). goods_x is the second set (assets/ui/goods_x.png, the Baltic chart's wares, XGOODS1.TXT): seven models of its own, made the same way on December 24, 2026 (the luxury goods' diamond cut by cut_gem.py and the spices built by spice_mill.py since December 28; until_december_28 is the one before; box: its share of the 84 px box), and \"same\" where the original's picture is pixel for pixel the first set's. make_sheet.py reads this. \"ware\": the id in icons/wares/wares.json of a good built in code after the original's own pixels (ten of the fifteen since December 28, 2026); the model it was is in its until_december_28.",
  "light": {
   "sky": 0.6
  },
@@ -50,7 +50,10 @@
    "until_december_28": {
     "glb": "spices.glb",
     "model": "01a264dd-4811-7e16-b4d2-e5651b1a9257",
-    "render": {"yaw": -150, "elev": 25},
+    "render": {
+     "yaw": -150,
+     "elev": 25
+    },
     "prompt": "A small brown burlap sack of spices tied at the top, standing beside a brown glazed clay spice jar with a lid, 18th century colonial trade goods, isolated objects, stylized low poly game asset"
    }
   },
@@ -72,120 +75,150 @@
   {
    "id": "cloth",
    "frame": 5,
-   "model": "01a264dd-872f-7015-97a7-1cf05b086172",
-   "render": {
-    "yaw": -120
-   },
-   "prompt": "A neat stack of folded fine fabrics: a folded deep red silk cloth with a pink pattern lying on top of a folded blue velvet cloth, 18th century luxury trade goods, isolated object, stylized low poly game asset"
+   "ware": "cloth",
+   "until_december_28": {
+    "model": "01a264dd-872f-7015-97a7-1cf05b086172",
+    "render": {
+     "yaw": -120
+    },
+    "prompt": "A neat stack of folded fine fabrics: a folded deep red silk cloth with a pink pattern lying on top of a folded blue velvet cloth, 18th century luxury trade goods, isolated object, stylized low poly game asset"
+   }
   },
   {
    "id": "coffee",
    "frame": 6,
-   "model": "01a264de-4b47-7552-b7b3-3ecb030a7e41",
-   "render": {
-    "yaw": -90,
-    "elev": 45
-   },
-   "prompt": "Three large roasted coffee beans lying together, glossy dark brown with the centre crease, isolated objects, stylized low poly game asset"
+   "ware": "coffee",
+   "until_december_28": {
+    "model": "01a264de-4b47-7552-b7b3-3ecb030a7e41",
+    "render": {
+     "yaw": -90,
+     "elev": 45
+    },
+    "prompt": "Three large roasted coffee beans lying together, glossy dark brown with the centre crease, isolated objects, stylized low poly game asset"
+   }
   },
   {
    "id": "tobacco",
    "frame": 7,
-   "model": "01a264de-7eaa-7884-9c9d-30306f2a6403",
-   "render": {
-    "yaw": -95
-   },
-   "prompt": "A wooden tobacco pipe with a large round brown bowl and a long curved stem, a solid puff of grey smoke rising from the bowl, isolated object, stylized low poly game asset"
+   "ware": "tobacco",
+   "until_december_28": {
+    "model": "01a264de-7eaa-7884-9c9d-30306f2a6403",
+    "render": {
+     "yaw": -95
+    },
+    "prompt": "A wooden tobacco pipe with a large round brown bowl and a long curved stem, a solid puff of grey smoke rising from the bowl, isolated object, stylized low poly game asset"
+   }
   },
   {
    "id": "sugar",
    "frame": 8,
-   "model": "01a264de-986e-7e0d-aa03-eb70243ffcd8",
-   "render": {
-    "yaw": 5
-   },
-   "prompt": "A traditional tall cone-shaped sugar loaf wrapped in blue paper with the white sugar tip showing at the top, a small heap of white sugar beside it, 18th century trade good, isolated object, stylized low poly game asset"
+   "ware": "sugar",
+   "until_december_28": {
+    "model": "01a264de-986e-7e0d-aa03-eb70243ffcd8",
+    "render": {
+     "yaw": 5
+    },
+    "prompt": "A traditional tall cone-shaped sugar loaf wrapped in blue paper with the white sugar tip showing at the top, a small heap of white sugar beside it, 18th century trade good, isolated object, stylized low poly game asset"
+   }
   },
   {
    "id": "metal",
    "frame": 9,
-   "model": "03538bb8-f7ad-4a04-81ea-407ddd4f9b1a",
-   "render": {
-    "yaw": -60,
-    "elev": 28
-   },
-   "prompt": "tripo_make.json \"goods_metal\"",
-   "glb": "metal_heap.glb",
-   "until_december_24": {
-    "model": "01a264de-953f-721f-bb30-5eea1dd1022e",
-    "prompt": "A single trapezoid ingot bar of polished pale silver with a warm golden sheen, precious metal bullion, isolated object, stylized low poly game asset"
+   "ware": "metal",
+   "until_december_28": {
+    "model": "03538bb8-f7ad-4a04-81ea-407ddd4f9b1a",
+    "render": {
+     "yaw": -60,
+     "elev": 28
+    },
+    "prompt": "tripo_make.json \"goods_metal\"",
+    "glb": "metal_heap.glb",
+    "until_december_24": {
+     "model": "01a264de-953f-721f-bb30-5eea1dd1022e",
+     "prompt": "A single trapezoid ingot bar of polished pale silver with a warm golden sheen, precious metal bullion, isolated object, stylized low poly game asset"
+    }
    }
   },
   {
    "id": "food",
    "frame": 10,
-   "model": "01a264de-a5f4-7cd3-a7ae-ae5c9f41135d",
-   "render": {
-    "yaw": 60
-   },
-   "prompt": "A cured ham leg with the white bone sticking out of the narrow end, dark red-brown smoked meat, lying on its side, isolated object, stylized low poly game asset",
-   "grade": {
-    "sat": 1.1,
-    "val": 0.72,
-    "hue": -4
+   "ware": "food",
+   "until_december_28": {
+    "model": "01a264de-a5f4-7cd3-a7ae-ae5c9f41135d",
+    "render": {
+     "yaw": 60
+    },
+    "prompt": "A cured ham leg with the white bone sticking out of the narrow end, dark red-brown smoked meat, lying on its side, isolated object, stylized low poly game asset",
+    "grade": {
+     "sat": 1.1,
+     "val": 0.72,
+     "hue": -4
+    }
    }
   },
   {
    "id": "weapons",
    "frame": 11,
-   "model": "01a264de-aa54-7ec4-a545-b203c82e83c3",
-   "render": {
-    "yaw": -115,
-    "elev": 15
-   },
-   "prompt": "A grey steel heraldic shield quartered in red and yellow, with two crossed steel swords behind it, the hilts and blade tips showing at the corners, isolated object, stylized low poly game asset"
+   "ware": "weapons",
+   "until_december_28": {
+    "model": "01a264de-aa54-7ec4-a545-b203c82e83c3",
+    "render": {
+     "yaw": -115,
+     "elev": 15
+    },
+    "prompt": "A grey steel heraldic shield quartered in red and yellow, with two crossed steel swords behind it, the hilts and blade tips showing at the corners, isolated object, stylized low poly game asset"
+   }
   },
   {
    "id": "ivory",
    "frame": 12,
-   "model": "01a264e6-95ae-7cde-9f69-76b32b733eb7",
-   "render": {
-    "yaw": -45,
-    "elev": 40
-   },
-   "prompt": "A loose bundle of three long curved elephant ivory tusks lying on the ground, their thick ends together and their pointed tips curving apart like a fan, smooth creamy white ivory, not attached to anything, no stand, no base, isolated objects, stylized low poly game asset",
-   "first_try": {
-    "model": "01a264de-b561-7797-ba63-9f36cb1d2052",
-    "prompt": "Three long curved creamy white elephant ivory tusks lying together in a bundle, isolated objects, stylized low poly game asset"
+   "ware": "ivory",
+   "until_december_28": {
+    "model": "01a264e6-95ae-7cde-9f69-76b32b733eb7",
+    "render": {
+     "yaw": -45,
+     "elev": 40
+    },
+    "prompt": "A loose bundle of three long curved elephant ivory tusks lying on the ground, their thick ends together and their pointed tips curving apart like a fan, smooth creamy white ivory, not attached to anything, no stand, no base, isolated objects, stylized low poly game asset",
+    "first_try": {
+     "model": "01a264de-b561-7797-ba63-9f36cb1d2052",
+     "prompt": "Three long curved creamy white elephant ivory tusks lying together in a bundle, isolated objects, stylized low poly game asset"
+    }
    }
   },
   {
    "id": "carpets",
    "frame": 13,
-   "model": "01a264e6-8a5e-7ca4-bfb3-80a340c0902c",
-   "render": {
-    "yaw": -60,
-    "elev": 45
-   },
-   "prompt": "A rectangular red Persian carpet lying flat on the ground with one short end rolled up a little, rich bright red with dark red and gold stripes across it and an ornate patterned border, short white fringe at the ends, one solid piece with no holes, isolated object, stylized low poly game asset",
-   "first_try": {
-    "model": "01a264de-b943-7510-ada5-604811961403",
-    "prompt": "A red Persian carpet lying flat on the ground with one end slightly rolled up, bright red with darker red stripes and a patterned border, short fringe at the ends, isolated object, stylized low poly game asset"
-   },
-   "grade": {
-    "sat": 1.35,
-    "val": 1.12
+   "ware": "carpets",
+   "until_december_28": {
+    "model": "01a264e6-8a5e-7ca4-bfb3-80a340c0902c",
+    "render": {
+     "yaw": -60,
+     "elev": 45
+    },
+    "prompt": "A rectangular red Persian carpet lying flat on the ground with one short end rolled up a little, rich bright red with dark red and gold stripes across it and an ornate patterned border, short white fringe at the ends, one solid piece with no holes, isolated object, stylized low poly game asset",
+    "first_try": {
+     "model": "01a264de-b943-7510-ada5-604811961403",
+     "prompt": "A red Persian carpet lying flat on the ground with one end slightly rolled up, bright red with darker red stripes and a patterned border, short fringe at the ends, isolated object, stylized low poly game asset"
+    },
+    "grade": {
+     "sat": 1.35,
+     "val": 1.12
+    }
    }
   },
   {
    "id": "hides",
    "frame": 14,
-   "model": "01a264de-9370-7b53-a319-068ac87ba3dd",
-   "render": {
-    "yaw": 0,
-    "elev": 60
-   },
-   "prompt": "A flat tanned brown animal hide, a cowhide pelt stretched out in the classic leather shape with four leg flaps, lying flat, isolated object, stylized low poly game asset"
+   "ware": "hides",
+   "until_december_28": {
+    "model": "01a264de-9370-7b53-a319-068ac87ba3dd",
+    "render": {
+     "yaw": 0,
+     "elev": 60
+    },
+    "prompt": "A flat tanned brown animal hide, a cowhide pelt stretched out in the classic leather shape with four leg flaps, lying flat, isolated object, stylized low poly game asset"
+   }
   },
   {
    "id": "spirits",
@@ -326,8 +359,21 @@
    "until_december_28": {
     "glb": "x_luxury.glb",
     "prompt": "tripo_make.json \"goods_x_luxury\"",
-    "render": {"yaw": -75, "elev": 18, "sy": 0.8, "sx": 0.8, "sky": 0.35, "sun": -55, "sunel": 8, "energy": 3},
-    "grade": {"sat": 0.55, "contrast": 1.7, "val": 1.12}
+    "render": {
+     "yaw": -75,
+     "elev": 18,
+     "sy": 0.8,
+     "sx": 0.8,
+     "sky": 0.35,
+     "sun": -55,
+     "sunel": 8,
+     "energy": 3
+    },
+    "grade": {
+     "sat": 0.55,
+     "contrast": 1.7,
+     "val": 1.12
+    }
    }
   },
   {

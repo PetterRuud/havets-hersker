@@ -16,13 +16,13 @@ pirates' flag with its master's flag in the canton, 15..18 the same with the mas
 
 Each frame: the design (designs.py) on one waving cloth whose outline is the original frame's
 (smoothed) and whose folds grow towards the fly, rendered at 8x (flag_render.py), fitted into the box
-the original frame's picture fills less the line and shadow, so every flag stands where the
-original's stood and as large; then the overhaul's line round it (0c0c0c, 2.5 px at 4x) and the
-outlined shape again one step down and right in 482410. The lit sheets take the original's lit
-step, V' = 1 - (1 - V)^1.85 with hue and saturation kept (measured on all four lit sheets), the
-lit shadow 613c1c and the overhaul's lit mark inside the dark line (ffdc80, 1.5 px). The grey frames
-are the colour designs' luminance, as the original's are. The small flags fill their frame as the
-originals do, so their cloth has straight edges and a smaller wave.
+the original frame's picture fills less the shadow, so every flag stands where the original's stood
+and as large. No dark line goes round it, as none goes round the original's; under it lies a soft
+shadow one step down and right in 482410. The lit sheets take the original's lit step,
+V' = 1 - (1 - V)^1.85 with hue and saturation kept (measured on all four lit sheets), and the large
+ones a soft warm glow (ffdc80) in the shadow's place, as the chart's ships without a line have. The
+grey frames are the colour designs' luminance, as the original's are. The small flags fill their
+frame as the originals do, so their cloth has straight edges and a smaller wave, and no glow.
 """
 import json
 import math
@@ -46,11 +46,9 @@ TEX = os.path.join(HERE, "tex")
 RENDER = os.path.join(HERE, "render")
 
 X = 4
-LINE = np.array([0x0c, 0x0c, 0x0c], np.float32)      # BGR of the icons' 0c0c0c line
-SHADOW = np.array([0x10, 0x24, 0x48], np.float32)    # BGR of their 482410
-SHADOW_LIT = np.array([0x1c, 0x3c, 0x61], np.float32)  # 613c1c, the original's lit shadow
-WARM = np.array([0x80, 0xdc, 0xff], np.float32)      # ffdc80, the overhaul's lit line
-WARM_W = 1.5
+SHADOW = np.array([0x10, 0x24, 0x48], np.float32)    # BGR of the icons' 482410
+SHADOW_A = 0.8
+WARM = np.array([0x80, 0xdc, 0xff], np.float32)      # ffdc80, the overhaul's lit colour
 LIT_K = 1.85
 
 SETS = {"": ["england", "france", "castile", "portugal"],
@@ -59,10 +57,10 @@ SETS = {"": ["england", "france", "castile", "portugal"],
 
 # The two cloths. Sizes in the original frame's pixels.
 CLOTH = {
-    "large": {"frame": (48, 32), "grid": (12, 8), "line": 2.5, "step": 3,
+    "large": {"frame": (48, 32), "grid": (12, 8), "step": 3, "soft": 1.5, "glow": 3.5,
               # amplitude, waves along u and v, phase, growth towards the fly
               "waves": [(2.6, 1.25, -0.22, 0.5, 0.75), (1.1, 2.4, 0.4, 2.3, 0.5)], "jitter": 0.35},
-    "small": {"frame": (20, 15), "grid": (7, 5), "line": 2.0, "step": 2,
+    "small": {"frame": (20, 15), "grid": (7, 5), "step": 2, "soft": 1.0, "glow": 0,
               "waves": [(0.75, 1.1, -0.2, 0.5, 0.6), (0.3, 2.2, 0.4, 2.3, 0.5)], "jitter": 0.12},
 }
 LIGHT = {"az": 60, "height": 30, "energy": 4.0, "sky": 0.18}
@@ -224,8 +222,8 @@ def brighten(rgb):
     return np.clip(cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR), 0, 1)
 
 
-def compose(rgb, a, size, at, lit, line_w, step):
-    """One frame (w, h) with the cloth's top left at `at`: the shadow, the line, the cloth."""
+def compose(rgb, a, size, at, lit, c):
+    """One frame (w, h) with the cloth's top left at `at`: the shadow, or a lit one's glow, and the cloth."""
     w, h = size
     obj = np.zeros((h, w), np.float32)
     col = np.zeros((h, w, 3), np.float32)
@@ -233,19 +231,14 @@ def compose(rgb, a, size, at, lit, line_w, step):
     oh, ow = a.shape
     obj[y0:y0 + oh, x0:x0 + ow] = a
     col[y0:y0 + oh, x0:x0 + ow] = brighten(rgb) if lit else rgb
-    inside = (obj >= 0.3).astype(np.uint8)
-    d = cv2.distanceTransform(1 - inside, cv2.DIST_L2, 5)
-    shape = np.maximum(obj, np.clip(line_w + 0.5 - d, 0, 1))
-    m = np.float32([[1, 0, step], [0, 1, step]])
-    shadow = cv2.warpAffine(shape, m, (w, h)) if step else np.zeros_like(shape)
-    out_c = np.zeros((h, w, 3), np.float32) + (SHADOW_LIT if lit else SHADOW) / 255
-    out_c, out_a = over(out_c, shadow, np.zeros_like(col) + LINE / 255, shape)
-    out_c, out_a = over(out_c, out_a, col, obj)
-    if lit:
-        d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
-        warm = np.clip(WARM_W + 0.5 - d_in, 0, 1) * obj
-        out_c, out_a = over(out_c, out_a, np.zeros_like(col) + WARM / 255, warm)
-    return np.dstack([out_c, out_a])
+    if lit and c["glow"]:
+        under = np.clip(cv2.GaussianBlur(obj, (0, 0), c["glow"]) * 1.5, 0, 0.8)
+        colour = WARM
+    else:
+        m = np.float32([[1, 0, c["step"]], [0, 1, c["step"]]])
+        under = cv2.GaussianBlur(cv2.warpAffine(obj, m, (w, h)), (0, 0), c["soft"]) * SHADOW_A
+        colour = SHADOW
+    return np.dstack(over(np.zeros_like(col) + colour / 255, under, col, obj))
 
 
 def boxes(original, fw, fh, cols, count):
@@ -267,13 +260,12 @@ def make_sheet(fname, set_key, kind, lit, cols):
     rows_n = original.shape[0] // fh
     names = frame_names(SETS[set_key])
     sheet = np.zeros((original.shape[0] * X, original.shape[1] * X, 4), np.float32)
-    pad = int(math.ceil(c["line"]))
     for f, (name, box) in enumerate(zip(names, boxes(original, fw, fh, cols, len(names)))):
         x0, y0, x1, y1 = [v * X for v in box]
-        iw, ih = x1 - x0 - 2 * pad - c["step"], y1 - y0 - 2 * pad - c["step"]
+        iw, ih = x1 - x0 - c["step"], y1 - y0 - c["step"]
         pm, a = load_render(kind, name)
         rgb, a = fit(pm, a, iw, ih)
-        frame = compose(rgb, a, (fw * X, fh * X), (x0 + pad, y0 + pad), lit, c["line"], c["step"])
+        frame = compose(rgb, a, (fw * X, fh * X), (x0, y0), lit, c)
         fx, fy = (f % cols) * fw * X, (f // cols) * fh * X
         sheet[fy:fy + fh * X, fx:fx + fw * X] = frame
     assert rows_n * fh * X == sheet.shape[0]

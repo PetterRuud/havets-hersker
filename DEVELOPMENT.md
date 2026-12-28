@@ -248,7 +248,7 @@ To check a change: validate the file against its schema (https://recomplauncher.
 
 ## The help's pictures
 
-In "Grafikk: ny" the screens and boards in the help's pages are the game's own, in `assets/help/shots/ny/x4/` (`<name>.webp`, and `<name>_en.webp` for a picture with words). `tools/help_shots.gd` plays a game on Østersjøen and shoots them, in half a minute for each language. Run it again when a board it shows changes its look, then import. `HelpPage.SHEETS` has the icons, which need no shot.
+In "Grafikk: ny" the screens and boards in the help's pages are the game's own, in `assets/help/shots/ny/x4/` (`<name>.webp`, and `<name>_en.webp` for a picture with words). `tools/help_shots.gd` plays a game on Østersjøen and shoots them, in half a minute for each language. Run it again when a board it shows changes its look, then import. macOS stalls a window that lies covered, so give Godot `--always-on-top`, and `--fixed-fps 60` so what blinks is shot in the same half each time. `HelpPage.SHEETS` has the icons, which need no shot.
 
 ```bash
 $GODOT --path . -s tools/help_shots.gd                          # Norwegian, and those without words

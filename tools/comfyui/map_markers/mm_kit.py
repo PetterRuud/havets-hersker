@@ -200,7 +200,8 @@ def recolour(obj, rgb, tune=(1.0, 1.0, WOOD_HUE)):
     return n
 
 
-# brace() is render_ships.py's, copied as it is.
+# brace() is render_ships.py's, but that the sails set along the ship (the jibs) stay where they are: turned with a
+# mast near them they were torn, and a scrap of the corvette's hung in the air before its bow.
 def brace(obj, degrees):
     """Turns the square sails and their yards about each mast by degrees, as a ship braced on a
     tack: the Tripo hulls carry them square across the deck, so seen from the side they were edge
@@ -209,12 +210,14 @@ def brace(obj, degrees):
     sail is turned about the vertical through the mast (the mast itself turns about its own axis)."""
     me = obj.data
     attr = me.color_attributes["Color"]
-    square = []
+    square, along = [], set()
     for poly in me.polygons:
         cols = [attr.data[i].color for i in poly.loop_indices]
         avg = [sum(c[k] for c in cols) / len(cols) for k in range(3)]
         if is_sail(avg) and abs(poly.normal.x) > 0.6 and poly.area > 1e-4:
             square.append(poly)
+        elif is_sail(avg) and abs(poly.normal.y) > 0.6:
+            along.add(poly.index)
     square.sort(key=lambda p: p.center.x)
     groups, cur = [], []
     for p in square:
@@ -236,7 +239,7 @@ def brace(obj, degrees):
         rot = Matrix.Rotation(turn, 3, "Z")
         for poly in me.polygons:
             c = poly.center
-            if poly.index in moved or not (x0 <= c.x <= x1 and c.z >= z0):
+            if poly.index in moved or poly.index in along or not (x0 <= c.x <= x1 and c.z >= z0):
                 continue
             moved.add(poly.index)
             for v in poly.vertices:

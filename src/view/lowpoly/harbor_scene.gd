@@ -939,15 +939,15 @@ func _ship(hull: String, flag_of := "") -> MeshInstance3D:
 	node.rotation.y = HEADING
 	node.scale = Vector3.ONE * SHIP_SCALE
 	if picture_mode:
-		# A dark ink line round the ship, as the user's picture draws its ships (2026-11-14: "not the
-		# same without the outlines on the ship"): the hull drawn again a little larger, inside out.
-		var ink := MeshInstance3D.new()
-		ink.name = "Ink"
-		ink.mesh = node.mesh
-		ink.set_meta("glow", true)
-		ink.material_override = _ink_material()
-		ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(ink)
+		# Foam where the hull meets the water. The dark line the ships had round them (2026-11-14) went
+		# out at the owner's word on 2026-12-28.
+		var foam := MeshInstance3D.new()
+		foam.name = "Foam"
+		foam.mesh = _foam_ring(key)
+		foam.set_meta("glow", true)
+		foam.material_override = _foam_material()
+		foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(foam)
 		# Its shadow on the water, a soft dark patch as under the picture's own ships.
 		var spec: Dictionary = LowpolyBuilder.HULLS.get(hull, {})
 		var patch := MeshInstance3D.new()
@@ -1005,23 +1005,85 @@ static func _shadow_material() -> ShaderMaterial:
 	return _shadow
 
 
-## The ink line's material: unshaded, front faces culled, pushed out along the normals.
-const INK_SHADER := """
+## The foam round a ship's waterline, UV.x along it and UV.y from the hull (0) outward: solid at the
+## hull and torn at its outer edge.
+const FOAM_SHADER := """
 shader_type spatial;
-render_mode unshaded, cull_front, fog_disabled;
-uniform float grow = 0.07;
-void vertex() { VERTEX += NORMAL * grow; }
-void fragment() { ALBEDO = vec3(0.09, 0.07, 0.06); }
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled;
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5); }
+float noise(float x) {
+	float i = floor(x);
+	float f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(hash(i), hash(i + 1.0), f);
+}
+void fragment() {
+	float reach = 0.45 + 0.55 * noise(UV.x * 3.1);
+	ALBEDO = vec3(0.90, 0.96, 0.97);
+	ALPHA = 0.8 * (1.0 - smoothstep(reach * 0.55, reach, UV.y));
+}
 """
-static var _ink: ShaderMaterial
+## The hull below this height counts as the waterline's outline; the ring lies from FOAM_IN inside it
+## to FOAM_OUT outside, a little over the water.
+const FOAM_HULL := 0.35
+const FOAM_IN := 0.12
+const FOAM_OUT := 0.32
+const FOAM_LEVEL := 0.02
+static var _foam: ShaderMaterial
+static var _foam_rings: Dictionary = {}
 
 
-static func _ink_material() -> ShaderMaterial:
-	if _ink == null:
-		_ink = ShaderMaterial.new()
-		_ink.shader = Shader.new()
-		_ink.shader.code = INK_SHADER
-	return _ink
+static func _foam_material() -> ShaderMaterial:
+	if _foam == null:
+		_foam = ShaderMaterial.new()
+		_foam.shader = Shader.new()
+		_foam.shader.code = FOAM_SHADER
+	return _foam
+
+
+## The ring of a ship of _ship_meshes, round the outline of what it has at the water.
+static func _foam_ring(key: String) -> ArrayMesh:
+	if _foam_rings.has(key):
+		return _foam_rings[key]
+	var low: PackedVector2Array = []
+	for v: Vector3 in (_ship_meshes[key] as Mesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if v.y < FOAM_HULL:
+			low.append(Vector2(v.x, v.z))
+	var outline := Geometry2D.convex_hull(low)
+	var mesh: ArrayMesh = null
+	if outline.size() > 3:
+		# The last point is the first again.
+		outline.remove_at(outline.size() - 1)
+		mesh = _ring_mesh(outline)
+	_foam_rings[key] = mesh
+	return mesh
+
+
+static func _ring_mesh(outline: PackedVector2Array) -> ArrayMesh:
+	var middle := Vector2.ZERO
+	for p in outline:
+		middle += p / outline.size()
+	var ring: Array = []
+	var length := 0.0
+	for i in outline.size() + 1:
+		var p := outline[i % outline.size()]
+		var before := outline[posmod(i - 1, outline.size())]
+		var after := outline[(i + 1) % outline.size()]
+		var out := ((p - before).normalized() + (after - p).normalized()).normalized().orthogonal()
+		if out.dot(p - middle) < 0.0:
+			out = -out
+		if i > 0:
+			length += p.distance_to(before)
+		ring.append([p - out * FOAM_IN, p + out * FOAM_OUT, length])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in ring.size() - 1:
+		for corner: Array in [[i, 0], [i, 1], [i + 1, 1], [i, 0], [i + 1, 1], [i + 1, 0]]:
+			var side: int = corner[1]
+			var at: Vector2 = ring[corner[0]][side]
+			st.set_uv(Vector2(ring[corner[0]][2], side))
+			st.add_vertex(Vector3(at.x, FOAM_LEVEL, at.y))
+	return st.commit()
 
 
 func _refloat() -> void:

@@ -587,6 +587,10 @@ floppy, coins, shot, the apple and cheese, the chain, the magnifier) and the whe
 in the original's pixels, its rim on the ring's radius (12.9 of the 27 to the handles' tips), and
 rendered from above at GANIM's ten angles, frame k turned 6k degrees clockwise (measured on the
 original: the handles' six-fold phase steps 6 degrees a frame, frame 0 upright), in one fixed frame.
+It was built again on 2026-12-28 after a pixel by pixel look at GANIM (the owner: "this has to be redone
+as well, compare to original"): dark wood with a brass band let into the rim, spokes that widen into the
+rim and leave rounded windows, a brass dome and slender dark handles. The first was one pale wood
+throughout, with a second ring inside the rim and thicker handles.
 
 `icons/commands/icon_render.py` renders an icon of `icons.json` from its parts (a model, or a builder
 of `build.py` with its args), each turned upright, scaled, turned and placed, in the goods' camera and
@@ -601,8 +605,8 @@ frames: the originals' lit twins have every colour a step or two up its ramp, an
 arrows the browns go to gold (99653c to d2b269, 79441c to 99653c); the new ones take the value 1.35
 times, softly capped, the saturation 0.95 times and the browns' hue 45 % of the way to gold, the
 shadow in 613c1c (the original's lit shadow), and the overhaul's lit mark inside the dark line, the
-thin warm line of the factories and `icons/things` (ffdc80, 1.5 px). The wheel gets the dark line
-without the shadow (its handles reach the frame's edge; the original's has neither, on the classic
+thin warm line of the factories and `icons/things` (ffdc80, 1.5 px). The wheel gets the dark line,
+thinner (1.8 px, as its own wood is dark), without the shadow (its handles reach the frame's edge; the original's has neither, on the classic
 bar's dark wood, but the overhaul's banner is parchment). The ring is drawn in code: a faceted tube on
 the wheel's rim, its dark edge (5a4628, 7a6640 lit) and its light from the upper right, frame f filled
 f / 70 of the way round clockwise from the top (the original's frames, measured, fill f × 360 / 70
@@ -704,6 +708,22 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   From the masters on disk it rebuilds the sheets exactly.
 
       PYTHON -I tools/comfyui/battle/boards/battle_sheets.py [render [ID ...]]
+
+The panel by the wind rose was built again on 2026-12-28 (the owner: "you don't see that the icons are
+flags like in the original"), each piece against BBIBX at four times its size
+(`.shots/battle_ny/boards/icons_compare.png`):
+
+- the truce flags fly from a pale staff that runs from the frame's side up to its top, brown when down
+  and white when raised, waved in folds, the enemy's mirrored (chunk 3's frames 2 and 3; both sides had
+  the same picture before, a brown stub on a brown stick);
+- the frames and the speed bar's rim are thin tubes of polished copper with light along them and the
+  original's small stars (`glint`, the sheets' `glints`), where they were bands of matt wood;
+- the computer stands free inside its frame, and the speed bar is open beyond its fill, whose greens are
+  the original's own;
+- the rose has a thin ring banded in maroon and gold, blades lit on one side and dark on the other, and
+  an open boss.
+
+These sheets take a thinner dark line (`line`, 1.5 px for 2.5), which leaves the thin tubes their width.
 
 The pre-battle board and the battle's ship board (BMENUX "i") draw the chart's own-fleet hold
 (`assets/map/fleet_hold_own.png`, in `dialogs_ny.json`): it carries the original's task arrows and
@@ -817,23 +837,26 @@ has the commands).
   (red, blue, yellow, green, the pirates' black, white; the brig, corvette, fluyt and frigate were
   tried and read thinner at 16 px), the six harbors as a pennant on a pole in a small cairn, its foot
   where the original's pole stands, and the red X (the command icons' master). Each is fitted into its
-  original frame's box with the overhaul's dark line and a see-through shadow; the lit sheet lifts the
-  colours, adds the thin warm line and, for the fleets, the original's pale blue halo. The route's
-  bead (`route_dots.png`, eight headings, displaced as the original's dot) and end ring
-  (`route_ring.png`, three growing frames in the original's three yellows). `chart.gd` fetches these
-  again when "Grafikk" is switched mid-game (`_icons_look`).
+  original frame's box with a see-through shadow, the harbors and the X with the overhaul's dark line
+  too (the fleets had it until 2026-12-28); the lit sheet lifts the colours and adds the thin warm line
+  or, for the fleets, the original's pale blue halo. The route's bead (`route_dots.png`, eight
+  headings, displaced as the original's dot) and end ring (`route_ring.png`, three growing frames in
+  the original's three yellows). `chart.gd` fetches these again when "Grafikk" is switched mid-game (`_icons_look`).
 - **On the boards** (`FleetView`): the coast, the towns, the forts and the spyglass are painted in the
   painted harbor's look since 2026-12-25 (issue #71, `map_markers/view_paint.py`, by Tripo's banana_pro
   from the original's own strips; the answers are kept in `map_markers/paint/`). The panorama
   (`pans.jpg`) is two pictures, the open sea and the coast, each fair and in a storm; the storm changes
-  the sky and the sea alone, as in the original, so its land is the fair day's laid back over it, and the calm is the fair day with a third
-  of the water's contrast. The town at its seven sizes (`harbors.png`) was built into the coast by the
-  painter, lined up again on what it left alone and cut out where it differs; its cells are the
+  the sky and the sea alone, as in the original, so its land is the fair day's laid back over it, and
+  the calm is the fair day with a third of the water's contrast (0.8 of it at sea). The fair sea was a
+  flat blue until 2026-12-28; `breeze` lays the light of the storm painting's facets on it, in the fair
+  day's own colours and with the storm's foam painted out, half as much off the coast. The town at its
+  seven sizes (`harbors.png`) was built into the coast by the painter, lined up again on what it left alone and cut out where it differs; its cells are the
   window's whole land (175 x 64 at pan x 351, y 0), not PHARBS' 125 x 53, so `FleetView` asks
   `Style.redrawn` where to draw them. The fort (`forts.png`) is the painted harbor's own seven sizes and
   six stages (`fort_sizes.py`) in PFORTS' boxes. The spyglass (`sights.jpg`) is painted after PSIGHT's seven,
   in two steps: all in its place (`sights_drawn`), then in the harbor's facets (`sights`). Rendered, as before: the five hulls broadside with
-  their square sails braced (`view_ships.png`, `view_ships_lit.png`, `view_far_ships.png`) and the red
+  their square sails braced (`view_ships.png`, `view_ships_lit.png`, `view_far_ships.png`; below, "The
+  ships without a line") and the red
   wind rose with its pale blade (`view_rose.png`, frame 1 north as the original's).
 - **Left alone**: `assets/ui/ships.png` (no code draws it; the chart's fleets are PICONS) and
   `assets/ui/compass.png` (the same picture as `view_rose.png`; `Chart` fetches it but never draws it).
@@ -841,6 +864,30 @@ has the commands).
 Comparisons (original | new): `.shots/map_markers/<sheet>.png`; the chart in both looks:
 `game-<look>-<size>.png` and `close-<look>-<size>.png` (`.shots/check_map_markers.gd`); the boards'
 view: `view-<look>-<size>.png`, `fleet_card-*`, `port_card-*` (`.shots/check_map_view.gd`).
+
+### The ships without a line (2026-12-28)
+
+The overhaul's icons have a dark line round them, and the small ships had it too. The owner, looking at
+the fleet card: "we have several images with the new ships that has a black outline, we should try
+without it", and of five variants (`.shots/ship_variants/`) chose the same ships without the line, with
+foam and the livelier sea. No model or painting was made again.
+
+- The line is off (`line_w` 0 in `map_markers/make_sheets.py`'s `compose`) for the chart's fleets, the
+  view's ships near and far, the kontor's and transfer's ships and wrecks, the battle's result and the
+  yard list's shadows. A lit ship has a soft warm glow (`glow`) where the thin warm line was.
+- The view's ships lie in the water: `afloat` in `make_view_sheets.py` adds a broken reflection, a thin
+  foam along the waterline, higher at the bow, and a short wake. They need room round the original's
+  box, so the cells are 44 x 28 at (-5, -3) and 27 x 17 at (-3, -2) from it (`FleetView.SHIP_NY`,
+  `FAR_SHIP_NY`); the widgets keep the original's boxes.
+- The kontor's and transfer's ships have a thin foam where the hull meets the water (`foamed` in
+  `kontor_ny/kontor_sheets.py`).
+- `mm_kit.brace` no longer turns the sails that lie along the ship, which tore the corvette's jib.
+- The harbor's 3D ships and the sea battle's followed the same day, the owner's choice again from
+  variants beside each other (`.shots/ship_line/`, `.shots/check_ship_line.gd`). The harbor's (which had
+  had the line since 2026-11-14) have a ring of foam at the waterline in its place (`FOAM_SHADER`,
+  `_foam_ring` in `harbor_scene.gd`: round the outline of what the hull has at the water). The
+  battle's have their foam from the render; the ships, the sinking films and the wrecks are laid out
+  with `line` 0 in `battle/ships/sheets.py`.
 
 ## The book (2026-12-11)
 
@@ -992,8 +1039,9 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
   the harbor's five Tripo hulls under sail at the AUSWERTUNG's view (`battle/boards`, `result_ships`:
   elevation 14, 22 degrees off broadside), frames 0-4 facing right (fluyt, corvette, brig, frigate,
   galleon), 5-9 facing left, 10 and 11 the battle boards' wreck; each as long as the original's and
-  standing where its keel stands, the canvas lifted to white, the dark line and no shadow. The lit
-  sheet (the marked ship blinks) is the command icons' lit frame.
+  standing where its keel stands, the canvas lifted to white, with foam at the hull and no line (until
+  2026-12-28 the dark one) and no shadow. The lit sheet (the marked ship blinks) is lifted as the
+  command icons' lit frame, with a soft warm glow for its line.
 - The buttons, `assets/kontor/ny/x4/tcomms.png` (TCOMMS: swap, two frigates in the red turning
   arrows; sink, a brig broken in two in a pool of water; to the left and to the right, a corvette
   under two red arrows; the whole fleet, three hulls) and `assets/harbor/ny/x4/hcomms.png` (HCOMMS:
@@ -1068,6 +1116,11 @@ card and the harbor's holds stuck out past their board's torn edge with a straig
 harbor's holds had a torn side of their own inside the board's paper); now they follow it. The short
 port card's paper is taken from the fleet card's place on the sheet (`sheet_at` 152), so the holds the
 fleet hover lays on it match it as well.
+
+The fleet card's scroll and those cut from it had their paper from x 9.5 while the planks and the hull
+began at 10 to 13, so the hold lay on the paper's edge (the original's paper begins at 0). Since
+2026-12-28 `scroll` and `insets` in the specs set the paper from x 4 and the planks and the hull begin
+at 12, with 8 units of paper to their left.
 
 The flag places: the port card, fleet card, short port card, harbor's fleet board and battle panel
 kept the original's black flag place, the treaty board its four, and the factory board the

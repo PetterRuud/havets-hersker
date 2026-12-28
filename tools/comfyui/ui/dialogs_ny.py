@@ -273,8 +273,9 @@ def paper(size_px, rect, sides, shade, rng, sheet_at=None, under=None):
     return np.dstack([np.clip(rgb, 0, 1) * a[..., None], a])
 
 
-def paper_rect_for(rect, roll_dir, paper_rect, across=1.0):
-    """The paper of a scroll over rect: paper_rect, or the room its rolls leave."""
+def paper_rect_for(rect, roll_dir, paper_rect, across=1.0, insets=None):
+    """The paper of a scroll over rect: paper_rect, or the room its rolls leave. insets: how far in from
+    the rolls' left and right ends the paper of a tb scroll begins, for one other than the banner's."""
     if paper_rect is not None:
         return paper_rect
     x, y, w, h = rect
@@ -282,7 +283,8 @@ def paper_rect_for(rect, roll_dir, paper_rect, across=1.0):
     if roll_dir == "lr":
         return [x + roll_w * 0.6, y + PAPER_INSET, w - roll_w * 1.2, h - 2 * PAPER_INSET]
     if roll_dir == "tb":
-        return [x + PAPER_INSET, y + roll_w * 0.6, w - 2 * PAPER_INSET, h - roll_w * 1.2]
+        left, right = insets or (PAPER_INSET, PAPER_INSET)
+        return [x + left, y + roll_w * 0.6, w - left - right, h - roll_w * 1.2]
     return [x + 1, y + 1, w - 2, h - 2]
 
 
@@ -303,7 +305,7 @@ def board_masks(name):
         rng = random.Random(spec.get("seed", hash(name) & 0xffff))
         roll_dir = spec.get("rolls", "")
         sides = torn_sides(spec, roll_dir)
-        rect = paper_rect_for([0, 0, W, H], roll_dir, spec.get("paper"), spec.get("roll_across", 1.0))
+        rect = paper_rect_for(spec.get("scroll", [0, 0, W, H]), roll_dir, spec.get("paper"), spec.get("roll_across", 1.0), spec.get("insets"))
         paper_place((H * X, W * X), aged.SHEET, rng, spec.get("sheet_at"))
         a, far = paper_masks((H * X, W * X), rect, sides, torn_outline(*rect, sides, rng))
         link = spec.get("on") or spec.get("edges_of")
@@ -537,7 +539,7 @@ def aged_roll(piece, which):
     return piece
 
 
-def scroll(size_units, rect, roll_dir, sides, paper_rect, shade, rng, rolls, sheet_at=None, under=None, across=1.0):
+def scroll(size_units, rect, roll_dir, sides, paper_rect, shade, rng, rolls, sheet_at=None, under=None, across=1.0, insets=None):
     """A scroll over rect (units) on a layer of its own (the board's size, premultiplied): its paper
     (paper_rect, or the room the rolls leave), torn on sides, and the banner's rolls at its left and
     right (lr) or top and bottom (tb) ends, across times their width. aged.lay puts it on the board
@@ -545,7 +547,7 @@ def scroll(size_units, rect, roll_dir, sides, paper_rect, shade, rng, rolls, she
     W, H = size_units
     x, y, w, h = rect
     layer = np.zeros((H * X, W * X, 4), np.float32)
-    paper_rect = paper_rect_for(rect, roll_dir, paper_rect, across)
+    paper_rect = paper_rect_for(rect, roll_dir, paper_rect, across, insets)
     if paper_rect:
         over(layer, paper((H * X, W * X), paper_rect, sides, shade, rng, sheet_at, under), 0, 0)
     left, right = rolls
@@ -642,8 +644,8 @@ def build(name, spec, shade, rolls):
         # board's torn sides; a card shows its board's line and shadow, not its own.
         link = spec.get("on") or spec.get("edges_of")
         under = under_board(link, (H * X, W * X)) if link else None
-        layer = scroll((W, H), [0, 0, W, H], roll_dir, sides, spec.get("paper"), shade, rng, rolls, spec.get("sheet_at"), under,
-                       spec.get("roll_across", 1.0))
+        layer = scroll((W, H), spec.get("scroll", [0, 0, W, H]), roll_dir, sides, spec.get("paper"), shade, rng, rolls, spec.get("sheet_at"), under,
+                       spec.get("roll_across", 1.0), spec.get("insets"))
         aged.lay(out, layer, X, card=bool(spec.get("on")))
     for part in spec.get("scrolls", []):
         r = part.get("rolls", "")

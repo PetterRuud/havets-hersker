@@ -44,6 +44,10 @@ const TOWN := Vector2(115, 34)
 const FORT_AT := Vector2(368, 15)
 const FORT := Vector2(46, 30)
 const SHIP := Vector2(34, 22)
+## Where the new look's ships ("Grafikk: ny", make_view_sheets.py) are drawn about an original's cell: with
+## room for their reflection, their wake and a lit one's glow. The ship widgets stay the original's.
+const SHIP_NY := Rect2(-5, -3, 44, 28)
+const FAR_SHIP_NY := Rect2(-3, -2, 27, 17)
 const ROSE_AT := Vector2(151, 80)
 const ROSE := Vector2(24, 24)
 
@@ -70,6 +74,9 @@ var _far_art: Texture2D = Style.art("res://assets/map/view_far_ships.png")
 var harbor_place := Rect2(HARBOR_AT, HARBOR)
 ## The second object's ships, when it is a fleet (0x1d63d4): hull by slot, or -1.
 var far_ships: Array = []
+## The cells of the ship sheets now in use, about the original's.
+var ship_cell := Rect2(Vector2.ZERO, SHIP)
+var far_ship_cell := Rect2(Vector2.ZERO, FAR_SHIP)
 const FAR_SHIP := Vector2(21, 13)
 var _rose: Texture2D = Style.art("res://assets/map/view_rose.png")
 ## 0xf5b81..0xf5c83: in a storm (the storm option and a local wind of 14 or more) at a fleet with no
@@ -101,6 +108,8 @@ func _fetch_art() -> void:
 	_ship_art = Style.art("res://assets/map/view_ships.png")
 	_ship_lit = Style.art("res://assets/map/view_ships_lit.png")
 	_far_art = Style.art("res://assets/map/view_far_ships.png")
+	ship_cell = SHIP_NY if Style.redrawn("res://assets/map/view_ships.png") else Rect2(Vector2.ZERO, SHIP)
+	far_ship_cell = FAR_SHIP_NY if Style.redrawn("res://assets/map/view_far_ships.png") else Rect2(Vector2.ZERO, FAR_SHIP)
 	_rose = Style.art("res://assets/map/view_rose.png")
 	bolts.art = Style.art("res://assets/map/view_bolts.png")
 
@@ -351,12 +360,13 @@ func _draw() -> void:
 		# PFORTS runs six damage steps to a size, and the sheet holds seven frames a row.
 		var frame := fort_frame.x * 6 + fort_frame.y
 		draw_texture_rect_region(_forts, Rect2(FORT_AT - Vector2(pan, 0), FORT), Rect2(Vector2(frame % 7 * FORT.x, frame / 7 * FORT.y), FORT))
+	# Either look's ship sheets report the original's size too, so their cells are SHIP's and FAR_SHIP's.
 	for slot in far_ships.size():
 		if int(far_ships[slot]) >= 0:
-			draw_texture_rect_region(_far_art, Rect2(far_place(slot), FAR_SHIP), Rect2(Vector2((4 - int(far_ships[slot])) * FAR_SHIP.x, 0), FAR_SHIP))
+			draw_texture_rect_region(_far_art, Rect2(far_place(slot) + far_ship_cell.position, far_ship_cell.size), Rect2(Vector2((4 - int(far_ships[slot])) * FAR_SHIP.x, 0), FAR_SHIP))
 	for slot in 10:
 		var index := slots.find(slot)
 		if index >= 0:
-			draw_texture_rect_region(_ship_lit if index == _lit else _ship_art, Rect2(ship_place(slot), SHIP), Rect2(Vector2(ships[index] * SHIP.x, 0), SHIP))
+			draw_texture_rect_region(_ship_lit if index == _lit else _ship_art, Rect2(ship_place(slot) + ship_cell.position, ship_cell.size), Rect2(Vector2(ships[index] * SHIP.x, 0), SHIP))
 	if rose_frame >= 0:
 		draw_texture_rect_region(_rose, Rect2(ROSE_AT, ROSE), Rect2(Vector2(rose_frame * ROSE.x, 0), ROSE))

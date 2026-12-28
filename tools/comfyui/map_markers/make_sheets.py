@@ -9,10 +9,11 @@ assets/map/ny/x4/ (Style.art draws them in the originals' place):
 
 Each master (render_markers.py; the red X is the command icons' tools/comfyui/icons/commands/render/
 red_x.png) is fitted into the box its original frame's picture fills, so it stands where the original
-stood and as large, then outlined as the overhaul's icons are (a 2.5 px dark line) with a see-through
-shadow a step down and right, so it reads over the low-poly sea, the land and the ice alike. The lit
-frames lift the colours as the overhaul's lit icons do, add its lit mark (a thin warm line inside the
-dark one) and, for the fleets, the original's pale blue halo round the ship.
+stood and as large, with a see-through shadow a step down and right, so it reads over the low-poly
+sea, the land and the ice alike. The harbors and the red X are outlined as the overhaul's icons are (a
+2.5 px dark line); the fleets have no line since 2026-12-28 (the owner's choice for every small ship).
+The lit frames lift the colours as the overhaul's lit icons do and add its lit mark (a thin warm line
+inside the dark one) or, for the fleets, the original's pale blue halo round the ship.
 
     PYTHON -I make_sheets.py [render [ID ...]]    # render the masters first (all, or the IDs)
     PYTHON -I make_sheets.py compare              # only the comparison, original | new
@@ -102,8 +103,14 @@ def lift(rgb):
     return np.clip(cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR), 0, 1)
 
 
+def glow(obj):
+    """The soft light behind a lit ship, which has no line to be lit."""
+    return np.clip(cv2.GaussianBlur(obj, (0, 0), 3.5) * 1.5, 0, 0.8)
+
+
 def compose(rgb, a, size, at, lit=False, halo=False, shadow=True, line_w=LINE_W):
-    """One frame: the shadow, the halo, the dark line and the object, back to front."""
+    """One frame: the shadow, the halo, the dark line and the object, back to front; line_w 0 is no line, and a
+    lit frame then has a soft warm glow behind it (or its halo) and not the warm line."""
     w, h = size
     obj = np.zeros((h, w), np.float32)
     col = np.zeros((h, w, 3), np.float32)
@@ -113,7 +120,7 @@ def compose(rgb, a, size, at, lit=False, halo=False, shadow=True, line_w=LINE_W)
     col[y0:y0 + oh, x0:x0 + ow] = lift(rgb) if lit else rgb
     inside = (obj >= 0.3).astype(np.uint8)
     d = cv2.distanceTransform(1 - inside, cv2.DIST_L2, 5)
-    shape = np.maximum(obj, np.clip(line_w + 0.5 - d, 0, 1))
+    shape = np.maximum(obj, np.clip(line_w + 0.5 - d, 0, 1)) if line_w else obj
     out_c = np.zeros((h, w, 3), np.float32)
     out_a = np.zeros((h, w), np.float32)
     if shadow:
@@ -123,9 +130,12 @@ def compose(rgb, a, size, at, lit=False, halo=False, shadow=True, line_w=LINE_W)
         # The original's selected fleet: a pale blue ring one chart pixel wide round the ship.
         ring = np.clip(line_w + X + 0.5 - d, 0, 1)
         out_c, out_a = over(out_c, out_a, np.zeros_like(col) + HALO, ring)
-    out_c, out_a = over(out_c, out_a, np.zeros_like(col) + LINE, shape)
+    if line_w:
+        out_c, out_a = over(out_c, out_a, np.zeros_like(col) + LINE, shape)
+    elif lit and not halo:
+        out_c, out_a = over(out_c, out_a, np.zeros_like(col) + WARM, glow(obj))
     out_c, out_a = over(out_c, out_a, col, obj)
-    if lit:
+    if lit and line_w:
         d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
         warm = np.clip(WARM_W + 0.5 - d_in, 0, 1) * obj
         out_c, out_a = over(out_c, out_a, np.zeros_like(col) + WARM, warm)
@@ -136,11 +146,11 @@ def to8(img):
     return np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
-def boxed(ident, frame, lit, align="centre", halo=False):
+def boxed(ident, frame, lit, align="centre", halo=False, line_w=LINE_W):
     """The master fitted into the original frame's picture box (less the line and shadow)."""
     fh, fw = frame.shape[:2]
     x0, y0, x1, y1 = [v * X for v in box_of(frame)]
-    pad = int(math.ceil(LINE_W))
+    pad = int(math.ceil(line_w))
     iw, ih = x1 - x0 - 2 * pad - STEP, y1 - y0 - 2 * pad - STEP
     rgb, a = fit(master(ident), iw, ih)
     oh, ow = a.shape
@@ -149,7 +159,7 @@ def boxed(ident, frame, lit, align="centre", halo=False):
         at = (x0 + pad + iw - ow, y0 + pad + ih - oh)
     else:
         at = (x0 + pad + (iw - ow) // 2, y0 + pad + (ih - oh) // 2)
-    return to8(compose(rgb, a, (fw * X, fh * X), at, lit, halo))
+    return to8(compose(rgb, a, (fw * X, fh * X), at, lit, halo, line_w=line_w))
 
 
 def picons(lit):
@@ -162,7 +172,7 @@ def picons(lit):
             frames.append(np.zeros((64, 64, 4), np.uint8) if lit else boxed("red_x", orig, False))
         elif f < 6:
             # The lit fleet's box is the plain one's (the original's selected adds the halo round it).
-            frames.append(boxed("ship_" + ORDER[f], plain[:, f * 16:(f + 1) * 16], lit, halo=lit))
+            frames.append(boxed("ship_" + ORDER[f], plain[:, f * 16:(f + 1) * 16], lit, halo=lit, line_w=0))
         else:
             frames.append(boxed("flag_" + ORDER[f - 6], orig, lit, align="foot"))
     return np.hstack(frames)

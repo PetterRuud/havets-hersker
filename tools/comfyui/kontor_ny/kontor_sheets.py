@@ -19,9 +19,9 @@ forts (about 2 minutes). Then every sheet is laid from the masters on disk, and
   corvette, brig, frigate, galleon, Style.TSHIPS_LEFT), 5-9 the same facing left (its right side and
   the kontor, TSHIPS_RIGHT), 10 and 11 the wreck at 99 damage (right and left side). Each hull is as
   long as the original's and stands where its keel does (the AUSWERTUNG's result_ships fit,
-  tools/comfyui/battle/boards/battle_sheets.py), its grey canvas lifted to white, with the dark line
-  and no shadow (the original has none, on the water). The lit sheet (the marked ship, blinking) is
-  the command icons' lit frame: lighter, with the warm line inside the dark one.
+  tools/comfyui/battle/boards/battle_sheets.py), its grey canvas lifted to white, with foam along
+  its waterline and no dark line (the owner's wishes, 2026-12-28), and no shadow (the original has
+  none, on the water). The lit sheet (the marked ship, blinking) is lighter, in a soft warm glow.
 - TCOMMS and HCOMMS: each button fitted into the box the original frame's picture fills, with the
   command icons' dark line and brown shadow (tools/comfyui/icons/commands/make_sheets.py), the lit
   twin as theirs.
@@ -60,6 +60,7 @@ SHEETS = [
     {"file": "assets/harbor/hcomms.png", "lit": "assets/harbor/hcomms_lit.png", "frame": [24, 24],
      "frames": ["h_sell", "h_demolish", "h_repair", "h_build", "h_guns"]},
 ]
+FOAM = np.float32([0xf0, 0xf2, 0xe4]) / 255     # the boards' view's (map_markers/make_view_sheets.py)
 FORT_FRAME = (101, 67)
 FORT_LEVELS = 7
 FORT_STAGES = 6
@@ -103,8 +104,8 @@ def colour(m, gain, ship):
 
 def ship_frame(icon_id, orig_frame, lit):
     """A hull (or the wreck) as long as the original's and as tall as the frame allows, standing where
-    the original's keel is: the AUSWERTUNG's fit (battle_sheets.fitted), with the dark line and no
-    shadow."""
+    the original's keel is: the AUSWERTUNG's fit (battle_sheets.fitted), with foam at a hull, no dark
+    line and no shadow."""
     img = master(icon_id)
     box = cmd.picture_box(orig_frame)
     if img is None or box is None:
@@ -123,7 +124,39 @@ def ship_frame(icon_id, orig_frame, lit):
     m = cv2.resize(m, (nw, nh), interpolation=cv2.INTER_AREA)
     rgb, a = colour(m, SPEC[icon_id].get("gain", 1.0), icon_id.startswith("ship_"))
     at = (int(np.clip(x0 + pad + (iw - nw) // 2, 0, fw * X - nw)), int(np.clip(y1 - pad - nh, 0, fh * X - nh)))
-    return bs.compose(rgb, a, (fw * X, fh * X), at, lit, shadow=False)
+    frame, plain = [bs.compose(rgb, a, (fw * X, fh * X), at, l, line_w=0, shadow=False) for l in (lit, False)]
+    return foamed(frame, plain, sum(icon_id.encode())) if icon_id.startswith("ship_") else frame
+
+
+def foamed(frame, plain, seed):
+    """The frame with a thin broken line of foam where the hull meets the water. The hull is seen three quarters on, so
+    the line follows its lower edge (the plain frame's, as a lit one has a glow round it), from the stern to where the
+    edge leaves the water under the bow."""
+    h, w = frame.shape[:2]
+    solid = plain[:, :, 3] > 200
+    cols = np.nonzero(solid.any(0))[0]
+    low = np.array([np.nonzero(solid[:, c])[0].max() for c in cols], np.float32)
+    keel = int(np.argmax(low))
+    first = last = keel
+    while first > 0 and abs(low[first - 1] - low[first]) < 2.5 and low[first - 1] > low[keel] - 20:
+        first -= 1
+    while last < len(cols) - 1 and abs(low[last + 1] - low[last]) < 2.5 and low[last + 1] > low[keel] - 20:
+        last += 1
+    edge = cv2.GaussianBlur(low[first:last + 1][None], (9, 1), 0)[0]
+    rng = np.random.default_rng(seed)
+    knots = np.arange(-2, len(edge) + 6, 7)
+    ys = np.interp(knots, np.arange(len(edge)), edge)
+    over = [(cols[first] + x, y - 0.8 + rng.uniform(-0.5, 0.5)) for x, y in zip(knots, ys)]
+    thick = np.clip(np.minimum(np.arange(len(over)), np.arange(len(over))[::-1]) / 2.0, 0, 1)
+    under = [(x, y + (1.9 + rng.uniform(0, 1.6)) * k) for (x, y), k in zip(over, thick)]
+    foam = np.zeros((h * 4, w * 4), np.uint8)
+    cv2.fillPoly(foam, [np.int32(np.array(over + under[::-1]) * 4)], 255, cv2.LINE_AA)
+    foam = cv2.resize(foam.astype(np.float32) / 255, (w, h), interpolation=cv2.INTER_AREA) * 0.85
+    a = frame[:, :, 3].astype(np.float32) / 255
+    col = frame[:, :, :3].astype(np.float32) / 255
+    out_a = foam + a * (1 - foam)
+    out = (FOAM * foam[..., None] + col * (a * (1 - foam))[..., None]) / np.maximum(out_a, 1e-4)[..., None]
+    return np.clip(np.dstack([out, out_a]) * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
 def button_frame(icon_id, orig_frame, lit):

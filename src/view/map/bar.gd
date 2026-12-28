@@ -55,12 +55,14 @@ const HEAD_PLANKS: Array = [[Rect2(223, 21, 65, 26), 31.0], [Rect2(354, 21, 65, 
 ## PHEAD's speed gauge frame, round SPEED_AT, drawn over the banner.
 const GAUGE_FRAME := Rect2(606, 23, 14, 24)
 ## Over the banner the bar's contents stand this much lower, nearer the parchment's middle (as the
-## scroll's fields, BANNER_TEXT_DROP), and the flag with the rank and gold this much further right,
-## off the banner's left roll.
+## scroll's fields, BANNER_TEXT_DROP), the flag with the rank and gold this much further right, off the
+## banner's left roll and the shaded fold beside it (to x 41), and the speed gauge with its arrows and
+## the name with the date further left, off the right roll (from x 604).
 const BANNER_HEAD_DROP := 5.0
-const BANNER_FLAG_SHIFT := 16.0
-## And the speed gauge with its arrows this much further left, off the right roll.
-const BANNER_GAUGE_SHIFT := -10.0
+const BANNER_FLAG_SHIFT := 29.0
+const BANNER_RANK_SHIFT := 24.0
+const BANNER_GAUGE_SHIFT := -22.0
+const BANNER_NAME_SHIFT := -12.0
 
 var _canvas: Control
 var _mission_button: TextureButton
@@ -400,7 +402,7 @@ func edit_name() -> LineEdit:
 	captain_editing.emit()
 	var field := LineEdit.new()
 	field.text = _title.text
-	field.position = PLACE_AT.position
+	field.position = _title.position
 	field.size = PLACE_AT.size
 	field.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	field.max_length = 15
@@ -456,8 +458,12 @@ func _set_head_look() -> void:
 				_head_places[child] = (child as Control).position
 	for child in _head_places:
 		var across := 0.0
-		if child in [_flag_badge, _rank, _gold]:
+		if child == _flag_badge:
 			across = BANNER_FLAG_SHIFT
+		elif child in [_rank, _gold]:
+			across = BANNER_RANK_SHIFT
+		elif child in [_title, _date]:
+			across = BANNER_NAME_SHIFT
 		elif (_head_places[child] as Vector2).x >= FASTER_AT.x - 2:
 			across = BANNER_GAUGE_SHIFT
 		var shift := Vector2(across, BANNER_HEAD_DROP) if ny else Vector2.ZERO

@@ -23,22 +23,27 @@ crumble to half their height by the last. `town_house` and `building` give the t
 | `pans.jpg` | the view's panorama in three weathers (fair, storm, calm) | `view_paint.py` |
 | `harbors.png` | the town on the pan's hill at its seven sizes, in cells of 175 x 64 | `view_paint.py` |
 | `forts.png` | the painted harbor's fort at seven sizes and six damages | `view_paint.py`, from `../fort_sizes.py` |
-| `view_ships.png`, `view_ships_lit.png`, `view_far_ships.png` | the five hulls broadside, sails braced to show | `render_view.py ships` |
+| `view_ships.png`, `view_ships_lit.png`, `view_far_ships.png` | the five hulls broadside, sails braced to show, afloat with no line round them, in cells of 44 x 28 and 27 x 17 | `render_view.py ships`, `make_view_sheets.py` |
 | `view_rose.png` | the red eight-point star and the wind's pale blade | `render_view.py rose` |
 | `sights.jpg` | a foreign port through the spyglass by town kind | `view_paint.py` |
 
 The markers are fitted into the box each original frame's picture fills (so they stand where the
-original's stood, as large) and outlined as the overhaul's icons are: a 2.5 px dark line and a
-see-through shadow a step down and right, so they read on the sea, the land and the ice. The lit sheet
-lifts the colours, adds the overhaul's thin warm line and, for the fleets, the original's pale blue
+original's stood, as large) with a see-through shadow a step down and right, so they read on the sea,
+the land and the ice; the harbors and the X have the overhaul's 2.5 px dark line too. The lit sheet
+lifts the colours and adds the overhaul's thin warm line or, for the fleets, the original's pale blue
 halo.
+
+No ship has a line round it since 2026-12-28 (`../README.md`, "The ships without a line"): the
+fleets here, the view's ships (`make_view_sheets.py`), the kontor's (`../kontor_ny/`) and the battle's
+result (`../battle/boards/`).
 
 The view follows the original's strips: `view_paint.py sent NAME` shows what the painter is given (the
 original's picture smoothed, and the painted harbor for the style), `paint NAME` has it painted (15
 credits, only when it is missing in `paint/`), and `sheets` makes the game's sheets, which costs
-nothing. The first and second towns changed places: the original's first is drawn larger than its
-second, and here a town that grows never shrinks. The coast's sea has a wave that ran dead level near
-the foot, like a seam, so its water is let out past it (`RIDGE`).
+nothing. `breeze` gives the fair sea its waves: the light of the storm painting's facets on the fair
+sea's own colours, the foam painted out. The first and second towns changed places: the original's
+first is drawn larger than its second, and here a town that grows never shrinks. The coast's sea has a
+wave that ran dead level near the foot, like a seam, so its water is let out past it (`RIDGE`).
 
 ## Commands
 

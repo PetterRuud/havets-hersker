@@ -103,8 +103,10 @@ def M(kind):
         "apple": dict(col="7aae2a", rough=0.45),
         "cheese": dict(col="ecc838", rough=0.6),
         "rind": dict(col="d8a020", rough=0.6),
-        "wheel": dict(col="806434", col2="5e4622", tex="wood", scale=0.12, rough=0.5),
-        "wheel_hub": dict(col="b89048", rough=0.3, metal=0.75),
+        "wheel": dict(col="46300f", rough=0.6),
+        "wheel_handle": dict(col="5a3816", rough=0.34),
+        "wheel_brass": dict(col="a08040", rough=0.4, metal=0.35),
+        "wheel_cap": dict(col="d0aa54", rough=0.3, metal=0.35),
     }
     return mat(kind, **table[kind])
 
@@ -685,21 +687,44 @@ def chain(n=7, R=0.16, r=0.05):
 
 
 def wheel():
-    """The ship's wheel, lying flat (seen from above), in the original's pixels: the rim on the ring's
-    radius (12.9, GANIM chunks 4 and 5), six spokes running out to turned handles at 26."""
+    """The ship's wheel, lying flat (seen from above), in the original's pixels, after GANIM's: a rim of
+    dark wood with a brass band let into it (on the ring's radius, 12.9, GANIM chunks 4 and 5), six
+    spokes that widen into the rim and the hub and leave rounded windows between them, a brass dome,
+    and six slender dark handles to 26."""
     out = []
-    mw, mh = M("wheel"), M("wheel_hub")
-    out.append(torus(12.9, 2.1, at=(0, 0, 3), material=mw, segs=48, rsegs=8, name="rim"))
-    out.append(torus(9.4, 1.0, at=(0, 0, 3), material=mw, segs=40, rsegs=6, name="inner_rim"))
-    out.append(cyl(6.8, 3.0, at=(0, 0, 3), material=mw, segs=18, name="hub"))
-    out.append(cyl(4.4, 1.4, at=(0, 0, 4.9), material=mh, segs=18, name="boss"))
-    out.append(uvsphere(2.6, at=(0, 0, 5.4), material=mh, segs=14, rings=6, scale=(1, 1, 0.5), name="cap"))
+    wood, brass = M("wheel"), M("wheel_brass")
+    out.append(_ring([(10.6, 0.4), (10.6, 2.2), (11.5, 3.0), (14.3, 3.0), (15.2, 2.2), (15.2, 0.4)], wood, 48, "rim"))
+    out.append(_ring([(11.9, 2.6), (12.2, 3.5), (13.6, 3.5), (13.9, 2.6)], brass, 48, "band"))
+    out.append(cyl(5.7, 2.6, at=(0, 0, 1.9), material=wood, segs=24, name="hub"))
+    out.append(uvsphere(5.0, at=(0, 0, 3.0), material=brass, segs=18, rings=8, scale=(1, 1, 0.42), name="dome"))
+    out.append(uvsphere(2.1, at=(0, 0, 4.9), material=M("wheel_cap"), segs=12, rings=6, scale=(1, 1, 0.5), name="cap"))
     for k in range(6):
-        a = 90 + 60 * k
-        spoke = lathe([(0, 0), (1.5, 0), (1.5, 15.2), (2.2, 15.6), (2.2, 16.6), (1.5, 17.2), (2.0, 19.0),
-                       (2.45, 21.0), (2.1, 23.0), (1.65, 24.3), (1.95, 25.1), (1.4, 26.0), (0, 26.6)],
-                      mw, segs=8, name="spoke")
-        place(spoke, rot=(-90, 0, 0))
-        place(spoke, at=(0, 0, 3), rot=(0, 0, a - 90))
-        out.append(spoke)
+        a = 60 * k
+        # Inside the rim: a flat spoke, wide at both ends.
+        half = [(4.6, 2.1), (5.8, 1.35), (7.2, 0.95), (8.6, 1.15), (9.7, 1.9), (10.6, 3.1), (11.6, 4.8)]
+        shape = [(h, y) for y, h in half] + [(-h, y) for y, h in reversed(half)]
+        out.append(slab(shape, 1.7, 0.25, wood, at=(0, 0, 0.5), rot=(0, 0, a), name="spoke"))
+        bead = uvsphere(0.9, at=(0, 7.4, 2.2), material=brass, segs=8, rings=4, scale=(1.2, 0.8, 0.7), name="bead")
+        out.append(place(bead, rot=(0, 0, a)))
+        # Outside it: the foot that grows out of the rim, and the turned handle.
+        foot = [(3.3, 14.4), (2.4, 15.4), (1.9, 16.4), (-1.9, 16.4), (-2.4, 15.4), (-3.3, 14.4)]
+        out.append(slab(foot, 1.8, 0.2, wood, at=(0, 0, 0.6), rot=(0, 0, a), name="foot"))
+        handle = lathe([(0, 15.6), (1.7, 15.6), (1.75, 16.5), (1.2, 17.0), (1.25, 17.8), (1.6, 19.6), (1.85, 21.8), (1.8, 23.8),
+                        (1.45, 25.2), (0.7, 25.9), (0, 26.0)], M("wheel_handle"), segs=8, name="handle")
+        place(handle, rot=(-90, 0, 0))
+        out.append(place(handle, at=(0, 0, 1.9), rot=(0, 0, a)))
     return out
+
+
+def _ring(profile, material, segs, name):
+    """A ring about z from its section, (radius, z) pairs from its inner foot over its top to its outer
+    foot, closed underneath."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new((r * math.cos(2 * math.pi * i / segs), r * math.sin(2 * math.pi * i / segs), z)) for i in range(segs)]
+             for r, z in profile]
+    for a, b in zip(rings, rings[1:] + rings[:1]):
+        for i in range(segs):
+            j = (i + 1) % segs
+            bm.faces.new([a[i], a[j], b[j], b[i]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return from_bmesh(bm, name, material)

@@ -218,6 +218,9 @@ var _control_periods := 0
 var wake := 0
 ## The battle wind, 1..8 clockwise from the north-east, 0 calm (map object +0x20).
 var wind := 0
+## How strong that wind is (World.local_wind, 0..16). Nothing of the fight goes by it: the sea of
+## "Grafikk: ny" runs higher in a strong one (SeaWater).
+var wind_strength := 0
 ## The fort's value when the battle began, for the war record.
 var fort_worth := 0
 ## 0x1b1a98 (1.3 0x1a7878): a broadside has been fired in this battle (FUN_000305e0).
@@ -271,7 +274,9 @@ static func setup(world_ref: World, attacking: Dictionary, attacking_owner: Stri
 	if not human:
 		battle.kraken_battle = false
 	if human:
-		battle.wind = battle_wind(world_ref.local_wind(at))
+		var local := world_ref.local_wind(at)
+		battle.wind = battle_wind(local)
+		battle.wind_strength = local.y
 	battle._join_side(attacking, attacking_owner, 0, battle.level.get("attackers", []))
 	if battle.port_battle:
 		battle._join_fort(at_port, defending_owner)
@@ -2151,7 +2156,7 @@ func level_number() -> int:
 ## What a machine needs to show this battle from its start.
 func opening() -> Dictionary:
 	return {"level": level_number(), "attacker": attacker, "defender": defender, "port_id": str(port.get("id", "")),
-		"wind": wind, "kraken": kraken_battle, "state": state(true)}
+		"wind": wind, "wind_strength": wind_strength, "kraken": kraken_battle, "state": state(true)}
 
 
 ## The battle as it stands: everything the view draws. The shots since the last state are taken
@@ -2185,6 +2190,7 @@ static func mirror(world_ref: World, open: Dictionary) -> BattleSim:
 	battle.attacker = str(open.get("attacker", ""))
 	battle.defender = str(open.get("defender", ""))
 	battle.wind = int(open.get("wind", 0))
+	battle.wind_strength = int(open.get("wind_strength", 0))
 	battle.kraken_battle = bool(open.get("kraken", false))
 	battle.shown = true
 	var number := int(open.get("level", 8))

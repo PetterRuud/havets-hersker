@@ -46,8 +46,9 @@ kontor and transfer".
 - `fort_render.py` (Blender): the seven forts at six damages, `tools/comfyui/map_markers/town_models.py`'s
   Tripo models (2026-12-24; the battle's code-built ones before) on `kit.Sheet`, into `render/fort/`.
 - `kontor_sheets.py`: lays the sheets from the masters (the ships with `battle/boards/battle_sheets.py`'s
-  fit and outline, the buttons with `icons/commands/make_sheets.py`'s, the forts with a thinner dark
-  line over their own shadow) and writes `.shots/kontor_ny/icons_compare.png`.
+  fit, foam at the hull (`foamed`) and no line round them, the buttons with
+  `icons/commands/make_sheets.py`'s fit and outline, the forts with a thinner dark line over their own
+  shadow) and writes `.shots/kontor_ny/icons_compare.png`.
 
 `render/` is regenerable and ignored.
 

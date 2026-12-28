@@ -20,13 +20,18 @@ from build import M, box, cyl, slab, torus, uvsphere, place, from_bmesh, mat, ar
 def MB(kind):
     """The battle pieces' own materials (beside build.M's)."""
     table = {
-        "copper": dict(col="c08a5c", rough=0.3, metal=0.75),
+        "copper": dict(col="8a5a3c", rough=0.35, metal=0.5),
+        "copper_shine": dict(col="d89c78", rough=0.4, emit=0.15),
         "maroon": dict(col="7a2018", rough=0.45, metal=0.2),
-        "rose_gold": dict(col="e0b050", rough=0.3, metal=0.75),
-        "rose_steel": dict(col="dfe8ff", rough=0.2, metal=0.55),
-        "gem": dict(col="2850d8", rough=0.15),
+        "rose_gold": dict(col="ecc474", rough=0.3, metal=0.75),
+        "rose_red": dict(col="a81408", rough=0.5),
+        "rose_steel": dict(col="f2f5ff", rough=0.3, metal=0.2),
+        "rose_steel_dark": dict(col="a4b0ea", rough=0.3, metal=0.2),
+        "staff": dict(col="d6d2da", rough=0.35, metal=0.3),
         "cloth_white": dict(col="f0eee6", rough=0.7),
         "cloth_brown": dict(col="8a5530", rough=0.75),
+        "truce_white": dict(col="c9cad0", rough=0.8),
+        "truce_brown": dict(col="6e5028", rough=0.7),
         "shield_red": dict(col="d42a20", rough=0.4),
         "shield_yellow": dict(col="f0c828", rough=0.4),
         "spark": dict(col="f05a10", rough=0.5, emit=0.6),
@@ -35,15 +40,19 @@ def MB(kind):
         "screen_on": dict(col="5a5cf0", rough=0.2, emit=0.6),
         "led_red": dict(col="ff2a1a", rough=0.3, emit=1.5),
         "led_dim": dict(col="5a1810", rough=0.4),
-        "slot": dict(col="2a2618", rough=0.8),
-        "olive": dict(col="658524", rough=0.5, emit=0.25),
-        "green1": dict(col="389712", rough=0.5, emit=0.3),
-        "green2": dict(col="0caa00", rough=0.5, emit=0.3),
-        "green3": dict(col="3cd230", rough=0.5, emit=0.35),
-        "green4": dict(col="69fa5d", rough=0.5, emit=0.4),
+        "olive": dict(col="658524", rough=1.0, emit=1.0),
+        "green1": dict(col="389712", rough=1.0, emit=1.0),
+        "green2": dict(col="0caa00", rough=1.0, emit=1.0),
+        "green3": dict(col="3cd230", rough=1.0, emit=1.0),
+        "green4": dict(col="69fa5d", rough=1.0, emit=1.0),
         "mark": dict(col="ffd820", rough=0.3, metal=0.5, emit=0.4),
     }
-    return mat(kind, **table[kind])
+    m = mat(kind, **table[kind])
+    if kind in ("olive", "green1", "green2", "green3", "green4"):
+        # The speed bar's fill keeps the original's own greens: it shines by itself and takes no light.
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1)
+        m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0
+    return m
 
 
 def closed_tube(points, r, material, segs=6, name="ring"):
@@ -204,100 +213,128 @@ def white_flag(material="cloth_white"):
 # --- The panel: the wind rose, the switch and the truce flags ------------------------------------
 
 ROSE_FRAME = (45, 46)
+ROSE_R = 18.2
 
 
 def rose(lit=0):
-    """BBIBX 2, the wind rose (45 x 46 px): a maroon ring with gold studs, eight gold points and a
-    blue gem in a red boss; frame lit (1 to 8) shows the wind's point in steel, (lit x 45) degrees
-    clockwise from the top (BattleSim.rose_frame), 0 none."""
+    """BBIBX 2, the wind rose (45 x 46 px), after the original's: a thin ring banded in maroon and
+    gold, a little point past it at each wind, eight blades lit gold on one side and maroon on the
+    other, and an open boss (the sea shows through) in gold with a red band. Frame lit (1 to 8) shows
+    the wind's blade in steel, (lit x 45) degrees clockwise from the top (BattleSim.rose_frame), 0 none."""
     out = []
-    R = 18.6
-    out.append(torus(R, 1.55, at=(0, 0, 1.6), material=MB("maroon"), segs=32, rsegs=6, name="ring"))
-    out.append(torus(R - 1.7, 0.45, at=(0, 0, 2.0), material=MB("rose_gold"), segs=32, rsegs=4, name="inner"))
     for k in range(8):
-        a = math.radians(90 - 45 * k)
-        out.append(uvsphere(1.15, at=(R * math.cos(a), R * math.sin(a), 2.6), material=MB("rose_gold"), segs=8,
-                            rings=4, name="stud"))
+        # Clockwise from each wind: maroon to the middle, then gold.
+        top = 90 - 45 * k
+        out.append(torus(ROSE_R, 0.95, at=(0, 0, 1.6), material=MB("maroon"), segs=5, rsegs=6, arc=(top - 24, top), name="ring"))
+        out.append(torus(ROSE_R, 0.95, at=(0, 0, 1.6), material=MB("rose_gold"), segs=5, rsegs=6, arc=(top - 45, top - 24), name="ring"))
         steel = lit and (k % 8) == (lit % 8)
-        length = (R + 1.4) if steel else R - 0.8
-        out.append(point(length, 2.4 if steel else 1.8, MB("rose_steel" if steel else "rose_gold"), a,
-                         2.4 if steel else 2.0))
-    out.append(torus(3.1, 1.0, at=(0, 0, 2.8), material=M("red"), segs=16, rsegs=5, name="boss"))
-    out.append(uvsphere(2.1, at=(0, 0, 2.9), material=MB("gem"), segs=8, rings=4, scale=(1, 1, 0.6), name="gem"))
+        main = k % 2 == 0
+        a = math.radians(top)
+        half = 2.3 if steel else (2.1 if main else 1.75)
+        kinds = ("rose_steel", "rose_steel_dark") if steel else ("rose_gold", "maroon")
+        out += blade(ROSE_R + (1.9 if main or steel else 1.2), half, [MB(m) for m in kinds], a, 2.6 if steel else 2.2)
+    out.append(torus(3.7, 0.6, at=(0, 0, 2.6), material=MB("rose_red"), segs=16, rsegs=5, name="band"))
+    out.append(torus(2.75, 0.75, at=(0, 0, 2.9), material=MB("rose_gold"), segs=16, rsegs=5, name="boss"))
     return out
 
 
-def point(length, half, material, angle, height):
-    """A compass point: a flat four-faced blade from the middle out along angle, its ridge raised."""
-    bm = bmesh.new()
-    tip = bm.verts.new((length, 0, 0.6))
-    base = bm.verts.new((2.5, 0, height))
-    left = bm.verts.new((4.6, half, 0.6))
-    right = bm.verts.new((4.6, -half, 0.6))
-    low = bm.verts.new((3.0, 0, 0.0))
-    bm.faces.new([base, left, tip])
-    bm.faces.new([base, tip, right])
-    bm.faces.new([low, tip, left])
-    bm.faces.new([low, right, tip])
-    bm.faces.new([base, low, left])
-    bm.faces.new([base, right, low])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    o = from_bmesh(bm, "point", material)
-    return place(o, rot=(0, 0, math.degrees(angle)), at=(0, 0, 0.8))
+def blade(length, half, materials, angle, height):
+    """A compass point from the boss out along angle, its ridge raised: the half on its left (seen from
+    the middle) in materials[0], the other in materials[1]."""
+    out = []
+    for side, material in ((1, materials[0]), (-1, materials[1])):
+        bm = bmesh.new()
+        tip = bm.verts.new((length, 0, 0.6))
+        base = bm.verts.new((3.2, 0, height))
+        edge = bm.verts.new((4.8, half * side, 0.4))
+        low = bm.verts.new((3.4, 0, 0.0))
+        bm.faces.new([base, edge, tip])
+        bm.faces.new([low, tip, edge])
+        bm.faces.new([base, low, edge])
+        bm.faces.new([base, tip, low])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        o = from_bmesh(bm, "blade", material)
+        out.append(place(o, rot=(0, 0, math.degrees(angle)), at=(0, 0, 0.8)))
+    return out
 
 
 BUTTON_FRAME = (27, 27)
 
 
+def polished(points):
+    """A thin polished copper tube through a closed loop of points: the tube, and the light that runs
+    along its upper left side."""
+    shine = [(x - 0.3, y + 0.3, z + 0.95) for x, y, z in points]
+    return [closed_tube(points, 1.05, MB("copper"), segs=8, name="frame"),
+            closed_tube(shine, 0.3, MB("copper_shine"), segs=4, name="shine")]
+
+
 def diamond_ring():
-    """The switch's and the truce flags' frame (27 x 27 px): a copper band round a square stood on
-    its corner, the corners rounded."""
+    """The switch's and the truce flags' frame (27 x 27 px): a thin polished copper tube round a square
+    stood on its corner, the corners well rounded, as far out as the original's."""
     pts = []
-    h, r = 10.6, 3.2
-    c = h - r * 1.41
+    r, c = 6.6, 4.7
     for cx, cy, a0 in ((c, 0, 0), (0, c, 90), (-c, 0, 180), (0, -c, 270)):
-        for k in range(4):
-            a = math.radians(a0 - 45 + 90 * k / 3)
+        for k in range(6):
+            a = math.radians(a0 - 45 + 90 * k / 5)
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a), 1.4))
-    return [closed_tube(pts, 1.55, MB("copper"), segs=6, name="frame")]
+    return polished(pts)
 
 
 def switch(on=False):
-    """BBIBX 15, the Computerkampf switch: the frame round a small computer, its screen dark (off) or
-    lit blue with the red light on (on)."""
+    """BBIBX 15, the Computerkampf switch: the frame round a small computer that stands free in it, as
+    the original's, its screen dark (off) or lit blue with the red light on (on)."""
     out = diamond_ring()
-    s = 1.0
-    parts = [box((11 * s, 7 * s, 2.4), at=(0, -2.6, 1.2), material=M("beige"), bevel=0.3, name="case"),
-             box((8.6 * s, 6.6 * s, 3.4), at=(0, 2.8, 1.9), material=M("beige"), bevel=0.4, name="bezel"),
-             box((6.8 * s, 4.8 * s, 0.4), at=(0, 2.9, 3.65), material=MB("screen_on" if on else "screen_off"),
-                 bevel=0.1, name="screen"),
-             box((1.0, 0.8, 0.4), at=(-3.6, -3.6, 2.45), material=MB("led_red" if on else "led_dim")),
-             box((1.0, 0.8, 0.4), at=(-2.2, -3.6, 2.45), material=M("green")),
-             box((3.4, 0.6, 0.3), at=(2.4, -3.6, 2.45), material=M("beige_dark"))]
-    out += parts
+    out += [box((9.8, 3.8, 2.4), at=(0, -4.2, 1.2), material=M("beige"), bevel=0.35, name="case"),
+            box((4.6, 1.4, 1.4), at=(0, -1.8, 0.8), material=M("beige_dark"), name="neck"),
+            box((9.8, 7.2, 2.6), at=(0, 2.0, 1.5), material=M("beige"), bevel=0.45, name="bezel"),
+            box((7.6, 5.0, 0.4), at=(0, 2.1, 2.85), material=MB("screen_on" if on else "screen_off"),
+                bevel=0.1, name="screen"),
+            box((1.3, 1.0, 0.4), at=(0.4, -4.1, 2.45), material=MB("led_red" if on else "led_dim")),
+            box((1.3, 1.0, 0.4), at=(2.8, -4.1, 2.45), material=M("green")),
+            box((3.0, 0.7, 0.3), at=(-2.9, -4.1, 2.45), material=M("beige_dark"))]
     return out
 
 
-def truce(raised=False):
-    """BBIBX 3, a truce flag in the frame: furled brown on its staff (frames 0 and 2) or the white
-    flag flying (1 and 3)."""
+def truce(raised=False, mirrored=False):
+    """BBIBX 3, a truce flag in the frame: its staff from the frame's left side up to the right, and the
+    flag flying from the staff's upper end down to the right, waved: the brown one (frames 0 and 2) or
+    the white one, larger (1 and 3). The enemy's, on the right of the panel, are mirrored (2 and 3)."""
     out = diamond_ring()
-    d = Vector((1, 1, 0)).normalized()
-    start = Vector((-6.5, -6.5, 2.0))
-    out.append(cyl(0.6, 15.5, at=start + d * 7.75, material=M("wood"), segs=6, rot=(90, 0, -45), name="staff"))
-    if raised:
-        flag = cloth(7.0, 6.4, 0.8, 0.7, MB("cloth_white"), bend=0.8)
-    else:
-        flag = cloth(3.0, 6.8, 1.6, 0.5, MB("cloth_brown"), bend=0.3)
-    # The cloth's hoist along the staff's top, flying out to the lower right of it: its x (the fly)
-    # to (1, -1), its z (up the pole) along the staff, its wave into the picture.
-    from mathutils import Matrix
     k = 0.70710678
-    flag.data.transform(Matrix(((k, 0, k, 0), (-k, 0, k, 0), (0, -1, 0, 0), (0, 0, 0, 1))))
-    top = start + d * 14.6
-    place(flag, at=(top.x, top.y, 3.4))
-    out.append(flag)
+    along, fly = Vector((k, k, 0)), Vector((k, -k, 0))
+    foot, length = Vector((-9.6, -1.9, 0)), 14.8
+    staff = cyl(0.62, length, material=MB("staff"), segs=6, rot=(90, 0, -45), name="staff")
+    middle = foot + along * (length / 2)
+    out.append(place(staff, at=(middle.x, middle.y, 2.4)))
+    top = foot + along * (length - 0.9)
+    hoist, reach = (6.8, 8.6) if raised else (6.0, 8.2)
+    out.append(flown(top, along, fly, hoist, reach, MB("truce_white" if raised else "truce_brown")))
+    if mirrored:
+        for o in out[2:]:
+            for v in o.data.vertices:
+                v.co.x = -v.co.x
+            o.data.flip_normals()
     return out
+
+
+def flown(top, along, fly, hoist, reach, material, waves=1.6, depth=1.5, sway=0.55):
+    """A flag in the picture's plane, its hoist on the staff from top down against along, flying out
+    along fly in waves: up and down for its light and shade, and a little along the staff, so that its
+    edges wave too."""
+    bm = bmesh.new()
+    nx, nz = 10, 2
+    grid = []
+    for i in range(nx + 1):
+        f = i / nx
+        turn = 2 * math.pi * waves * f
+        grid.append([bm.verts.new(top - along * (hoist * j / nz - sway * math.sin(turn) * min(1, 3 * f)) + fly * (0.3 + reach * f)
+                                  + Vector((0, 0, 3.4 + depth * math.sin(turn + 0.6)))) for j in range(nz + 1)])
+    for i in range(nx):
+        for j in range(nz):
+            bm.faces.new([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return from_bmesh(bm, "flag", material)
 
 
 SPEED_FRAME = (73, 29)
@@ -328,37 +365,35 @@ def _px(x, y):
 
 
 def speed(level=0):
-    """BBIBX 13, the speed bar (73 x 29 px): a copper rim round a channel shaped as the original's,
-    sunk dark, filled from the left end to the frame's column (olive up the left arm, then greens
-    lighter to the right, as the original's)."""
+    """BBIBX 13, the speed bar (73 x 29 px): a thin copper rim round a channel shaped as the original's,
+    filled from the left end to the frame's column (olive up the left arm, then greens lighter to the
+    right, as the original's) and open beyond it, so the sea shows through."""
     out = []
     xs = [7 + 0.5 * k for k in range(0, 2 * (68 - 7) + 1)]
-    # The rim: round the channel's outline, out by its half width plus the band.
-    band = 2.2
+    # The rim: round the channel's outline, out by off, its ends rounded.
+    off = 1.6
     upper, lower = [], []
-    for x in xs:
+    for x in xs[::2]:
         mid, half = _channel_at(x)
-        upper.append(_px(x, mid - half - band * 0.55))
-        lower.append(_px(x, mid + half + band * 0.55))
-    left_mid, left_half = _channel_at(7)
-    right_mid, right_half = _channel_at(68)
-    loop = upper + [_px(68 + band * 0.55, right_mid)] + list(reversed(lower)) + [_px(7 - band * 0.55, left_mid)]
-    loop = loop[::2]
-    out.append(closed_tube([(x, y, 1.6) for x, y in loop], 1.25, MB("copper"), segs=6, name="rim"))
-    # The channel, as strips one half column wide: sunk dark, or filled.
+        upper.append((x, mid - half - off))
+        lower.append((x, mid + half + off))
+    ends = []
+    for x, side in ((68, 1), (7, -1)):
+        mid, half = _channel_at(x)
+        ends.append([(x + side * 2.2 * math.sin(math.radians(a)), mid - side * (half + off) * math.cos(math.radians(a)))
+                     for a in (30, 60, 90, 120, 150)])
+    loop = upper + ends[0] + list(reversed(lower)) + ends[1]
+    out += polished([_px(x, y) + (1.6,) for x, y in loop])
+    # The channel's fill, as strips one half column wide.
     last = SPEED_FILL[level] if level < len(SPEED_FILL) else None
     for x0, x1 in zip(xs, xs[1:]):
         m0, h0 = _channel_at(x0)
         m1, h1 = _channel_at(x1)
-        filled = last is not None and x0 < last + 1
-        kind = "slot"
-        if filled:
-            for edge, name in SPEED_COLOURS:
-                if x0 < edge:
-                    kind = name
-                    break
+        if last is None or x0 >= last + 1:
+            break
+        kind = next(name for edge, name in SPEED_COLOURS if x0 < edge)
         quad = [_px(x0, m0 + h0 + 0.2), _px(x1, m1 + h1 + 0.2), _px(x1, m1 - h1 - 0.2), _px(x0, m0 - h0 - 0.2)]
-        out.append(slab(quad, 0.6 if filled else 0.2, 0.0, MB(kind), at=(0, 0, 0.4), name="cell"))
+        out.append(slab(quad, 0.6, 0.0, MB(kind), at=(0, 0, 0.4), name="cell"))
     return out
 
 

@@ -1,11 +1,11 @@
 """Builds a battle sea as a low-poly scene from trace.py's reading of the original and renders it
 from straight above (orthographic), at twice the original's size.
 
-    Blender -b -P tools/comfyui/battle/seas/build.py -- NN [samples=48] [scale=2] [mask=1]
+    Blender -b -P tools/comfyui/battle/seas/build.py -- NN [samples=48] [scale=2] [mask=1] [facets=1]
 
 reads work/NN/scene.json and maps.npz, writes renders/bbackNN.png and, with mask=1 (the default),
 renders/bbackNN_mask.png: the land as the render draws it (white), for check.py to compare with the
-original's.
+original's. With facets=1 it only writes the sea's facets (work/NN/facets.npz) for facets.py.
 
 The scene: one constrained Delaunay triangulation of the picture whose edges include every coast
 side, so the coast stays on the traced line; its land faces rise from the coast by the relief trace.py
@@ -39,6 +39,7 @@ opts = dict(a.split("=", 1) for a in argv[1:] if "=" in a)
 SAMPLES = int(opts.get("samples", 48))
 SCALE = int(opts.get("scale", 2))
 MASK = opts.get("mask", "1") == "1"
+FACETS = opts.get("facets", "0") == "1"
 W, H = 1024, 768
 WORK = os.path.join(HERE, "work", "%02d" % N)
 OUT_DIR = os.path.join(HERE, "renders")
@@ -159,6 +160,11 @@ for f in fs:
     cx = sum(vs[i][0] for i in f) / 3
     cy = sum(vs[i][1] for i in f) / 3
     (land_f if is_land(cx, cy) else sea_f).append(f)
+
+if FACETS:
+    # The facets alone, for facets.py: no scene, no render.
+    np.savez_compressed(os.path.join(WORK, "facets.npz"), points=np.asarray(vs, np.float32), sea=np.asarray(sea_f, np.int32).reshape(-1, 3))
+    sys.exit(0)
 
 # Land: each corner at the relief's height, the coast's at the water's edge.
 z_land = {}

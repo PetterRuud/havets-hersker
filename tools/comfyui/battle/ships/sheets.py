@@ -4,7 +4,8 @@ names and layouts) and draws the comparison, original | new, per sheet (.shots/b
 A render comes as two pictures (kit.Sheet.render_split): the objects, and the shadow they cast on the
 water alone. The shadow is laid under the objects as see-through dark blue-black (SHADOW of the
 render's darkness), so it darkens whatever sea the game draws as the original's opaque dark blue
-did, and the objects get a thin dark line round them so they stand off the busy sea.
+did. The objects have a thin dark line round them where the tables below say so; the ships, sailing,
+sinking and wrecked, have had none since 2026-12-28 (the owner's choice of two).
 
     PYTHON -I sheets.py ships        # out/ships/ships_<colour>.png -> ships_0..4.png
     PYTHON -I sheets.py fx           # out/fx/* -> sink_0..3, wreck_0..2, ram, splash, ... (fx:NAME,... for some)
@@ -145,7 +146,7 @@ def ships():
     for colour in sorted(set(ALBUMS)):
         base = os.path.join(OUT, "ships", "ships_%s" % colour)
         if os.path.exists(base + ".png") or os.path.exists(base + ".json"):
-            made[colour] = compose(os.path.join("ships", "ships_" + colour), line=1.0)
+            made[colour] = compose(os.path.join("ships", "ships_" + colour), line=0)
     for album, colour in enumerate(ALBUMS):
         if colour in made:
             save(made[colour], "ships_%d" % album)
@@ -155,8 +156,8 @@ def ships():
 # Each render of render_fx.py / render_fort.py / render_life.py: (render, shadow strength, ink line
 # in render pixels, [(game sheet, row)...]) -- a render of several rows is cut into one sheet a row.
 FX = {
-    "fx/sink": (SHADOW, 1.0, [("sink_%d" % k, k) for k in range(4)]),
-    "fx/wreck": (0.4, 1.4, [("wreck_%d" % k, k) for k in range(3)]),
+    "fx/sink": (SHADOW, 0, [("sink_%d" % k, k) for k in range(4)]),
+    "fx/wreck": (0.4, 0, [("wreck_%d" % k, k) for k in range(3)]),
     "fx/ram": (0.22, 0, [("ram", 0)]),
     "fx/splash": (0.3, 0, [("splash", 0)]),
     "fx/blast": (0.0, 0, [("blast", 0)]),

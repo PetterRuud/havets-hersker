@@ -10,8 +10,9 @@ render first renders the masters (all, or the ids given) in one Blender run. The
   the original frame's picture fills, outlined as the command icons are (the dark line), with the lit
   row drawn as theirs (tools/comfyui/icons/commands/make_sheets.py: lighter, the warm line inside).
 - result_ships.png (GSHIPS for the AUSWERTUNG): the hulls under sail, as long as the original's and
-  as tall as the frame allows, the bare hulls in their partner's crop and place, no shadow; their grey
-  canvas lifted to white as GSHIPS' sails (white_sails).
+  as tall as the frame allows, the bare hulls in their partner's crop and place, no shadow and no dark
+  line (the owner's wish, 2026-12-28), a lit one in a soft warm glow; their grey canvas lifted to white
+  as GSHIPS' sails (white_sails).
 - events.jpg (BEREIGX): its eleven pictures side by side, painted (events_paint.py).
 - rose.png, cpu.png, truce.png, speed.png, swords.png, frame.png, mark.png: the master is the whole
   frame, rendered on its pixels (eight to a pixel, taken down to four), so the animation keeps its
@@ -66,7 +67,7 @@ def gain(icon_id):
 
 def compose(rgb, a, size, at, lit, line_w=cmd.LINE_W, shadow=True):
     """One frame: a see-through dark shadow, the dark line and the object (lit: brighter, with the warm
-    line inside the dark one), back to front."""
+    line inside the dark one), back to front. line_w 0 is no line; lit, it then lies in a soft warm glow."""
     w, h = size
     obj = np.zeros((h, w), np.float32)
     col = np.zeros((h, w, 3), np.float32)
@@ -76,15 +77,19 @@ def compose(rgb, a, size, at, lit, line_w=cmd.LINE_W, shadow=True):
     col[y0:y0 + oh, x0:x0 + ow] = cmd.brighten(rgb) if lit else rgb
     inside = (obj >= 0.3).astype(np.uint8)
     d = cv2.distanceTransform(1 - inside, cv2.DIST_L2, 5)
-    shape = np.maximum(obj, np.clip(line_w + 0.5 - d, 0, 1))
+    shape = np.maximum(obj, np.clip(line_w + 0.5 - d, 0, 1)) if line_w else obj
     out_c = np.zeros((h, w, 3), np.float32)
     out_a = np.zeros((h, w), np.float32)
     if shadow:
         m = np.float32([[1, 0, cmd.STEP], [0, 1, cmd.STEP]])
         out_a = cv2.warpAffine(shape, m, (w, h)) * SHADOW_ALPHA
-    out_c, out_a = cmd.over(out_c, out_a, np.zeros_like(col) + cmd.LINE / 255, shape)
+    if line_w:
+        out_c, out_a = cmd.over(out_c, out_a, np.zeros_like(col) + cmd.LINE / 255, shape)
+    elif lit:
+        glow = np.clip(cv2.GaussianBlur(obj, (0, 0), 3.5) * 1.5, 0, 0.8)
+        out_c, out_a = cmd.over(out_c, out_a, np.zeros_like(col) + cmd.WARM / 255, glow)
     out_c, out_a = cmd.over(out_c, out_a, col, obj)
-    if lit:
+    if lit and line_w:
         d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
         warm = np.clip(cmd.WARM_W + 0.5 - d_in, 0, 1) * obj
         out_c, out_a = cmd.over(out_c, out_a, np.zeros_like(col) + cmd.WARM / 255, warm)
@@ -101,7 +106,7 @@ def white_sails(rgb):
     return np.clip(rgb + (1 - rgb) * (0.62 * canvas)[..., None], 0, 1)
 
 
-def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=None, ship=False):
+def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=None, ship=False, line_w=cmd.LINE_W):
     """The master fitted into the box the original frame's picture fills. With a partner (a bare hull's
     hull under sail), the master takes the partner's crop, scale and place instead, so the two match
     (they are rendered in one framing)."""
@@ -142,10 +147,25 @@ def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=No
     at = (x0 + pad + (iw - nw) // 2, y0 + pad + (ih - nh) // 2)
     if ship:
         at = (int(np.clip(at[0], 0, fw * X - nw)), int(np.clip(y1 - pad - nh, 0, fh * X - nh)))
-    return compose(rgb, a, (fw * X, fh * X), at, lit, shadow=shadow)
+    return compose(rgb, a, (fw * X, fh * X), at, lit, line_w, shadow)
 
 
-def fixed(icon_id, size, line_w, shadow):
+def glint(img, at, size=3.4):
+    """A small star of light on the polished copper, at (x, y) in the original's pixels, as BBIBX's frames
+    have: a white heart and four thin rays, pale blue at their ends."""
+    h, w = img.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    dx, dy = np.abs(xx / X - at[0]), np.abs(yy / X - at[1])
+    ray = np.maximum(np.clip(1 - dx / size, 0, 1) * np.clip(1 - dy / (0.12 + 0.4 * np.clip(1 - dx / size, 0, 1)), 0, 1),
+                     np.clip(1 - dy / size, 0, 1) * np.clip(1 - dx / (0.12 + 0.4 * np.clip(1 - dy / size, 0, 1)), 0, 1))
+    heart = np.exp(-(dx ** 2 + dy ** 2) / 0.75)
+    a = np.clip(np.maximum(ray * 1.3, heart), 0, 1)
+    colour = np.float32([1.0, 0.86, 0.78]) + np.float32([0.0, 0.14, 0.22]) * np.clip(a * 1.6, 0, 1)[..., None]
+    out_c, out_a = cmd.over(img[:, :, :3].astype(np.float32) / 255, img[:, :, 3].astype(np.float32) / 255, colour, a)
+    return np.clip(np.dstack([out_c, out_a]) * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
+def fixed(icon_id, size, line_w, shadow, glints=()):
     """A master rendered on the whole frame, taken down to four pixels a pixel."""
     img = master(icon_id)
     if img is None:
@@ -158,7 +178,10 @@ def fixed(icon_id, size, line_w, shadow):
     rgb = np.where(a > 1e-4, m[:, :, :3] / np.maximum(a, 1e-4), 0)
     grey = rgb @ np.float32([0.114, 0.587, 0.299])
     rgb = np.clip(grey[:, :, None] + (rgb - grey[:, :, None]) * cmd.SATURATION, 0, 1)
-    return compose(rgb, a[:, :, 0], (fw * X, fh * X), (0, 0), False, line_w, shadow)
+    out = compose(rgb, a[:, :, 0], (fw * X, fh * X), (0, 0), False, line_w, shadow)
+    for at in glints:
+        out = glint(out, at)
+    return out
 
 
 def make_sheet(sheet):
@@ -176,12 +199,12 @@ def make_sheet(sheet):
                     k = ids.index(partner)
                     partner_frame = orig[row * fh:(row + 1) * fh, k * fw:(k + 1) * fw]
                 f = fitted(ids[i], fr, row in sheet.get("lit_rows", []), sheet.get("shadow", True), partner, partner_frame,
-                           sheet.get("ship_fit", False) and ids[i].startswith("ship_"))
+                           sheet.get("ship_fit", False) and ids[i].startswith("ship_"), sheet.get("line", cmd.LINE_W))
                 if f is not None:
                     new[row * fh * X:(row + 1) * fh * X, i * fw * X:(i + 1) * fw * X] = f
     else:
         for i, icon_id in enumerate(sheet["fixed"]):
-            f = fixed(icon_id, (fw, fh), sheet.get("line", cmd.LINE_W), sheet.get("shadow", True))
+            f = fixed(icon_id, (fw, fh), sheet.get("line", cmd.LINE_W), sheet.get("shadow", True), sheet.get("glints", ()))
             if f is not None:
                 new[:, i * fw * X:(i + 1) * fw * X] = f
     return orig, new

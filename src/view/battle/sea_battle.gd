@@ -242,6 +242,8 @@ var _close_clock := 0
 var _reported := false
 var _mouse := Vector2.ZERO
 var _back: Texture2D
+## The moving sea of "Grafikk: ny", behind this view's own drawing; hidden, this view draws _back.
+var _water: SeaWater
 var _font: Font
 var _px := 18
 # A texture loaded inside _draw is freed before the frame is drawn, so they are kept here.
@@ -283,6 +285,7 @@ func open_second(first: Control) -> void:
 	guards.clear()
 	info_unit = -1
 	_back = first._back
+	_fill_sea()
 	_font = first._font
 	_px = first._px
 	view = first.view
@@ -514,8 +517,9 @@ func open(world_ref: World, battle_ref: BattleSim, entry_ref: Dictionary, mirror
 	speed = start_speed()
 	# Each sea has its own big picture, and the cache in Style lets go of the ones not held here.
 	_textures.clear()
-	var album := str(battle.level.get("album", "pictures/bback08.alb")).get_file().get_basename().to_lower()
+	var album := _album()
 	_back = _tex("res://assets/battle/back/%s.png" % album)
+	_fill_sea()
 	_font = GFont.numbered(0).font
 	_px = GFont.numbered(0).px
 	guards.clear()
@@ -533,6 +537,17 @@ func open(world_ref: World, battle_ref: BattleSim, entry_ref: Dictionary, mirror
 	if is_inside_tree():
 		grab_focus()
 	queue_redraw()
+
+
+func _album() -> String:
+	return str(battle.level.get("album", "pictures/bback08.alb")).get_file().get_basename().to_lower()
+
+
+func _fill_sea() -> void:
+	if _water == null:
+		_water = SeaWater.new()
+		add_child(_water)
+	_water.show_sea(_album(), _back, battle.wind, battle.wind_strength)
 
 
 func center_on(point: Vector2) -> void:
@@ -567,9 +582,12 @@ func _fit_bars() -> void:
 		_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_bars.show_behind_parent = true
 		add_child(_bars)
+		# Under the moving sea, which lies behind this view too.
+		move_child(_bars, 0)
 	# The leader of a split battle lies over the second half, which its bars would hide.
 	_bars.visible = not split
-	var window := _window()
+	# A pixel over on each side: rounded, the bars left the window's first column open.
+	var window := _window().grow(1.0)
 	_bars.position = window.position
 	_bars.size = window.size
 
@@ -875,7 +893,9 @@ func _positions() -> Dictionary:
 func _draw() -> void:
 	if battle == null:
 		return
-	if _back != null:
+	if _water != null and _water.visible:
+		_water.follow(view, scroll, _time)
+	elif _back != null:
 		draw_texture_rect_region(_back, Rect2(Vector2.ZERO, view), Rect2(scroll, view))
 	for item in _sea_life:
 		_draw_sea_life(item)

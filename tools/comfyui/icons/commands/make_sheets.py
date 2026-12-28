@@ -127,7 +127,7 @@ def brighten(rgb):
     return np.clip(cv2.cvtColor(np.dstack([h, sat, v]).astype(np.float32), cv2.COLOR_HSV2BGR), 0, 1)
 
 
-def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP):
+def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP, line_w=LINE_W):
     """One frame (size w, h) with the object at `at` (its top left): the shadow, the line and the
     object, back to front (no shadow with shadow_step 0)."""
     w, h = size
@@ -141,7 +141,7 @@ def compose(rgb, a, size, at, lit, outline=True, shadow_step=STEP):
         return np.dstack([col, obj])
     inside = (obj >= 0.3).astype(np.uint8)
     d = cv2.distanceTransform(1 - inside, cv2.DIST_L2, 5)
-    shape = np.maximum(obj, np.clip(LINE_W + 0.5 - d, 0, 1))
+    shape = np.maximum(obj, np.clip(line_w + 0.5 - d, 0, 1))
     m = np.float32([[1, 0, shadow_step], [0, 1, shadow_step]])
     shadow = cv2.warpAffine(shape, m, (w, h)) if shadow_step else np.zeros_like(shape)
     out_c = np.zeros((h, w, 3), np.float32) + (SHADOW_LIT if lit else SHADOW) / 255
@@ -204,8 +204,8 @@ def make_sheet(sheet):
 
 def make_wheel(sheet):
     """GANIM's ten turns of the wheel from the masters, which keep one frame (54 units on 432 px).
-    The original wheel has no line, on the classic bar's dark wood; on the overhaul's parchment
-    banner it gets the icons' dark line, without the shadow (its handles reach the frame's edge)."""
+    The original wheel has no line; it gets the icons' dark line, thinner (its own wood is dark), without
+    the shadow (its handles reach the frame's edge)."""
     fw, fh = sheet["frame"]
     orig = to_bgra(cv2.imread(os.path.join(ROOT, "assets/ui", sheet["file"]), cv2.IMREAD_UNCHANGED))
     new = np.zeros((orig.shape[0] * X, orig.shape[1] * X, 4), np.uint8)
@@ -218,7 +218,7 @@ def make_wheel(sheet):
         m = cv2.resize(m, (fw * X, fh * X), interpolation=cv2.INTER_AREA)
         a = m[:, :, 3:4]
         rgb = np.where(a > 1e-4, m[:, :, :3] / np.maximum(a, 1e-4), 0)
-        out = compose(rgb, a[:, :, 0], (fw * X, fh * X), (0, 0), False, shadow_step=0)
+        out = compose(rgb, a[:, :, 0], (fw * X, fh * X), (0, 0), False, shadow_step=0, line_w=1.8)
         new[:, k * fw * X:(k + 1) * fw * X] = np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
     return {sheet["file"]: (orig, new)}
 

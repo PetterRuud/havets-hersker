@@ -3,7 +3,7 @@
 The 40 battle backgrounds (`assets/battle/back/bback01.png` … `bback40.png`, 1024 x 768, seen from
 straight above) redrawn as low-poly renders for "Grafikk: ny", in the look of the low-poly chart and
 the town views. Each is `assets/battle/back/ny/x4/bbackNN.jpg` (2048 x 1536, JPEG quality 90), which
-`Style.art` draws in the original's place at its size; no code changed. `bback41.png` is the
+`Style.art` draws in the original's place at its size. `bback41.png` is the
 developers' hex grid (no level uses it) and is not redrawn.
 
     tools/comfyui/battle/seas/render_all.sh [NN ...]      # all 40: about 35 minutes
@@ -84,3 +84,20 @@ the shelf as shallow water (the depth's shore line is the same `tint`, so it rea
 keeps the coast on the pier's deck as before. 21 keeps the general line (the stricter one cut false
 notches into its cliffs' shadows) and two sea polygons take out its two shelf islets. Not changed:
 13, 22 and 38, whose dark or grey land the stricter line eats into, and the pale-rock pictures.
+
+## The moving water (2026-12-28)
+
+The sea moves with the battle's wind (`src/view/battle/sea_water.gdshader`, `SeaWater`): a swell that
+lights the picture's own facets one by one as it passes, and small pale crests, broken lines across
+the wind, that ride on it. The model is the original's BWATER.ALB, which 1.3 never loads (see
+`notes/ghidra/battle.md`). The shader needs to know the facets, so each picture has a map:
+
+    tools/comfyui/battle/seas/facets.sh [NN ...]      # all 40: about 2 minutes, needs work/ (trace.py)
+
+`build.py ... facets=1` writes the sea's triangles without rendering, and `facets.py` draws them into
+`assets/battle/back/ny/facets/bbackNN.webp` (2048 x 1536, lossless, 45-80 KB): red and green the
+facet's middle, blue 255 on open water. Land, surf, piers, trees and sheds are left out by the
+render's own colour (blue at least 28 over red). Run it again after `render_all.sh`: a map of another
+triangulation would light parts of facets.
+
+`.shots/check_sea_water.gd` takes shots and films of any sea under any wind.

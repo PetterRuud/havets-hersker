@@ -254,14 +254,43 @@ def land_of(fair: np.ndarray) -> np.ndarray:
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8)
 
 
-def still(img: np.ndarray, water: np.ndarray, k: float) -> np.ndarray:
-    """The calm: the same water with a third of its facets' contrast (smoothed over water only, so no beach runs into it)."""
+def still(img: np.ndarray, water: np.ndarray, k: float, keep: float = 0.35) -> np.ndarray:
+    """The calm: the same water with a part (keep) of its facets' contrast (smoothed over water only, so no beach runs into it)."""
     def smooth(a: np.ndarray) -> np.ndarray:
         return cv2.GaussianBlur(a, (0, 0), sigmaX=14 * k, sigmaY=5 * k)
     wet = (water > 0.99).astype(np.float32)
     soft = smooth(img * wet[..., None]) / np.maximum(smooth(wet), 1e-3)[..., None]
-    flat = soft + (img.astype(np.float32) - soft) * 0.35
+    flat = soft + (img.astype(np.float32) - soft) * keep
     return np.clip(img * (1 - water[..., None]) + flat * water[..., None], 0, 255).astype(np.uint8)
+
+
+def breeze(fair: np.ndarray, storm: np.ndarray, water: np.ndarray, k: float, much: float, foam_to: float = 0.0) -> np.ndarray:
+    """The fair day's water with the storm's waves on it, `much` of their light and shade: its own colours, evened out,
+    times the storm's facets, the foam painted out of them but for thin crests on the far sea (to foam_to units under
+    the horizon). The painter's fair sea was next to flat."""
+    grey = cv2.cvtColor(storm, cv2.COLOR_BGR2GRAY)
+    foam = (grey > 122).astype(np.uint8)
+    small = (grey.shape[1] // 2, grey.shape[0] // 2)
+    hole = cv2.dilate(cv2.resize(foam, small, interpolation=cv2.INTER_NEAREST), np.ones((9, 9), np.uint8))
+    filled = cv2.inpaint(cv2.resize(grey, small, interpolation=cv2.INTER_AREA), hole, 5, cv2.INPAINT_TELEA)
+    filled = cv2.resize(filled, grey.shape[::-1], interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    mend = cv2.GaussianBlur(cv2.resize(hole, grey.shape[::-1], interpolation=cv2.INTER_NEAREST).astype(np.float32), (0, 0), 2)
+    waves = grey * (1 - mend) + filled * mend
+    wet = (water > 0.99).astype(np.float32)
+
+    def smooth(a: np.ndarray, x: float, y: float) -> np.ndarray:
+        return cv2.GaussianBlur(a, (0, 0), sigmaX=x * k, sigmaY=y * k)
+    level = smooth(waves * wet, 14, 5) / np.maximum(smooth(wet, 14, 5), 1e-3)
+    light = np.clip(waves / np.maximum(level, 1), 0.6, 1.5) ** much
+    even = smooth(fair * wet[..., None], 5, 1.5) / np.maximum(smooth(wet, 5, 1.5), 1e-3)[..., None]
+    even = even + (fair.astype(np.float32) - even) * 0.5
+    sea = even * light[..., None]
+    if foam_to:
+        top = int(np.argmax(wet.max(axis=1)))
+        far = np.clip(1 - (np.arange(len(sea), dtype=np.float32) - top) / (foam_to * k), 0, 1)[:, None]
+        crest = (cv2.GaussianBlur(cv2.erode(foam, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1) * far ** 0.7 * 0.7)[..., None]
+        sea = sea * (1 - crest) + np.float32([240, 242, 226]) * crest
+    return np.clip(fair * (1 - water[..., None]) + sea * water[..., None], 0, 255).astype(np.uint8)
 
 
 def let_out(row: np.ndarray) -> np.ndarray:
@@ -284,13 +313,15 @@ def pans() -> None:
     water = 1 - land[..., 0]
     water[:down] = 0
     coast_art["_calm"] = still(coast_art[""], water, k)
+    coast_art[""] = breeze(coast_art[""], cv2.imread(str(PAINT / "coast_storm.jpg")), water, k, 0.5)
     ks, level = sea_art[""].shape[1] / 175, int(37.7 * sea_art[""].shape[1] / 175)
     water = np.zeros(sea_art[""].shape[:2], np.float32)
     water[level:] = 1
     # The calm has other clouds than the fair day, as the original's: the same ones the other way round.
     calm = sea_art[""].copy()
     calm[:level - 4] = calm[:level - 4, ::-1]
-    sea_art["_calm"] = still(calm, water, ks)
+    sea_art["_calm"] = still(calm, water, ks, 0.8)
+    sea_art[""] = breeze(sea_art[""], sea_art["_storm"], water, ks, 0.8, 42.0)
     rows = []
     for weather in ("", "_storm", "_calm"):
         row = np.zeros((105 * X, 526 * X, 3), np.uint8)

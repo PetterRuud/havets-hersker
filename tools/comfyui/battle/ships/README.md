@@ -10,7 +10,8 @@ Every sheet is one Blender scene with all its frames side by side under one orth
 high behind and to the right; the water is a shadow catcher. A render comes in two halves, the
 objects and the shadow they cast, each in four passes by the parity of a frame's column and row so
 nothing spills into a neighbour (`kit.Sheet.render_split`); `sheets.py` lays them together, the
-shadow as see-through dark blue, with a thin dark line round the solid shapes.
+shadow as see-through dark blue, with a thin dark line round the solid shapes (not the ships, the sinking
+films and the wrecks, which lost it on 2026-12-28).
 
 | Sheets | Script | Frames | Scale |
 | --- | --- | --- | --- |

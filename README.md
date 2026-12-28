@@ -8,6 +8,8 @@
 
 # Havets Hersker
 
+[The game's web page](https://petterruud.github.io/havets-hersker/)
+
 A remake, in Godot 4, of the 1997 strategy game *Herrscher der Meere*, as it played in its Norwegian edition, *Havets Hersker* (version 1.3).
 
 ## About the game

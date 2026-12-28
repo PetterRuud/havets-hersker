@@ -232,7 +232,7 @@ To check a change: validate the file against its schema (https://recomplauncher.
 
 ## The web page
 
-`docs/index.html` is the game's web page, to be https://petterruud.github.io/havets-hersker/ when the repository is public (#84). `.github/workflows/pages.yml` publishes it with `docs/images/` and `docs/fonts/`, and nothing else of `docs/`, when one of them changes. In a private repository it does nothing. It needs Settings, Pages, Source: GitHub Actions.
+`docs/index.html` is the game's web page, https://petterruud.github.io/havets-hersker/. `.github/workflows/pages.yml` publishes it with `docs/images/` and `docs/fonts/`, and nothing else of `docs/`, when one of them changes. In a private repository it does nothing. It needs Settings, Pages, Source: GitHub Actions.
 
 - A new version needs no change: the page asks GitHub for the latest release and finds the three files by how their names end. Before the first release it says that they are coming.
 - It loads nothing from others. Look at it from a web server (`python3 -m http.server -d docs`); opened as a file, some browsers leave out the fonts.

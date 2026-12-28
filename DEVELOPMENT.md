@@ -204,13 +204,15 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 | --- | --- |
 | `test` | On Windows and Linux: the tests that need nothing of the original's, and `tests/sharp_drawing.gd` through Direct3D 12 and Vulkan |
 | `export` | `tools/make_release.sh`: `HavetsHersker-v<version>-Windows-x64.zip`, `-macOS-universal.zip` and `-Linux-x64.tar.gz`. RecompLauncher tells the systems by these names. Beside the program lie `recomplauncher.json`, `LICENSE`, `CREDITS.md` and `licenses/` (Godot and all in it, webrtc-native's libraries, godot-rendezvous, Real-ESRGAN, the fonts) |
-| `macos` | The app starts, is signed with a Developer ID and checked by Apple (`tools/sign_macos.sh`) |
+| `macos` | On an Intel Mac: the app starts, is signed with a Developer ID and checked by Apple (`tools/sign_macos.sh`) |
+| `macos-arm` | On an Apple Silicon Mac: the signed app starts. The release does not wait for it, as GitHub can be hours without such a machine |
 | `windows`, `linux` | The game starts, with a window too; the run's files `looks-windows` and `looks-linux` have a picture of it. Then the latest release puts this one in (`tools/update_test.py`) |
 | `release` | The release, with the tag's message and then `docs/release.md` as its text |
 | `virustotal` | `virustotal.yml` has VirusTotal scan the downloads and what is in them, and adds a table to the release's text, which RecompLauncher's reviewers look at. To scan a release again: Actions, VirusTotal, Run workflow |
 
 - To make a release: set `config/version`, look through `docs/release.md`, commit, tag that commit `v<version>` with a message that tells players what is new, and push the tag. The export stops when the tag is not the version, or when `LICENSE` or `CREDITS.md` is missing.
 - To try all of it without publishing: `gh workflow run release.yml`. The files stay in the run for a day.
+- Before a tag, start the trial's app on an Apple Silicon Mac, since `macos-arm` may tell of a fault only when the release is out: `gh run download <run> -n release-macos`, `ditto -x -k` the zip into an empty folder, and `tools/check_app.sh` on the program in it.
 - In a private repository the minutes are counted, those on a Mac ten times and those on Windows twice.
 - Linux minds the case of names. To try that on a Mac: `diskutil image create blank --fs "Case-sensitive APFS" --size 8g <file>`, a clone of the repository on it, and the import from a copy with names in small letters, as Linux shows the disc.
 - It needs these secrets, of the repository or of the organization second-voyage (Settings, Secrets and variables, Actions, of either). Without the first four the Mac app is not signed, and macOS asks the player to allow it; without the last nothing is scanned. Both only warn.

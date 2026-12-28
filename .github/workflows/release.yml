@@ -137,6 +137,24 @@ jobs:
         if: steps.sign.outputs.signed == 'true'
         with: { name: release-macos, path: release, if-no-files-found: error, compression-level: 0, retention-days: 1, overwrite: true }
 
+  # The signed app starts on Apple Silicon too, which most players' Macs are; the job above starts its Intel half only. No
+  # job waits for this one, so a release does not stand still when GitHub has no such machine free. When it fails at "Start
+  # the app", that half does not work; without a step it only got no machine, and can be run again within the day.
+  macos-arm:
+    needs: macos
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: tools/*.sh, sparse-checkout-cone-mode: false }
+      - uses: actions/download-artifact@v8
+        with: { name: release-macos, path: release }
+      - name: Start the app
+        run: |
+          [ "$(uname -m)" = arm64 ] || { echo "::error::This is no Apple Silicon Mac: $(uname -m)"; exit 1; }
+          ditto -x -k release/*-macOS-universal.zip "$RUNNER_TEMP/app"
+          tools/check_app.sh "$RUNNER_TEMP/app/Havets Hersker.app/Contents/MacOS/Havets Hersker"
+
   # The Windows game starts, first without a window and then with one. What it looked like is in the file "looks-windows".
   windows:
     needs: export

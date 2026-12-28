@@ -2267,15 +2267,6 @@ func _info_minimap(world: World) -> void:
 	map.size = INFO_MINIMAP.size
 	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fit.add_child(map)
-	# Grafikk: ny draws the low-poly chart here, as the chart and the pre-battle screen do; while it
-	# is being made the original's chart stands in.
-	_minimap_path = ""
-	if GraphicsOptions.scenes:
-		# The low-poly picture is four times the map's pixels: smooth it down into the frame.
-		map.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_minimap = map
-		_minimap_path = str(world.chart_image)
-		_poll_minimap()
 	# Seen on the real game (2026-11-09, London's page): a yellow ring of radius 5, drawn pixel by
 	# pixel so it looks eight-sided, around the port's point on the minimap. Whether a fleet's page
 	# rings the fleet is not seen.
@@ -2290,28 +2281,6 @@ func _info_minimap(world: World) -> void:
 			dot.size = Vector2.ONE
 			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_fit.add_child(dot)
-
-
-## Grafikk: ny: the minimap waiting for the low-poly chart, polled each frame until
-## LowpolyChart.texture_for has made it (as BattleIntro._poll_lowpoly), then left alone.
-var _minimap: TextureRect
-var _minimap_path := ""
-
-
-func _process(_delta: float) -> void:
-	_poll_minimap()
-
-
-func _poll_minimap() -> void:
-	if _minimap_path == "" or not is_instance_valid(_minimap):
-		_minimap_path = ""
-		set_process(false)
-		return
-	var made := LowpolyChart.texture_for(_minimap_path, self)
-	if made != null:
-		_minimap.texture = made
-		_minimap_path = ""
-	set_process(_minimap_path != "")
 
 
 ## A midpoint circle of radius 5 around (0, 0), and its yellow (palette, by the shot).

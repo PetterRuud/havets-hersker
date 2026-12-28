@@ -29,10 +29,9 @@ static func of(id: String) -> Dictionary:
 	return _charts.get(id, {})
 
 
-## The chart's picture, or null while the low-poly one is being made (LowpolyChart); host carries its render.
-static func picture(id: String, host: Node) -> Texture2D:
-	var path := str(of(id).get("image", ""))
-	return LowpolyChart.texture_for(path, host) if GraphicsOptions.scenes else Style.art(path)
+## The chart's picture in the look that is on.
+static func picture(id: String) -> Texture2D:
+	return Style.art(str(of(id).get("image", "")))
 
 
 ## The ports with their places on a chart of SIZE: {name, spot, icon, at}, at being the name's own place. wide

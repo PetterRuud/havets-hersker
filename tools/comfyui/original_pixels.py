@@ -6,7 +6,8 @@ pieces of 12 x 12 of the original's pixels, and the share of pieces that are the
 
 A board has some by its layout alone (a plank's end and seams, a gauge, the title's letters): up to an
 eighth when this was written (2026-12-27), where the sheets that held copies stood at three fifths and
-over. Look at what stands higher than its neighbours. PYTHON has numpy and Pillow.
+over. Look at what stands higher than its neighbours. The charts (maps/) stand at a fifth to a third and
+are the exception DEVELOPMENT.md names. PYTHON has numpy and Pillow.
 """
 import pathlib
 

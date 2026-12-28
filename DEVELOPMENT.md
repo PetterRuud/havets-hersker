@@ -35,7 +35,7 @@ Nothing of the original's is in git or in an export: the player brings it. `Orig
   ```bash
   git diff -z --name-only --diff-filter=D f1a19ca HEAD -- assets assets_hd src/data tools/comfyui/crops tools/comfyui/refs | xargs -0 git restore --source=f1a19ca --worktree --
   ```
-- The ny pictures are drawn after the original's and hold none of its pixels. A tool that fills a gap in a ny sheet with the original's own frame breaks that: draw it, or leave the frame empty. `tools/comfyui/original_pixels.py` lists what of each is the same picture.
+- The ny pictures are drawn after the original's and hold none of its pixels. A tool that fills a gap in a ny sheet with the original's own frame breaks that: draw it, or leave the frame empty. `tools/comfyui/original_pixels.py` lists what of each is the same picture. One exception, by the owner's word (2026-12-28): the eleven charts in `assets/maps/ny/`, which are the original's pictures painted over (`tools/comfyui/worlds_ny/worlds.py`), and the help's, the README's and the web page's pictures that show them.
 
 ## Running, testing and looking
 

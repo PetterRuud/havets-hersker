@@ -157,8 +157,6 @@ func _boards() -> void:
 	var home := str(game.current_port_id)
 	game._show_chart()
 	await _settle(4)
-	while game.chart._lowpoly_waiting:
-		await process_frame
 	await _screen("titelbar", Vector2i(480, 0), game.bar)
 	game._on_options()
 	await _settle(6)
@@ -277,8 +275,6 @@ func _battle() -> void:
 	(world.nations[rival]["fleets"] as Array).append(raider)
 	FleetAI.engage(world, rival, raider, {"owner": "player", "fleet": mine})
 	await _settle(10)
-	while game._battle_intro._lowpoly_path != "":
-		await process_frame
 	await _settle(30)
 	await _screen("ginfo", SCREEN)
 	game._battle_intro.start.emit()
@@ -360,10 +356,7 @@ func _small() -> void:
 		await _screen(column[0], Vector2i(33, 66), hold, [], Rect2(0, 0, 33, 66))
 		hold.queue_free()
 	var trade := TradeRing.new()
-	trade.chart = HelpChart.picture("world01", view)
-	while trade.chart == null:
-		await process_frame
-		trade.chart = HelpChart.picture("world01", view)
+	trade.chart = HelpChart.picture("world01")
 	trade.size = STAGE
 	trade.scale = Vector2(FULL, FULL)
 	view.add_child(trade)

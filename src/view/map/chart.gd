@@ -299,38 +299,21 @@ func _ensure_map() -> void:
 	var path := ""
 	if world != null:
 		path = str(world.chart_image)
-	# "Grafikk: ny" draws the low-poly chart (LowpolyChart) in the picture's place.
-	var key := path + ("|lowpoly" if GraphicsOptions.scenes else "")
+	var key := _chart_key(path)
 	if key == _loaded_chart:
 		return
 	_loaded_chart = key
 	_map_texture = null
-	_lowpoly_waiting = false
 	if path == "":
 		return
 	var loaded := Style.art(path)
 	if loaded is Texture2D:
 		_map_texture = loaded
-	if GraphicsOptions.scenes:
-		_lowpoly_waiting = true
 
 
-## While the low-poly chart is being made the original picture stands; _process asks for it each
-## frame and swaps it in when it is ready.
-var _lowpoly_waiting := false
-
-
-func _poll_lowpoly() -> void:
-	if not _lowpoly_waiting or world == null:
-		return
-	if not GraphicsOptions.scenes:
-		_lowpoly_waiting = false
-		return
-	var made := LowpolyChart.texture_for(str(world.chart_image), self)
-	if made != null:
-		_map_texture = made
-		_lowpoly_waiting = false
-		queue_redraw()
+## The chart and the look it is drawn in: Style.art has another picture of it in "Grafikk: ny".
+static func _chart_key(path: String) -> String:
+	return path + ("|ny" if GraphicsOptions.scenes else "")
 
 
 func _map_rect() -> Rect2:
@@ -352,9 +335,6 @@ func _map_rect() -> Rect2:
 func _side_fill() -> SideStrips.Fill:
 	if str(world.chart_image).get_file().get_basename() == "world11":
 		return SideStrips.Fill.AMBIENT
-	# The low-poly chart's sides: its open sea, fading to black (the user, 2026-11-10).
-	if GraphicsOptions.scenes and _map_texture is ImageTexture and LowpolyChart.sea_for(str(world.chart_image)) != null:
-		return SideStrips.Fill.WRAP_FULL
 	return SideStrips.Fill.WRAP
 
 
@@ -388,7 +368,7 @@ static func _table_sides() -> Array:
 
 
 func _table_on() -> bool:
-	return GraphicsOptions.scenes and _map_texture is ImageTexture and _table_sides().size() == 2
+	return GraphicsOptions.scenes and _map_texture != null and _table_sides().size() == 2
 
 
 func _draw_table() -> void:
@@ -440,16 +420,14 @@ func _draw() -> void:
 			_strips = SideStrips.behind(self, false, SideStrips.Fill.AMBIENT)
 		if _strips == null or _map_texture == null:
 			draw_rect(Rect2(Vector2.ZERO, size), Color("16324a"))
-		if _map_texture != null and _table_on():
+		if _table_on():
 			_draw_table()
 		elif _map_texture != null:
 			draw_texture_rect(_map_texture, _map_rect(), false)
 			if _strips != null:
 				_strips.visible = true
 				_strips.fill = _side_fill()
-				# The low-poly chart's sides are open sea, not more map (the user, 2026-11-10).
-				var sides: Texture2D = LowpolyChart.sea_for(str(world.chart_image)) if _strips.fill == SideStrips.Fill.WRAP_FULL else null
-				_strips.show_picture(sides if sides != null else _map_texture, _map_rect())
+				_strips.show_picture(_map_texture, _map_rect())
 	else:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("1d4e89"))
 		_draw_grid()
@@ -833,9 +811,8 @@ func _process(_delta: float) -> void:
 			var at: Vector2 = _route_press["at"]
 			var over := _route_port(at)
 			open_stop_box(at, _port_water(over) if over != "" else _unproject(at))
-	_poll_lowpoly()
 	# The switch can change on the options board while the chart shows.
-	if world != null and (str(world.chart_image) + ("|lowpoly" if GraphicsOptions.scenes else "")) != _loaded_chart:
+	if world != null and _chart_key(str(world.chart_image)) != _loaded_chart:
 		queue_redraw()
 	var pulse := int(Time.get_ticks_msec() / ROUTE_RING_MS)
 	if pulse != _ring_pulse and (course_shown or routing or not _hover_course().is_empty()):

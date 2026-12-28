@@ -28,10 +28,6 @@ const FLAG_SMALL := Vector2i(20, 15)
 var _mark: TextureRect
 var _mark_frame := 0
 var _mark_time := 0.0
-## "Grafikk: ny": the chart in the frame is the low-poly one (LowpolyChart), swapped in as soon as it
-## is made; the chart screen has made it before a battle, so mostly at once.
-var _chart: TextureRect
-var _lowpoly_path := ""
 
 
 func _init() -> void:
@@ -61,13 +57,6 @@ func open(world: World, entry: Dictionary) -> void:
 	chart.size = MAP_RECT.size
 	chart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(chart)
-	_chart = chart
-	_lowpoly_path = ""
-	if GraphicsOptions.scenes and chart.texture != null:
-		# The low-poly picture is four times the map's pixels: smooth it down into the frame.
-		chart.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_lowpoly_path = str(world.chart_image)
-		_poll_lowpoly()
 	var fleet: Dictionary = entry["fleet"]
 	var at := world.fleet_position(fleet)
 	if entry.has("port"):
@@ -93,21 +82,11 @@ func open(world: World, entry: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if not visible or _mark == null:
 		return
-	_poll_lowpoly()
 	_mark_time += delta
 	while _mark_time >= MARK_STEP:
 		_mark_time -= MARK_STEP
 		_mark_frame = (_mark_frame + 1) % MARK_FRAMES
 		_show_mark()
-
-
-func _poll_lowpoly() -> void:
-	if _lowpoly_path == "" or _chart == null:
-		return
-	var made := LowpolyChart.texture_for(_lowpoly_path, self)
-	if made != null:
-		_chart.texture = made
-		_lowpoly_path = ""
 
 
 func _show_mark() -> void:

@@ -173,7 +173,7 @@ pixel-identical in both looks.
 | `info/quill.png` | 161 x 146 | `Style.art` | The inkwell and quill | `tools/comfyui/chart_sides/models/inkwell.glb` (already a quill in an inkwell) **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
 | `info/rose.png` | 70 x 88 | `Style.art` | The ship-and-wind rose on the speed page | The Tripo hull from above, with redrawn arrows **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
 | `info/scrollbar.png`, `info/list_slider.png` | 8 x 204, 96 x 24 | `Style.art` | The list's scroll bar and slider | The plank kit (`tools/comfyui/ui/board_kit.py`) **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
-| `maps/world01..11.png` as the minimap | 120 x 90 drawn | `Style.art(world.chart_image)` (`Market._info_minimap`) | The original's chart in the book's corner, while the chart itself is low-poly | A code change only: take `LowpolyChart.texture_for` the way `BattleIntro._poll_lowpoly` does **Done 2026-12-11**: the minimap draws the low-poly chart (README "The book"). |
+| `maps/world01..11.png` as the minimap | 120 x 90 drawn | `Style.art(world.chart_image)` (`Market._info_minimap`) | The original's chart in the book's corner, while the chart itself is low-poly | A code change only: take `LowpolyChart.texture_for` the way `BattleIntro._poll_lowpoly` does **Done 2026-12-11**: the minimap draws the chart's own picture (since 2026-12-28 README "The charts"). |
 
 ## Town
 

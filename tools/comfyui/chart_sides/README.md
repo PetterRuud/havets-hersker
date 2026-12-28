@@ -38,7 +38,7 @@ From the repository root, one Blender at a time (`B=/Applications/Blender.app/Co
     $P $D/compose.py $D/render/scroll_master.png .shots/chart_sides/4_scroll_table scroll=1
     $P $D/sheet.py
 
-`src/` holds copies of `cache/lowpoly/chart-world01-map-v14.png` of the data folder and `-sea-v14.png`; `models/` the
+`src/` holds copies of the low-poly chart the game drew then (its map and its open sea); `models/` the
 Tripo props (prompts and ids in `models.json`); `render/` is regenerated and ignored by git.
 `preview.py` renders GLBs in a row to check how they stand after import.
 

@@ -175,7 +175,6 @@ var shows_version := true
 var _mouse := Vector2(-1, -1)
 var _ink_face: GFont.Face
 var _textures := {}
-var _map_waiting := false
 var hall: Control = preload("res://src/view/ui/hall_board.gd").new()
 var sound: Control = preload("res://src/view/ui/sound_board.gd").new()
 var options: Control = preload("res://src/view/ui/settings_board.gd").new()
@@ -519,22 +518,6 @@ func _tex(path: String) -> Texture2D:
 	if not _textures.has(key):
 		_textures[key] = Style.art(path)
 	return _textures[key]
-
-
-## The new game board's map: in "Grafikk: ny" the low-poly chart (LowpolyChart, made on a worker the
-## first time, kept on disk after), the original's picture until it is there.
-func _map_picture(path: String) -> Texture2D:
-	if GraphicsOptions.scenes and path != "":
-		var made := LowpolyChart.texture_for(path, self)
-		if made != null:
-			return made
-		# Asked again (and drawn again) until the chart is made.
-		if not _map_waiting and is_inside_tree():
-			_map_waiting = true
-			get_tree().create_timer(0.25).timeout.connect(func() -> void:
-				_map_waiting = false
-				queue_redraw())
-	return _tex(path)
 
 
 ## The plank under the mouse, by its key, or "".
@@ -1342,7 +1325,7 @@ func _draw_board() -> void:
 	_plank_text(Vector2(RIGHT_TEXT + 2, ROW_LEVEL + 18), str(int(settings["year"])), 124.0)
 	_plank_text(Vector2(RIGHT_TEXT + 2, MAP_NAME.y + 18), _map_name(), 124.0)
 	if not charts.is_empty():
-		var image := _map_picture(str(charts[int(settings["map"])].get("image", "")))
+		var image := _tex(str(charts[int(settings["map"])].get("image", "")))
 		if image != null:
 			draw_texture_rect(image, Rect2(BOARD_AT + MAP_AT.position, MAP_AT.size), false)
 	_draw_symbol(6, OK_AT)

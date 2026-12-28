@@ -2,9 +2,7 @@ shader_type canvas_item;
 
 // The picture carried on past its own edges into a wide window's sides, by mode:
 // 0 mirrored, blurred and darkened; 1 the whole picture scaled to cover, blurred and dark;
-// 2 a whole-globe chart carried on round the world, its east edge meeting its west, a little dimmed;
-// 3 an open sea (its own picture, repeating across) going on from the chart, fading to black at the
-// window's ends; ships cannot sail it, it only fills the window.
+// 2 a whole-globe chart carried on round the world, its east edge meeting its west, a little dimmed.
 uniform vec2 area = vec2(1600.0, 900.0);
 uniform vec2 origin = vec2(200.0, 0.0);
 uniform vec2 picture = vec2(1200.0, 900.0);
@@ -48,13 +46,6 @@ void fragment() {
 		// A soft shadow along the picture's edges, so it lies on the blur rather than against it.
 		float gap = max(past.x * picture.x, past.y * picture.y) / picture.y;
 		colour *= mix(0.35, 1.0, smoothstep(0.0, 0.05, gap));
-		COLOR = vec4(colour, 1.0);
-	} else if (mode == 3) {
-		vec3 colour = texture(TEXTURE, vec2(in_source.x, clamp(in_source.y, 0.0, 1.0))).rgb;
-		// From the chart's edge to the window's end, on each side, down to black.
-		float side = at.x < 0.0 ? origin.x : area.x - origin.x - picture.x;
-		float out_of = past.x * picture.x / max(side, 1.0);
-		colour *= 1.0 - smoothstep(0.0, 1.0, out_of);
 		COLOR = vec4(colour, 1.0);
 	} else if (mode == 2) {
 		// Wrap: the texture repeats across, so the sides show the far side of the globe.

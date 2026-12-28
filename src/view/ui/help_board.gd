@@ -85,7 +85,6 @@ var _said: Label
 var _strips: SideStrips
 ## Where the followed page was left, or -1.
 var _left_at := -1.0
-var _chart_waits := false
 
 
 func _init() -> void:
@@ -521,8 +520,6 @@ func _gui_input(event: InputEvent) -> void:
 
 ## The arrows go on while the button is held on them.
 func _process(delta: float) -> void:
-	if _chart_waits and visible:
-		_window.queue_redraw()
 	if not visible or _box.visible or not (_over in [UP, DOWN]) or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return
 	_held -= delta
@@ -609,11 +606,9 @@ func _draw_words(index: int, item: Dictionary, at: Rect2) -> void:
 		_window.draw_set_transform(Vector2.ZERO)
 
 
-## The chart, and the flag of each port's nation on it. The low-poly one may still be in the making
-## (LowpolyChart), and is asked for again until it is there.
+## The chart, and the flag of each port's nation on it.
 func _draw_chart(item: Dictionary, at: Rect2) -> void:
-	var chart := HelpChart.picture(item["name"], self)
-	_chart_waits = chart == null
+	var chart := HelpChart.picture(item["name"])
 	_window.draw_rect(at, Color(CHART_SEA))
 	if chart != null:
 		_window.draw_texture_rect(chart, at, false)

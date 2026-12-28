@@ -72,10 +72,8 @@ which git ignores. `make_book.py` also writes the comparisons, the original over
 
 ## In the game
 
-In Grafikk: ny the book's minimap draws the low-poly chart (`LowpolyChart.texture_for`) instead of
-the original chart picture. `Market._info_minimap` polls for it each frame until it is made, as
-`BattleIntro._poll_lowpoly` does, and shows the original chart until then. Usually the chart has
-made it already. The port's yellow ring stays over it.
+In Grafikk: ny the book's minimap is the chart's own picture (`tools/comfyui/worlds_ny/`), by
+`Style.art`. The port's yellow ring stays over it.
 
 `.shots/check_book_ny.gd` shoots eight pages in both looks into `.shots/book_ny/`: the goal, a
 ship's speed page (the rose), a fleet, a port (the minimap's ring), the countries, the fort, the yard

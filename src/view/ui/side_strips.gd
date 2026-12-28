@@ -7,7 +7,7 @@ extends TextureRect
 const SHADER := preload("res://src/view/ui/side_strips.gdshader")
 const EDGE := 0.015
 ## The shader's fills (side_strips.gdshader).
-enum Fill { MIRROR, AMBIENT, WRAP, WRAP_FULL }
+enum Fill { MIRROR, AMBIENT, WRAP }
 
 var _source: TextureRect
 
@@ -74,7 +74,7 @@ func _fit(place: Rect2, source: Rect2) -> void:
 	shader.set_shader_parameter("source_origin", source.position - position)
 	shader.set_shader_parameter("source_size", source.size)
 	shader.set_shader_parameter("mode", int(fill))
-	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if fill in [Fill.WRAP, Fill.WRAP_FULL] else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if fill == Fill.WRAP else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
 
 
 func _process(_delta: float) -> void:

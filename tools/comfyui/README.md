@@ -782,9 +782,7 @@ with no Tripo model (no credits). Two tools in `tools/comfyui/ui/`:
 The pre-battle screen, the box after a battle, the defender's choice, the AUSWERTUNG and the
 battle's controls, drawn again for Grafikk: ny into `assets/battle/ny/x4/` (same name, same frames,
 order and rows, four times the pixels; the full-screen pictures as half-scale JPEGs), which
-`Style.art` draws in the originals' place, so every text, button, frame and click area stays. The
-battle's code changed in one place: in Grafikk: ny the pre-battle screen draws the low-poly chart
-(`LowpolyChart.texture_for`) in its frame. No new Tripo model (no credits): the hulls are the
+`Style.art` draws in the originals' place, so every text, button, frame and click area stays. No new Tripo model (no credits): the hulls are the
 harbor's `assets/models/ships/tripo/`, the fort the harbor's Tripo fort, the town the town views'
 buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. The tools are in
 `tools/comfyui/battle/boards/`:
@@ -1030,6 +1028,22 @@ foam and the livelier sea. No model or painting was made again.
   battle's have their foam from the render; the ships, the sinking films and the wrecks are laid out
   with `line` 0 in `battle/ships/sheets.py`.
 
+## The charts (2026-12-28)
+
+The eleven charts are the original's own pictures painted again at four times their size, the owner's
+pick of six styles (low-poly in more detail, painted, a relief model, an old sea chart, an engraved
+atlas, the relief on parchment). `tools/comfyui/worlds_ny/worlds.py` reads `assets/maps/worldNN.png`
+and writes `assets/maps/ny/x4/worldNN.jpg`, two seconds a chart, with no Tripo credits; its head says
+how. `Style.art` draws them in the originals' place, on the chart, the pre-battle screen, the book's
+minimap, the new game board and the help. They took the place of the low-poly charts the game built
+while it ran (`LowpolyChart`, to 2026-12-28), which had no rivers and few mountains.
+
+    PYTHON -I tools/comfyui/worlds_ny/worlds.py            # all eleven
+    PYTHON -I tools/comfyui/worlds_ny/worlds.py world11    # one
+
+Then import. Measured on all eleven against the original's own pixels: 0.990 to 0.999 of the land
+kept, at most 0.010 of the sea become land, no island lost, every port as near its coast as before.
+
 ## The book (2026-12-11)
 
 The information book's own pictures drawn again for Grafikk: ny in the originals' layouts and frame
@@ -1070,9 +1084,7 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
 
       PYTHON -I tools/comfyui/book_ny/make_book.py [render [ID ...]]
 
-The one code change: in Grafikk: ny the book's minimap draws the low-poly chart
-(`LowpolyChart.texture_for`). `Market._info_minimap` polls each frame until it is made, as
-`BattleIntro._poll_lowpoly` does, and shows the original chart until then. `.shots/check_book_ny.gd`
+The book's minimap is the chart's own picture ("The charts"). `.shots/check_book_ny.gd`
 shoots eight pages in both looks into `.shots/book_ny/`, and `.shots/book_ny_pairs.py` puts each pair
 side by side (`<page>.png`, classic | new) and all of them in `sheet.jpg`.
 
@@ -1356,8 +1368,8 @@ draws in its place; no Tripo model was made.
 
 The code: the start menu, the sound, screen and online boards no longer fetch through
 `Style.classic` (removed from `Style`), and the menu keeps its pictures per look, redrawing at once
-when "Grafikk" is switched on the settings board; the new game board's map is the low-poly chart
-(`LowpolyChart.texture_for`, the original's picture until it is made); the settings board fetches its
+when "Grafikk" is switched on the settings board; the new game board's map is the
+chart's own picture ("The charts"); the settings board fetches its
 pictures as it draws, and its tick and cross light from the lit sheet as the sound board's do (the
 classic look showed frame 18, the computer, under the mouse). The classic look is unchanged (the menu
 compared pixel for pixel).

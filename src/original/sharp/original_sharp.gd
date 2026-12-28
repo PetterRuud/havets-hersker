@@ -67,6 +67,8 @@ const KINDS := {
 		"mark": "icon", "frame": "icon", "route_dot": "icon", "*": "sprite"},
 	"battle/back": {"*": "picture"},
 }
+## The folders another language of the copy has pictures of its own in (assets/<language>/menu/).
+const SPOKEN: Array[String] = ["menu", "help"]
 ## Sheets go through a frame at a time, or neighbours would bleed into each other.
 const FRAMES := {
 	"menu": {"sound_arrows": Vector2i(17, 11)},
@@ -134,11 +136,22 @@ static func missing() -> PackedStringArray:
 				if FilmStrip.classic_path(film) == OriginalFilm.PATH % film:
 					paths.append(OriginalFilm.PATH % film)
 			continue
-		for name in _names(Style.ASSETS_DIR + inside):
-			var path := Style.ASSETS_DIR + inside.path_join(name) + ".png"
-			if _of(KINDS, path) != null and not FileAccess.file_exists(Style.hd_file(path)):
-				paths.append(path)
+		for folder: String in _spoken(inside):
+			for name in _names(Style.ASSETS_DIR + folder):
+				var path := Style.ASSETS_DIR + folder.path_join(name) + ".png"
+				if _of(KINDS, path) != null and not FileAccess.file_exists(Style.hd_file(path)):
+					paths.append(path)
 	return paths
+
+
+## A folder with those of the other languages, the player's before the rest.
+static func _spoken(inside: String) -> Array:
+	var folders := [inside]
+	if inside in SPOKEN:
+		for of in GameText.there():
+			if DirAccess.dir_exists_absolute(Style.ASSETS_DIR + of):
+				folders.insert(1 if of == GameText.language else folders.size(), of.path_join(inside))
+	return folders
 
 
 static func _names(inside: String) -> PackedStringArray:
@@ -152,7 +165,10 @@ static func _names(inside: String) -> PackedStringArray:
 
 ## The entry of KINDS or FRAMES for a picture: its own name's, else the first pattern's.
 static func _of(table: Dictionary, path: String) -> Variant:
-	var entries: Dictionary = table.get(path.get_base_dir().trim_prefix(Style.ASSETS_DIR), {})
+	var folder := path.get_base_dir().trim_prefix(Style.ASSETS_DIR)
+	if folder.get_slice("/", 0) in GameText.LANGUAGES:
+		folder = folder.get_slice("/", 1)
+	var entries: Dictionary = table.get(folder, {})
 	var name := path.get_file().get_basename()
 	if entries.has(name):
 		return entries[name]
@@ -169,7 +185,7 @@ static func is_due() -> bool:
 	var about := _about()
 	if int(about.get("format", 0)) != FORMAT:
 		_remove(folder())
-	elif int(about.get("settled", 0)) == OriginalImport.FORMAT:
+	elif str(about.get("settled", "")) == _import():
 		return false
 	return not missing().is_empty()
 
@@ -179,12 +195,17 @@ static func _about() -> Dictionary:
 	return kept if kept is Dictionary else {}
 
 
+## What the pictures now there come from: the import, and the languages of the copy.
+static func _import() -> String:
+	return "%d %s" % [OriginalImport.FORMAT, " ".join(GameText.there())]
+
+
 ## settled: all is made of this import that will be, so it need not be looked for at each start.
 static func _tell(settled: bool) -> void:
 	DirAccess.make_dir_recursive_absolute(folder())
 	var writer := FileAccess.open(folder() + ABOUT, FileAccess.WRITE)
 	if writer != null:
-		writer.store_string(JSON.stringify({"format": FORMAT, "settled": OriginalImport.FORMAT if settled else 0}))
+		writer.store_string(JSON.stringify({"format": FORMAT, "settled": _import() if settled else ""}))
 
 
 static func _remove(inside: String) -> void:

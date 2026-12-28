@@ -16,6 +16,8 @@ var _file: FileAccess
 var _offsets := PackedInt64Array()
 var _original: OriginalFilm
 var _clear := false
+## Which of the pack's pictures each frame shows (WORDS), or empty when it is its own.
+var _shown := PackedInt32Array()
 
 ## The original's films that lie over a picture: their black is empty.
 const CLEAR_FILMS := ["hyarda", "hyardb", "hyardc", "manim1", "globe", "hfanim1", "hfanim2", "hfanim3", "hfanim4", "hfanim5", "hfanim6", "hfanim7"]
@@ -48,6 +50,24 @@ const RING_FILMS := ["brigg", "korvette", "fregatte", "fleute", "galeone", "glob
 const NY_RING_FILMS := ["brigg", "korvette", "fregatte", "fleute", "galeone"]
 
 
+## The small news board's sailor says the news, and in each language his films are of another length. Ny's
+## were made to the Norwegian voice, so in another language they show their pictures in an order of its own:
+## language -> film -> the picture for each frame of that language's film (tools/comfyui/news_ny/sailor_words.py).
+const WORDS := "res://src/data/sailor_words.json"
+static var _words := {}
+
+
+static func words_for(film: String) -> Array:
+	if _words.is_empty() and FileAccess.file_exists(WORDS):
+		_words = JSON.parse_string(FileAccess.get_file_as_string(WORDS))
+	return (_words.get(GameText.language, {}) as Dictionary).get(film, [])
+
+
+## A film's sound, in the language of the game where it has one of its own.
+static func sound_for(film: String) -> String:
+	return GameText.own(OriginalSounds.FILM % film)
+
+
 ## The file a film plays from in the look now on: ny's own, else the upscaled one (a checkout's, or the
 ## one made on the player's machine, OriginalSharp), else the original's. A film is opened as it starts, so one started after a switch of "Grafikk" is the new
 ## look's.
@@ -57,6 +77,9 @@ static func path_for(film: String) -> String:
 
 
 static func classic_path(film: String) -> String:
+	var spoken := GameText.own(OriginalFilm.PATH % film)
+	if spoken != OriginalFilm.PATH % film:
+		return spoken
 	# Upscaled films have bigger frames; width and height stay.
 	for big: String in ["res://assets_hd/video/%s.hdfilm" % film, OriginalSharp.film_file(film)] if Style.use_hd else []:
 		if FileAccess.file_exists(big):
@@ -68,7 +91,7 @@ static func classic_path(film: String) -> String:
 func open(film: String) -> bool:
 	var path := path_for(film)
 	ring = film in (NY_RING_FILMS if path == NY_FILM % film else RING_FILMS)
-	if path == OriginalFilm.PATH % film:
+	if path.get_extension() == OriginalFilm.PATH.get_extension():
 		return _open_original(path, film in CLEAR_FILMS)
 	_file = FileAccess.open(path, FileAccess.READ)
 	if _file == null or _file.get_32() != PACK_MAGIC:
@@ -84,6 +107,10 @@ func open(film: String) -> bool:
 	for index in frames + 1:
 		_offsets[index] = _file.get_32()
 	ring = ring and frames > 2
+	var words := words_for(film) if path == NY_FILM % film else []
+	if not words.is_empty():
+		_shown = PackedInt32Array(words)
+		frames = _shown.size()
 	return true
 
 
@@ -142,6 +169,8 @@ func loop_seconds() -> float:
 func image(frame: int) -> Image:
 	if _original != null:
 		return _original.picture(frame, _clear)
+	if not _shown.is_empty():
+		frame = _shown[frame]
 	_file.seek(_offsets[frame])
 	var bytes := _file.get_buffer(_offsets[frame + 1] - _offsets[frame])
 	var picture := Image.new()

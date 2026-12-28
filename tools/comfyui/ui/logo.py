@@ -7,7 +7,11 @@ glow of its own in place of the original's grainy one. The glow is as dark and w
 paper. dialogs_ny.py lays it on the boards that carry it
 (spec "logo").
 
-    PYTHON -I tools/comfyui/ui/logo.py OUT.png     # the layer alone, on the parchment's colour
+The other Nordic editions have titles of their own, HAVETS VARGAR, HAVETS HERRE and MERIEN VALTIAS, in the
+same lettering: each is traced from its own DBACK1, which tools/original_languages.gd puts in
+assets/{sv,da,fi}/menu/back.png (not tracked), and laid where that edition's picture has it (PLACES).
+
+    PYTHON -I tools/comfyui/ui/logo.py OUT.png [sv|da|fi]     # the layer alone, on the parchment's colour
 """
 import sys
 from pathlib import Path
@@ -16,9 +20,18 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ROOT / "assets/menu/back.png"
+SOURCE = "menu/back.png"
+# The other editions, and where their BOX's corner lies on the pictures it is not at the Norwegian title's place
+# on (measured against each edition's DBACK1).
+PLACES = {
+    "sv": {"hall": (48, 9), "credits": (38, 15)},
+    "da": {"hall": (50, 7), "credits": (39, 14)},
+    "fi": {"back": (36, 10), "back2": (36, 10), "hall": (36, 8), "credits": (37, 14)},
+}
 # The lettering's box on the 640 x 480 screen (the swash of the second H reaches 582 and 107).
 BOX = (50, 10, 600, 112)
+# The Finnish M begins further left, with its glow.
+BOXES = {"fi": (36, 10, 600, 112)}
 X = 4
 THRESHOLD = 188  # the letters' brightness against the glow round them
 SMOOTH = 2.6  # pixels at 4x, before the threshold
@@ -32,13 +45,18 @@ GLOW_GROW = 3.6  # units
 GLOW_BLUR = 4.0
 GLOW_ALPHA = 0.9
 
-_layer = None
+_layers = {}
 
 
-def mask():
+def folder(language=""):
+    """The assets of a language: the Norwegian's are the game's own."""
+    return ROOT / "assets" / language
+
+
+def mask(language=""):
     """The letters at four times the pixels over BOX, 0..1, their edges straight runs."""
-    im = cv2.imread(str(SOURCE)).astype(np.float32)
-    x0, y0, x1, y1 = BOX
+    im = cv2.imread(str(folder(language) / SOURCE)).astype(np.float32)
+    x0, y0, x1, y1 = BOXES.get(language, BOX)
     lum = im[y0:y1, x0:x1] @ np.float32([0.114, 0.587, 0.299])
     big = cv2.resize(lum, None, fx=X, fy=X, interpolation=cv2.INTER_CUBIC)
     big = cv2.GaussianBlur(big, (0, 0), SMOOTH)
@@ -58,12 +76,11 @@ def mask():
     return out.astype(np.float32) / 255.0
 
 
-def layer():
+def layer(language=""):
     """The title over BOX at four times the pixels, premultiplied BGRA, glow and outline included."""
-    global _layer
-    if _layer is not None:
-        return _layer
-    a = mask()
+    if language in _layers:
+        return _layers[language]
+    a = mask(language)
     h, w = a.shape
     letters = (a > 0.5).astype(np.uint8)
     outside = 1 - letters
@@ -80,12 +97,12 @@ def layer():
         rgb = cream * alpha[..., None] if colour is None else colour[None, None, :] * alpha[..., None]
         out[..., :3] = rgb + out[..., :3] * (1 - alpha[..., None])
         out[..., 3] = alpha + out[..., 3] * (1 - alpha)
-    _layer = out
+    _layers[language] = out
     return out
 
 
 if __name__ == "__main__":
-    f = layer()
+    f = layer(*sys.argv[2:3])
     bg = np.ones_like(f[..., :3]) * np.float32([132.8, 183.4, 214.5]) / 255.0
     rgb = f[..., :3] + bg * (1 - f[..., 3:4])
     cv2.imwrite(sys.argv[1], np.clip(rgb * 255 + 0.5, 0, 255).astype(np.uint8))

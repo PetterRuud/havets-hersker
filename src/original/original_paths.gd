@@ -14,8 +14,8 @@ const NY := "/ny/"
 const OWN: Array[String] = ["assets/icon.", "assets/fonts/", "assets/models/", "assets_hd/font/", "assets_hd/video/ny/"]
 const OTHERS: Array[String] = [
 	"src/data/battle_levels.json", "src/data/battle_places.json", "src/data/battle_speech.json", "src/data/chronicle.json",
-	"src/data/credits.json", "src/data/help.json", "src/data/missions.json", "src/data/music.json", "src/data/ship_names.json", "src/data/towns.json",
-	"src/data/worlds.json", "src/data/text/no.json",
+	"src/data/credits.json", "src/data/credits_", "src/data/help.json", "src/data/help_", "src/data/missions.json", "src/data/music.json", "src/data/ship_names.json", "src/data/towns.json",
+	"src/data/worlds.json", "src/data/text/no.json", "src/data/text/sv.json", "src/data/text/da.json", "src/data/text/fi.json",
 	"tools/comfyui/crops/factory_", "tools/comfyui/refs/src_fort_", "tools/make_instructions.py", "extras/",
 ]
 

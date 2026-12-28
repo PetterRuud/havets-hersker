@@ -52,9 +52,10 @@ func _initialize() -> void:
 	_pages()
 	_new_pictures()
 	_english()
-	for language: String in ["en", "no"]:
+	for language in GameText.there():
 		GameText.language = language
 		_charts(language)
+	GameText.language = "no"
 	await _board()
 	await _introduction()
 	await _places()
@@ -141,7 +142,7 @@ func _new_pictures() -> void:
 		for name: String in _pictures(HelpPage.new(text, HelpBoard.WINDOW.size.x)):
 			named[name] = true
 	_check(named.size() > 70, "%d pictures" % named.size())
-	for language: String in ["no", "en"]:
+	for language in GameText.there():
 		GameText.language = language
 		for name: String in named:
 			GraphicsOptions.scenes = false
@@ -155,7 +156,7 @@ func _new_pictures() -> void:
 				_check(new.get_size() == old.get_size(), "%s is %s, not %s" % [name, new.get_size(), old.get_size()])
 			else:
 				_check(absf(new.get_width() - old.get_width()) < 0.13 * old.get_width(), "%s is %d wide, not %d" % [name, new.get_width(), old.get_width()])
-				_check(path.ends_with("_en.png") == (language == "en" and name not in WORDLESS), "%s in %s is %s" % [name, language, path])
+				_check(path.ends_with("_%s.png" % language) == (language != "no" and name not in WORDLESS), "%s in %s is %s" % [name, language, path])
 	GameText.language = "no"
 	GraphicsOptions.scenes = was
 

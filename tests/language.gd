@@ -1,6 +1,6 @@
 extends SceneTree
 
-# The language choice (GameText, the Innstillinger board's sixth row, setup.ini [REMAKE] language):
+# The language choice (GameText, the Innstillinger board's last row, setup.ini [REMAKE] language):
 # the setting is saved and read, a sample from every source of text turns from Norwegian to
 # English (the game's tables, the interface table, the names of nations, goods and maps, the
 # credits), every text the Norwegian edition has is there in English, and after a switch on the
@@ -512,7 +512,8 @@ func _tour() -> void:
 	RemakeOptions.path = UserFiles.at("language_tour_setup.ini")
 	menu._press("options")
 	var board: Control = menu.options
-	board.click(Vector2(board.LABEL_X + 10, board.ROW_Y + board.ROW_STEP * board.LANGUAGE_ROW + 8))
+	# English is the last of them, the one before the first.
+	board.click(Vector2(board.ARROW_X + 5, board.ROW_Y + board.ROW_STEP * board.LANGUAGE_ROW + 13))
 	_expect(GameText.language == "en", "the board's language row gave %s" % GameText.language)
 	board.click(board.TICK.get_center())
 	DirAccess.remove_absolute(RemakeOptions.path)

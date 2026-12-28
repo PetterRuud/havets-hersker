@@ -258,6 +258,28 @@ static func rows() -> Dictionary:
 
 
 ## The picture a row describes, or null when the copy does not have it whole.
+## A picture as another language of the copy has it, or null when it is the first's: the help's 76 are in
+## one album, and most of them have no words.
+static func in_language(copy: OriginalCopy, path: String, first: OriginalCopy) -> Image:
+	if copy.is_same(source(path), first):
+		return null
+	var image := make(copy, path)
+	var other := make(first, path)
+	return image if image != null and (other == null or image.get_data() != other.get_data()) else null
+
+
+## The file on the disc a picture is made from.
+static func source(path: String) -> String:
+	var row: Variant = rows()[path]
+	if row is String:
+		return ("DATA/%s.MAP" if str(row).begins_with("WORLD") else "PICTURES/%s.PIC") % row
+	return _album(row[0])
+
+
+static func _album(name: String) -> String:
+	return (name if "/" in name else "PICTURES/" + name) + ("" if "." in name else ".ALB")
+
+
 static func make(copy: OriginalCopy, path: String) -> Image:
 	var row: Variant = rows()[path]
 	if row is String:
@@ -287,7 +309,7 @@ static func _chart(copy: OriginalCopy, name: String) -> Image:
 
 static func _sheet(copy: OriginalCopy, row: Array) -> Image:
 	var name: String = row[0]
-	var bytes := copy.read((name if "/" in name else "PICTURES/" + name) + ("" if "." in name else ".ALB"))
+	var bytes := copy.read(_album(name))
 	var album := OriginalArt.album(bytes)
 	var how: Dictionary = row[3] if row.size() > 3 else {}
 	var clear := not bool(how.get("solid", false))

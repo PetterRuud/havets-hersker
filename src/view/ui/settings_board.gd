@@ -1,23 +1,29 @@
 extends Control
 
 ## The remake's own Innstillinger board, opened from the start menu's plank under Lydinstillinger
-## (it was Skjerminnstillinger, with "Grafikk" alone). It holds every choice the remake adds, seven
-## rows of two values: "Grafikk" (GraphicsOptions), the status line (StatusLine, also F2), the
-## four ways the remake does otherwise than the original (RemakeOptions) and the language
-## (GameText, kept by RemakeOptions). It is the sound board's panel and places throughout
+## (it was Skjerminnstillinger, with "Grafikk" alone). It holds every choice the remake adds, six
+## rows of two values: "Grafikk" (GraphicsOptions), the status line (StatusLine, also F2) and the
+## four ways the remake does otherwise than the original (RemakeOptions); and the language, of as many
+## as the player's copy has (GameText.there, kept by RemakeOptions). It is the sound board's panel and
+## places throughout
 ## (`sound_board.gd`, FUN_0001f6c0: DPANEL chunk 2 at (196, 108), planks from y 164, 36 apart, the
 ## arrows at x 421), drawn two planks taller for the sixth and seventh rows: the fifth plank's strip
 ## of the picture is drawn three times, so the tick and the cross stand at y 418, 72 below the sound
 ## board's.
-## A click on a row's arrows, name or value turns it to its other value; the tick keeps them all,
-## the cross and Escape put them all back. A hint on each row says what it does and which value is
-## the original's. The words are English keys (tools/ui_norwegian.txt), so the board turns to the
-## other language as soon as that row is clicked.
+## A click on a row's arrows, name or value turns it to its next value, on the lower arrow to the one
+## before; the tick keeps them all, the cross and Escape put them all back. A hint on each row says what
+## it does and which value is the original's. The words are English keys (tools/ui_norwegian.txt), so the
+## board turns to the other language as soon as that row is clicked.
+## Beside the tick a line leads back to the first screen, to point at another copy (start.gd's SETUP):
+## the game starts again there, so the line is left out while a game is being played. RecompLauncher has
+## that choice on its own page, so there it is left out too.
 
 signal closed
 ## A row was turned; the game answers with the click sound, and the menu redraws for "Grafikk" and
 ## the language.
 signal changed
+## The player wants another copy of the original (Start.again).
+signal copy_wanted
 
 const SIZE := Vector2(640, 480)
 const PANEL_AT := Vector2(196, 108)
@@ -26,7 +32,7 @@ const ROW_Y := 164.0
 const ROW_STEP := 36.0
 const LABEL_X := 241.0
 ## The value's right edge is the sound board's (368 + 44 - 2); the box reaches left for "klassisk".
-const VALUE := Rect2(346, 0, 66, 20)
+const VALUE := Rect2(342, 0, 70, 20)
 const ARROW_X := 421.0
 const ARROW := Vector2(17, 11)
 ## A plank more than the sound board's for each row past five: the picture's strip from just above
@@ -37,6 +43,9 @@ const PANEL_SIZE := Vector2(292, 292)
 const TICK := Rect2(389, 418, 24, 24)
 const CROSS := Rect2(417, 418, 24, 24)
 const LANGUAGE_ROW := 6
+const COPY := "Another copy ..."
+const COPY_HINT := "Point at another copy of the original, or one with more languages."
+const COPY_AT := Rect2(241, 420, 140, 20)
 ## Each row: its name, the value shown for false and for true. The remake's own words, English keys
 ## for ui_no.json; the status line takes the game's own [Aus] and [An], and the language row each
 ## language's own name (GameText.LANGUAGE_NAMES).
@@ -59,9 +68,11 @@ const HINTS := [
 	"A ship's route in battle. Original: dots.",
 	"The speed a battle starts at. Original: normal.",
 	"How ships move in battle. Original: jumps.",
-	"The game's language. Original: norsk.",
+	"The game's language.",
 ]
 
+## Set by the menu: a game waits behind it.
+var in_game := false
 var _before: Array = []
 var _hover := Vector2(-1, -1)
 var _face: GFont.Face
@@ -87,25 +98,31 @@ func open() -> void:
 	queue_redraw()
 
 
-static func value(row: int) -> bool:
+## Which of a row's values it has: 0 for false and 1 for true, or the language's place among those there.
+static func value(row: int) -> int:
 	match row:
 		0:
-			return GraphicsOptions.scenes
+			return int(GraphicsOptions.scenes)
 		1:
-			return StatusLine.enabled
+			return int(StatusLine.enabled)
 		2:
-			return RemakeOptions.route_right_click
+			return int(RemakeOptions.route_right_click)
 		3:
-			return RemakeOptions.battle_dashes
+			return int(RemakeOptions.battle_dashes)
 		4:
-			return RemakeOptions.battle_calm
+			return int(RemakeOptions.battle_calm)
 		5:
-			return RemakeOptions.battle_smooth
+			return int(RemakeOptions.battle_smooth)
 		_:
-			return GameText.language != GameText.LANGUAGES[0]
+			return maxi(0, GameText.there().find(GameText.language))
 
 
-static func set_value(row: int, on: bool) -> void:
+static func values(row: int) -> int:
+	return GameText.there().size() if row == LANGUAGE_ROW else 2
+
+
+static func set_value(row: int, to: int) -> void:
+	var on := to == 1
 	match row:
 		0:
 			GraphicsOptions.scenes = on
@@ -120,16 +137,21 @@ static func set_value(row: int, on: bool) -> void:
 		5:
 			RemakeOptions.battle_smooth = on
 		_:
-			GameText.set_language(GameText.LANGUAGES[1 if on else 0])
+			GameText.set_language(GameText.there()[to])
 
 
 ## The word shown for a row's value.
-static func word(row: int, on: bool) -> String:
+static func word(row: int, of: int) -> String:
 	if row == 1:
-		return GameText.text("MAIN", "An" if on else "Aus")
+		return GameText.text("MAIN", "An" if of == 1 else "Aus")
 	if row == LANGUAGE_ROW:
-		return str(GameText.LANGUAGE_NAMES[GameText.LANGUAGES[1 if on else 0]])
-	return GameText.ui(str(ROWS[row][2 if on else 1]))
+		return str(GameText.LANGUAGE_NAMES[GameText.there()[of]])
+	return GameText.ui(str(ROWS[row][1 + of]))
+
+
+## Whether another copy can be shown here: only one the game made its own pictures of, not a checkout's.
+func takes_copy() -> bool:
+	return not in_game and not OriginalPack.about().is_empty() and not OS.get_cmdline_user_args().has(Start.PLAY)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -150,6 +172,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _hint(at: Vector2) -> String:
+	if takes_copy() and COPY_AT.has_point(at):
+		return GameText.ui(COPY_HINT)
 	var row := _row_at(at)
 	return GameText.ui(str(HINTS[row])) if row >= 0 else ""
 
@@ -159,10 +183,13 @@ func click(at: Vector2) -> void:
 		_accept()
 	elif CROSS.has_point(at):
 		_cancel()
+	elif takes_copy() and COPY_AT.has_point(at):
+		_accept()
+		copy_wanted.emit()
 	else:
 		var row := _row_at(at)
 		if row >= 0:
-			set_value(row, not value(row))
+			set_value(row, posmod(value(row) + (-1 if _arrow(row, false).has_point(at) else 1), values(row)))
 			changed.emit()
 	queue_redraw()
 
@@ -192,7 +219,7 @@ func _accept() -> void:
 
 func _cancel() -> void:
 	for row in _before.size():
-		set_value(row, bool(_before[row]))
+		set_value(row, _before[row])
 	Voices.ui()
 	visible = false
 	closed.emit()
@@ -227,6 +254,12 @@ func _draw() -> void:
 		draw_string(_face.font, Vector2(VALUE.position.x, y), word(row, value(row)), HORIZONTAL_ALIGNMENT_RIGHT, VALUE.size.x - 2.0, _face.px)
 		for up in [true, false]:
 			draw_texture_rect(_arrow_icon(row, up), _arrow(row, up), false)
+	if takes_copy():
+		var line := COPY_AT.position + Vector2(0, 14)
+		draw_string(_face.font, line, GameText.ui(COPY), HORIZONTAL_ALIGNMENT_LEFT, -1, _face.px)
+		if COPY_AT.has_point(_hover):
+			var wide := _face.font.get_string_size(GameText.ui(COPY), HORIZONTAL_ALIGNMENT_LEFT, -1, _face.px).x
+			draw_line(line + Vector2(0, 2), line + Vector2(wide, 2), Style.INK, 1.0)
 	for pair in [[6, TICK], [7, CROSS]]:
 		var rect: Rect2 = pair[1]
 		draw_texture_rect(Style.gcomms_icon(int(pair[0]), rect.has_point(_hover)), rect, false)

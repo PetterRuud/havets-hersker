@@ -9,10 +9,12 @@ const DATA := 2048
 const HEAD := 16
 const TAIL := 288
 
-## The shared files, and the edition's own over them.
+## The shared files, and the Norwegian edition's own over them; the Swedish on the same disc, and a folder
+## that is no edition.
 const SHARED := {"PICTURES/PALETTE.PAL": "palette", "PICTURES/GFONT.FNT": "font", "DATA/WORLD01.MAP": "map",
 	"ANIM/GANIM.ALB": "wheel", "TEXT/MAIN.TXT": "deutsch", "SOUND/BATTLE/SHOT.WAV": "shot"}
 const OWN := {"NOR/TEXT/MAIN.TXT": "norsk"}
+const SWEDISH := {"SVE/TEXT/MAIN.TXT": "svenska", "SVE/SOUND/BATTLE/SHOT.WAV": "skott", "SVE/PICTURES/GFONT.FNT": "font", "FIN/README.TXT": "nothing"}
 
 var _failed: Array[String] = []
 var _root := ProjectSettings.globalize_path(UserFiles.root).path_join("original_copy")
@@ -42,22 +44,33 @@ func _initialize() -> void:
 	for from: String in [raw.path_join("game.cue"), raw.path_join("Disc.BIN"), raw]:
 		_check_copy(from, whole)
 
+	_write(_root.path_join("nordic.iso"), _image(whole.merged(SWEDISH)))
+	_check_copy(_root.path_join("nordic.iso"), whole)
+	_check(OriginalCopy.open(disc).languages().is_empty(), "the Norwegian disc has %s too" % [OriginalCopy.open(disc).languages()])
+	var nordic := OriginalCopy.open(_root.path_join("nordic.iso"))
+	_check(nordic.languages() == (["sv"] as Array[String]), "the Nordic disc has %s" % [nordic.languages()])
+	var swedish := nordic.in_language("sv")
+	_check(swedish.read("TEXT/MAIN.TXT").get_string_from_ascii() == "svenska" and swedish.read("SOUND/BATTLE/SHOT.WAV").get_string_from_ascii() == "skott"
+			and swedish.read("ANIM/GANIM.ALB").get_string_from_ascii() == "wheel", "the Swedish files are not over the shared ones")
+	_check(not swedish.is_same("TEXT/MAIN.TXT", nordic) and swedish.is_same("ANIM/GANIM.ALB", nordic) and swedish.is_same("PICTURES/GFONT.FNT", nordic),
+			"which files are the same in both")
+
 	var other := _root.path_join("other")
 	_write_folder(other, {"README.TXT": "another game"}, false)
 	_check_refused(other, OriginalCopy.NONE, "other")
 	_check_refused(_root.path_join("nowhere"), OriginalCopy.NONE, "nowhere")
 	var german := _root.path_join("german")
 	_write_folder(german.path_join("HDMEERE"), SHARED, false)
-	_check_refused(german, OriginalCopy.NOT_NORWEGIAN, "german")
+	_check_refused(german, OriginalCopy.NOT_NORDIC, "german")
 	_write(_root.path_join("images/german.iso"), _image(SHARED))
-	_check_refused(_root.path_join("images"), OriginalCopy.NOT_NORWEGIAN, "images")
+	_check_refused(_root.path_join("images"), OriginalCopy.NOT_NORDIC, "images")
 	_write(_root.path_join("bad/short.iso"), image.slice(0, image.size() - DATA))
 	_check_refused(_root.path_join("bad/short.iso"), OriginalCopy.CUT_SHORT, "short.iso")
 	_write(_root.path_join("bad/text.iso"), "not a disc".to_ascii_buffer())
 	_check_refused(_root.path_join("bad/text.iso"), OriginalCopy.NO_IMAGE, "text.iso")
 
 	_check_prepare("", 1, [OriginalPrepare.ASK])
-	_check_prepare(german, 1, ["progress 0.00 " + OriginalPrepare.TEXT, "wrong-input game german is not the Norwegian version: it has no folder NOR."])
+	_check_prepare(german, 1, ["progress 0.00 " + OriginalPrepare.TEXT, "wrong-input game german is not one of the Nordic editions: it has no folder NOR."])
 	# The made-up disc has only the files that tell it is the game's.
 	_check_prepare(disc, 1, ["progress 0.00 " + OriginalPrepare.TEXT, "wrong-input game The copy lacks TEXT/DESCRIBE.TXT."])
 

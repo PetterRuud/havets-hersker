@@ -19,6 +19,7 @@ const ROWS: Array = [
 const HEAD_X := 40.0
 const LABEL_X := 40.0
 const VALUE_X := 190.0
+const VALUE_WIDE := 32.0
 const ARROW_X := 224.0
 const CLOSE_AT := Vector2(221, 355)
 const ARROW_FRAME := Vector2i(17, 11)
@@ -41,7 +42,7 @@ func _init() -> void:
 	for row in ROWS:
 		var key := str(row[0])
 		GameText.keep(_text("", Rect2(LABEL_X, float(row[2]) - 2, 148, 21), HORIZONTAL_ALIGNMENT_LEFT, 1), "MAIN", str(row[1]))
-		_values[key] = _text("", Rect2(VALUE_X, float(row[2]) - 2, 32, 21), HORIZONTAL_ALIGNMENT_LEFT, 1)
+		_values[key] = _text("", Rect2(VALUE_X, float(row[2]) - 2, VALUE_WIDE, 21), HORIZONTAL_ALIGNMENT_LEFT, 1)
 		_arrow(0, Vector2(ARROW_X, float(row[3])), key)
 		_arrow(1, Vector2(ARROW_X, float(row[4])), key)
 	var tick := TextureButton.new()
@@ -77,7 +78,11 @@ func flip(key: String) -> void:
 
 func _show_values() -> void:
 	for key in _values.keys():
-		(_values[key] as Label).text = GameText.text("MAIN", "An" if bool(world.options[key]) else "Aus")
+		var label: Label = _values[key]
+		label.text = GameText.text("MAIN", "An" if bool(world.options[key]) else "Aus")
+		# The Finnish [pääll.] is wider than its place: it begins before it, so it ends short of the arrows.
+		label.size.x = maxf(VALUE_WIDE, label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 1.0)
+		label.position.x = VALUE_X + VALUE_WIDE - label.size.x
 
 
 func _text(line: String, rect: Rect2, align: int, font: int) -> Label:

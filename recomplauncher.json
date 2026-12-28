@@ -7,7 +7,7 @@
     {
       "id": "game",
       "role": "game",
-      "label": "Your copy of Havets Hersker, the Norwegian version 1.3: a disc image (.iso, .cue or .bin), the disc itself, or a folder with its files",
+      "label": "Your copy of Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias, version 1.3: a disc image (.iso, .cue or .bin), the disc itself, or a folder with its files",
       "help": "Read once for its pictures, sounds and texts. The German Herrscher der Meere will not do.",
       "formats": [{ "type": "file", "extensions": ["iso", "cue", "bin", "img"] }, { "type": "folder" }],
       "check": { "iso9660": "HDMEERE" }
@@ -76,9 +76,13 @@
     {
       "id": "language",
       "label": "Language",
+      "help": "English, or a language your copy has: most have all four, and the game is in English when yours has not the one chosen.",
       "group": "Game",
       "choices": [
         { "label": "Norsk", "set": { "REMAKE/language": "\"no\"" } },
+        { "label": "Svenska", "set": { "REMAKE/language": "\"sv\"" } },
+        { "label": "Dansk", "set": { "REMAKE/language": "\"da\"" } },
+        { "label": "Suomi", "set": { "REMAKE/language": "\"fi\"" } },
         { "label": "English", "set": { "REMAKE/language": "\"en\"" } }
       ],
       "defaults": { "REMAKE/language": "\"en\"" }

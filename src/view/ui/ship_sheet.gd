@@ -117,7 +117,7 @@ func open(world: World, hull: String) -> void:
 	_shown = -1
 	visible = true
 	grab_focus()
-	var path := "res://assets/video/%s.mp3" % film
+	var path := FilmStrip.sound_for(film)
 	if _sound != null and ResourceLoader.exists(path):
 		# The film's own sound track (the sea), which goes round with the film (sound_end).
 		_sound.stream = load(path)

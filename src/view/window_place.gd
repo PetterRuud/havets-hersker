@@ -38,7 +38,9 @@ static func _put(window: Window, file: ConfigFile) -> void:
 	var before := window.position - window.get_position_with_decorations()
 	var after := window.get_size_with_decorations() - window.size - before
 	var room := DisplayServer.screen_get_usable_rect(screen).grow_individual(-before.x, -before.y, -after.x, -after.y)
-	var place := inside(file.get_value("WINDOW", "size", window.size), file.get_value("WINDOW", "position", null), room)
+	# Asked for with null as its default, Godot takes a place that was never kept for an error.
+	var kept: Variant = file.get_value("WINDOW", "position") if file.has_section_key("WINDOW", "position") else null
+	var place := inside(file.get_value("WINDOW", "size", window.size), kept, room)
 	window.min_size = LEAST.min(room.size)
 	window.current_screen = screen
 	window.size = place.size

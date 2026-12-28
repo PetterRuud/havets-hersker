@@ -967,11 +967,11 @@ static func chart_nations(chart: Dictionary, of := "") -> Array:
 
 ## A nation's name as the game gave it (a captain with no name typed takes the nation's, and the
 ## hall of fame keeps a computer's), in the language chosen; any other text as it is. The name
-## is known in either language, cut as the hall's file cuts it (cut > 0).
+## is known in any language there is, cut as the hall's file cuts it (cut > 0).
 static func nation_name_again(text: String, chart: Dictionary, index: int, cut := 0) -> String:
 	if index < 0:
 		return text
-	for language in GameText.LANGUAGES:
+	for language in GameText.there():
 		var named := chart_nations(chart, language)
 		if index < named.size() and _cut_name(str(named[index]), cut) == text:
 			var now := chart_nations(chart)
@@ -2261,7 +2261,7 @@ func date_text(long := false) -> String:
 	else:
 		through = step * (length - 1.0) / Balance.ROUND_STEPS
 	var name := GameText.text("MAIN", Balance.LONG_MONTHS[month - 1]) if long else Balance.month_name(month)
-	return "%d. %s %d" % [clampi(int(through), 0, length - 1) + 1, name, year]
+	return "%s %s %d" % [GameText.day(clampi(int(through), 0, length - 1) + 1), name, year]
 
 
 ## The next human sits down, once the last one has read their reports.
@@ -6035,7 +6035,7 @@ func round_end_text(round_number: int) -> String:
 		month_number = posmod(month_number - 2, 12) + 1
 		the_year -= 1 if month_number == 12 else 0
 		last_day = int(Balance.MONTH_DAYS[month_number - 1])
-	return "%d. %s %d" % [last_day, GameText.text("MAIN", Balance.LONG_MONTHS[month_number - 1]), the_year]
+	return "%s %s %d" % [GameText.day(last_day), GameText.text("MAIN", Balance.LONG_MONTHS[month_number - 1]), the_year]
 
 
 ## The book's graph: each round's wealth by nation. FUN_000da800 keeps 118 months.
@@ -6056,7 +6056,7 @@ func rank_since_text() -> String:
 
 func rank_date_text(index: int) -> String:
 	var at: Array = _round_start(int(rank_months.get(index, 0)))
-	return "%d. %s %d" % [int(at[0]), Balance.month_name(int(at[1])), int(at[2])]
+	return "%s %s %d" % [GameText.day(int(at[0])), Balance.month_name(int(at[1])), int(at[2])]
 
 
 func port_taxes() -> int:
@@ -6462,13 +6462,13 @@ func period_text(round_number := -1) -> String:
 	if last_day < 1:
 		last_month = int(from[1]) if Balance.time_fact <= 1.0 else posmod(last_month - 2, 12) + 1
 		last_day = int(Balance.MONTH_DAYS[last_month - 1])
-	return "%d. %s - %d. %s %d" % [int(from[0]), Balance.month_name(int(from[1])), last_day, Balance.month_name(last_month), int(from[2])]
+	return "%s %s - %s %s %d" % [GameText.day(int(from[0])), Balance.month_name(int(from[1])), GameText.day(last_day), Balance.month_name(last_month), int(from[2])]
 
 
 ## 0x27450: the round that starts, with the month's long name, "15. Februar 1500".
 func round_text(round_number := -1) -> String:
 	var at := _round_start(calendar_rounds if round_number < 0 else round_number)
-	return "%d. %s %d" % [int(at[0]), GameText.text("MAIN", Balance.LONG_MONTHS[int(at[1]) - 1]), int(at[2])]
+	return "%s %s %d" % [GameText.day(int(at[0])), GameText.text("MAIN", Balance.LONG_MONTHS[int(at[1]) - 1]), int(at[2])]
 
 
 func _on_new_month() -> void:

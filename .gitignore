@@ -8,6 +8,7 @@ __pycache__/
 *.pyc
 oldgame-en/
 oldgame-no/
+oldgame-nordic/
 builds/
 # webrtc-native, 87 MB for every platform: tools/fetch-webrtc.sh puts it here.
 addons/webrtc_native/
@@ -31,13 +32,18 @@ addons/webrtc_native/
 /src/data/battle_speech.json
 /src/data/chronicle.json
 /src/data/credits.json
+/src/data/credits_??.json
 /src/data/help.json
+/src/data/help_??.json
 /src/data/missions.json
 /src/data/music.json
 /src/data/ship_names.json
 /src/data/towns.json
 /src/data/worlds.json
 /src/data/text/no.json
+/src/data/text/sv.json
+/src/data/text/da.json
+/src/data/text/fi.json
 # Pieces of the original's pictures, and the printed card and maps made from them.
 /tools/comfyui/crops/factory_*
 /tools/comfyui/refs/src_fort_*

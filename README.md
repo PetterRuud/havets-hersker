@@ -10,7 +10,7 @@
 
 [The game's web page](https://2ndvoyage.com/havets-hersker/)
 
-A remake, in Godot 4, of the 1997 strategy game *Herrscher der Meere*, as it played in its Norwegian edition, *Havets Hersker* (version 1.3).
+A remake, in Godot 4, of the 1997 strategy game *Herrscher der Meere*, as it played in its Nordic editions of 1998 (version 1.3): *Havets Hersker*, *Havets Vargar*, *Havets Herre* and *Merien Valtias*.
 
 ## About the game
 
@@ -20,7 +20,7 @@ The remake follows the original screen by screen and rule by rule: its rules and
 
 - All eleven charts: Østersjøen, the historical world map, and nine more.
 - Two looks, switched while you play: **classic**, the original's pictures made four times as sharp on your own machine, and **new**, drawn anew in low-poly.
-- English or Norwegian. The speech is Norwegian in both, as it comes from your copy.
+- English, and the Norwegian, Swedish, Danish and Finnish your copy has, with their own speech. In English the speech is Norwegian.
 - Play against the computer, or against friends on the same machine in a hot seat. Online play is built on the hot seat but has not yet been tried between two machines.
 - The original's films, music and speech, from your own copy.
 - A few comforts of its own: an autosave every month, quick save and quick load, wide windows, and a window that comes back as you left it.
@@ -37,7 +37,7 @@ The remake follows the original screen by screen and rule by rule: its rules and
 
 ## Getting started
 
-You need your own copy of the original: the Norwegian *Havets Hersker*, version 1.3. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The Swedish *Havets Vargar*, the Danish *Havets Herre* and the Finnish *Merien Valtias* seem to hold the same disc, with Norwegian on it, and should do too, but none has been tried. The German *Herrscher der Meere* will not do. Nothing of the original's is in the repository: the game reads your copy once, on its first start, and changes nothing in it.
+You need your own copy of the original, version 1.3, in any of its Nordic editions: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The disc from the Swedish box holds all four languages. The German *Herrscher der Meere* will not do. Nothing of the original's is in the repository: the game reads your copy once, on its first start, and changes nothing in it.
 
 1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
 2. Start it and point at your copy, or drop it on the window. Reading it takes some seconds.
@@ -45,7 +45,8 @@ You need your own copy of the original: the Norwegian *Havets Hersker*, version 
 
 ### Playing
 
-- The game starts in English. For Norwegian, press **norsk** on the first screen, or open **Settings** on the start menu and turn **Language**.
+- The game starts in English. For another language, press it on the first screen, or open **Settings** on the start menu and turn **Language**. The game has the languages that are in your copy.
+- **Another copy ...** on the same board leads back to the first screen, to point at another copy, such as one with more languages.
 - **Graphics** on the same board switches between the looks classic and new.
 - F1 opens the help at the page about where you are, and F3 searches it. New to the game? Its page Kom i gang (Getting Started) takes you from the start menu to your first profit.
 - F5 saves quickly and F9 loads that save. F11 switches fullscreen. F2 switches a status line at the foot of the screen.

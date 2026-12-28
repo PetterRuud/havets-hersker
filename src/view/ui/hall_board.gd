@@ -49,7 +49,7 @@ func open(record: Dictionary = {}) -> void:
 	marked = 0 if record.is_empty() else HallOfFame.place_of(records, record)
 	top = HallOfFame.first_row(marked)
 	_font = GFont.numbered(FONT_NAME).font
-	_back = Style.art("res://assets/menu/hall.png")
+	_back = Style.art(GameText.own("res://assets/menu/hall.png"))
 	visible = true
 	if is_inside_tree():
 		grab_focus()

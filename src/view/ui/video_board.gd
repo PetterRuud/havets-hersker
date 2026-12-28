@@ -57,7 +57,7 @@ func play(film: String) -> bool:
 	visible = true
 	if is_inside_tree():
 		grab_focus()
-	var path := "res://assets/video/%s.mp3" % film
+	var path := FilmStrip.sound_for(film)
 	if ResourceLoader.exists(path):
 		_sound.stream = load(path)
 		_sound.play()

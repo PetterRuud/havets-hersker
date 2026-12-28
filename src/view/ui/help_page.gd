@@ -23,7 +23,7 @@ const SQUARE_AT := 6.0
 const SQUARE_SIDE := 7.0
 const PICTURES := "res://assets/help/%s.png"
 ## In "Grafikk: ny" a screen or a board on a page is a shot of the remake's own (tools/help_shots.gd), as large
-## as it is in the game and with its words in the player's language (<name>_en).
+## as it is in the game and with its words in the player's language (<name>, <name>_en, <name>_sv ...).
 const SHOTS := "res://assets/help/shots/%s.png"
 ## There an icon is the game's own: its sheet, its place there, and how much clear is above and below it in the
 ## original's picture of it.
@@ -133,12 +133,12 @@ static func picture(name: String) -> Texture2D:
 		# The original has the same rope twice.
 		if name == "rulertop":
 			name = "ruler"
-		var english := SHOTS % (name + "_en")
-		if GameText.language == "en" and Style.redrawn(english):
-			return Style.art(english)
+		var said := SHOTS % ("%s_%s" % [name, GameText.language])
+		if GameText.language != GameText.LOCALE and Style.redrawn(said):
+			return Style.art(said)
 		if Style.redrawn(SHOTS % name):
 			return Style.art(SHOTS % name)
-	return Style.art(PICTURES % name)
+	return Style.art(GameText.own(PICTURES % name))
 
 
 static func _of_sheet(row: Array) -> Texture2D:

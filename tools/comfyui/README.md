@@ -637,6 +637,9 @@ with no Tripo model (no credits). Two tools in `tools/comfyui/ui/`:
       Blender -b -P tools/comfyui/ui/board_kit.py -- KIT_DIR
 
 - `dialogs_ny.py` (OpenCV): casts the boards' shadow and stacks them into `assets/ui/ny/plank.png`
+  (since 2026-12-28 at 0.84 of the render's light, `PLANK_TONE`: the owner found the words on them hard to
+  read, and the original's planks are darker, 86 of 255 in the mean over its boards where ours had 102;
+  `.shots/first/plank_measure.py`. The holds and cabinets of boards keep the shade they had)
   (`Style.plank(size, seams, board)`, a nine-slice of any length and height, with a seam laid where the
   original splits a plank between its buttons; `assets/ui/ny/plank_seam.png`), then draws every
   board of `dialogs_ny.json` again in its original's size and layout at four times the pixels into
@@ -1165,7 +1168,11 @@ draws in its place; no Tripo model was made.
   filled cream lighter at the top, with a thin dark line and a dark brown glow of its own in place of
   the old grainy one, as dark and wide as the original's (2026-12-12: with the first cut's soft glow
   the cream letters faded into the lighter paper). It is the game's mark, so its letters are the
-  original's.
+  original's. HAVETS VARGAR, HAVETS HERRE and MERIEN VALTIAS (2026-12-28) are traced the same way
+  from the Nordic disc's own DBACK1 (`assets/<language>/menu/back.png`, `PLACES` and `BOXES`), and
+  `dialogs_ny.py` (`menu_back_sv`, ...) and `menu_sheets.py` put them on the same boards, in
+  `assets/{sv,da,fi}/menu/ny/x4/`. They need that disc's files in the checkout
+  (`tools/original_languages.gd`).
 - The boards, as `dialogs_ny.py` boards (`menu_*` in `dialogs_ny.json`), with the aged parchment:
   - `back.jpg` and `back2.jpg` (DBACK1 and 2): the wood under a torn sheet, the fight on
     the beach and the pirate washed into it ("The menu's drawings" below), the title, the nine menu
@@ -1216,6 +1223,7 @@ compared pixel for pixel).
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
     $PY tools/comfyui/menu_ny/drawings.py wash                  # menu_ny/washes/, from the painted pictures
     $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR menu_back menu_back2 menu_board menu_disk menu_sound menu_hall
+    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR menu_back_sv menu_back2_sv menu_hall_sv   # also _da, _fi
     $BLENDER -b -P tools/comfyui/menu_ny/credits_render.py -- tools/comfyui/menu_ny/render/credits.png   # ~15 s
     $PY tools/comfyui/menu_ny/menu_sheets.py                    # credits.jpg and sound_arrows.png
 
@@ -1224,6 +1232,16 @@ board, loading and saving, the sound, screen and online boards, the menu after a
 board, the hall of fame and the credits; `.shots/start_ny_sheet.py` puts them side by side in
 `.shots/start_ny/sheet.png`.
 
+
+### The first screen (2026-12-28)
+
+The screen that asks for the player's copy (`src/original/first_screen.gd`) comes before anything of the
+original's is there, so it may only use what is the remake's own. `tools/comfyui/menu_ny/first_screen.py`
+makes `assets/menu/ny/first/`: the table that lies beside the chart, its two sides brought together with
+the chart's rolls and their shadow taken out and the planks drawn out between them, a scroll as the
+boards', and the title in each language. The buttons are `assets/ui/ny/plank.png`. No Tripo model was made.
+
+    $PY tools/comfyui/menu_ny/first_screen.py KIT_DIR
 
 ### The help's board (issue #94, 2026-12-27)
 

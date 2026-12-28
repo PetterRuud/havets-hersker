@@ -124,9 +124,14 @@ he is on deck, turns to us and calls through both hands.
 - `voices.json` is how loud each fifteenth of a second of each film's own sound is, which moves his
   mouth. Three groups of films are one picture in the original (02, 07, 10 and 13; 05 and 06; 17 and
   20); ny's each follow their own words.
+- `sailor_words.py` (2026-12-28) gives the same pictures another order for the Swedish, Danish and
+  Finnish voices, in `src/data/sailor_words.json`, which `FilmStrip` plays them by. Nothing is
+  rendered for it. It needs the Nordic disc's files in the checkout (`tools/original_languages.gd`);
+  run it again when the films are rendered again.
 
       $P tools/comfyui/news_ny/sailor_films.py        # voices.json (ffmpeg)
       $B -b -P tools/comfyui/news_ny/sailor_films.py -- tools/comfyui/news_ny/out/news [films=escrd01] [every=5]
       $P tools/comfyui/news_ny/news_pack.py films=escrd01,...
+      $P tools/comfyui/news_ny/sailor_words.py        # the other languages' order (a folder: strips to look at)
 
 1,196 frames of 360 x 240 take about 45 minutes.

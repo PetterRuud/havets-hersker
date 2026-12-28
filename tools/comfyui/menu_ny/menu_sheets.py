@@ -5,7 +5,7 @@ draws them in the originals' place; the boards are tools/comfyui/ui/dialogs_ny.p
   in the original's red and gold, the painting's brightness matched to the original's figure quantile by
   quantile and coloured through its colours from dark to light, over a faceted ground whose facets take
   the original's tones beneath them, with a few dark chart lines across it as the original's map has,
-  and the title (tools/comfyui/ui/logo.py) where the original has it. A half-scale JPEG (1280 x 960),
+  and the title (tools/comfyui/ui/logo.py) where the original has it, each Nordic edition's its own. A half-scale JPEG (1280 x 960),
   as the other full-screen pictures.
 - sound_arrows.png (the sound and settings boards' and the Chronik's arrows): frames 2 and 3 of the
   overhaul's arrows (assets/ui/ny/x4/arrows.png, read only), which are the original's two.
@@ -137,15 +137,24 @@ def credits():
     # A dark vignette at the foot, where the original fades to black under the cannon.
     fade = np.clip((np.arange(h) / h - 0.78) / 0.22, 0, 1)[:, None, None] * 0.45
     out *= 1 - fade
-    # The title, from logo.py's four times down to the JPEG's two.
-    layer = logo.layer()
+    titled(out, "", CREDITS_LOGO)
+    for language, places in logo.PLACES.items():
+        if (logo.folder(language) / logo.SOURCE).exists():
+            titled(out, language, places["credits"])
+
+
+def titled(picture, language, at):
+    """The picture under an edition's title, written among that language's assets."""
+    out = picture.copy()
+    # From logo.py's four times down to the JPEG's two.
+    layer = logo.layer(language)
     layer = cv2.resize(layer, (layer.shape[1] * SCALE // logo.X, layer.shape[0] * SCALE // logo.X), interpolation=cv2.INTER_AREA)
-    lx, ly = CREDITS_LOGO[0] * SCALE, CREDITS_LOGO[1] * SCALE
+    lx, ly = at[0] * SCALE, at[1] * SCALE
     region = out[ly:ly + layer.shape[0], lx:lx + layer.shape[1]] / 255.0
     region = layer[..., :3] + region * (1 - layer[..., 3:4])
     out[ly:ly + layer.shape[0], lx:lx + layer.shape[1]] = region * 255.0
-    OUT.mkdir(parents=True, exist_ok=True)
-    dest = OUT / "credits.jpg"
+    dest = logo.folder(language) / "menu/ny/x4/credits.jpg"
+    dest.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(dest), np.clip(out + 0.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])
     print("credits", dest.relative_to(ROOT))
 

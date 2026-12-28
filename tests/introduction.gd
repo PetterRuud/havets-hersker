@@ -16,9 +16,10 @@ func _check(ok: bool, what: String) -> void:
 
 func _initialize() -> void:
 	var said := {}
-	for language: String in ["en", "no"]:
+	for language in GameText.LANGUAGES:
 		GameText.language = language
 		said[language] = str(HelpBoard.book()["pages"][HelpBoard.FOLLOWED])
+	GameText.language = "no"
 	var least := 1 << 30
 	var most := 0
 	for number in 12:
@@ -53,7 +54,7 @@ func _new_game(number: int) -> World:
 	return world
 
 
-## The figure as the page writes it, in both languages.
+## The figure as the page writes it, in each language.
 func _says(said: Dictionary, figure: int, what: String) -> void:
 	for language: String in said:
 		_check(str(said[language]).contains(Balance.format_gold(figure)), "%s: %s is %s, which the page does not say" % [language, what, Balance.format_gold(figure)])

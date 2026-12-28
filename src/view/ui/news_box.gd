@@ -172,7 +172,7 @@ func open(report: Dictionary, own_harbor := "", flag := true) -> void:
 	# The small board takes no keys: they stay the chart's (Space, the bar's Escape).
 	if not small:
 		grab_focus()
-	var path := "res://assets/video/%s.mp3" % film
+	var path := FilmStrip.sound_for(film)
 	if _sound != null and ResourceLoader.exists(path):
 		_sound.stream = load(path)
 		_sound.play()

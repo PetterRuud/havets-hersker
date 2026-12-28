@@ -45,6 +45,12 @@ static func is_ready() -> bool:
 	return FileAccess.file_exists(DECODED) if made.is_empty() else int(made.get("format", 0)) == OriginalImport.FORMAT
 
 
+## Puts it under the paths the game asks for, unless the decoded files are there.
+static func load_made() -> void:
+	if not FileAccess.file_exists(DECODED) and FileAccess.file_exists(file()):
+		ProjectSettings.load_resource_pack(file())
+
+
 func start(target: String) -> Error:
 	_target = target
 	DirAccess.make_dir_recursive_absolute(target.get_base_dir())

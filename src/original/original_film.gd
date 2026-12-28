@@ -116,10 +116,10 @@ func picture(number: int, clear := false) -> Image:
 	return _clear_picture() if clear else _full_picture()
 
 
-## The film's sound whole, or null for a silent one. None that the game plays has two sides.
-func sound() -> AudioStreamWAV:
+## The film's sound whole as a WAV file, or nothing for a silent one. None that the game plays has two sides.
+func sound() -> PackedByteArray:
 	if _track_word & SOUND_HERE != SOUND_HERE or _track_word & SOUND_STEREO:
-		return null
+		return PackedByteArray()
 	var samples := PackedByteArray()
 	var next := _first
 	for number in frames:
@@ -132,7 +132,7 @@ func sound() -> AudioStreamWAV:
 				at += _data.decode_u32(at)
 		if _kinds[number] & (2 << _track):
 			samples.append_array(_read_sound(at + 4))
-	return OriginalSounds.stream(OriginalSounds.wave(_track_word & SOUND_RATE, 16 if _track_word & SOUND_WIDE else 8, samples))
+	return OriginalSounds.wave(_track_word & SOUND_RATE, 16 if _track_word & SOUND_WIDE else 8, samples)
 
 
 func _rewind() -> void:

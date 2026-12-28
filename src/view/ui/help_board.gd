@@ -150,7 +150,9 @@ static func book() -> Dictionary:
 		var read := func(path: String) -> Dictionary:
 			var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 			return table if table is Dictionary else {}
-		var made: Dictionary = read.call(OriginalTables.HELP)
+		var made: Dictionary = read.call(OriginalTables.HELP_IN % GameText.language)
+		if made.is_empty():
+			made = read.call(OriginalTables.HELP)
 		if GameText.language == "en" and not made.is_empty():
 			(made["pages"] as Dictionary).merge(read.call(ENGLISH)["pages"], true)
 		if not made.is_empty():

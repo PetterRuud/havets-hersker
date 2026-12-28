@@ -214,6 +214,9 @@ func _init() -> void:
 	# "Grafikk" or the language switched on the settings board: the menu behind it in the look and
 	# words now on at once, and again when the cross puts them back.
 	options.changed.connect(queue_redraw)
+	options.copy_wanted.connect(func() -> void:
+		Start.again()
+		quit_game.emit())
 	options.closed.connect(queue_redraw)
 	add_child(film)
 	_box = QuestionBox.new()
@@ -662,6 +665,7 @@ func _press(id: String) -> void:
 		"sound":
 			sound.open()
 		"options":
+			options.in_game = running
 			options.open()
 		"scores":
 			hall.open()
@@ -1122,7 +1126,7 @@ func _draw() -> void:
 	if _font == null:
 		return
 	var has_game := running or fresh
-	var back := _tex("res://assets/menu/back2.png" if has_game else "res://assets/menu/back.png")
+	var back := _tex(GameText.own("res://assets/menu/back2.png" if has_game else "res://assets/menu/back.png"))
 	if _strips == null:
 		_strips = SideStrips.behind(self, true)
 	if _strips == null or film.visible:

@@ -8,6 +8,9 @@ extends RefCounted
 ## convert_text.py, convert_audio.py, convert_video.py) and in notes/ghidra/.
 
 const TEXT := "res://src/data/text/no.json"
+## The tables another language of the copy has for itself.
+const HELP_IN := "res://src/data/help_%s.json"
+const CREDITS_IN := "res://src/data/credits_%s.json"
 const WORLDS := "res://src/data/worlds.json"
 const TOWNS := "res://src/data/towns.json"
 const MISSIONS := "res://src/data/missions.json"
@@ -101,6 +104,12 @@ static func make(copy: OriginalCopy) -> Dictionary:
 		BATTLES: _battles(copy),
 		HELP: _help(copy),
 	}
+
+
+## Another language's tables, from the copy as it has it. The rest is the same in all four: the charts
+## name a port by its text's key (World.apply_names).
+static func in_language(copy: OriginalCopy, of: String) -> Dictionary:
+	return {GameText.TABLE % of: _texts(copy), HELP_IN % of: _help(copy), CREDITS_IN % of: _credits(copy)}
 
 
 static func decode(bytes: PackedByteArray) -> String:

@@ -1,3 +1,4 @@
+class_name Start
 extends Node
 
 ## The first scene. It goes on to the game at once when all of the original's is there (OriginalPack),
@@ -7,9 +8,12 @@ extends Node
 ##   --prepare      only make from it what the game needs, without a window (OriginalPrepare), and quit
 ##   --play         never ask for the copy, as RecompLauncher has done that (recomplauncher.json): without
 ##                  what is made of it, quit with NOT_MADE, which the launcher has words for
+##   --setup        ask for another copy, though all is there: the Settings board's way back (again())
 
 const GAME := "res://src/view/game.tscn"
 const COPY := "--game="
+const PLAY := "--play"
+const SETUP := "--setup"
 const NOT_MADE := 20
 
 
@@ -25,22 +29,35 @@ func _ready() -> void:
 		get_tree().quit(OriginalPrepare.run(copy))
 		return
 	var ready := OriginalPack.is_ready()
-	if args.has("--play") and not ready:
+	if args.has(SETUP):
+		_ask().open_again()
+	elif args.has(PLAY) and not ready:
 		printerr(OriginalPrepare.ASK)
 		get_tree().quit(NOT_MADE)
 	elif ready and not OriginalSharp.is_due():
 		_play()
 	else:
-		WindowPlace.restore(get_window())
-		var screen := FirstScreen.new()
-		screen.done.connect(func() -> void:
-			WindowPlace.keep(get_window())
-			_play())
-		add_child(screen)
+		var screen := _ask()
 		if ready:
 			screen.open_sharp()
 		else:
 			screen.open(copy)
+
+
+func _ask() -> FirstScreen:
+	WindowPlace.restore(get_window())
+	var screen := FirstScreen.new()
+	screen.done.connect(func() -> void:
+		WindowPlace.keep(get_window())
+		_play())
+	add_child(screen)
+	return screen
+
+
+## Has the game, once it ends, start again where it asks for a copy. What is made from the old one is not
+## loaded there (original_files.gd), so nothing of it is left when another takes its place.
+static func again() -> void:
+	OS.set_restart_on_exit(true, ["--", SETUP])
 
 
 func _play() -> void:

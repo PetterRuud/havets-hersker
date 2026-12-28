@@ -48,15 +48,30 @@ static func films(copy: OriginalCopy) -> PackedStringArray:
 	return shown
 
 
+## Of rows(), those another language speaks for itself, by the paths it has them under.
+static func in_language(copy: OriginalCopy, of: String, tables: Dictionary, first: OriginalCopy) -> Dictionary:
+	var own := {}
+	var all := rows(copy, tables)
+	for path: String in all:
+		if not str(all[path]).begins_with("MUSIC/") and not copy.is_same(all[path], first):
+			own[GameText.path_in(of, path)] = all[path]
+	return own
+
+
 static func make(copy: OriginalCopy, file: String) -> AudioStreamWAV:
+	return stream(wav(copy, file))
+
+
+## A sound's file, or a film's sound as one; nothing for one without.
+static func wav(copy: OriginalCopy, file: String) -> PackedByteArray:
 	if file.ends_with(".SMK"):
 		var film := OriginalFilm.open(copy.read(file))
-		return film.sound() if film != null else null
-	return stream(_bare(copy.read(file)))
+		return film.sound() if film != null else PackedByteArray()
+	return _bare(copy.read(file))
 
 
-static func stream(wav: PackedByteArray) -> AudioStreamWAV:
-	return AudioStreamWAV.load_from_buffer(wav, KEEP) if not wav.is_empty() else null
+static func stream(bytes: PackedByteArray) -> AudioStreamWAV:
+	return AudioStreamWAV.load_from_buffer(bytes, KEEP) if not bytes.is_empty() else null
 
 
 ## A WAV file of one side's samples.

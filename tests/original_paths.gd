@@ -8,12 +8,12 @@ const IMPORT := "res://tests/original_import.json"
 const OWN: Array[String] = [
 	"assets/icon.png", "assets/icon.png.import", "assets/fonts/EBGaramond.ttf", "assets/models/ships/tripo/galleon.glb",
 	"assets/ui/ny/x4/goods.png", "assets/town/ny/factory/view/view.json", "assets_hd/font/glyphs.json", "assets_hd/font/body.hdimg",
-	"assets_hd/video/ny/brigg.hdfilm", "src/data/campaign.json", "src/data/trade_goods.json", "src/data/text/en.json",
-	"src/data/text/en_own.json", "src/data/text/ui_no.json", "src/original/original_paths.gd", "docs/logo.jpg",
+	"assets_hd/video/ny/brigg.hdfilm", "assets/sv/menu/ny/x4/back.jpg", "src/data/sailor_words.json", "src/data/campaign.json", "src/data/trade_goods.json", "src/data/text/en.json",
+	"src/data/text/en_own.json", "src/data/text/ui_no.json", "src/data/text/ui_sv.json", "src/data/text/help_own.json", "src/original/original_paths.gd", "docs/logo.jpg",
 ]
 const ORIGINAL: Array[String] = [
 	"assets/icons.png", "assets/town/lots/m00h.png.import", "assets_hd/town/mback01.hdimg", "assets_hd/video/brigg.hdfilm",
-	"extras/kart.jpg",
+	"extras/kart.jpg", "assets/fi/menu/back.png", "assets/da/video/escrd01.smk", "src/data/text/sv.json", "src/data/help_da.json", "src/data/credits_fi.json",
 ]
 
 var _failed: Array[String] = []

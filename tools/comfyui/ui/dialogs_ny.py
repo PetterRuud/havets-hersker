@@ -28,6 +28,9 @@ The places come from tools/comfyui/ui/dialogs_ny.json, measured on the original 
 
 KIT_DIR holds board_kit.py's plank.png and parchment_shade.png. With names, only those boards (by
 their key in the json; "plank" for the plank alone, "banner" for the aged banner and its shadow).
+
+A board with the game's title is made once more for each other Nordic edition whose picture is here
+(logo.PLACES; "menu_back_sv" and so on), into assets/<language>/<folder>/ny/x4/.
 """
 import json
 import math
@@ -55,6 +58,9 @@ SEAM_OUT = ROOT / "assets/ui/ny/plank_seam.png"
 PLANK_PAD = 6
 PLANK_MARGINS = (48, 36, 48, 36)  # left, top, right, bottom, in its pixels
 PLANK_VARIANTS = 3
+# The rendered boards came out lighter than the original's planks (their mean 102 of 255 against 86 on its 29
+# boards), and the words on them were harder to read. A shape of boards (wood) keeps the shade its spec gives.
+PLANK_TONE = 0.84
 SHADOW_OFFSET = 2.5  # units, down and to the right, as the original's planks cast
 SHADOW_BLUR = 1.4
 SHADOW_ALPHA = 0.5
@@ -141,6 +147,7 @@ def make_plank(kit):
     for variant in range(PLANK_VARIANTS):
         board = cv2.imread(str(Path(kit) / f"plank{variant}.png"), cv2.IMREAD_UNCHANGED)
         f = premul(board)
+        f[..., :3] *= PLANK_TONE
         a = f[..., 3]
         shift = int(round(SHADOW_OFFSET * X))
         shadow = np.zeros_like(a)
@@ -397,7 +404,7 @@ def wood(dst, shape, seed):
         over(fill, piece, int(round((-8 - PLANK_PAD) * X)), int(round((y - PLANK_PAD) * X)))
         y += board_h
         index += 1
-    fill[..., :3] *= shade_k
+    fill[..., :3] *= shade_k / PLANK_TONE
     local = (poly - [x0, y0]) * X
     mask = np.zeros((h * X, w * X), np.uint8)
     cv2.fillPoly(mask, [np.round(local * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
@@ -661,7 +668,7 @@ def build(name, spec, shade, rolls):
     if spec.get("logo"):
         # The game's title (logo.py), its box's corner at the spec's place.
         lx, ly = spec["logo"]
-        over(out, logo.layer(), int(round(lx * X)), int(round(ly * X)))
+        over(out, logo.layer(spec.get("language", "")), int(round(lx * X)), int(round(ly * X)))
     # The overhaul's own renders in place of the original's faded pictures and drawings
     # (tools/comfyui/boards_art/): washed into the paper, or laid on it under the frames and wood.
     for w in spec.get("washes", []):
@@ -722,6 +729,21 @@ def build(name, spec, shade, rolls):
     print(name, dest.relative_to(OUT), final.shape[1], "x", final.shape[0])
 
 
+def in_languages(specs):
+    """The boards that carry the title, once more with each other edition's."""
+    out = {}
+    for name, spec in specs.items():
+        out[name] = spec
+        if name.startswith("_") or not spec.get("logo"):
+            continue
+        for language, places in logo.PLACES.items():
+            src = spec["src"].replace("assets/", "assets/%s/" % language, 1)
+            if (ROOT / src).exists():
+                at = places.get(Path(src).stem, spec["logo"])
+                out["%s_%s" % (name, language)] = {**spec, "src": src, "logo": list(at), "language": language}
+    return out
+
+
 def main():
     kit = sys.argv[1]
     only = set(sys.argv[2:])
@@ -729,7 +751,7 @@ def main():
         make_plank(kit)
     if not only or "banner" in only:
         aged.write_banner()
-    specs = json.loads(SPEC.read_text())
+    specs = in_languages(json.loads(SPEC.read_text()))
     shade = cv2.imread(str(Path(kit) / "parchment_shade.png"), cv2.IMREAD_GRAYSCALE)
     rolls = banner_rolls()
     for name, spec in specs.items():

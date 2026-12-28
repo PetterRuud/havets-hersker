@@ -1,0 +1,553 @@
+Treaties and support|fördrag och gåvor
+ %d months left.| %d månader kvar.
+ It is on board.| Det är ombord.
+ It waits at the office in %s.| Det väntar på handelsstationen i %s.
+ at %s| vid %s
+%d Pts|%d poäng
+%d days|%d dagar
+%d loads of goods fall into your hands and go to your warehouse.|%d laster varor faller i dina händer och går till ditt varulager.
+%d million|%d miljoner
+%d ports|%d hamnar
+%d ships|%d fartyg
+%d weeks|%d veckor
+%s You have %d months left. %s %s This order is worth %d points.|%s Du har %d månader på dig. %s %s Uppdraget är värt %d poäng.
+%s for sale, %s|%s till salu, %s
+%s has accepted a cooperation with you and signed the treaty!|@INFO/KVAkzeptanz
+%s has accepted the peace offer and signed the treaty!|@INFO/FVAkzeptanz
+%s has accepted the trade offer and signed the treaty!|@INFO/HVAkzeptanz
+%s has cancelled the cooperation and denies you support in its harbors.|@INFO/KVKuendigung
+%s has cancelled the peace treaty and now stands against you as an enemy.|@INFO/FVKuendigung
+%s has cancelled the trade treaty and breaks off all trade with you.|@INFO/HVKuendigung
+%s has refused a cooperation and denies you support in its harbors.|@INFO/KVAblehnung
+%s has refused the peace offer and remains your enemy!|@INFO/FVAblehnung
+%s has refused the trade offer and still denies you trade in goods!|@INFO/HVAblehnung
+%s is in port.|%s ligger i hamn.
+%s offers a cooperation! Do you accept the offer?|@INFO/KVAngebot
+%s sights the fleet %s.|%s siktar flottan %s.
+%s wishes to live in peace with you! Do you accept the offer?|@INFO/FVAngebot
+%s wishes to trade with you! Do you accept the offer?|@INFO/HVAngebot
+%s with %s|%s med %s
+%s%s is on board.|%s%s är ombord.
+1 day|1 dag
+1 week|1 vecka
+A %s fleet is coming into our area, sir!|En flotta från %s är på väg in i vårt område, kapten!
+A %s war fleet attacks %s!|En krigsflotta från %s anfaller %s!
+A fleet|En flotta
+A fleet can hold ten ships.|En flotta kan ha tio fartyg.
+A mission is offered.|Ett uppdrag erbjuds.
+Attack the fort|attack
+Battle|Strid
+Both fleets must lie at one place.|Båda flottorna måste ligga på samma plats.
+Both fleets must lie in the same harbor.|Båda flottorna måste ligga i samma hamn.
+Both sides agreed to a truce.|Båda sidor kom överens om eld upphör.
+Bring a fleet into the port first.|För in en flotta i hamnen först.
+Buy a ship at the yard before trading.|Köp ett fartyg på varvet innan du handlar.
+Cannon shot, %d gold|Kanonkulor, %d guld
+Cannons, %d gold|Kanoner, %d guld
+Captain|Kapten
+Capture %s from the fleet %s and bring it to %s.|Kapa %s från flottan %s och för bytet till %s.
+Carry %s from %s to %s.|Frakta %s från %s till %s.
+Chart|Karta
+Choose a fleet first.|Välj en flotta först.
+Choose a game.|Välj ett spel.
+Choose a good on the parchment first.|Välj en vara på pergamentet först.
+Choose a ship first.|Välj ett fartyg först.
+Choose how much to buy.|Välj hur mycket du vill köpa.
+Choose how much to sell.|Välj hur mycket du vill sälja.
+Choose the destination. Hold the button to add a stop, Escape cancels.|Välj målet. Håll ned knappen för att lägga till ett stopp, Escape avbryter.
+Close|Stäng
+Close the harbor|spärra hamnen
+Close without changes|Stäng utan ändringar
+Conquer %d ports|Erövra %d hamnar
+Continue|Fortsätt
+Cooperation treaty|Samarbetsfördrag
+Countries|Länder
+Delete %s?|Radera %s?
+Demolish the building|bränn manufakteri
+Demolish the fort|bränn befästning
+Destroy the fleet %s.|Förstör flottan %s.
+Drop anchor|fäll ankar
+Effects|Effekter
+End of turn|Avsluta draget
+Enter the harbor|gå in i hamnen
+Enter the port|gå in i hamnen
+Equipment|Utrustning
+Escort|Eskort
+Escort %s from %s to %s.|Eskortera %s från %s till %s.
+Expansion refunds|Återbetald utbyggnad
+Exploration fleet|Upptäckarflotta
+Failing it costs %s gold.|Misslyckas du kostar det %s guld.
+Failing it costs nothing.|Misslyckas du kostar det ingenting.
+Finish the fleet transfer first.|Avsluta omorganiseringen av flottan först.
+First wages|Första lönen
+Fit the fleet out|auto-utrusta
+Fit the fort out|auto-utrusta
+Fit the ship out|auto-utrusta
+Fit the ship out in a harbor.|Utrusta fartyget i en hamn.
+Fit the ships out in a harbor.|Utrusta fartygen i en hamn.
+Five of your fleets lie in this harbor already.|Fem av dina flottor ligger redan i den här hamnen.
+Fleet|Flotta
+Fleet Captain|Kommendör
+Fleet transfer|omorganisera flotta
+Fleets|Flottor
+Fleets:|Flottor:
+Fluyt|Flöjt
+Food|Livsmedel
+Foreign fleet|Främmande flotta
+Fort expansion|Utbyggnad av befästning
+Fort wages|Garnisonens löner
+From the clipboard|flytta last
+Gains|Vinster
+Garrison, %d gold|Garnison, %d guld
+Good|Vara
+Goods bought|Köpta varor
+Goods sold|Sålda varor
+Gun|Kanon
+Gun size|ändra kanonstorlek
+Hall of fame|High Scores
+Harbor|Hamn
+Harbor fee|Hamnavgift
+Harbor fees|Hamnavgifter
+Hold|Last
+Inhabitants|Invånare
+Load %s|Lasta %s
+Load %s?|Öppna %s?
+Lower the harbor fee|sänk hamnavgiften
+Lower the protection|minska pengagåva
+Manual fleet|Flotta utan order
+Mark a ship on each side.|Markera ett fartyg på varje sida.
+Master|Mästare
+Mission penalties|Straff för uppdrag
+Missions and honours|Uppdrag och utmärkelser
+More|Mer
+Mount guns in a harbor.|Montera kanoner i en hamn.
+Move back|Flytta tillbaka
+Move right|Flytta åt höger
+Move the ship to the other fleet|flytta fartyg
+News|Nytt
+Next|ändra objekt
+No fleet in this port.|Ingen flotta i den här hamnen.
+No mission has ended.|Inget uppdrag är avslutat.
+No mission is offered.|Inget uppdrag erbjuds.
+No mission is running.|Inget uppdrag pågår.
+No provisions for sale here.|Ingen proviant till salu här.
+No sailors for hire here.|Inga sjömän att anställa här.
+No sea lane runs that way.|Ingen sjöväg går dit.
+No ship of yours is in this port.|Du har inget fartyg i den här hamnen.
+No shipyard can be bought here.|Här går det inte att köpa något varv.
+No such offer is waiting.|Inget sådant erbjudande väntar på svar.
+Not enough gold.|Inte tillräckligt med guld.
+Nothing stands on that clearing.|Det står ingenting på den tomten.
+Nothing to move.|Ingenting att flytta.
+Offered %d. Refused %d. Accepted %d. Successful %d. Running %d. Points %d.|Erbjudna %d. Avböjda %d. Accepterade %d. Lyckade %d. Pågår %d. Poäng %d.
+One ship has nothing to share.|Ett fartyg har inget att dela med sig av.
+Only the site's owner or the owner of the port can burn a factory.|Bara den som äger manufakteriet eller hamnen kan bränna ned det.
+Open the harbor|öppna hamnen
+Pay the protections and close|Betala gåvorna och stäng
+Piracy|Piratflotta
+Pirates|Pirater
+Play|Spela
+Port|Hamn
+Previous|ändra objekt
+Privateer fleet|Kaparflotta
+Production bought|Köpta manufakterier
+Production sites|Manufakterier
+Raise the harbor fee|höj hamnavgiften
+Raise the protection|öka pengagåva
+Rank|Rang
+Refuse|Avböj
+Repair refunds|Återbetald reparation
+Save over %s?|Spara över %s?
+Select a fleet first.|Välj en flotta först.
+Sell the ship in a harbor.|Sälj fartyget i en hamn.
+Share the crew|fördela besättning
+Share the provisions|fördela proviant
+Share the shot|fördela ammunition
+Ship wages|Besättningens löner
+Ships sold|Sålda fartyg
+Shot|Kulor
+Sink the ship|sänk fartyg
+Sound options|Ljudinställningar
+Speech|Tal
+Spending|Utgifter
+Spread the stores in a harbor.|Fördela förråden i en hamn.
+Stone fort|Stenfort
+Storage|Varulager
+Storage: %s|Varulager: %s
+Summary|Sammandrag
+Sunk|Sänkta
+Swap the two ships|byt plats på fartyg
+Take the harbor at %s.|Inta hamnen i %s.
+Taken|Tagna
+Taxes|Skatter
+Technology: %d|Teknologi: %d
+That cannot be spread.|Det går inte att fördela.
+That clearing is already built on.|Den tomten är redan bebyggd.
+That clearing is not in this town.|Den tomten ligger inte i den här staden.
+That command is not known.|Den ordern är okänd.
+That course is too short.|Den kursen är för kort.
+That fleet is already at sea.|Den flottan är redan till havs.
+That fort is not yours.|Den befästningen är inte din.
+That hull is not finished.|Det skrovet är inte färdigt.
+That is not a game this version can load.|Den här versionen kan inte öppna det spelet.
+That is not fitted here.|Det är inte monterat här.
+That much is not in the hold.|Så mycket finns inte i lasten.
+That much was not bought on this visit.|Så mycket köptes inte under det här besöket.
+That much was not sold on this visit.|Så mycket såldes inte under det här besöket.
+That name cannot be used.|Det namnet går inte att använda.
+That ship has no gunport left.|Det fartyget har ingen ledig kanonport.
+That ship is not in the fleet.|Det fartyget ingår inte i flottan.
+The battle could not be decided.|Striden kunde inte avgöras.
+The captain needs a name.|Kaptenen behöver ett namn.
+The clipboard is at another place.|Urklippet är på en annan plats.
+The crew must leave the ship first.|Besättningen måste lämna fartyget först.
+The fleet|Flottan
+The fleet is already in that port.|Flottan är redan i den hamnen.
+The fleet is fitted out.|Flottan är utrustad.
+The fleet is not at that harbor.|Flottan ligger inte vid den hamnen.
+The fort|befästning
+The fort has no place for another cannon.|Befästningen har inte plats för fler kanoner.
+The fort held off the attack.|Befästningen slog tillbaka anfallet.
+The fort is a ruin.|Befästningen är en ruin.
+The fort is already a ruin.|Befästningen är redan en ruin.
+The fort is already fitted out.|Befästningen är redan utrustad.
+The fort is torn down.|Befästningen är riven.
+The game could not be found.|Spelet kunde inte hittas.
+The game could not be saved.|Spelet kunde inte sparas.
+The garrison is empty.|Garnisonen är tom.
+The garrison is full.|Garnisonen är full.
+The hold cannot take that.|Lastrummet kan inte ta emot det.
+The hold has no room for that.|Det finns inte plats för det i lastrummet.
+The kontor has no room for that.|Handelsstationen har inte plats för det.
+The map of that game is missing.|Kartan till det spelet saknas.
+The mission has failed.|Uppdraget har misslyckats.
+The mission has failed. %s|Uppdraget har misslyckats. %s
+The mission is done.|Uppdraget är utfört.
+The mission is done. %s %d points are added.|Uppdraget är utfört. %s %d poäng läggs till.
+The order is withdrawn.|Uppdraget har dragits tillbaka.
+The order pays %s gold.|Uppdraget ger %s guld.
+The order pays nothing.|Uppdraget ger ingen betalning.
+The patrol|Patrullen
+The penalty for failing is %s.|Straffet för att misslyckas är %s.
+The reward is %s.|Belöningen är %s.
+The sea does not reach that far.|Havet når inte så långt.
+The ship is already in that fleet.|Fartyget ingår redan i den flottan.
+The ship is fitted out.|Fartyget är utrustat.
+The shot lockers are full.|Det finns inte plats för fler kulor.
+The warehouse does not hold that much.|Så mycket finns inte i varulagret.
+The whole fleet|flotta
+There are no cannons to sell.|Det finns inga kanoner att sälja.
+There is no game to save.|Det finns inget spel att spara.
+There is no prize to share out.|Det finns inget byte att dela.
+There is no room for that.|Det finns inte plats för det.
+There is no shot to sell.|Det finns inga kulor att sälja.
+There is nothing to load here.|Det finns inget att lasta här.
+This kontor keeps only the port's own goods.|Den här handelsstationen har bara hamnens egna varor.
+This market does not buy that good.|Den här marknaden köper inte den varan.
+This market does not sell that good.|Den här marknaden säljer inte den varan.
+This port has no shipyard.|Den här hamnen har inget varv.
+This town does not make that good.|Den här staden tillverkar inte den varan.
+To the clipboard|flytta last
+Trade|Handel
+Trade fleet|Handelsflotta
+Trade treaty|Handelsfördrag
+Treasure|Skatt
+Treaty|Fördrag
+Tree fort|Träfort
+Unable to manoeuvre!|Kan inte manövrera!
+Unknown fleet.|Okänd flotta.
+Unknown good.|Okänd vara.
+Unknown port.|Okänd hamn.
+Unknown ship.|Okänt fartyg.
+War fleet|Krigsflotta
+We|Vi
+We attack %s!|Vi anfaller %s!
+We can find nothing more to do under our orders and await yours, sir!|Vi har utfört våra order och väntar på nya, kapten!
+We have no trade treaty with them.|Vi har inget handelsfördrag med dem.
+Wealth of %s|Förmögenhet: %s
+With no fort, the townspeople surrender without a fight.|Utan befästning ger sig stadsborna utan strid.
+World rule|Världsherravälde
+World rule needs at least two players.|Världsherravälde kräver minst två spelare.
+You accepted the mission.|Du accepterade uppdraget.
+You do not have enough capital to buy these goods.|Du har inte råd att köpa de här varorna.
+You refused the mission.|Du avböjde uppdraget.
+Your fleet took the port.|Din flotta intog hamnen.
+Your fleet was beaten off.|Din flotta slogs tillbaka.
+Your fleet was defeated by the enemy.|Din flotta besegrades av fienden.
+Your fort could not hold off the attack.|Din befästning kunde inte slå tillbaka anfallet.
+a building|ett manufakteri
+a fort expansion|en utbyggnad av befästningen
+a harbor|en hamn
+a loss of standing|förlorat anseende
+a pirate|en pirat
+a ship|ett fartyg
+equipment|utrustning
+a shipyard|ett varv
+a works burned|ett nedbränt manufakteri
+cooperation treaty|samarbetsfördrag
+fort %d|befästning %d
+in |i 
+not taken:|inte tagna:
+open sea|öppet hav
+our fleet|vår flotta
+taken:|tagna:
+the cargo|lasten
+the fort burned|en nedbränd befästning
+the harbor|hamnen
+the named harbor|den nämnda hamnen
+the pirates|piraterna
+the port|hamnen
+the shipyard burned|ett nedbränt varv
+the treasure|skatten
+trade treaty|handelsfördrag
+your fleet|din flotta
+Merchant|Köpman
+Trader|Kapten
+Baron|Friherre
+Duke|Amiral
+Admiral|Greve
+Viceroy|Hertig
+Landlubber|Landkrabba
+Beachcomber|Hoppilandkalle
+Sailor|Matros
+Old Salt|Sjöbjörn
+Load|Last
+Goal|Mål
+Goods|Varor
+Town|Stad
+Fort|Befästning
+Ship|Fartyg
+Brig|Brigg
+Corvette|Korvett
+Frigate|Fregatt
+Galleon|Galleon
+Name|Namn
+Off|Av
+On|På
+Prize|Pris
+Forts|Befästningar
+Missions|Uppdrag
+Income|Inkomster
+Losses|Förluster
+Sailors|Sjömän
+Status|Status
+Total|Summa
+Options|inställningar
+Production|Manufakterier
+Availability|tillgång/efterfr.
+Career|Karriär
+Supply|till salu
+Demand|bristvara
+Repair|reparat.
+Faster|öka hastigheten
+Slower|sänk hastigheten
+Neutral|Neutral
+Patrol|Patrullera
+Pirate booty|Piratbyte
+pirate booty|piratbyte
+Fort repairs|Befästningsreparationer
+Ships bought|Köpta fartyg
+Sale of equipment|Såld utrustning
+Shipyards|Varv
+Peace treaty|Fredsfördrag
+peace treaty|fredsfördrag
+Quit|Avsluta
+Cannons|Kanoner
+Sell|Sälj
+Lookout|utkik
+Your fleet was victorious.|Din flotta segrade.
+at sea|till havs
+Accept|Acceptera
+Attack|attack
+Capital|Kontanter
+Chronicle|Krönika
+Computer|Dator
+Crew|Besättning
+Damage|Skador
+Dec|dec
+Finances|Finanser
+Help|Hjälp
+Leaks|Läckor
+Load game|Öppna spel
+Main menu|huvudmeny
+Market|Marknaden
+May|maj
+Music|Musik
+New game|Nytt spel
+No|Nej
+Oct|okt
+Own fleets|Egna flottor
+Player|Spelare
+Ports|Hamnar
+Production costs|Produktionskostnader
+Protection|Pengagåva
+Protection by the king|Pengagåva från kungen
+Protections|Pengagåvor
+Provisions|Proviant
+Ruler of the Seas|Storamiral
+Save game|Spara spel
+Sell the ship|sälj fartyg
+Set the route|bestäm rutt
+Ships|Fartyg
+Shipyard|Skeppsvarv
+Speed|Hastighet
+Start game|Starta
+Treaties|Fördrag
+Wealth|Rikedom
+Yes|Ja
+yard|varv
+yes|ja
+no|nej
+month|månad
+months|månader
+Wealth|Rikedom
+Ship list|lista över fartyg
+Goods list|lista över varor
+Forts|Befästningar
+Production sites|Manufakterier
+Yards|Skeppsvarv
+Change object|ändra objekt
+Next fleet|nästa flotta
+Previous fleet|föregående flotta
+There must be at least one player.|@MESSAGE/MinOnePlayer
+this machine|den här datorn
+Waiting for players to join.|Väntar på att spelare ska ansluta sig.
+Joining %s...|Ansluter till %s ...
+Could not host on port %d.|Kunde inte vara värd på port %d.
+Could not reach the host.|Fick ingen kontakt med värden.
+The host left the game.|Värden lämnade spelet.
+Wrong password.|Fel lösenord.
+The game is full.|Spelet är fullt.
+The host plays another version of the game.|Värden har en annan version av spelet.
+That is not a game of Havets Hersker.|Det är inget Havets Vargar-spel.
+Waiting for the other players.|Väntar på de andra spelarna.
+Online game|Nätspel
+Host an online game|Skapa nätspel
+Join an online game|Anslut till nätspel
+the host|värden
+free|ledig
+Take a free nation.|Välj en ledig nation.
+Type the host's address.|Skriv värdens adress.
+Share the address above.|Dela adressen ovan.
+Waiting for players.|Väntar på spelare.
+Waiting for the host.|Väntar på värden.
+Host with a code|Skapa spel med kod
+Join with a code|Anslut med kod
+Code: %s|Kod: %s
+Getting a code...|Hämtar en kod ...
+The code has run out.|Koden har gått ut.
+Share the code above.|Dela koden ovan.
+Host the saved game again.|Starta det sparade spelet som nätspel igen.
+Share the code: %s|Dela koden: %s
+Type the host's code.|Skriv värdens kod.
+Joining by code...|Ansluter med kod ...
+Could not reach the code server.|Fick ingen kontakt med kodservern.
+No game has that code.|Det finns inget spel med den koden.
+Could not link to the host.|Kunde inte ansluta till värden.
+This copy of the game cannot play by code.|Den här kopian av spelet kan inte spela med kod.
+Play by code is not set up yet.|Spel med kod är inte klart ännu.
+Autosave|Autosparat
+Quicksave|Snabbsparat
+Game saved.|Spelet är sparat.
+Game loaded.|Spelet är öppnat.
+Status line on (F2).|Statusrad på (F2).
+Status line off (F2).|Statusrad av (F2).
+Settings|Inställningar
+Graphics|Grafik
+classic|klassisk
+new|ny
+Status line|Statusrad
+Right click|Högerklick
+none|inget
+stop|stopp
+Battle route|Rutt i strid
+dots|prickar
+line|streck
+Battle speed|Fart i strid
+normal|normal
+calm|lugn
+Battle motion|Segling i strid
+jumps|ryckigt
+smooth|mjukt
+Language|Språk
+The original's pictures (classic) or drawn anew (new).|Originalets bilder (klassisk) eller ritade på nytt (ny).
+A line at the foot on what a click did. Original: off.|En rad längst ned om ditt klick. Originalet: av.
+Right click while setting a course. Original: none.|Högerklick när rutten bestäms. Originalet: inget.
+A ship's route in battle. Original: dots.|Fartygets rutt i strid. Originalet: prickar.
+The speed a battle starts at. Original: normal.|Farten en strid börjar med. Originalet: normal.
+How ships move in battle. Original: jumps.|Hur fartygen seglar i strid. Originalet: ryckigt.
+The game's language.|Spelets språk.
+The game has already begun.|Spelet har redan börjat.
+Password: none|Lösenord: inget
+Password: %s|Lösenord: %s
+Type the game's password.|Skriv spelets lösenord.
+No battle is being fought.|Ingen strid pågår.
+You have no side in this battle.|Du har ingen sida i den här striden.
+There is no such ship.|Det finns inget sådant fartyg.
+That ship is not yours.|Det fartyget är inte ditt.
+That ship is out of the fight.|Det fartyget är ute ur striden.
+That order cannot be given.|Den ordern går inte att ge.
+There is no defender to choose.|Det finns ingen försvarare att välja.
+That fleet cannot defend the port.|Den flottan kan inte försvara hamnen.
+That battle cannot be fought.|Den striden går inte att utkämpa.
+The battle was broken off.|Striden avbröts.
+The battle ended in a truce.|Striden slutade med eld upphör.
+The battle is won.|Striden är vunnen.
+The battle is lost.|Striden är förlorad.
+The battle is over.|Striden är över.
+Leave the online game first.|Lämna nätspelet först.
+Only the host can save an online game.|Bara värden kan spara ett nätspel.
+%s left the game. Their seat waits for them.|%s lämnade spelet. Platsen väntar tills spelaren kommer tillbaka.
+%s is back.|%s är tillbaka.
+Waiting for %s to come back.|Väntar på att %s ska komma tillbaka.
+A player|En spelare
+The game is over.|Spelet är slut.
+Nobody has won.|Ingen har vunnit.
+%s has reached the goal of the game. You have lost.|%s har nått spelets mål. Du har förlorat.
+%s left the game.|%s lämnade spelet.
+From outside: %s|Utifrån: %s
+Players cannot be changed in an online game.|Spelarna kan inte ändras i ett nätspel.
+That hull is finished.|Det skrovet är färdigt.
+That nation is not played by a person.|Den nationen spelas inte av en människa.
+That yard is not yours.|Det varvet är inte ditt.
+The last player cannot leave.|Den sista spelaren kan inte lämna spelet.
+The prize fleet keeps its name.|Prisflottan behåller sitt namn.
+Wait until the other player's turn is over.|Vänta tills den andra spelaren är klar.
+The escort ship cannot sail alone from port.|Eskortfartyget kan inte segla ensamt från hamnen.
+No game is running.|Inget spel pågår.
+That fleet is not at a harbor's gate.|Den flottan ligger inte vid inloppet till en hamn.
+That fleet is not in sight.|Den flottan är inte i sikte.
+The fleet is too far from that port.|Flottan är för långt från den hamnen.
+There is no such treaty.|Det finns inget sådant fördrag.
+There is no such option.|Det finns inget sådant val.
+The pictures, the sounds and the texts come from your own copy of the game: Havets Hersker, Havets Vargar, Havets Herre or Merien Valtias, version 1.3. It is read once and nothing in it is changed. You can play in the languages your copy has, and in English.|Bilderna, ljuden och texterna kommer från ditt eget exemplar av spelet: Havets Vargar, Havets Hersker, Havets Herre eller Merien Valtias, version 1.3. Det läses en gång och inget ändras i det. Du kan spela på de språk som ditt exemplar har, och på engelska.
+Point at the disc, at a folder it is copied to or installed in, or at an image of it (.iso, or .cue with .bin). You can also drop it on this window.|Peka på cd-skivan, på en mapp som den är kopierad till eller installerad i, eller på en skivavbild av den (.iso, eller .cue med .bin). Du kan också släppa den på det här fönstret.
+This version of the game makes more from your copy and has to read it once more.|Den här versionen av spelet hämtar mer från ditt exemplar och måste läsa det en gång till.
+Choose a folder|Välj en mapp
+Choose a disc image|Välj en skivavbild
+Reading your copy …|Läser ditt exemplar …
+Cancel|Avbryt
+Disc images|Skivavbilder
+There is no Havets Hersker in %s.|Det finns inget Havets Vargar i %s.
+%s is not one of the Nordic editions: it has no folder NOR.|%s är inte en av de nordiska utgåvorna: mappen NOR saknas.
+%s is not a disc image the game can read.|%s är ingen skivavbild som spelet kan läsa.
+The disc image %s is cut short.|Skivavbilden %s är inte hel.
+The copy lacks %s.|Exemplaret saknar %s.
+%s cannot be written.|%s går inte att skriva.
+The pictures in your copy are small. Your graphics card now draws them four times as large, which is done only once.|Bilderna i ditt exemplar är små. Ditt grafikkort ritar dem nu fyra gånger så stora, och det görs bara en gång.
+You can play at once if you like. The game then goes on with the rest the next time it starts.|Du kan spela på en gång om du vill. Spelet fortsätter med resten nästa gång det startar.
+Drawing the pictures …|Ritar bilderna …
+Play now|Spela nu
+Less than a minute left|Mindre än en minut kvar
+About a minute left|Ungefär en minut kvar
+About %d minutes left|Ungefär %d minuter kvar
+Space|Mellanslag
+Delete|Radera
+OK|OK
+Welcome aboard! If you are new to the game, press F1. The help then shows you step by step how to buy your first ship and make money with it.|Välkommen ombord! Är du ny i spelet trycker du på F1. Hjälpen visar dig steg för steg hur du köper ditt första fartyg och tjänar pengar på det.
+Price|Pris
+Made in ten years|Tillverkas på tio år
+A business costs|Ett manufakteri kostar
+Another copy ...|Byt exemplar ...
+Point at another copy of the original, or one with more languages.|Peka på ett annat exemplar av originalet, eller ett med fler språk.
+Back to the game|Tillbaka till spelet

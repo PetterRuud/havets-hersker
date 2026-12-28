@@ -14,7 +14,8 @@ const LINE := 18.0
 ## opening with + or - would raise or lower the step within 1..10; CREDITS.TXT has none.
 const SPEED := 2.0 * 18.2
 
-var lines: Array = JSON.parse_string(FileAccess.get_file_as_string("res://src/data/credits.json"))
+## In the language they were last opened in: each edition has its own.
+var lines: Array = read()
 var scroll := 0.0
 var _ready_to_draw := false
 var _total := 0.0
@@ -28,12 +29,19 @@ func _init() -> void:
 	visible = false
 
 
+static func read() -> Array:
+	var own := OriginalTables.CREDITS_IN % GameText.language
+	var found: Variant = JSON.parse_string(FileAccess.get_file_as_string(own if FileAccess.file_exists(own) else OriginalTables.CREDITS))
+	return found if found is Array else []
+
+
 func open() -> void:
+	lines = read()
 	_ready_to_draw = true
 	_total = 0.0
 	for line in lines:
 		_total += float(GFont.numbered(int(line["font"])).px)
-	_back = Style.art("res://assets/menu/credits.png")
+	_back = Style.art(GameText.own("res://assets/menu/credits.png"))
 	scroll = 0.0
 	visible = true
 	if is_inside_tree():
@@ -88,8 +96,8 @@ func _draw() -> void:
 		draw_string(face.font, Vector2(WINDOW.position.x, y), heading(str(line["text"])), HORIZONTAL_ALIGNMENT_CENTER, WINDOW.size.x, face.px, Color.WHITE)
 
 
-## A line of the Norwegian edition's CREDITS.TXT in the language chosen: a heading has its English
-## in en_own.json's CREDITS, by the Norwegian line; names stay as they are.
+## A line of the Norwegian edition's CREDITS.TXT in English: a heading has it in en_own.json's CREDITS, by
+## the Norwegian line; names, and the other editions' lines, stay as they are.
 static func heading(line: String) -> String:
 	var said := GameText.text("CREDITS", line)
 	return said if said != "" else str(TranslationServer.translate(line))

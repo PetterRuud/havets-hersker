@@ -1,12 +1,14 @@
 extends SceneTree
 
 ## The screens and boards shown in the help's pages, taken from the game in "Grafikk: ny" (issue #96): the
-## original's are of its own boards, in Norwegian. A game on Østersjøen is set up and played on, each screen is
-## opened in it and written to assets/help/shots/ny/x4/<name>.webp at four times the size it has in the page, the
-## English ones as <name>_en.webp. A board stands alone, clear around it. Needs a window, once for each language:
+## original's are of its own boards, in the language of the edition. A game on Østersjøen is set up and played
+## on, each screen is opened in it and written to assets/help/shots/ny/x4/<name>.webp at four times the size it
+## has in the page, the ones in another language as <name>_<language>.webp. A board stands alone, clear around
+## it. Needs a window, once for each language:
 ##
-##   Godot --path . -s tools/help_shots.gd [-- en] [only=fleet,win]
+##   Godot --path . -s tools/help_shots.gd [-- en|sv|da|fi] [only=fleet,win]
 ##
+## Swedish, Danish and Finnish need the texts of the Nordic disc in the checkout (tools/original_languages.gd).
 ## The pictures are made again when a board they show has changed. The icons of the pages are not here: they are
 ## the game's own (HelpPage.SHEETS).
 
@@ -16,6 +18,11 @@ const STAGE := Vector2(640, 480)
 const QUALITY := 0.82
 ## Østersjøen, the board's default chart (the last of the list).
 const CHART := 10
+const SAVES := {
+	"no": ["Østersjøen", "London 1540", "Pirater"], "sv": ["Östersjön", "London 1540", "Pirater"],
+	"da": ["Østersøen", "London 1540", "Sørøvere"], "fi": ["Itämeri", "Lontoo 1540", "Merirosvot"],
+	"en": ["Baltic", "London 1540", "Pirates"],
+}
 const SEED := 1540
 ## Half months the computers play before the pictures, so there is something in the book, and after the yard has
 ## its orders.
@@ -46,19 +53,19 @@ const TRANSFER_PARTS := [
 var game: Node
 var world: World
 var view: SubViewport
-var english := false
+var language := "no"
 var only := PackedStringArray()
 var _undo: Array[Callable] = []
 
 
 func _initialize() -> void:
 	for word in OS.get_cmdline_user_args():
-		if word == "en":
-			english = true
+		if word in GameText.there():
+			language = word
 		elif word.begins_with("only="):
 			only = word.trim_prefix("only=").split(",")
 	GraphicsOptions.scenes = true
-	GameText.language = "en" if english else "no"
+	GameText.language = language
 	GameText.start()
 	FirstHelp.file_path = "user://help_shots.txt"
 	view = SubViewport.new()
@@ -130,7 +137,7 @@ func _menus() -> void:
 	disk.position = menu.position
 	disk.visible = true
 	disk.disk_mode = "save"
-	disk.saves = ["Baltic", "London 1540", "Pirates"] if english else ["Østersjøen", "London 1540", "Pirater"]
+	disk.saves = SAVES[language]
 	disk.disk_name = disk.saves[0]
 	await _settle(4)
 	await _board("savegame", disk)
@@ -337,7 +344,7 @@ func _book() -> void:
 # --- What is drawn for the page ---------------------------------------------------------------------
 
 func _small() -> void:
-	if english:
+	if language != "no":
 		return
 	# The four columns of the hold (hdm033).
 	for column: Array in [["canon", "guns", "0000", 0], ["mann", "crew", "00", 9], ["munition", "shot", "0000", 0], ["proviant", "provisions", "00", 9]]:
@@ -491,7 +498,7 @@ func _write(name: String, image: Image) -> void:
 	else:
 		image.convert(Image.FORMAT_RGB8)
 	var plain := name in ["canon", "mann", "munition", "proviant", "windrose", "worldmap"]
-	image.save_webp(ProjectSettings.globalize_path(OUT + name + ("_en" if english and not plain else "") + ".webp"), true, QUALITY)
+	image.save_webp(ProjectSettings.globalize_path(OUT + name + ("" if plain or language == "no" else "_" + language) + ".webp"), true, QUALITY)
 	print("SHOT ", name, " ", image.get_size() / FULL, " clear" if clear else "")
 
 

@@ -7,7 +7,7 @@ extends RefCounted
 ## the world, as setup.ini is the machine's and a hot seat or online game shares one world. Kept in
 ## user://setup.ini, section REMAKE, beside the status line. The battle's speed is the exception:
 ## its default became the original's on 2026-12-19. The language (GameText.language) is
-## kept here too: English until another is chosen, or Norwegian, the game's own.
+## kept here too: English until another is chosen.
 
 static var path := UserFiles.at("setup.ini")
 ## In the route input a right click opens the stop box, the remake's own. The original's right
@@ -34,6 +34,9 @@ static func load_file() -> void:
 	if OS.get_cmdline_args().has("-s"):
 		return
 	read()
+	# The first screen has all the languages, but the copy pointed at there may not.
+	if GameText.language not in GameText.there():
+		GameText.set_language(GameText.FIRST)
 
 
 ## The choices kept at path, whoever asks (load_file, and the tests with a path of their own).

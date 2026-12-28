@@ -510,7 +510,7 @@ func _draw() -> void:
 				rows.append([who(nation), Color.WHITE, nation])
 		"join":
 			if net != null and net.is_online():
-				rows = [[GameText.ui("Connected. Take a free nation."), MINE]]
+				rows = [[GameText.ui("Take a free nation."), MINE]]
 				for nation in 4:
 					var mine: bool = net.peer_of(nation) == net.my_id()
 					rows.append([who(nation), MINE if mine else (Color.WHITE if _free(nation) else DULL), nation])

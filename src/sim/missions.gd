@@ -1038,6 +1038,11 @@ func letter() -> String:
 	return text
 
 
+## A mark misspelt in one of the four languages' letters: 1.3 knows none of these and prints the word itself,
+## in capitals (0xeeaeb); here it is the mark that was meant.
+const MISSPELT := {"strafgeld": "strafegeld", "ohngeld": "lohngeld", "bschafen": "bshafen", "starhafen": "starthafen", "shiff": "schiff", "fleet": "flotte"}
+
+
 func fill_marks(text: String, mission: Dictionary) -> String:
 	var thing := _object_name(str(mission.get("object", "none")))
 	var values := {
@@ -1052,7 +1057,8 @@ func fill_marks(text: String, mission: Dictionary) -> String:
 	var out := ""
 	var from := 0
 	for found in marks.search_all(text):
-		out += text.substr(from, found.get_start() - from) + str(values.get(found.get_string(1).to_lower(), ""))
+		var mark := found.get_string(1).to_lower()
+		out += text.substr(from, found.get_start() - from) + str(values.get(MISSPELT.get(mark, mark), ""))
 		from = found.get_end()
 	return out + text.substr(from)
 

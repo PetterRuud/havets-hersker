@@ -76,6 +76,8 @@ $GODOT --path . -- --startup-ms                    # prints the start-up times a
 
 The rest of the German 1.0 disc was deleted on 2026-11-16; the Norwegian edition holds the same files.
 
+`oldgame-nordic/` is the owner's *Havets Vargar*: the disc's image and, in `CD/`, its files. It is the same game as `oldgame-no/` with Swedish, Danish and Finnish beside the Norwegian (`notes/ghidra/norwegian.md`, "The Nordic disc"). `tools/original_languages.gd` writes what those three have of their own into a checkout that has the Norwegian's decoded files: the tables, and pictures, films and sounds in `assets/{sv,da,fi}/`. None of it is in git.
+
 `tools/dosbox/README.md` says how to run and drive the real 1.3 game in DOSBox and save it every round.
 
 ## How a picture gets into the game
@@ -106,15 +108,17 @@ The game makes everything of the original's from the player's own copy: the pict
 $GODOT --headless --path . -s tools/import_original.gd                  # from oldgame-no/CD
 $GODOT --headless --path . -s tools/import_original.gd -- <the copy>    # from another folder or a disc image
 $GODOT --headless --path . -- --prepare --game=<the copy>               # the same, as RecompLauncher's setup step runs it
+$GODOT --path . -- --setup                                              # the first screen again, for another copy
 $GODOT --path . -- --game=<the copy>                                    # the game, reading the copy first if it has to
 ```
 
 - The main scene is `start.tscn`. It goes on to `game.tscn` when all is there (`OriginalPack.is_ready`), and opens `FirstScreen` when not. That screen is there before anything of the original's, so it uses no `Style` and no `GameText.text`: they would remember that they found nothing.
-- `OriginalCopy` finds and reads the copy: the disc, a folder at or above `HDMEERE`, the installed game with the disc's image in it, or an image (`OriginalDisc` reads .iso, and .bin with or without its .cue, without unpacking). The `NOR` folder is laid over the shared files, whatever the case of the names.
+- `OriginalCopy` finds and reads the copy (`languages` says what it has beside the Norwegian, and `in_language` reads it in one of them): the disc, a folder at or above `HDMEERE`, the installed game with the disc's image in it, or an image (`OriginalDisc` reads .iso, and .bin with or without its .cue, without unpacking). The `NOR` folder is laid over the shared files, whatever the case of the names.
 - `OriginalPictures` is the table of every picture: the album, the chunk, the palette and how the sheet is laid. A new picture of the original's gets its row there. `OriginalArt` unpacks the formats, `OriginalFont` reads the letters' widths.
 - `OriginalTables` makes the JSON tables that are the original's: the texts (`no.json`), the help's pages (`help.json`), the charts, the towns, the missions, the ships' names, the credits, the Chronik, the songs and the battle's levels, places and lines. The other files in `src/data/` are the remake's own. A line of `tools/ui_norwegian.txt` that is the original's own names its key (`@MAIN/...`) and is looked up in `no.json` by `GameText.interface_table`, so the remake's table holds none of the original's sentences.
 - `OriginalSounds` makes the sounds, the speech and the songs, squeezed with QOA. The speech and the songs keep the `.mp3` names of the decoded ones, with an `AudioStreamWAV` behind them; a script must not ask for an `AudioStreamMP3`.
 - `OriginalFilm` reads Smacker 2 files as they play, so the pack holds the disc's own `.smk` files and only their sound is made. `FilmStrip.path_for` takes ny's film, then the upscaled one, then the decoded `.pack`, then the `.smk`.
+- A copy with more languages gives each what differs from the Norwegian: its texts, help and credits (`OriginalTables.in_language`), its speech, shouts and spoken news (`OriginalSounds.in_language`), and its pictures where a pixel differs (`OriginalPictures.in_language`). The pack is then 169 MB and not 135.
 - `OriginalImport` makes them all and `OriginalPack` writes them to `original/original.pck` in the data folder (`OriginalPack.file`) under the paths the game asks for, as the editor's importer would have kept them. Raise `OriginalImport.FORMAT` when what it makes changes: the next start then makes it again, by itself where the copy still is where it was.
 - The autoload `original_files.gd` loads that pack first of all, but only where `assets/` does not hold the decoded files, so in a checkout that has them an import changes nothing.
 - `tests/original_import.gd` makes the pack and holds everything in it against `tests/original_import.json`: the sizes and sums of the decoded pictures, the lengths of the sounds and the sums of the tables (`tools/original_sums.gd`), and three frames of every film as ffmpeg reads them (`tools/original_film_sums.py`). It skips itself without `oldgame-no/CD`. After a change to a table that the import makes too, run `tools/original_sums.gd` again. `tools/original_decoded.gd -- <start of a path> ...` writes the import's pictures and tables where a checkout with the decoded files reads them, for one that no older tool decoded (the help's). `tests/original_copy.gd` (finding and reading a copy) and `tests/first_screen.gd` make up their own discs and need nothing of the original's.
@@ -154,14 +158,16 @@ The whole table for the pictures is `ROWS` in `src/original/original_pictures.gd
 
 ## Text and language
 
-The game comes up in English (`GameText.FIRST`); Norwegian, the original's own language, is the player's other choice, and what the tests and tools run in unless they say otherwise. `notes/remake.md`, "Text and language", is the full account; the parts that bite:
+The game comes up in English (`GameText.FIRST`). The player's other choices are the languages of their copy (`GameText.there`): Norwegian, and Swedish, Danish and Finnish from the Nordic disc. Norwegian is what the tests and tools run in unless they say otherwise. `notes/remake.md`, "Text and language", is the full account; the parts that bite:
 
 - `src/data/text/no.json` is 1.3's text, made by `tools/convert_text.py` from `oldgame-no`.
 - `src/data/text/en.json` is the fan translation, rebuilt by `tools/convert_text.py` from `oldgame-en/TEXT` and never edited by hand. It is HenrytheSlav's, and may ship with the game with its translator named (the owner's word, issue #81).
 - `src/data/text/en_own.json` is the remake's own English, laid over `en.json`. A correction or a new English text goes there.
 - `src/data/text/help_en.json` is the remake's English of the help's pages (F1), edited by hand. A page is one text with a few marks: `<c>` centred, `<a page#place>` a link, `<at place>` where one leads, `<img name>` a picture, `<ul>`, `<li>`, `<table>`, `<tr>`, `<td>`. `tests/help_board.gd` holds that each has the marks of its Norwegian page.
-- `src/data/text/help_own.json` is the remake's own pages of the help in both languages, edited by hand: the introduction (`quickstart`), the advice (`tips`), the ports of Østersjøen and of the historical chart (`chart11`, `chart01`), and the line ("lead") that points to the introduction under the heading of three of the original's pages. They have some marks more: `<img goods/3>` a frame of a sheet of symbols, `<tdr>` a cell written to the right, `<chart world11>` a chart with its ports, `<goods world11>` and `<trade world11>` its tables (`HelpChart`, drawn from the player's own `worlds.json`). `tests/introduction.gd` walks the introduction's figures in new games; change one and it says so.
-- The interface strings are English keys in the scripts. `tools/ui_norwegian.txt` gives each its Norwegian, and `tools/build_ui_text.py` turns that into `ui_no.json`.
+- `src/data/text/help_own.json` is the remake's own pages of the help in every language, edited by hand: the introduction (`quickstart`), the advice (`tips`), the ports of Østersjøen and of the historical chart (`chart11`, `chart01`), and the line ("lead") that points to the introduction under the heading of three of the original's pages. They have some marks more: `<img goods/3>` a frame of a sheet of symbols, `<tdr>` a cell written to the right, `<chart world11>` a chart with its ports, `<goods world11>` and `<trade world11>` its tables (`HelpChart`, drawn from the player's own `worlds.json`). `tests/introduction.gd` walks the introduction's figures in new games; change one and it says so.
+- The interface strings are English keys in the scripts. `tools/ui_norwegian.txt`, `ui_swedish.txt`, `ui_danish.txt` and `ui_finnish.txt` give each its words, line for line, and `tools/build_ui_text.py` turns them into `ui_{no,sv,da,fi}.json` and stops where one lacks a line. A new string goes into all four.
+- What a language has of its own lies in `assets/<language>/` under the path the Norwegian has in `assets/`. Ask for it with `GameText.own(path)`, which gives the Norwegian's where the language has none. The titles in "Grafikk: ny" lie there too (`assets/sv/menu/ny/x4/`) and are in git.
+- `tests/languages.gd` holds the three languages against the Norwegian, and makes the import from the Nordic disc where it is.
 
 ## Recovered logic
 
@@ -226,7 +232,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 - Play passes `-- --play`: the start menu, after the sharp pictures on the first start, and never the question for the copy. If the import is not usable, the game quits with code 20, which the launcher has words for.
 - From the launcher's Big Picture mode (`RECOMPLAUNCHER_MODE`) the game is in fullscreen until the player leaves it, whatever they have chosen for the desktop (`WindowPlace.big_picture`).
 - Its page for the game has the look, fullscreen, the volumes and the language, and writes them to `setup.ini`. `tests/recomp_launcher.gd` holds every key, value and default there against what the game itself writes, and the programs' names against the export presets.
-- `dumps` is left out until someone has set the game up with a disc that Redump knows. That is the one of the Swedish box, which seems to be the same for all four Nordic boxes (notes/ghidra/norwegian.md).
+- `dumps` is left out until someone has set the game up with a disc that Redump knows. That is the one of the Swedish box; the owner's image of it was written again and has another sum (notes/ghidra/norwegian.md).
 
 To check a change: validate the file against its schema (https://recomplauncher.com/schema/recomplauncher.json), put it beside an exported app, and in the launcher turn on Settings, Developers, Developer tools and choose "Add a build". The launcher can also be driven by a script in a home folder of its own, so the player's library is left alone: start a copy of it with `HOME` and `CFFIXED_USER_HOME` set to an empty folder, `RL_API=http://127.0.0.1:9` and a token in `RECOMPLAUNCHER_TEST_CONTROL` (its [test control](https://github.com/elripalda/RecompLauncher/blob/main/docs/TEST-CONTROL.md); the commands are `dev_add`, `dev_check`, `setup_copy`, `set_game_setting`, `play`).
 
@@ -248,11 +254,11 @@ To check a change: validate the file against its schema (https://recomplauncher.
 
 ## The help's pictures
 
-In "Grafikk: ny" the screens and boards in the help's pages are the game's own, in `assets/help/shots/ny/x4/` (`<name>.webp`, and `<name>_en.webp` for a picture with words). `tools/help_shots.gd` plays a game on Østersjøen and shoots them, in half a minute for each language. Run it again when a board it shows changes its look, then import. macOS stalls a window that lies covered, so give Godot `--always-on-top`, and `--fixed-fps 60` so what blinks is shot in the same half each time. `HelpPage.SHEETS` has the icons, which need no shot.
+In "Grafikk: ny" the screens and boards in the help's pages are the game's own, in `assets/help/shots/ny/x4/` (`<name>.webp`, and `<name>_en.webp`, `_sv`, `_da` and `_fi` for a picture with words). `tools/help_shots.gd` plays a game on Østersjøen and shoots them, in half a minute for each language. Run it again when a board it shows changes its look, then import. macOS stalls a window that lies covered, so give Godot `--always-on-top`, and `--fixed-fps 60` so what blinks is shot in the same half each time. `HelpPage.SHEETS` has the icons, which need no shot.
 
 ```bash
 $GODOT --path . -s tools/help_shots.gd                          # Norwegian, and those without words
-$GODOT --path . -s tools/help_shots.gd -- en                    # English
+$GODOT --path . -s tools/help_shots.gd -- en                    # English; also sv, da and fi, with the Nordic disc's files
 $GODOT --path . -s tools/help_shots.gd -- en only=fleet,win     # some of them
 $GODOT --headless --path . --import
 ```

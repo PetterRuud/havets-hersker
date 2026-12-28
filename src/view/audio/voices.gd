@@ -158,9 +158,11 @@ func keep_ticking(speed: int) -> void:
 	_tick.play()
 
 
-## The Speech bus: the win and loss lines and the Chronik, where the edition has them. 1.3's of a game
+## The Speech bus: the win and loss lines and the Chronik, where the edition has them, and the shouts of a
+## battle, in the language of the game when the copy speaks it (GameText.own). 1.3's of a game
 ## lost are files without a sound.
 func say(path: String) -> void:
+	path = GameText.own(path)
 	var stream := load(path) as AudioStream if ResourceLoader.exists(path) else null
 	if stream == null:
 		return

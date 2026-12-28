@@ -83,10 +83,11 @@ jobs:
         with: { name: release-linux, path: builds/release/*-Linux-x64.tar.gz, if-no-files-found: error, compression-level: 0, retention-days: 1 }
 
   # The Mac app starts, and is signed and checked by Apple (tools/sign_macos.sh). Without the secrets the job only warns, and
-  # the app stays as it is: macOS then asks the player to allow it.
+  # the app stays as it is: macOS then asks the player to allow it. On an Intel Mac, since GitHub had no Apple Silicon one
+  # free for hours (2026-12-28); the app is for both.
   macos:
     needs: export
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7

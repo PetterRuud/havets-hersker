@@ -1,7 +1,7 @@
 """Shared Blender pieces for the films of Grafikk: ny (ships.py, round_flags.py): the render settings,
 the battle seas' light, a sky, a faceted sea that waves, low-poly clouds and far islands.
 
-The light is the battle seas' (tools/comfyui/battle/seas/build.py): Cycles, the Standard view, a warm
+The light is the low-poly battle seas' (tools/comfyui/battle/seas/build.py at 83d0f657): Cycles, the Standard view, a warm
 sun (1.0, 0.95, 0.86) of energy 3.6 with a 2 degree disc, and the sky's fill (0.72, 0.8, 0.92) at
 0.55. The sea's colours are the seas' deep water (sRGB about 38 96 150 to 56 124 172, the renders'
 open sea) and everything far away fades into the sky's horizon colour, as the seas' haze does.

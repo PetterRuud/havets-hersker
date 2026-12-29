@@ -829,16 +829,17 @@ are rendered since 2026-12-29 ("The book" below), and their paintings are gone (
   out as spots, so the book's match is smoothed (`SMOOTH`); the battle's and the cabin's are drawn together
   between two depths (`toned`), as the harbour's is.
 
-## The battle's seas (2026-12-11)
+## The battle's seas (2026-12-11, rendered anew 2026-12-29)
 
-The 40 battle backgrounds (`assets/battle/back/bbackNN.png`) redrawn as low-poly renders in Blender
-from a pixel-exact reading of each original's land, so every coast, island and rock stays where the
-battle's own hex grid (`assets/battle/levels.json`) has it; no Tripo model (no credits). Each is
-`assets/battle/back/ny/x4/bbackNN.jpg` (2048 x 1536), which `Style.art` draws in the original's place
-at its size. `bback41.png` (the developers' hex grid, no level uses it) is not redrawn. The tools,
-the reading, the checks and the per-picture tuning are in `tools/comfyui/battle/seas/README.md`;
-the comparison sheets (original | new) are `.shots/battle_ny/seas/sheet_*.jpg`, the grid overlays
-`grid_NN.jpg` and the in-game shots `ingame_*.png` (`.shots/check_battle_seas_ny.gd`).
+The 40 battle backgrounds (`assets/battle/back/bbackNN.png`) rendered in the look of the harbor and the town views after
+the originals: rock, trees, quays, halls, piers and the shelves under the water, each at the original's place and in its
+colours, so every coast, island and rock stays where the battle's own hex grid (`assets/battle/levels.json`) has it; no
+Tripo model. Each is `assets/battle/back/ny/x4/bbackNN.jpg` (2048 x 1536), which `Style.art` draws in the original's place
+at its size, and the game moves a wind sea with the original's white glints over its water (`SeaWater`). They took the
+place of the low-poly seas of 2026-12-11 (in git at `83d0f657`). `bback41.png` (the developers' hex grid, no level uses
+it) is not redrawn. The tools, the reading, the checks and the per-picture tuning are in
+`tools/comfyui/battle/seas/README.md`; the comparison sheets (original | new) are `.shots/battle_ny/seas/sheet_*.jpg`,
+the grid overlays `grid_NN.jpg`, and `.shots/check_sea_water.gd` takes shots and films in the game.
 
 ## The battle's ships and effects (2026-12-11)
 

@@ -1,7 +1,7 @@
 """The pictures of the web page (docs/index.html): the game's own, from what tools/readme_shots.gd has taken in
 .shots/page/, and the scroll, the planks, the wheel, the sea and the title of "Grafikk: ny". Writes docs/images/.
 
-    $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page       # and once more with: page ny
+    $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page       # and once more with: page ny, in a window
     python3 tools/page_pictures.py                                                # needs Pillow, numpy and OpenCV
 
 The title is traced from the original's lettering, so assets/menu/back.png has to be there (tools/comfyui/ui/logo.py).
@@ -26,6 +26,9 @@ MIDDLE = 60
 BATTLE = (620, 25, 1660, 610)
 # The page's sky (--sky in docs/index.html): the mean of the upper sky of the harbor's picture.
 SKY = (66, 87, 167)
+# The page's sea (--sea), and how many pixels its tile is wide.
+SEA = (53, 97, 143)
+SEA_TILE = 1536
 
 
 def save(image, name, quality=82):
@@ -70,9 +73,30 @@ def scroll():
     return Image.fromarray(np.clip(whole + 0.5, 0, 255).astype(np.uint8), "RGBA")
 
 
+def sea():
+    """The open sea of a battle in a light wind, as src/view/battle/sea_water.gdshader draws it, in the page's own blue. Its
+    three layers of waves go 3, 4 and 1 times into the tile, so it goes on without an edge."""
+    waves = Image.open(ROOT / "assets/battle/back/ny/waves.png").convert("RGB")
+
+    def layer(times, turned=False):
+        wide = SEA_TILE // times
+        one = np.asarray((waves.transpose(Image.FLIP_TOP_BOTTOM) if turned else waves).resize((wide, wide), Image.LANCZOS))
+        v = np.tile(one.astype(np.float32) / 255, (times, times, 1))
+        return v[..., 0] * 2 - 1, v[..., 1], v[..., 2] * 2 - 1
+
+    (a, lit_a, high_a), (b, lit_b, high_b), (swell, _, high) = layer(3), layer(4, True), layer(1)
+    light = -(a + 0.8 * b) * 0.13 - swell * 0.07 + (high_a + high_b) * 0.04
+    glint = lit_a * np.clip((high_b + 0.4 * high + 0.35) / 0.6, 0, 1) + lit_b * np.clip((high_a + 0.4 * high + 0.35) / 0.6, 0, 1)
+    colour = np.array(SEA, np.float32) * (1 + light[..., None])
+    colour += (np.array((219, 237, 250), np.float32) - colour) * np.minimum(glint, 1)[..., None] * 0.3
+    return Image.fromarray(np.clip(colour + 0.5, 0, 255).astype(np.uint8)).transpose(Image.ROTATE_270)  # the wind from above
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     top = shot("top-ny").crop((0, 3, 2560, 1077))
+    if not np.asarray(top)[:, -200:].any():
+        sys.exit("top-ny.png is black at its right: the run that took it could not widen its picture to 2560 (tools/godot_quiet.py cannot). Take it in a window.")
     save(top, "harbor.webp")
     name = title()
     save(name.resize((1200, round(1200 * name.height / name.width)), Image.LANCZOS), "title.webp", 88)
@@ -90,13 +114,7 @@ def main():
         save(planks.crop((0, i * 176, 1072, (i + 1) * 176)), f"plank{i + 1}.webp", 84)
     save(Image.open(ROOT / "assets/ui/ny/x4/wheel.png").convert("RGBA").crop((0, 0, 216, 216)), "wheel.webp", 88)
 
-    # The open sea of a battle, mirrored so that it goes on without an edge.
-    sea = Image.open(ROOT / "assets/battle/back/ny/x4/bback08.jpg").convert("RGB").crop((200, 200, 1480, 1160)).resize((960, 720), Image.LANCZOS)
-    tile = Image.new("RGB", (1920, 1440))
-    for x, first in enumerate((sea, sea.transpose(Image.FLIP_LEFT_RIGHT))):
-        tile.paste(first, (x * 960, 0))
-        tile.paste(first.transpose(Image.FLIP_TOP_BOTTOM), (x * 960, 720))
-    save(tile, "sea.webp", 60)
+    save(sea(), "sea.webp", 60)
 
     Image.open(ROOT / "assets/icon.png").convert("RGBA").resize((192, 192), Image.LANCZOS).save(OUT / "icon.png", optimize=True)
 

@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## The moving sea of a battle in "Grafikk: ny" (SeaWater): its waves go where the battle's wind blows,
-## every sea a level uses has its facet map, a strong wind reaches it (also on a machine that only
+## every sea a level uses says where its water lies, a strong wind reaches it (also on a machine that only
 ## shows the battle), and on the classic look the sea is the original's still picture.
 func _initialize() -> void:
 	var failed := []
@@ -37,9 +37,9 @@ func _initialize() -> void:
 		if not sea.visible:
 			failed.append("%s stands still" % album)
 			continue
-		var map := Style.imported_size(SeaWater.FACETS % album)
-		if Vector2(map) != Vector2(back.get_size()) * 2.0:
-			failed.append("%s: its facet map is %s" % [album, map])
+		var map := Style.imported_size(SeaWater.WATER % album)
+		if Vector2(map) != Vector2(back.get_size()):
+			failed.append("%s: the map of its water is %s" % [album, map])
 	if albums.size() < 40:
 		failed.append("only %d seas" % albums.size())
 	var water := sea.material as ShaderMaterial

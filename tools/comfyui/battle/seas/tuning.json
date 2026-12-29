@@ -1,5 +1,5 @@
 {
- "_about": "Per-picture settings for trace.py where the general reading of the land goes wrong: tint (the land's tint line), core, reach, min_island, height, tree_cut, and land / sea polygons (picture pixels) painted onto the land mask after it is read. core -14 / tint -5: brown and green land whose coast is ringed by dark rock under the water (a shelf the battle's grid sails over); the general line reads that shelf as grey rock above the water. The land polygons there keep a quay behind a pier, which the stricter line reads as water.",
+ "_about": "Per-picture settings for trace.py where the general reading of the land goes wrong: tint (the land's tint line), core, reach, min_island, and land / sea polygons (picture pixels) painted onto the land mask after it is read. core -14 / tint -5: brown and green land whose coast is ringed by dark rock under the water (a shelf the battle's grid sails over); the general line reads that shelf as grey rock above the water. The land polygons there keep a quay behind a pier, which the stricter line reads as water.",
  "1": {"core": -14, "tint": -5},
  "10": {"core": -14, "tint": -5, "land": [[[160, 94], [306, 94], [306, 70], [160, 70]]]},
  "15": {"core": -14, "tint": -5},

@@ -1,7 +1,7 @@
 # The book in Grafikk: ny (2026-12-11)
 
-The information book's own pictures drawn again as low-poly renders (four of the page pictures painted, 2026-12-27), in the originals' layouts and
-frame orders, into `assets/info/ny/x4/`. `Style.art` draws each in the original's place at the
+The information book's own pictures drawn again (four of the page pictures painted, 2026-12-27; the other three rendered
+after the originals, 2026-12-29), in the originals' layouts and frame orders, into `assets/info/ny/x4/`. `Style.art` draws each in the original's place at the
 original's size, so no text, click area or frame moved. Its paper and planks were redrawn earlier
 (`ny/x4/infoview.jpg`, `tools/comfyui/ui/dialogs_ny.py`).
 
@@ -15,7 +15,7 @@ The pieces come from existing models and from Blender code:
 | `scrollbar.png` | 8 x 204, the list's scroll bar | An eight-sided wooden rod with brass ends |
 | `slider.png` | 21 x 33, a small scroll (the game does not draw it) | A parchment sheet between two rolls |
 | `marks.png` | 150 x 15, ten yellow rings, radius 1 to 6 and back (the game does not draw it) | An eight-sided gold ring at each radius |
-| `topics.jpg` | 2800 x 370, the seven page pictures (chunk 0) | Low-poly scenes and paintings after each original, washed onto the new book's paper; at 2x as a JPEG, as `infoview.jpg` is |
+| `topics.jpg` | 2800 x 370, the seven page pictures (chunk 0) | Renders and paintings after each original, washed onto the new book's paper; at 2x as a JPEG, as `infoview.jpg` is |
 
 The pieces get the overhaul's line and shadow, as the command icons have them
 (`tools/comfyui/icons/commands/make_sheets.py`, whose treatment is copied here): a 2.5 px line in
@@ -24,9 +24,10 @@ line and a 2 px shadow, because they are tiny.
 
 ## The page pictures
 
-Four of the seven were rendered like the others at first, from whatever Tripo model came nearest: a bust with flat hair, a galleon
-seen from ahead, a fluyt with bare poles. They are painted now, by the way `tools/comfyui/scene_paint.py` describes, from our own rough scenes
-(`tools/comfyui/papers_ny/papers_sent.py`), each made after the original's subject and places.
+All seven were low-poly renders at first, from whatever Tripo model came nearest: a bust with flat hair, a galleon
+seen from ahead, a fluyt with bare poles. The captain, the galleon, the fleet and the fort are painted since 2026-12-27, by the way `tools/comfyui/scene_paint.py` describes, from our own rough scenes
+(`tools/comfyui/papers_ny/papers_sent.py`), each made after the original's subject and places. The harbor, the treasure and the yard are rendered since 2026-12-29 (`book_pages.py`) with the mission letter's
+and the news films' kits, in the look those have.
 
 Each scene follows the original's subject and composition:
 
@@ -35,10 +36,10 @@ Each scene follows the original's subject and composition:
 | 0 | A long-haired captain's portrait | Painted (`papers_ny/paint/captain.jpg`): a bareheaded man of forty, his long hair blown out to both sides, a small earring, a coat with a high collar, half his face in shadow |
 | 1 | A galleon from behind, sailing away to the left, a hill behind on the right | Painted (`galleon.jpg`): the high, carved stern close to us, the long side with its gun ports running away to the left, a wooded hill behind |
 | 2 | A fleet: a two-master close on the right, dark sails and white jibs, four more going away to the upper left | Painted (`fleet.jpg`): the same five, on a faceted, glittering sea |
-| 3 | A harbor: a jetty on piles, ships moored, a three-master | A jetty on piles built in code going away on the left, a fluyt and a brig moored at it, the frigate at anchor on the right, a town in a haze behind (`map_markers/town_models.py`) |
-| 4 | The treasure: an open chest with pearls and coins from above | The object icons' Tripo treasure chest (`icons/things/treasure.glb`) from above, slanting across the page |
+| 3 | A harbor: a jetty on piles, ships moored, a three-master | The same places: the three-master moored on the right, her bow to us and her courses hung out to dry, two ships lying in the middle, the landing stage on tall piles in the left foreground with the walk along the bank, a house and trees, light on the water |
+| 4 | The treasure: an open chest with pearls and coins from above | The chest close to, slanting across the page as the original's: the string of pearls hung over the hinge, two rings of pearls and a dark necklace on heaps of coins and nuggets |
 | 5 | The fort: a castle with steep roofs and a tall round keep | Painted (`fort.jpg`): the pale house under its steep hip roof, the lower buildings before it, the dark round tower with a jutting top, bushes on the slope |
-| 6 | The yard: a bare hull on the slip among piles | The galleon bare of sails (`build_battle.strip_sails`) with a keel and bilge added under it, on a slip with shores and keel blocks, a row of piles in front and behind, the bow to the left |
+| 6 | The yard: a bare hull on the slip among piles | The mission letter's bare hull (`missions_fire.py`, picture 14) from the original's place, worked out from its masts, keel and bowsprit: the bow to the right, props under the bilge, a row of posts behind, the planked wall ahead, the furled sails |
 
 Each page is the new book's paper under the page, cut from `ny/x4/infoview.jpg` at 220, 86, so the
 page meets the paper round it unbroken. The render is washed into it as the originals' pictures are:
@@ -46,11 +47,13 @@ page meets the paper round it unbroken. The render is washed into it as the orig
 - That light is matched, quantile by quantile, to the original page's light against its paper, over
   the page's middle. The originals keep their pictures faint (the darkest about 0.8 of the paper, the
   middle the paper itself), so the book's text stays legible.
-- The spread is widened 1.45 times for the flat facets. The yard's original is the faintest, so its
-  page gets 1.9.
+- The spread is widened 1.45 times, or as `PAGE_TONE` has it. The yard's original is the faintest, so
+  its page gets 3.
 - The light is clipped to 0.62 to 1.06 of the paper.
-- For a painting the match is smoothed (`SMOOTH`): its bare paper is nearly one light, and the
-  match alone makes spots of its grain.
+- The match is smoothed (`SMOOTH`): bare paper and open sky are nearly one light, and the match alone
+  makes spots of their grain.
+- Where a picture lies, the paper has none of the book's facets, only its slow light and its grain
+  (`even`), so no triangles show through it.
 - It fades out towards the page's edges through a soft, cloudy border.
 - The shadows are warmer, with blue taken down more than red, as sepia.
 
@@ -61,11 +64,12 @@ The port card's info box shows frame 3 (the harbor) at 0.55, as in the original.
 From the repository root, one Blender at a time (`P="$HOME/Developer/ComfyUI/.venv/bin/python -I"`):
 
     $P tools/comfyui/book_ny/make_book.py render            # every master (about 8 min), then the sheets
-    $P tools/comfyui/book_ny/make_book.py render page_3     # one master again, then the sheets
+    $P tools/comfyui/book_ny/make_book.py render page_3     # one master again (a page takes a minute or two), then the sheets
     $P tools/comfyui/book_ny/make_book.py                   # the sheets from the masters on disk
     Blender -b -P tools/comfyui/book_ny/book_render.py -- tools/comfyui/book_ny/render quill rose
+    Blender -b -P tools/comfyui/book_ny/book_pages.py -- tools/comfyui/book_ny/render page_6
 
-`BOOK_SAMPLES=12` before a Blender run renders quickly for a look. The masters are in `render/`,
+`BOOK_SAMPLES=12` (the pieces) or `MISSIONS_SAMPLES=16 MISSIONS_SCALE=0.7` (the pages) before a Blender run renders quickly for a look. The masters are in `render/`,
 which git ignores. `make_book.py` also writes the comparisons, the original over the new:
 - `.shots/book_ny/sheets_compare.png` (the pieces at 4x);
 - `.shots/book_ny/pages_compare.jpg` (the seven pages).
@@ -81,5 +85,5 @@ and the trade list (the scroll bar). `.shots/book_ny_pairs.py` puts each pair si
 (`<page>.png`, classic | new) and all of them in `sheet.jpg`.
 
     Godot --headless --path . --import
-    Godot --path . --resolution 1280x960 -s .shots/check_book_ny.gd
+    python3 tools/godot_quiet.py --path . --resolution 1280x960 -s .shots/check_book_ny.gd
     $P .shots/book_ny_pairs.py

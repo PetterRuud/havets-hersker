@@ -1,5 +1,5 @@
 """The book's sheets for Grafikk: ny, in the originals' layouts and frame orders, from the masters
-book_render.py renders (render/<id>.png), into assets/info/ny/x4/ (Style.art draws each in the
+book_render.py (the pieces) and book_pages.py (the pages) render (render/<id>.png), into assets/info/ny/x4/ (Style.art draws each in the
 original's place at the original's size):
 
     quill.png        161 x 146 at 4x: the inkwell and quill, fitted into the box the original's fills
@@ -14,7 +14,7 @@ original's place at the original's size):
 
     PYTHON -I tools/comfyui/book_ny/make_book.py [render [ID ...]]
 
-render first renders the masters (all, or the ids given) in one Blender run. The pieces get the
+render first renders the masters (all, or the ids given), the pieces in one Blender run and the pages in another after it. The pieces get the
 overhaul's treatment as the command icons have it (tools/comfyui/icons/commands/make_sheets.py): a
 2.5 px line in 0c0c0c round the outline and the outlined shape again in 482410 3 px down and right;
 the lit slider its picture lighter, the shadow in 613c1c and the warm line (ffdc80, 1.5 px) inside
@@ -25,11 +25,13 @@ the 640 x 480 picture, so the page meets the paper round it unbroken) with the r
 as the original's pictures are: the paper multiplied by the render's light, matched quantile by
 quantile to the original page's light against its paper over the page's middle (the originals keep
 their pictures faint, the darkest about 0.8 of the paper and the middle the paper itself, so the
-book's text stays legible), spread 1.45 times for the flat facets (the yard's, the faintest original, 1.9 times), faded out towards the page's edges
-through a soft, cloudy border, the shadows warmer (blue taken down more than red), as sepia.
+book's text stays legible), the match smoothed so that bare paper and open sky do not go to spots, its
+spread widened (CONTRAST, or the page's own in PAGE_TONE), faded out towards the page's edges
+through a soft, cloudy border, the shadows warmer (blue taken down more than red), as sepia. Where a picture lies
+the paper has none of the book's facets, only its slow light and its grain (even()).
 
 Four pages are not renders but paintings (the captain, the galleon, the fleet and the fort: papers_ny/paint/, made by
-papers_ny/papers_paint.py). They are washed in the same way, only that the match is smoothed.
+papers_ny/papers_paint.py), washed in the same way.
 
 It also writes .shots/book_ny/sheets_compare.png (each piece sheet, the original at 4x over the new)
 and .shots/book_ny/pages_compare.jpg (the seven pages, original over new).
@@ -66,9 +68,9 @@ PARCHMENT = (132, 183, 215)
 PAGE_AT = (220, 86)
 PAGE = (400, 370)
 PAGE_X = 2
-CONTRAST = 1.45  # the originals' spread of light, widened for the flat facets (a page may say more)
+CONTRAST = 1.45  # the originals' spread of light, widened (a page may say more)
 WASH_DARK, WASH_LIGHT = 0.62, 1.06
-SMOOTH = 0.05  # how wide, of a painting's light
+SMOOTH = 0.05  # how wide the match is smoothed, of a picture's light
 WARMTH = np.array([1.3, 1.0, 0.8], np.float32)  # BGR weights of the darkening: warmer, as sepia
 INNER = (0.15, 0.85)  # the part of a page whose light is matched (its middle, inside the fade)
 MARKS = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2]
@@ -78,16 +80,17 @@ PAGE_TONE = {
     0: dict(fade=26, paint="captain"),
     1: dict(fade=26, paint="galleon", box=(28, 24, 344, 344)),
     2: dict(fade=26, paint="fleet"),
-    3: dict(fade=26),
-    4: dict(fade=34),
+    3: dict(fade=26, contrast=1.5),
+    4: dict(fade=34, contrast=1.7),
     5: dict(fade=26, paint="fort"),
-    6: dict(fade=26, contrast=1.9),
+    6: dict(fade=26, contrast=3.0),
 }
 
 
 def render(ids):
-    subprocess.run([BLENDER, "-b", "-P", os.path.join(HERE, "book_render.py"), "--", RENDER] + list(ids), check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for script, mine in (("book_render.py", [i for i in ids if not i.startswith("page_")]), ("book_pages.py", [i for i in ids if i.startswith("page_")])):
+        if mine or not ids:
+            subprocess.run([BLENDER, "-b", "-P", os.path.join(HERE, script), "--", RENDER] + mine, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def master(name):
@@ -262,6 +265,13 @@ def cloudy_fade(w, h, inset, seed):
     return m * m * (3 - 2 * m)
 
 
+def even(paper):
+    """The paper without the book's facets, their slow light and the fine grain kept."""
+    f = paper.astype(np.float32)
+    grain = np.clip(f - cv2.GaussianBlur(f, (0, 0), 2.0), -2.5, 2.5)
+    return cv2.GaussianBlur(f, (0, 0), 45, borderType=cv2.BORDER_REPLICATE) + grain
+
+
 def original_light(k):
     """The original page k's light against its paper (its luminance over the median of its top
     rows), over the page's middle."""
@@ -296,16 +306,16 @@ def page(k, paper):
     q = np.linspace(0, 100, 201)
     have = np.percentile(lum[middle], q) + np.arange(len(q)) * 1e-6
     want = np.percentile(original_light(k), q)
-    if "paint" in tone:
-        # A painting's bare paper is nearly one light, and the match would make spots of its grain: the curve is smoothed.
-        light = np.linspace(0, 1, 401, dtype=np.float32)
-        curve = np.interp(light, have, want).astype(np.float32)
-        have, want = light, cv2.GaussianBlur(curve[None], (0, 0), SMOOTH * 400, borderType=cv2.BORDER_REPLICATE)[0]
+    # Bare paper and open sky are nearly one light, and the match would make spots of their grain: the curve is smoothed.
+    light = np.linspace(0, 1, 401, dtype=np.float32)
+    curve = np.interp(light, have, want).astype(np.float32)
+    have, want = light, cv2.GaussianBlur(curve[None], (0, 0), SMOOTH * 400, borderType=cv2.BORDER_REPLICATE)[0]
     factor = 1 + (np.interp(lum, have, want) - 1) * tone.get("contrast", CONTRAST)
     factor = np.clip(factor, WASH_DARK, WASH_LIGHT)
     mask = cloudy_fade(w, h, tone["fade"] * PAGE_X, 70 + k)
     dark = (1 - factor) * mask
     paper_f = paper.astype(np.float32)
+    paper_f += (even(paper) - paper_f) * mask[..., None]
     weights = np.where(dark[..., None] > 0, WARMTH[None, None, :], 1.0)
     out = paper_f * (1 - dark[..., None] * weights)
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)

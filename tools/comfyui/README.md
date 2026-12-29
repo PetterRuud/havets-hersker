@@ -956,23 +956,22 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
     - the small scroll and the ten rings (`slider.png`, `marks.png`), which the game does not draw.
   - The quill is the chart sides' Tripo inkwell without its tray, the quill leant to the upper left
     and blackened as the original's.
-  - Three of the seven page pictures are low-poly scenes after each original, built from the Tripo hulls,
-    the town views' buildings and the battle box's scene kit:
-    - a harbor with a jetty on piles, two ships moored, a frigate at anchor and a town behind
-      (`map_markers/town_models.py`);
-    - the object icons' treasure chest from above;
-    - a galleon bare of sails on the slip among piles.
-
-    The captain, the galleon, the fleet and the fort are painted since 2026-12-27 ("The papers' drawings,
-    painted" above).
+- `book_pages.py` (Blender) renders three of the seven page pictures (since 2026-12-29, in place of low-poly
+  scenes), after the originals and from where they are seen, with the mission pictures' and the news films' kits:
+  the harbor with the three-master moored on the right and the landing stage on the left; the open chest
+  slanting across the page; the bare ship of the mission letter's picture 14 among the yard's posts.
+  The captain, the galleon, the fleet and the fort are painted since 2026-12-27 ("The papers' drawings,
+  painted" above).
 
       Blender -b -P tools/comfyui/book_ny/book_render.py -- tools/comfyui/book_ny/render [ID ...]
+      Blender -b -P tools/comfyui/book_ny/book_pages.py -- tools/comfyui/book_ny/render [page_3 page_4 page_6]
 
 - `make_book.py` (OpenCV) lays the masters into the sheets.
   - The pieces get the command icons' line and shadow, and the lit slider their lit treatment.
   - The pages are washed onto the new book's paper, cut from `infoview.jpg` at the page's place.
     Each page's light is matched quantile by quantile to the original page's, so the pictures stay
-    as faint as the originals', spread 1.45 times, faded at the edges and warmed in the shadows.
+    as faint as the originals', spread 1.45 times or more, faded at the edges and warmed in the shadows.
+    The book's facets are taken out of the paper where a picture lies.
   - `topics.jpg` is a JPEG at 2x, as `infoview.jpg` is.
   - It also writes the comparisons, the original over the new: `.shots/book_ny/sheets_compare.png`
     and `pages_compare.jpg`.

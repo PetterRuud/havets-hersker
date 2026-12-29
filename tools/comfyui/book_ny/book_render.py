@@ -1,4 +1,4 @@
-"""The book's pieces and page pictures for Grafikk: ny, rendered in Blender as low-poly masters into
+"""The book's pieces for Grafikk: ny, rendered in Blender as masters into
 OUTDIR (make_book.py lays them into assets/info/ny/x4/).
 
     Blender -b -P tools/comfyui/book_ny/book_render.py -- OUTDIR [ID ...]
@@ -25,19 +25,9 @@ inkwell.glb) without its tray, the quill leant further over to the upper left an
 original's black feather, seen from the front 30 degrees up; make_book.py fits it into the original's
 box.
 
-Three of the seven page pictures (INFOVIEW chunk 0, 400 x 370, rendered at three times) are scenes
-after each original's subject and composition, from the harbor's Tripo hulls
-(assets/models/ships/tripo/), the object icons' treasure chest (tools/comfyui/icons/things/treasure.glb),
-the port view's houses and church (tools/comfyui/map_markers/town_models.py) and the battle box's scene
-kit (tools/comfyui/battle/boards/events_render.py: sky, sun, sea, clouds, fog):
-
-    page_3  a harbor: a wooden jetty on piles going away on the left, two ships moored at it, a
-            three-master at anchor on the right, the town in a haze behind
-    page_4  the treasure: the open chest from above, slanting across the page, coins and pearls
-    page_6  the yard: a bare hull with its masts on the slip, propped by shores, a row of piles round it
-
-The captain, the galleon, the fleet and the fort (0, 1, 2, 5) are painted (tools/comfyui/papers_ny).
-models/captain.glb is the bust the painter was shown for the first.
+The page pictures are book_pages.py's (3, 4 and 6) and the painter's (0, 1, 2 and 5: tools/comfyui/papers_ny).
+models/captain.glb is the bust the painter was shown for the first. page_camera and underbody are here for
+menu_ny/credits_render.py and missions_ny/missions_sent.py.
 """
 import math
 import os
@@ -53,16 +43,11 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/icons/commands"))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/battle/boards"))
 sys.path.insert(0, os.path.join(ROOT, "tools/blender"))
-sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/map_markers"))
 import build as B  # noqa: E402
-import build_battle as BB  # noqa: E402
 import build_front as F  # noqa: E402
 import events_render as E  # noqa: E402
-import town_models as TM  # noqa: E402
 
 X = 4          # the pieces' pixels per original pixel
-PAGE_SCALE = 3  # the pages' pixels per original pixel (make_book.py brings them to the book's 2x)
-PAGE = (400, 370)
 
 
 # --- Kit -----------------------------------------------------------------------------------------
@@ -425,79 +410,10 @@ def piece_ring(out, radius):
     render(out)
 
 
-# --- The pages -----------------------------------------------------------------------------------
+# --- For the others ------------------------------------------------------------------------------
 
 def page_camera(at, look, lens):
     E.camera(at, look, lens)
-
-
-def jetty(a, b, width, height):
-    """A wooden jetty from a to b (xy) on piles, its deck of planks across, bollards along its
-    edges and a few barrels and crates on it."""
-    wood, dark = B.M("wood"), B.M("wood_dark")
-    run = b - a
-    length = run.length
-    along = run.normalized()
-    across = Vector((-along.y, along.x))
-    yaw = math.degrees(math.atan2(along.y, along.x))
-    n = int(length / 0.9)
-    for k in range(n):
-        p = a + along * (k + 0.5) * length / n
-        B.box((length / n * 0.92, width, 0.25), at=(p.x, p.y, height), material=wood if k % 3 else dark, rot=(0, 0, yaw))
-    for k in range(int(length / 3.0) + 1):
-        p = a + along * min(length, k * 3.0)
-        for side in (-1, 1):
-            q = p + across * side * (width / 2 - 0.1)
-            B.cyl(0.24, height + 2.4, at=(q.x, q.y, (height - 2.4) / 2 + 0.3), material=dark, segs=6)
-            if k % 2 == 0:
-                B.cyl(0.2, 0.7, at=(q.x, q.y, height + 0.45), material=dark, segs=6)
-    for t, kind in ((5.0, "barrel"), (6.2, "barrel"), (9.0, "crate"), (17.0, "barrel"), (26.0, "crate")):
-        p = a + along * t - across * 0.9
-        if kind == "barrel":
-            E.barrel((p.x, p.y, height + 0.65), 0.45, 1.0)
-        else:
-            E.crate((p.x, p.y, height + 0.12), 1.1, math.radians(yaw + 10))
-
-
-def page_3(out):
-    """A harbor: a jetty on piles going away on the left, two ships moored at it, a three-master at
-    anchor on the right, the town behind in a haze."""
-    E.sky("e4e8ec", "a8b8c8", 0.85)
-    sun(-40, 30, 3.0)
-    E.sea("3a6488", rough=0.15, amp=0.15, step=2.5)
-    jetty(Vector((-15.0, 2.0)), Vector((-6.0, 80.0)), 4.2, 1.4)
-    E.ship("fluyt", (-2.6, 30, 0), 263, scale=1.0)
-    E.ship("brig", (0.2, 56, 0), 263, scale=0.9)
-    E.ship("frigate", (11, 27, 0), 245, scale=1.3)
-    # The town on the far shore.
-    E.grid(260, 60, 6, lambda x, y, r: 1.0 + r.uniform(0, 1.0), E.col("8a8a64", 0.9), at=(0, 150, -0.5), seed=31)
-    rnd = random.Random(31)
-    TM.forget()
-    x = -60.0
-    while x < 60:
-        for row in (0, 1):
-            house, _ = TM.town_house(rnd, 0.6)
-            house.location = (x + rnd.uniform(-2, 2) + 4 * row, 130 + 11 * row + rnd.uniform(-3, 3), 1.2 + 1.5 * row)
-            house.rotation_euler = (0, 0, rnd.uniform(-0.9, 0.9))
-            house.scale = house.scale * rnd.uniform(4.6, 6.0)
-        x += rnd.uniform(6.0, 8.5)
-    church = TM.building("church", TM.CHURCH * 6.0)
-    church.location, church.rotation_euler = (-14, 137, 1.5), (0, 0, 0.3)
-    E.fog(70, 0.14, "e8ecf0")
-    E.fog(110, 0.3, "e8ecf0")
-    page_camera((0.0, -8, 4.5), (0, 36, 4.2), 32)
-    render(out, 48, False, PAGE[0] * PAGE_SCALE, PAGE[1] * PAGE_SCALE)
-
-
-def page_4(out):
-    """The treasure: the open chest from above, slanting across the page, on a dark floor."""
-    objs = import_glb("tools/comfyui/icons/things/treasure.glb")
-    fit(objs, 2.0, yaw=-30)
-    E.grid(14, 14, 0.7, lambda x, y, r: r.uniform(0, 0.02), E.col("5a3c22", 0.8), at=(0, 0, -0.01), seed=41)
-    world("d8d4cc", 0.5)
-    sun(-60, 48, 4.0)
-    page_camera((0.6, -2.4, 3.2), (0.05, 0.12, 0.35), 40)
-    render(out, 64, False, PAGE[0] * PAGE_SCALE, PAGE[1] * PAGE_SCALE)
 
 
 def underbody(objs, depth, wood):
@@ -529,49 +445,6 @@ def underbody(objs, depth, wood):
     return B.from_bmesh(bm, "underbody", wood)
 
 
-def page_6(out):
-    """The yard: the galleon bare of sails on the slip, its keel on blocks, shores against its sides,
-    a row of piles in front and behind, the bow to the left."""
-    E.sky("eceee8", "aab8c4", 0.85)
-    sun(-40, 36, 3.6)
-    ground = E.col("8a7a5c", 0.95)
-    E.grid(200, 160, 5, lambda x, y, r: r.uniform(0, 0.4), ground, at=(0, 60, -0.2), seed=61)
-    wood = B.M("wood")
-    dark = B.M("wood_dark")
-    hull = BB.ship_model("assets/models/ships/tripo/galleon.glb", bare=True, size=17.0, keep_bounds=False)
-    body = underbody(hull, 1.6, E.col("5a3c20", 0.7))
-    hull.append(body)
-    transform(hull, Matrix.Translation(Vector((0, 0, 2.2))))
-    transform(hull, Matrix.Rotation(math.radians(200), 4, "Z"))
-    transform(hull, Matrix.Translation(Vector((0, 26, 0))))
-    # The slipway's timbers and the keel blocks.
-    for k in range(9):
-        B.box((1.2, 16.0, 0.4), at=(-8 + k * 2.0, 26, 0.2), material=dark, rot=(0, 0, 20 + 90))
-    for k in range(6):
-        x = -5 + k * 2.0
-        B.box((0.9, 1.0, 1.1), at=(x * math.cos(math.radians(200)), 26 + x * math.sin(math.radians(200)), 0.75), material=wood)
-    # The shores, leaning in against the hull's sides.
-    a = math.radians(200)
-    along = Vector((math.cos(a), math.sin(a), 0))
-    across = Vector((-math.sin(a), math.cos(a), 0))
-    centre = Vector((0, 26, 0))
-    for k in range(6):
-        t = -4.5 + k * 1.8
-        for side in (-1, 1):
-            foot = centre + along * t + across * side * 3.4
-            head = centre + along * t + across * side * 1.5 + Vector((0, 0, 2.6))
-            B.tube([tuple(foot), tuple(head)], 0.14, dark, segs=4)
-    # The piles in a row in front and behind.
-    for side, offset in ((-1, 5.0), (1, 4.6)):
-        for k in range(8):
-            t = -8.4 + k * 2.4
-            p = centre + along * t + across * side * offset
-            h = 3.0 + (k % 3) * 0.5
-            B.cyl(0.32, h, at=(p.x, p.y, h / 2), material=dark if k % 2 else wood, segs=6)
-    page_camera((7.0, 1.0, 5.0), (0.0, 26, 5.0), 30)
-    render(out, 48, False, PAGE[0] * PAGE_SCALE, PAGE[1] * PAGE_SCALE)
-
-
 PIECES = {
     "quill": piece_quill,
     "rose": piece_rose,
@@ -582,7 +455,6 @@ PIECES = {
 }
 for _r in range(1, 7):
     PIECES["ring_%d" % _r] = (lambda r: (lambda out: piece_ring(out, r)))(_r)
-PIECES.update({"page_3": page_3, "page_4": page_4, "page_6": page_6})
 
 
 if __name__ == "__main__":

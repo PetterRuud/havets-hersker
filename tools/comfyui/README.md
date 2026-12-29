@@ -1714,6 +1714,16 @@ Grafikk: ny, in `tools/comfyui/workers_ny/`. No Tripo model:
 
 The help's picture of the yard list (`werft`) shows them: `tools/help_shots.gd -- LANGUAGE only=werft`.
 
+## The storm's lightning (2026-12-29)
+
+The bolts that flash over the harbor in a storm (GANIM chunk 0, `assets/harbor/bolts.png`, four frames of 31 x 73) and over
+the fleet card's view (chunk 1, `assets/map/view_bolts.png`, 16 x 24) for Grafikk: ny, drawn in code by
+`tools/comfyui/bolts_ny/make_bolts.py`. Where each stroke runs, forks and ends is the original's, given as points in its
+pixels; between them the thread is broken up finer, white and thicker in the stem, bluer and thinning out in the
+branches, with a violet glow. `StormBolts` shows them as it shows the original's: 20 a second, at the same places.
+
+    PYTHON -I tools/comfyui/bolts_ny/make_bolts.py      # both sheets, and .shots/bolts/: the original over the new
+
 ## The town's pennant (2026-12-12)
 
 The pennant the town puts on each free lot once a build button is pressed, and over a ruin (frame 60

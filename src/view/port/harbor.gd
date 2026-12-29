@@ -415,8 +415,7 @@ func _build_harbor(fort_picture: int, has_yard: bool, letter: String, port: Dict
 	if not bool(port.get("has_shipyard", false)) and str(port.get("owner", "")) == "player":
 		_add_area("buy_yard", YARD_ORIGIN, Vector2(200, 98))
 	# 0xc7020: in a storm (the stormy picture, "b") three GANIM chunk 0 bolts flash over the bay, each
-	# with its thunder (slot 12, StormBolts). "Grafikk: ny" has no sheet of its own for them and shows
-	# the original's, as its lookout does.
+	# with its thunder (slot 12, StormBolts). "Grafikk: ny" has them redrawn, stroke for stroke.
 	_storm = letter == "b"
 	_bolts = StormBolts.new()
 	_bolts.size = PICTURE_SIZE

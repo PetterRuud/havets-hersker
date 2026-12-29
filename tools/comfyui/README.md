@@ -1346,13 +1346,12 @@ scene films), with larger frames:
 - **The Chronik's globe** (`globe`, 33 frames at 10, 96 × 96). The command icons' Tripo globe has its
   ball turned once round while the rings and stand stay, with a clear background at 4x, as tall in
   its frame as the original's.
-- **The round screen** (`sanim1`..`12`, ten frames at 10, 204 × 252 at (241, 39)). SBACK is redrawn
-  as a low-poly scene seen from aloft in the rigging, with masts, yards, shrouds and ratlines (the
-  main mast bare above one long yard as SBACK's, since 2026-12-12; three short yards up it read as a
-  ladder), big clouds, and the sea's horizon where the original's is (`assets/map/ny/x4/round_back.jpg`). Each
-  nation's flag waves at the main mast's head: the flags agent's flat designs on a faceted cloth,
-  periodic in ten frames. The films are cut from the same scene, so their edge is the backdrop's own
-  pixels. `RoundFlags` fetches its backdrop again as it opens.
+- **The round screen** (`sanim1`..`12`, ten frames at 10, 204 × 252 at (241, 39)). Since 2026-12-29 SBACK's own three
+  masts, with every band, yard, shroud and rope where SBACK has it, before its sea and rows of clouds, and the original's
+  twelve flags on the original's own cloth, whose shape and light in all ten frames were solved from the films
+  (`round_flags.py`; the low-poly scene of 2026-12-12 is in git at `0dc74b94`). The films are cut from the same scene
+  as the backdrop (`assets/map/ny/x4/round_back.jpg`), so their edge is the backdrop's own pixels. `RoundFlags` fetches its
+  backdrop again as it opens.
 - **The town's fire** (`manim1`, 77 frames at 14.08, 68 × 56). Low-poly flames (flat emissive
   spires, a yellow core to red tips), smoke (gone before the frame's top edge) and embers burn over a
   factory's footprint at the town views' slant. The fire follows the original's course, high, a lull

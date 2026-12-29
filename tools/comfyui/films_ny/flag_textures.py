@@ -1,5 +1,6 @@
-"""The round screen's flags as textures for round_flags.py: the flags agent's flat designs
-(tools/comfyui/flags/designs.py, drawn in code after the original frames), one per SANIM film.
+"""The shared flags' flat designs (tools/comfyui/flags/designs.py, drawn in code after the original frames), one per
+SANIM film. The news film with the pirate's flag flies one of them (../news_ny/); the round screen's own are
+round_designs.py's since 2026-12-29.
 
     PYTHON -I tools/comfyui/films_ny/flag_textures.py OUT_DIR
 

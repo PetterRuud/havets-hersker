@@ -1,19 +1,19 @@
 # The films of Grafikk: ny
 
-Films for "Grafikk: ny" in place of four groups of the original's films. The ship page's five are rendered after the
-originals in the look of the harbor and the battle (2026-12-29); the globe, the flags and the fire are the low-poly ones of
-2026-12-12. The classic look keeps the original's films, and so does ny for the end films (`extro*`); the news boards' films
-are `../news_ny/`'s.
+Films for "Grafikk: ny" in place of four groups of the original's films. The ship page's five and the round screen's twelve
+flags are rendered after the originals in the look of the harbor and the battle (2026-12-29); the globe
+(the command icons' Tripo model turned round) and the low-poly fire are of 2026-12-12. The classic look keeps the original's films, and so
+does ny for the end films (`extro*`); the news boards' films are `../news_ny/`'s.
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
-starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe, a Tripo
-model of the command icons'. `models/` has the two hulls that Tripo made on 2026-12-27 for the ship page's earlier films
-(issue #90); `tools/blender/sail_ships.py` (`stern_hull`) still puts them in other pictures.
+starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe.
+`models/` has the two hulls that Tripo made on 2026-12-27 for the ship page's earlier films (issue #90);
+`tools/blender/sail_ships.py` (`stern_hull`) still puts them in other pictures.
 
 | Film | Where | Original (frames, rate, size) | New |
 | --- | --- | --- | --- |
 | `brigg`, `korvette`, `fregatte`, `fleute`, `galeone` | the ship page (the buy box's "i", `ShipSheet`) | 81, 81, 61, 81, 101 at 10/s, 640 × 240 shown 640 × 480 | the originals' five scenes built and rendered again (pack ice, a moonlit night, a broadside at dusk, a harbor at night, a swell by day), 1280 × 960 |
 | `globe` | the Chronik, CPANEL + (45, 57) | 33 at 10/s, 96 × 96, black clear | the Tripo globe's ball turned once round, 384 × 384 with alpha |
-| `sanim1`..`12` | the round screen, (241, 39) on SBACK | 10 (+ ring frame on 1..5) at 10/s, 204 × 252 (6..12: 204 × 240) | the nation's cloth flag waving at the main mast's head, 408 × 504 |
+| `sanim1`..`12` | the round screen, (241, 39) on SBACK | 10 (+ ring frame on 1..5) at 10/s, 204 × 252 (6..12: 204 × 240) | the original's twelve flags on the original's cloth, over its masts and clouds built and rendered again, 408 × 504 |
 | `manim1` | a burning lot in the town | 77 at 14.08/s, 68 × 56, black clear | low-poly flames, smoke and embers, 272 × 224 with alpha |
 
 Each new film keeps its original's frame count, rate and size in its header, and its frames are
@@ -29,9 +29,11 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
 
     $B -b -P tools/comfyui/films_ny/ship_films.py -- tools/comfyui/films_ny/out/ship_films     # ~70 min alone
     $B -b -P tools/comfyui/films_ny/globe.py -- tools/comfyui/films_ny/out/globe        # ~2 min
-    $P tools/comfyui/films_ny/flag_textures.py tools/comfyui/films_ny/out/flags/tex
+    $P tools/comfyui/films_ny/round_designs.py tools/comfyui/films_ny/out/flags/tex     # 40 s
+    $P tools/comfyui/films_ny/round_sky.py tools/comfyui/films_ny/out/flags/sky.png
     $B -b -P tools/comfyui/films_ny/round_flags.py -- tools/comfyui/films_ny/out/flags \
-        tools/comfyui/films_ny/out/flags/tex back flags=1,2,3,4,5,6,7,8,9,10,11,12       # ~15 min
+        tools/comfyui/films_ny/out/flags/sky.png tools/comfyui/films_ny/out/flags/tex \
+        back flags=1,2,3,4,5,6,7,8,9,10,11,12       # ~10 min
     $B -b -P tools/comfyui/films_ny/fire.py -- tools/comfyui/films_ny/out/fire          # ~3 min
     $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [compare]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
@@ -63,7 +65,7 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
   - `galeone`: the galleon from low on the water, the sun behind her sails, her painted castle, the cliffs and the gulls.
   - Different from the originals on purpose: the pictures are sharp where the originals have the marks of a film pressed
     small, and the fluyt's town is a town of houses where the original's is a smear of them.
-- `scene_kit.py` holds what the low-poly films share (and the small news board's, `../news_ny/sailor_films.py`): a light, the
+- `scene_kit.py` holds what the low-poly films share (globe.py, fire.py and the small news board's, `../news_ny/sailor_films.py`): a light, the
   render settings, a sky only the camera sees, a faceted sea that waves, a haze, clouds and spars.
 - `globe.py` renders the globe.
   - The command icons' Tripo globe (`icons/commands/models/globe.glb`) is split: the faces within
@@ -72,22 +74,31 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
   - It is fitted to the frame's height as the original's: the pin at the top row, the foot on the
     bottom one.
   - The light is the icons'.
-- `flag_textures.py` writes the flags agent's flat designs (`flags/designs.py`) by film, using the
-  original's order. SANIM1..5 are England, France, Castile, Portugal and the pirates. SANIM6..8 are
-  Sweden, Denmark and the Hanse. SANIM9..12 are Montague, Kreuzheim, Espinoza and vabbLargers.
-- `round_flags.py` renders the round screen's scene and flags.
-  - The scene is SBACK's, seen from aloft in the rigging: the main mast 22 ahead, bare above one
-    long yard just over its top as SBACK's (three short yards up it with their footropes read as a
-    ladder's rungs at first; one since 2026-12-12), its top and shrouds with ratlines, and two nearer
-    masts at the sides. The sea lies below, with the
-    horizon at the screen's y 385 as the original's, and big low-poly clouds fill the sky.
-  - The flag is a 16 × 12 cloth on the staff above the main mast. Its folds travel to the fly,
-    periodic in ten frames. It casts no shadow, so the backdrop outside the film's place stays
-    true.
-  - It stays inside the film's place (x 251 to 438, y 41 to 189 of 241 to 445, 39 to 291) in every
-    frame.
-  - The backdrop is rendered whole (`back.png`). The flags are rendered in the film's place with a
-    margin, for `pack.py` to cut exactly.
+- The round screen's flags are `round_flags.py`'s, with `round_designs.py`, `round_sky.py`, `round_sky.json` and
+  `round_cloth.json`.
+  - **The scene** is SBACK's own: the three masts, each a lower mast and a topmast held together by iron caps, with their
+    bands, lashings, crosstrees, yards, lifts, shrouds, ratlines and railed tops, the ropes that cross the picture, the far
+    sea and the rows of white clouds. Every one of them is given by where SBACK shows it and how far off it stands (`at`).
+  - **The sky** is `round_sky.py`'s: some thousand round puffs heaped where the clouds lie, lit from the upper left. Where
+    they lie is a coarse reading of SBACK (`round_sky.json`: 64 × 38 digits), and the colours are its darkest, middle and
+    lightest at each height.
+  - **The designs** are `round_designs.py`'s, drawn in code after the films' own flags unrolled. SANIM1..5 are England, France,
+    Castile, Portugal and the pirates; SANIM6..8 Sweden, Denmark and the Hanse; SANIM9..12 Montague, Kreuzheim, Espinoza and
+    vabbLargers.
+  - **The cloth** is the original's. Its twelve films show one cloth in one wave of ten frames (SANIM6 and 8..12 begin a frame
+    later in it), so the frames were solved together: first where each point of the cloth is in the picture, and how bright;
+    then the straight lines of the crosses and quarters made the grid true; then how far each point is towards us, from how
+    much the cloth is foreshortened, with the brightness telling which way it leans; last all of it once more as one smooth
+    surface. `round_cloth.json` holds its control points, `Flag` lays the surface out again. Against the originals the points
+    lie within 0.7 pixel and the light follows theirs (correlation 0.98).
+  - **The light on the cloth** is the one found with it (`SUN`, `SKY`, `LIT`), from the upper left and a little behind, and it
+    multiplies the design's colours as they are shown, as the original's does. The cloth casts no shadow and is not lit by the
+    scene, so the backdrop outside the film's place stays true.
+  - The ropes from the ring at the masthead and down to the crosstrees follow the cloth's two eyes frame by frame. The
+    backdrop has the lower one as it hangs in the first frame.
+  - The backdrop is rendered whole (`back.png`), the flags in the film's place with a margin, for `pack.py` to cut exactly.
+- `flag_textures.py` writes the shared flags' flat designs (`../flags/designs.py`) by film. The news film with the pirate's
+  flag uses it still (`../news_ny/`); the round screen did until 2026-12-29.
 - `fire.py` renders the fire.
   - It burns in a footprint the size of the view factories (two units across, seen at 18 degrees).
     Its middle stands at (34, 50) of the 68 × 56 frame, and the frame is 2.9 units across;
@@ -107,7 +118,7 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
   - It writes the round screen's backdrop, `assets/map/ny/x4/round_back.jpg` (1280 × 960, the
     half-scale JPEG `Style.art` takes).
   - It checks that every flag frame's edge is the backdrop's own pixels (the mean difference is
-    about 0.2 of 255).
+    about 0.1 of 255).
   - `compare` writes the sheets in `.shots/films_ny/`, classic above ny: `<ship film>.jpg`,
     `globe.png`, `manim1.png`, `sanim.jpg` and `round_screen.jpg`.
 

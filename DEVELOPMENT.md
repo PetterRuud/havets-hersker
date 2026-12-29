@@ -17,8 +17,8 @@ The working reference for the remake: where things are, how to run and test, and
 | `tools/` | Converters from the original's files, the art pipelines, profilers, and helpers for reading and driving the original. |
 | `notes/` | What is known and settled (see "The notes"). |
 | `addons/` | `rendezvous` (join codes, from godot-rendezvous, MIT), `webrtc_native` (fetched, not in git), `without_original` (leaves the original's files out of an export). |
-| `docs/` | The web page (`index.html`, `images/`, `fonts/`), the README's logo and screenshots, and the text under every release (`release.md`). |
-| `.github/workflows/` | The release and its virus scan (see "Releases"), and the web page (see "The web page"). |
+| `docs/` | The README's logo and screenshots, and the text under every release (`release.md`). |
+| `.github/workflows/` | The release and its virus scan (see "Releases"). |
 | `.shots/` | Scratch: check scripts, shots, the decompile. Git-ignored. |
 | `oldgame-no/`, `oldgame/`, `oldgame-en/` | The original, for reference. Git-ignored, and a `.gdignore` keeps Godot from importing them. |
 | `original-preview/` | Decoded contact sheets. Git-ignored. |
@@ -247,16 +247,16 @@ To check a change: validate the file against its schema (https://recomplauncher.
 
 ## The web page
 
-`docs/index.html` is the game's web page, https://2ndvoyage.com/havets-hersker/. `.github/workflows/pages.yml` publishes it with `docs/images/` and `docs/fonts/`, and nothing else of `docs/`, when one of them changes. In a private repository it does nothing. It needs Settings, Pages, Source: GitHub Actions. 2ndvoyage.com ([second-voyage/website](https://github.com/second-voyage/website)) fetches the page from https://second-voyage.github.io/havets-hersker/, so a change shows up there within about ten minutes.
+The game's web page, https://2ndvoyage.com/havets-hersker/, is `public/havets-hersker/` in [second-voyage/website](https://github.com/second-voyage/website), and is changed and published there.
 
 - A new version needs no change: the page asks GitHub for the latest release and finds the three files by how their names end. Before the first release it says that they are coming.
-- It loads nothing from others. Look at it from a web server (`python3 -m http.server -d docs`); opened as a file, some browsers leave out the fonts.
+- It loads nothing from others. Look at it with `npm run dev` there; opened as a file, some browsers leave out the fonts.
 - Its pictures are the game's own: `tools/readme_shots.gd` takes them, and `tools/page_pictures.py` makes the files, with the scroll, the planks and the wheel of "Grafikk: ny". `share.jpg` is what others show with a link to the page.
 
   ```bash
   $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page
   $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page ny
-  python3 tools/page_pictures.py    # needs Pillow, numpy and OpenCV
+  python3 tools/page_pictures.py <website>/public/havets-hersker/images    # needs Pillow, numpy and OpenCV
   ```
 
 - Its fonts are the game's, cut down to the letters of English and Norwegian with fonttools' `pyftsubset` (`--flavor=woff2`).

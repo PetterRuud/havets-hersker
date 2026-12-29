@@ -1,8 +1,8 @@
-"""The pictures of the web page (docs/index.html): the game's own, from what tools/readme_shots.gd has taken in
-.shots/page/, and the scroll, the planks, the wheel, the sea and the title of "Grafikk: ny". Writes docs/images/.
+"""The pictures of the web page (public/havets-hersker/ in second-voyage/website): the game's own, from what tools/readme_shots.gd has taken in
+.shots/page/, and the scroll, the planks, the wheel, the sea and the title of "Grafikk: ny". Writes them to the folder it is given.
 
     $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page       # and once more with: page ny, in a window
-    python3 tools/page_pictures.py                                                # needs Pillow, numpy and OpenCV
+    python3 tools/page_pictures.py <website>/public/havets-hersker/images         # needs Pillow, numpy and OpenCV
 
 The title is traced from the original's lettering, so assets/menu/back.png has to be there (tools/comfyui/ui/logo.py).
 """
@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / ".shots/page"
-OUT = ROOT / "docs/images"
+OUT = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit("Which folder? <website>/public/havets-hersker/images")
 sys.path.insert(0, str(ROOT / "tools/comfyui/ui"))
 import logo  # noqa: E402
 
@@ -24,7 +24,7 @@ SHIPS = (812, 1592)
 MIDDLE = 60
 # The ships of the battle, closer than the window shows them.
 BATTLE = (620, 25, 1660, 610)
-# The page's sky (--sky in docs/index.html): the mean of the upper sky of the harbor's picture.
+# The page's sky (--sky in its index.html): the mean of the upper sky of the harbor's picture.
 SKY = (66, 87, 167)
 # The page's sea (--sea), and how many pixels its tile is wide.
 SEA = (53, 97, 143)
@@ -93,7 +93,6 @@ def sea():
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
     top = shot("top-ny").crop((0, 3, 2560, 1077))
     if not np.asarray(top)[:, -200:].any():
         sys.exit("top-ny.png is black at its right: the run that took it could not widen its picture to 2560 (tools/godot_quiet.py cannot). Take it in a window.")

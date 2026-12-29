@@ -23,7 +23,7 @@ import tripo_make  # noqa: E402
 PAINT = HERE / "paint"
 SHOTS = ROOT / ".shots/view_paint"
 MAP = ROOT / "assets/map"
-HARBOR = ROOT / "assets/harbor/ny/harbor_bare.png"
+HARBOR = ROOT / "tools/comfyui/refs/harbor_bare.png"
 STYLE = (
     " Paint it in exactly the style, light and colours of image[2]: a clean low-poly 3D render with flat facets, bright green meadows, dark green "
     "pointed firs, pale sand beaches, a calm teal blue sea of large flat facets and a pale blue sky. Take only the style from image[2], not its "

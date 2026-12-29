@@ -167,7 +167,6 @@ func _ready() -> void:
 	GameText.start()
 	_language_shown = GameText.language
 	GraphicsOptions.load_file()
-	HarborScene.warm()
 	# The computers' rounds run a slice a frame behind their flags, not all in the frame the
 	# human's round ends (see _play_rounds_slice).
 	world.spread_rounds = true
@@ -1503,9 +1502,6 @@ func _prefetch_port(port_id: String) -> void:
 	if port.is_empty():
 		return
 	Style.prefetch(harbor.picture_paths(world, port) + plots.picture_paths(int(port.get("town", -1))), Style.NEXT)
-	# The 3D harbor's land is built on a worker meanwhile (notes/overhaul2.md, decision 9).
-	if GraphicsOptions.scenes:
-		HarborScene.prepare(world, port)
 
 
 func _on_sea_clicked(at: Vector2) -> void:

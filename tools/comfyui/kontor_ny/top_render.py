@@ -1,6 +1,6 @@
 """The pictures behind the kontor's and the transfer's boards (the original's painted harbor and water,
 assets/dialogs/kontor.png and assets/transfer/tback01..03.png) as low-poly renders in the user's
-harbor picture's look (assets/harbor/ny/harbor.png: teal sea in flat facets, a pale sand beach, grass
+harbor picture's look (tools/comfyui/refs/harbor_user.png: teal sea in flat facets, a pale sand beach, grass
 in two greens, dark low-poly conifers), written to tops/<name>.jpg at twice the original's size and
 carried on to both sides for a wide window, 32:9 in all (3414 x 960, issue #92).
 tools/comfyui/ui/dialogs_ny.py lays the boards' paper, banner and planks over the middle 640 x 480

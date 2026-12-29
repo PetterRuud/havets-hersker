@@ -1,11 +1,11 @@
 class_name GraphicsOptions
 extends RefCounted
 
-## The remake's own graphics switch, "Grafikk: klassisk / ny" on the Optionstafel: the harbor and
-## the town drawn from the original's pictures (klassisk) or as the low-poly 3D scenes (ny,
-## notes/overhaul2.md). Classic is the default. Kept in setup.ini beside the sound, section GRAPHICS.
+## The remake's own graphics switch, "Grafikk: klassisk / ny" on the Optionstafel: every screen in the
+## original's pictures (klassisk) or in the redrawn ones (ny, tools/comfyui/README.md). Classic is the
+## default. Kept in setup.ini beside the sound, section GRAPHICS.
 
-## True draws the harbor and the town as 3D scenes.
+## True is the redrawn look. (Its first screens were the harbor and the town, as 3D scenes.)
 static var scenes := false
 
 

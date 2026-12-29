@@ -39,181 +39,6 @@ const KONTOR_ORIGIN := Vector2(289, 193)
 const FORT_ORIGIN := Vector2(191, 173)
 const MOORING_ORIGIN := Vector2(200, 210)
 const YARD_ORIGIN := Vector2(408, 228)
-## In the low-poly look ("Grafikk: ny") the town starts further left, as the user's reference
-## pictures place it (2026-11-13, the user's choice over the original's layout); the classic screen
-## keeps the original's places. The yard lies 30 lower, on a spit of sand where that is out in the
-## water (HarborLand._seat_places).
-const TOWN_ORIGIN_NY := Vector2(225, 120)
-const YARD_ORIGIN_NY := YARD_ORIGIN + Vector2(0, 30)
-
-
-## The user's harbor picture for the low-poly look (2026-11-13: "nearly pixel perfect"), 640 x 480 in
-## the original picture's space. When it is there the harbor shows it and draws only the ships in 3D
-## over it (HarborScene.picture_mode), and the buildings' click areas sit where the picture draws them
-## (PICTURE_PARTS). Without it the low-poly harbor is built in 3D as before.
-const BACKDROP := "res://assets/harbor/ny/harbor.png"
-## The same picture with its five ships at the piers taken out (the sea and the piers redrawn by
-## Tripo's image editing, 2026-11-20, set into the picture so all else keeps its pixels). With it the
-## hulls for sale are the Tripo models in 3D, each where the picture drew its ship.
-const BACKDROP_BARE := "res://assets/harbor/ny/harbor_bare.png"
-## Where the picture draws each building, measured on it.
-const PICTURE_PARTS := {
-	"fort": Rect2(206, 126, 88, 67),
-	"market": Rect2(307, 146, 187, 69),
-	"town": Rect2(297, 49, 343, 97),
-	"shipyard": Rect2(431, 240, 194, 94),
-	"buy_yard": Rect2(431, 240, 194, 94),
-}
-## The picture's own five ships at its piers stand for the hulls for sale (Balance.YARD_HULLS:
-## brig, corvette, frigate, fluyt, galleon): each hull for sale takes the first free one in its
-## PICTURE_FALLBACK order (its look-alike first, as the Blender harbor reads the picture and as the
-## Tripo hulls in assets/models/ships/tripo were made from it, 2026-11-20: the ship at the upper
-## pier's end for the brig, the upper pier's middle one for the corvette, its long one with gun ports
-## for the frigate, the small golden two-master for the fluyt, the big one for the galleon), its click
-## area lies on it, unseen, and nothing is drawn. With five ships for five hull types none is drawn
-## in 3D; were one left over (an older picture), it would be drawn at its own place in the original's
-## mooring row (the user, 2026-11-14: not in the open water).
-const PICTURE_SHIPS: Array[Rect2] = [Rect2(353, 279, 53, 52), Rect2(269, 206, 62, 57), Rect2(194, 209, 72, 62), Rect2(262, 270, 94, 76), Rect2(332, 208, 52, 48)]
-const PICTURE_FALLBACK: Array = [[4, 0, 1, 2, 3], [1, 4, 2, 0, 3], [2, 1, 3, 4, 0], [0, 4, 1, 2, 3], [3, 2, 1, 4, 0]]
-var _hull_slot := {}
-## The fleets in port over the user's picture: its own three ships at anchor far off on the left, cut
-## out of it (2026-11-20, `assets/harbor/ny/fleet/ship.png`, the picture now has them taken out), one
-## such group per fleet, the first where the picture painted it, the others spread over the bay. Under
-## the mouse, and blinking while chosen, the group's lit twin (a warm line round it, as the buildings').
-const PICTURE_FLEETS: Array[Vector2] = [
-	Vector2(15.6, 160.6), Vector2(55, 168), Vector2(6, 200), Vector2(48, 208), Vector2(92, 186),
-]
-const FLEET_GROUP := "res://assets/harbor/ny/fleet/ship.png"
-const FLEET_GROUP_LIT := "res://assets/harbor/ny/fleet/ship_lit.png"
-## The group's size on the 640 x 480 picture (53 x 63 file pixels at 1.6).
-const FLEET_GROUP_SIZE := Vector2(33.1, 39.4)
-
-
-static func picture_mode() -> bool:
-	return GraphicsOptions.scenes and ResourceLoader.exists(BACKDROP)
-
-
-## The picture without its pier ships: the hulls for sale are drawn in 3D in their places.
-static func bare_picture() -> bool:
-	return picture_mode() and ResourceLoader.exists(BACKDROP_BARE)
-
-
-## The user's picture painted out to both sides for wide windows (tools/comfyui/extend_picture.py,
-## 2026-11-20), as SideWings lays them.
-const WINGS := ["res://assets/harbor/ny/wide/left.png", "res://assets/harbor/ny/wide/right.png"]
-## Issue #24, the owner's choice (2026-12-19): a storm version of the user's picture and its wings,
-## shown when the original shows its stormy picture (the weather letter "b", _weather_letter, only
-## from Balance.STORM_LEVEL), the bolts kept. Made by Tripo's image-to-image and composed
-## (tools/comfyui/storm_picture.py): the repaint's sky and sea over the picture's land under one
-## colour change, which is written to STORM_GRADE and laid over everything drawn on the picture (the
-## fort's and yard's patches, their lit twins, the kontor's lit patch and the fleet groups,
-## storm_material). Until both are there the storm keeps the fair picture.
-static var storm_root := "res://assets/harbor/ny/storm/"
-static var storm_grade_path := "res://src/data/harbor_storm.json"
-## The storm's colour change while the storm look is on, else null (set by refresh).
-var _storm_material: ShaderMaterial
-var _wings: Array[TextureRect] = []
-
-
-func _show_wings(on: bool) -> void:
-	var paths: Array = storm_paths().slice(1) if _storm_material != null else WINGS
-	SideWings.show(_picture, _wings, paths if on else [])
-
-
-## The fort's and the yard's states painted over the user's picture (tools/comfyui/paint_patch.py,
-## 2026-11-20: the 3D fort and kontor did not look like the picture's; the fort in the original's seven
-## sizes by fort_sizes.py, 2026-12-25): each a full-size picture, transparent but where it differs, laid
-## over the bare picture. The intact fort of size 5, the kontor and the yard at work are its own paint.
-const PAINTED := "res://assets/harbor/ny/%s/%s.png"
-
-
-## The storm's picture and wings, in the fair ones' layout under storm_root.
-static func storm_paths() -> Array:
-	return [storm_root + "harbor_bare.png", storm_root + "wide/left.png", storm_root + "wide/right.png"]
-
-
-## The storm look can be shown: the bare picture is the look's, and the storm's three pictures and its
-## colour change are there.
-static func storm_picture() -> bool:
-	if not bare_picture() or not FileAccess.file_exists(storm_grade_path):
-		return false
-	for path: String in storm_paths():
-		if not ResourceLoader.exists(path):
-			return false
-	return true
-
-
-## The storm look for the weather letter: the stormy picture's "b" (_weather_letter).
-static func storm_look(letter: String) -> bool:
-	return letter == "b" and storm_picture()
-
-
-## The colour change of STORM_GRADE as a material ({"rows": [[r], [g], [b]], "offset": [r, g, b]}),
-## null when the file does not read.
-static func storm_material() -> ShaderMaterial:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(storm_grade_path))
-	if not data is Dictionary or not (data as Dictionary).has("rows"):
-		return null
-	var rows: Array = data["rows"]
-	var offset: Array = data.get("offset", [0.0, 0.0, 0.0])
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://src/view/ui/storm_grade.gdshader")
-	for index in 3:
-		var row: Array = rows[index]
-		material.set_shader_parameter(["row_r", "row_g", "row_b"][index], Vector3(float(row[0]), float(row[1]), float(row[2])))
-	material.set_shader_parameter("offset", Vector3(float(offset[0]), float(offset[1]), float(offset[2])))
-	return material
-
-
-## The picture and the material of a painted building's state ([texture path, material]). In a storm a
-## patch goes under the storm's colour change; the yard's, whose cove shows the sea, have twins of
-## their own there (storm_root/yard/, storm_compose.py), already in the storm's colours.
-func patch_look(building: String, state: String) -> Array:
-	var path: String = PAINTED % [building, state]
-	if _storm_material == null:
-		return [path, null]
-	var stormy := storm_root + "%s/%s.png" % [building, state]
-	if building == "yard" and stormy != path and ResourceLoader.exists(stormy):
-		return [stormy, null]
-	return [path, _storm_material]
-
-
-static func painted_buildings() -> bool:
-	return bare_picture() and ResourceLoader.exists(PAINTED % ["fort", "1/stage1"])
-
-
-## FUN_00045910's number for the fort's picture, HFORT1..7: half its places. The painted harbor's own
-## castle is HFORT5.
-static func fort_picture_of(port: Dictionary) -> int:
-	return clampi(int(port.get("fort_level", 1)) >> 1, 1, 7)
-
-
-## The fort's patch for its look (fort_look), by its size as the original's pictures (issue #66,
-## tools/comfyui/fort_sizes.py): "3/stage2" is HFORT3's second damage frame. A fort ordered where none
-## stands is "0/building", HFORT0's building site; one ordered up or under repair stands in scaffolding.
-static func fort_patch(look: Array, port: Dictionary) -> String:
-	var size := fort_picture_of(port)
-	match str(look[1]):
-		"none":
-			return "none"
-		"ruin":
-			return "%d/ruin" % size
-		"building":
-			return "0/building" if int(port.get("fort_level", 1)) <= 0 else "%d/building" % size
-	return "%d/intact" % size if int(look[2]) == 0 else "%d/stage%d" % [size, int(look[2])]
-
-
-## Where the picture draws a building (PICTURE_PARTS), or an empty Rect2 when it has no place for it.
-static func picture_rect(kind: String) -> Rect2:
-	return PICTURE_PARTS.get(kind, Rect2())
-
-
-static func town_origin() -> Vector2:
-	return TOWN_ORIGIN_NY if GraphicsOptions.scenes else TOWN_ORIGIN
-
-
-static func yard_origin() -> Vector2:
-	return YARD_ORIGIN_NY if GraphicsOptions.scenes else YARD_ORIGIN
 # A finished hull lies at the mooring plus the pair at 0x1906bc, in hull order.
 const STOCK_OFFSETS: Array[Vector2] = [
 	Vector2(118, 27), Vector2(60, 28), Vector2(0, 28), Vector2(132, 78), Vector2(60, 74),
@@ -336,10 +161,10 @@ var _picture: TextureRect
 var _fit: Control
 var _ships: HBoxContainer
 var _signature := ""
+## The picture shown now and the look it is in.
 var _picture_key := ""
-## Whether "Grafikk: ny" put its own picture on _picture (_dress_scene), so a switch back to the
-## classic look sets the weather's picture again (its key alone would not change).
-var _ny_picture := false
+## "Grafikk: ny"'s picture carried on to both sides of a wide window.
+var _wings: Array[TextureRect] = []
 var _fleet_sheet: Texture2D
 var _fleet_lit: Texture2D
 ## The fleet whose ships and board are shown. Empty shows the yard instead.
@@ -382,16 +207,6 @@ var _hold_live: Control
 var _goods_first := 0
 var _arsenal: Control
 var _arsenal_wait := 0.0
-## The 3D harbor behind the buttons while "Grafikk: ny" is on (GraphicsOptions, notes/overhaul2.md):
-## drawn at the window's own pixels in a viewport scaled to the stage, built once for a port and
-## kept while the player stays.
-var _view: SubViewportContainer
-var _viewport: SubViewport
-var scene: HarborScene
-var _scene_key := ""
-## The ships the 2D layer laid out this refresh, for the 3D one: [part, hull, box, marked].
-var _scene_ships: Array = []
-
 
 func _ready() -> void:
 	var layer := CanvasLayer.new()
@@ -443,8 +258,6 @@ func set_active(on: bool) -> void:
 		question._close(false)
 	if _stage != null:
 		_stage.visible = on
-	if _viewport != null:
-		_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
@@ -461,16 +274,16 @@ func set_storm_running(on: bool) -> void:
 		_birds.set_running(on and not _storm)
 
 
-## The harbor's pictures for Style.prefetch: the weather's picture, or in "Grafikk: ny" the look's
-## one picture and its wings (none for the 3D harbor, which draws no picture).
+## The harbor's pictures for Style.prefetch: the weather's picture, in "Grafikk: ny" with its wings.
 func picture_paths(world: World, port: Dictionary) -> Array:
-	if not GraphicsOptions.scenes:
-		return [picture_path(world, port)]
-	if not picture_mode():
-		return []
-	if not bare_picture():
-		return [BACKDROP]
-	return storm_paths() if storm_look(picture_path(world, port).get_basename().right(1)) else [BACKDROP_BARE] + WINGS
+	var path := picture_path(world, port)
+	return [path] + wing_paths(path)
+
+
+## The two pictures beside a harbor's picture in a wide window, or none where it is the original's.
+static func wing_paths(path: String) -> Array:
+	var own := Style.ny_file(path) if GraphicsOptions.scenes else ""
+	return [] if own == "" else ["_left", "_right"].map(func(side: String) -> String: return own.get_basename() + side + "." + own.get_extension())
 
 
 ## The harbor's picture now, by its town's level and the local wind.
@@ -482,22 +295,23 @@ func picture_path(world: World, port: Dictionary) -> String:
 	return "res://assets/harbor/hback%d%s.png" % [Balance.harbor_stage(int(port.get("town_level", 0))), letter]
 
 
+## FUN_00045910's number for the fort's picture, HFORT1..7: half its places.
+static func fort_picture_of(port: Dictionary) -> int:
+	return clampi(int(port.get("fort_level", 1)) >> 1, 1, 7)
+
+
 func refresh(world: World, port_id: String) -> void:
 	var port := world.port_by_id(port_id)
 	var key := picture_path(world, port)
 	var letter := key.get_basename().right(1)
-	if key != _picture_key:
-		_picture_key = key
-		if GraphicsOptions.scenes:
-			# "Grafikk: ny" draws its own picture or the 3D bay (_dress_scene), so the weather's 25 MB
-			# are not decoded for it; _ny_picture has the classic look fetch it when switched back.
-			_ny_picture = true
-			_layout()
-		else:
-			var texture = Style.art(key)
-			if texture is Texture2D:
-				_picture.texture = texture
-				_layout()
+	if key + str(GraphicsOptions.scenes) != _picture_key:
+		_picture_key = key + str(GraphicsOptions.scenes)
+		var texture = Style.art(key)
+		if texture is Texture2D:
+			_picture.texture = texture
+		SideWings.show(_picture, _wings, wing_paths(key))
+		_layout()
+	HarborWater.set_going(_picture, _wings, GraphicsOptions.scenes and Style.redrawn(key), world.local_wind_strength(port.get("map", Vector2.ZERO)))
 	var fort_picture := fort_picture_of(port)
 	var has_yard := bool(port.get("has_shipyard", false))
 	_world = world
@@ -525,11 +339,8 @@ func refresh(world: World, port_id: String) -> void:
 		return
 	_signature = signature
 	# The yard and its moored hulls stay in view with a fleet chosen; the board covers part of it.
-	_scene_ships = []
-	_storm_material = storm_material() if GraphicsOptions.scenes and storm_look(letter) else null
 	_build_harbor(fort_picture, has_yard, letter, port)
-	_show_moored(world, port_id, has_yard)
-	_dress_scene(world, port, letter)
+	_show_moored(world, port_id, has_yard, letter)
 
 
 func _weather_letter(strength: int) -> String:
@@ -570,40 +381,42 @@ func _build_harbor(fort_picture: int, has_yard: bool, letter: String, port: Dict
 	# 0x4a19f: the water runs at (267, 335) over the background, by the weather.
 	var water := FilmLoop.new()
 	if GraphicsOptions.scenes:
+		# Its picture moves its own water (HarborWater).
 		water.free()
 	elif water.play("hwater%s" % letter, Vector2(267, 335)):
 		_fit.add_child(water)
 	else:
 		water.free()
-	_add_area("town", town_origin(), TOWN_SIZE)
-	_add_fort(fort_picture, port)
-	_add_sprite("market", "res://assets/harbor/kontor.png", KONTOR_ORIGIN)
+	_add_area("town", TOWN_ORIGIN, TOWN_SIZE)
+	_add_fort(fort_picture, port, letter)
+	_add_sprite("market", "res://assets/harbor/kontor.png", KONTOR_ORIGIN, "kontor", letter)
 	if has_yard:
 		# FUN_00049020: HMOORING 32 right and 30 down of the point the hulls count from.
-		_add_sprite("", "res://assets/harbor/mooring.png", MOORING_ORIGIN + Vector2(32, 30))
+		_add_sprite("", "res://assets/harbor/mooring.png", MOORING_ORIGIN + Vector2(32, 30), "piers", letter)
 		# 0x4953c: with an ordered hull in work the yard's film runs over it, one pixel up and left.
 		var building := World.yard_busy(port)
 		# HYARD's frames: 0 at work, 1 idle, 2 the bare beach. Seen on the real game's idle yard.
 		if not building:
-			_add_sprite("shipyard", "res://assets/harbor/yard_%s_idle.png" % letter, yard_origin())
+			_add_sprite("shipyard", "res://assets/harbor/yard_%s_idle.png" % letter, YARD_ORIGIN, "yard/idle", letter)
 		else:
-			_add_sprite("shipyard", "res://assets/harbor/yard_%s.png" % letter, yard_origin())
+			_add_sprite("shipyard", "res://assets/harbor/yard_%s.png" % letter, YARD_ORIGIN, "yard/work", letter)
 			var crane := FilmLoop.new()
 			if GraphicsOptions.scenes:
 				crane.free()
+				_fit.add_child(HarborPart.men(letter))
 			elif crane.play("hyard%s" % letter, YARD_ORIGIN - Vector2.ONE):
 				_fit.add_child(crane)
 			else:
 				crane.free()
-	else:
-		_add_sprite("", "res://assets/harbor/yard_%s_bare.png" % letter, yard_origin())
+	elif not GraphicsOptions.scenes:
+		# "Grafikk: ny"'s own picture has the bare beach.
+		_add_sprite("", "res://assets/harbor/yard_%s_bare.png" % letter, YARD_ORIGIN)
 	# Werft (408, 228), 200 x 98: in an own port with no yard the click offers one (0x4eeec).
 	if not bool(port.get("has_shipyard", false)) and str(port.get("owner", "")) == "player":
-		_add_area("buy_yard", yard_origin(), Vector2(200, 98))
+		_add_area("buy_yard", YARD_ORIGIN, Vector2(200, 98))
 	# 0xc7020: in a storm (the stormy picture, "b") three GANIM chunk 0 bolts flash over the bay, each
-	# with its thunder (slot 12, StormBolts). "Grafikk: ny" has no sheet of its own for them, so its
-	# 3D harbor gets the same flashes in the original's art at the same places of the picture, as
-	# its lookout keeps GANIM's bolts.
+	# with its thunder (slot 12, StormBolts). "Grafikk: ny" has no sheet of its own for them and shows
+	# the original's, as its lookout does.
 	_storm = letter == "b"
 	_bolts = StormBolts.new()
 	_bolts.size = PICTURE_SIZE
@@ -635,16 +448,11 @@ func _add_area(kind: String, origin: Vector2, area_size: Vector2) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.position = origin
 	button.size = area_size
-	if picture_mode() and PICTURE_PARTS.has(kind):
-		button.position = PICTURE_PARTS[kind].position
-		button.size = PICTURE_PARTS[kind].size
 	var empty := StyleBoxEmpty.new()
 	for state in ["normal", "hover", "pressed", "focus"]:
 		button.add_theme_stylebox_override(state, empty)
 	button.pressed.connect(building_clicked.emit.bind(kind))
 	button.mouse_entered.connect(building_touched.emit.bind(kind))
-	button.mouse_entered.connect(_light_patch.bind(kind, true))
-	button.mouse_exited.connect(_light_patch.bind(kind, false))
 	button.set_meta("part", kind)
 	_fit.add_child(button)
 
@@ -662,21 +470,25 @@ func play_fort_fall(fort_picture: int, loop := true) -> FilmLoop:
 	return null
 
 
-func _add_fort(fort_picture: int, port: Dictionary) -> void:
+func _add_fort(fort_picture: int, port: Dictionary, letter: String) -> void:
 	var damage := int(port.get("fort_damage", 0))
 	var level := int(port.get("fort_level", 1))
 	var texture: Texture2D
+	var part := "fort/%d/building" % fort_picture
 	if Balance.fort_standing(damage) and level <= 0:
 		# FUN_00045910: with no places an order shows HFORT0 chunk 1, the new fort's scaffolding;
 		# with none the widget is hidden (FUN_000e0c90) and the switch arrows reach the board.
 		if int(port.get("fort_ordered", 0)) <= 0:
 			return
 		texture = Style.art("res://assets/harbor/fort0_build.png")
+		part = "fort/0/building"
 	elif not Balance.fort_standing(damage):
 		# FUN_00045c70: a fort at 99 damage or more with places left shows HFANIM at the widget's
 		# corner with the widget hidden, looping while it lies in ruins. The widget stays under it,
 		# unseen, so the fort board still opens.
 		texture = Style.art("res://assets/harbor/fort%d_ruin.png" % fort_picture)
+		# The ruin is HFORT's last damage frame, as the original's two pictures are.
+		part = "fort/%d/%d" % [fort_picture, FORT_DAMAGE_STEPS.size()]
 	elif int(port.get("fort_ordered", level)) > level or bool(port.get("fort_repairing", false)):
 		texture = Style.art("res://assets/harbor/fort%d_build.png" % fort_picture)
 	else:
@@ -686,6 +498,7 @@ func _add_fort(fort_picture: int, port: Dictionary) -> void:
 				stage = index
 				break
 		texture = Style.sheet_region("res://assets/harbor/fort%d_damage.png" % fort_picture, stage, FORT_SIZE, 6)
+		part = "fort/%d/%d" % [fort_picture, stage]
 	if texture == null:
 		return
 	var button := TextureButton.new()
@@ -696,25 +509,20 @@ func _add_fort(fort_picture: int, port: Dictionary) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.position = FORT_ORIGIN
 	button.size = Vector2(FORT_SIZE)
-	if picture_mode():
-		button.position = PICTURE_PARTS["fort"].position
-		button.size = PICTURE_PARTS["fort"].size
 	button.tooltip_text = GameText.text("MOUSE", "Festung")
 	button.set_meta("part", "fort")
 	# The fort widget is switched on only in your own harbor.
 	if _own_fort(port):
 		button.pressed.connect(building_clicked.emit.bind("fort"))
 		button.mouse_entered.connect(building_touched.emit.bind("fort"))
-		button.mouse_entered.connect(_light_patch.bind("fort", true))
-		button.mouse_exited.connect(_light_patch.bind("fort", false))
 	else:
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fit.add_child(button)
-	if GraphicsOptions.scenes:
-		# The 3D harbor draws the fort, its ruin and its smoke; the button stays, unseen.
-		button.self_modulate.a = 0.0
-		return
-	if not Balance.fort_standing(damage) and level > 0:
+	var fallen := not Balance.fort_standing(damage) and level > 0
+	if _dress(button, part, letter, _own_fort(port)) != null:
+		if fallen:
+			_fit.add_child(HarborPart.fire())
+	elif fallen:
 		_ruin_film = play_fort_fall(fort_picture)
 		if _ruin_film != null:
 			_ruin_film.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -775,7 +583,20 @@ func toggle_fort() -> void:
 		refresh(_world, _port_id)
 
 
-func _add_sprite(kind: String, path: String, origin: Vector2) -> void:
+## "Grafikk: ny"'s own picture of a thing (HarborPart) under its button, which stays in the original's place,
+## unseen; lit under the mouse if the button answers it. Null in the classic look, or with no such picture.
+func _dress(button: Control, part_name: String, letter: String, answers := true, corner := Vector2.ZERO) -> HarborPart:
+	var part := HarborPart.make(part_name, corner - button.position, letter) if GraphicsOptions.scenes else null
+	if part == null:
+		return null
+	button.self_modulate.a = 0.0
+	button.add_child(part)
+	if answers:
+		part.follow(button)
+	return part
+
+
+func _add_sprite(kind: String, path: String, origin: Vector2, part_name := "", letter := "a") -> void:
 	var texture = Style.art(path)
 	if not texture is Texture2D:
 		return
@@ -787,51 +608,32 @@ func _add_sprite(kind: String, path: String, origin: Vector2) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.position = origin
 	button.size = texture.get_size()
-	if picture_mode() and PICTURE_PARTS.has(kind):
-		button.position = PICTURE_PARTS[kind].position
-		button.size = PICTURE_PARTS[kind].size
-	if GraphicsOptions.scenes:
-		button.self_modulate.a = 0.0
+	if part_name != "":
+		_dress(button, part_name, letter, not kind.is_empty())
 	if kind.is_empty():
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	else:
 		button.tooltip_text = building_hint(kind)
 		button.pressed.connect(building_clicked.emit.bind(kind))
 		button.mouse_entered.connect(building_touched.emit.bind(kind))
-		button.mouse_entered.connect(_light_patch.bind(kind, true))
-		button.mouse_exited.connect(_light_patch.bind(kind, false))
 		button.set_meta("part", kind)
 	_fit.add_child(button)
 
 
-func _show_moored(world: World, port_id: String, show_yard: bool) -> void:
+func _show_moored(world: World, port_id: String, show_yard: bool, letter: String) -> void:
 	for child in _ships.get_children():
 		_ships.remove_child(child)
 		child.queue_free()
 	if show_yard:
 		var yard_port := world.port_by_id(port_id)
 		var yard_work: Dictionary = yard_port.get("yard_work", {})
-		# Over the user's picture: the hulls for sale take the picture's four ships, each the one most
-		# like it while it is free (PICTURE_FALLBACK); a fifth is drawn.
-		_hull_slot.clear()
-		if picture_mode():
-			var taken := {}
-			# The biggest first, so a hull left over is the smallest and covers the least.
-			for index in range(Balance.YARD_HULLS.size() - 1, -1, -1):
-				if int(yard_work.get(Balance.YARD_HULLS[index], 0)) != 1:
-					continue
-				for slot in PICTURE_FALLBACK[index]:
-					if not taken.has(slot):
-						taken[slot] = true
-						_hull_slot[index] = slot
-						break
 		for index in Balance.YARD_HULLS.size():
 			var ship_type := Balance.YARD_HULLS[index]
 			if int(yard_work.get(ship_type, 0)) != 1:
 				continue
 			var spec: Dictionary = world.ships.get(ship_type, {})
 			var price := Balance.format_gold(world.hull_price(ship_type, port_id))
-			_moor(ship_type, MOORING_ORIGIN + STOCK_OFFSETS[index], GameText.ui("%s for sale, %s") % [spec.get("name", ship_type), price], "", index)
+			_moor(ship_type, MOORING_ORIGIN + STOCK_OFFSETS[index], GameText.ui("%s for sale, %s") % [spec.get("name", ship_type), price], "", index, letter)
 	if fort_open:
 		_fort_board(world, world.port_by_id(port_id))
 	var icon := 0
@@ -839,7 +641,7 @@ func _show_moored(world: World, port_id: String, show_yard: bool) -> void:
 		if str(fleet.get("port_id", "")) != port_id or icon >= FLEET_ICONS.size():
 			continue
 		var fleet_id := str(fleet.get("id", ""))
-		_fleet_icon(icon, fleet_id, str(fleet.get("name", "Fleet")))
+		_fleet_icon(icon, fleet_id, str(fleet.get("name", "Fleet")), letter)
 		icon += 1
 		if fleet_id != selected_fleet:
 			continue
@@ -852,7 +654,7 @@ func _show_moored(world: World, port_id: String, show_yard: bool) -> void:
 			var ship: Dictionary = fleet["ships"][ship_index]
 			var hull := str(ship.get("type", ""))
 			var spec: Dictionary = world.ships.get(hull, {})
-			_moor(hull, SHIP_ORIGIN + SHIP_SLOTS[slot], "%s, %s" % [spec.get("name", hull), fleet.get("name", "your fleet")], fleet_id, ship_index, ship_index == (swept_ship if swept_ship >= 0 else selected_ship), int(ship.get("damage", 0)))
+			_moor(hull, SHIP_ORIGIN + SHIP_SLOTS[slot], "%s, %s" % [spec.get("name", hull), fleet.get("name", "your fleet")], fleet_id, ship_index, letter, ship_index == (swept_ship if swept_ship >= 0 else selected_ship), int(ship.get("damage", 0)))
 
 
 func _fleet_board(world: World, port_id: String, fleet: Dictionary) -> void:
@@ -1487,7 +1289,7 @@ func _board_button(frame: int, at: Vector2, tip: String, action: Callable, frame
 	return button
 
 
-func _fleet_icon(slot: int, fleet_id: String, fleet_name: String) -> void:
+func _fleet_icon(slot: int, fleet_id: String, fleet_name: String, letter: String) -> void:
 	# Fetched again for the look now on ("Grafikk" may have been switched since _ready; art() keeps
 	# them, so this costs nothing).
 	_fleet_sheet = Style.art("res://assets/harbor/fleets.png")
@@ -1511,23 +1313,11 @@ func _fleet_icon(slot: int, fleet_id: String, fleet_name: String) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.position = FLEET_ICONS[slot]
 	button.size = FLEET_ICON_SIZE
-	if picture_mode():
-		button.position = PICTURE_FLEETS[slot]
-		button.size = Vector2(20, 18)
-		button.self_modulate.a = 0.0
-		if bare_picture() and ResourceLoader.exists(FLEET_GROUP):
-			plain = Style.art(FLEET_GROUP)
-			lit = Style.art(FLEET_GROUP_LIT)
-			button.texture_normal = lit if fleet_id == selected_fleet else plain
-			button.texture_hover = lit
-			button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			button.size = FLEET_GROUP_SIZE
-			button.self_modulate.a = 1.0
-			button.material = _storm_material
 	button.tooltip_text = fleet_name
 	button.set_meta("fleet_id", fleet_id)
+	var part := _dress(button, "far/%d" % slot, letter, fleet_id != selected_fleet)
 	if fleet_id == selected_fleet:
-		_blink(button, plain, lit)
+		_blink(button, plain, lit, part)
 	button.pressed.connect(choose_fleet_icon.bind(fleet_id))
 	_fit.add_child(button)
 
@@ -1544,8 +1334,11 @@ func choose_fleet_icon(fleet_id: String) -> void:
 
 
 ## Every lit widget blinks (Style.blink).
-func _blink(button: TextureButton, plain: Texture2D, lit: Texture2D) -> void:
-	Style.blink(button, func(on: bool) -> void: button.texture_normal = lit if on else plain)
+func _blink(button: TextureButton, plain: Texture2D, lit: Texture2D, part: HarborPart = null) -> void:
+	Style.blink(button, func(on: bool) -> void:
+		button.texture_normal = lit if on else plain
+		if part != null:
+			part.lit = on)
 
 
 ## A right click here opens the port's page, or its part: the moored hulls and the yard give the
@@ -1563,12 +1356,16 @@ func info_part() -> String:
 	var at := _fit.get_local_mouse_position()
 	if Rect2(191, 173, 104, 68).has_point(at):
 		return ":fort"
-	if Rect2(MOORING_ORIGIN, Vector2(200, 130)).has_point(at) or Rect2(yard_origin(), Vector2(200, 98)).has_point(at):
+	if Rect2(MOORING_ORIGIN, Vector2(200, 130)).has_point(at) or Rect2(YARD_ORIGIN, Vector2(200, 98)).has_point(at):
 		return ":yard"
 	return ""
 
 
-func _moor(ship_type: String, origin: Vector2, tip: String, fleet_id: String, ship_index: int, marked_now := false, damage := 0) -> void:
+## Where on her picture a ship's waterline lies, from its top.
+const AFLOAT := 0.86
+
+
+func _moor(ship_type: String, origin: Vector2, tip: String, fleet_id: String, ship_index: int, letter: String, marked_now := false, damage := 0) -> void:
 	# In the mooring the side-on hulls for sale; the chosen fleet has GSHIPS' big ones.
 	var plain: Texture2D = Style.harbor_ship(ship_type, false) if fleet_id == "" else Style.fleet_ship(ship_type, false, damage)
 	var marked: Texture2D = Style.harbor_ship(ship_type, true) if fleet_id == "" else Style.fleet_ship(ship_type, true, damage)
@@ -1585,39 +1382,19 @@ func _moor(ship_type: String, origin: Vector2, tip: String, fleet_id: String, sh
 	button.size = plain.get_size()
 	button.position = origin
 	button.tooltip_text = tip
-	# The 3D harbor's name for the ship under this button (HarborScene.picture_box).
 	button.set_meta("part", "moor:" + ship_type if fleet_id == "" else "fleet:%d" % ship_index)
-	var pictured := picture_mode() and fleet_id == "" and _hull_slot.has(ship_index)
-	var at := Rect2(origin, button.size)
-	if pictured:
-		# One of the picture's ship places: the button lies on it, unseen. Over the bare picture the
-		# hull is drawn there in 3D; over the full one the picture's own ship is it.
-		var on: Rect2 = PICTURE_SHIPS[int(_hull_slot[ship_index])]
-		button.position = on.position
-		button.size = on.size
-		button.self_modulate.a = 0.0
-		at = on
-	if pictured and not bare_picture():
-		pass
-	elif GraphicsOptions.scenes:
-		# The 3D ship under the button is lit instead of the sprite (decision 8).
-		var part := str(button.get_meta("part"))
-		button.self_modulate.a = 0.0
-		_scene_ships.append([part, ship_type, at, marked_now])
-		if marked_now:
-			Style.blink(button, func(on: bool) -> void:
-				if scene != null:
-					scene.light(part, on))
-		else:
-			button.mouse_entered.connect(func() -> void:
-				if scene != null:
-					scene.light(part, true))
-			button.mouse_exited.connect(func() -> void:
-				if scene != null:
-					scene.light(part, false))
+	# A wreck keeps its sheet's picture, in "Grafikk: ny" too.
+	var part: HarborPart = null
+	if fleet_id == "":
+		part = _dress(button, "hull/" + ship_type, letter, not marked_now)
+	elif damage < Style.WRECK_DAMAGE:
+		part = _dress(button, "fleet/" + ship_type, letter, not marked_now, origin)
+	if part != null:
+		part.swim(part.size.y * AFLOAT, ship_index, letter)
+		part.fly(str(_world.port_by_id(_port_id).get("owner", "")) if fleet_id == "" else "player")
 	# FUN_000cf380 marks the ship through FUN_000e3cc0, which sets the blink byte too.
-	elif marked_now:
-		_blink(button, plain, marked)
+	if marked_now:
+		_blink(button, plain, marked, part)
 	if fleet_id == "":
 		button.pressed.connect(ship_clicked.emit.bind(ship_type))
 	else:
@@ -1673,188 +1450,3 @@ func _layout() -> void:
 		_overlay.scale = Vector2(factor, factor)
 	if _ships != null:
 		_ships.position = origin + Vector2(16.0 * factor, size.y - 90.0)
-	_fit_view()
-
-
-func _fit_view() -> void:
-	if _view == null:
-		return
-	var pixels := Vector2(get_window().size) if get_window() != null else _stage.size
-	pixels = pixels.max(Vector2.ONE)
-	_viewport.size = Vector2i(pixels)
-	_view.position = Vector2.ZERO
-	_view.size = pixels
-	_view.scale = _stage.size / pixels
-	if scene != null:
-		scene.fit(_stage.size)
-
-
-## The 3D harbor for this refresh, or the picture again when the switch is off.
-func _dress_scene(world: World, port: Dictionary, letter: String) -> void:
-	if not GraphicsOptions.scenes:
-		_picture.visible = true
-		if _ny_picture:
-			_ny_picture = false
-			_picture_key = picture_path(world, port)
-			var classic = Style.art(_picture_key)
-			if classic is Texture2D:
-				_picture.texture = classic
-				_layout()
-		# And ny's painted fort and yard off the classic picture.
-		_show_patches("", "")
-		if _lit_rect != null:
-			_lit_rect.visible = false
-		_show_wings(false)
-		if _view != null:
-			_view.queue_free()
-			_view = null
-			_viewport = null
-			scene = null
-			_scene_key = ""
-		return
-	var pictured := picture_mode()
-	_picture.visible = pictured
-	if pictured:
-		var backdrop := BACKDROP_BARE if bare_picture() else BACKDROP
-		_picture.texture = Style.art(storm_paths()[0] if _storm_material != null else backdrop)
-		_ny_picture = true
-	_show_wings(pictured and bare_picture())
-	var key := ("picture|" if pictured else "") + str(port.get("id", "")) + "|" + HarborScene.land_key(HarborScene.climate_for(world.chart_id, port), HarborScene.stage_for(port), bool(port.get("has_shipyard", false)), str(port.get("owner", "")))
-	if scene == null or key != _scene_key:
-		if _view == null:
-			_view = SubViewportContainer.new()
-			_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_viewport = SubViewport.new()
-			_viewport.own_world_3d = true
-			_viewport.msaa_3d = Viewport.MSAA_4X
-			_view.add_child(_viewport)
-			_stage.add_child(_view)
-			_stage.move_child(_view, _picture.get_index() + 1)
-		if scene != null:
-			scene.queue_free()
-		scene = HarborScene.new()
-		scene.picture_mode = pictured
-		scene.bare_mode = bare_picture()
-		scene.painted = painted_buildings()
-		_viewport.transparent_bg = pictured
-		scene.build(world, port)
-		_viewport.add_child(scene)
-		_scene_key = key
-		_fit_view()
-	if scene.weather != letter:
-		scene.set_weather(letter)
-	var look := fort_look(port)
-	scene.show_fort(int(look[0]), str(look[1]), int(look[2]), film_seconds("hfanim%d" % fort_picture_of(port)))
-	scene.work_seconds = film_seconds("hyard%s" % letter)
-	var building := World.yard_busy(port)
-	var yard_state := "none" if not bool(port.get("has_shipyard", false)) else ("work" if building else "idle")
-	scene.show_yard(yard_state)
-	_show_patches(fort_patch(look, port) if pictured else "", yard_state if pictured and yard_state != "work" else "")
-	var moored := []
-	var fleet := []
-	for entry in _scene_ships:
-		(moored if str(entry[0]).begins_with("moor:") else fleet).append(entry)
-	scene.show_moored(moored)
-	scene.show_fleet(fleet)
-	for entry in _scene_ships:
-		if bool(entry[3]):
-			scene.light(str(entry[0]), true)
-
-
-## A film's length in seconds (one pass round, FilmStrip.loop_seconds), so the 3D harbor keeps the 2D films' time.
-static var _film_seconds: Dictionary = {}
-static func film_seconds(film: String) -> float:
-	if not _film_seconds.has(film):
-		var strip := FilmStrip.new()
-		_film_seconds[film] = strip.loop_seconds() if strip.open(film) else 4.0
-	return float(_film_seconds[film])
-
-
-## The fort as the 2D harbor picks its picture (FUN_00045910, FUN_00045c70): [places, state, damage
-## stage], the state "standing", "building" (scaffolding: an order or a repair), "ruin" or "none".
-## The fort's and the yard's painted patches over the picture ("" for none of either).
-var _patches := {}
-
-
-func _show_patches(fort: String, yard: String) -> void:
-	_patch_names = {"fort": fort, "yard": yard}
-	for pair in [["fort", fort], ["yard", yard]]:
-		var rect: TextureRect = _patches.get(pair[0])
-		var name := str(pair[1])
-		if not painted_buildings() or name == "":
-			if rect != null:
-				rect.visible = false
-			continue
-		if rect == null:
-			rect = TextureRect.new()
-			rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			rect.stretch_mode = TextureRect.STRETCH_SCALE
-			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			_picture.add_child(rect)
-			_patches[pair[0]] = rect
-		var look := patch_look(str(pair[0]), name)
-		rect.texture = Style.art(look[0])
-		rect.material = look[1]
-		rect.visible = true
-
-
-## The patches shown now, by building ("" the picture's own paint).
-var _patch_names := {"fort": "", "yard": ""}
-## The lit patch over a building under the mouse.
-var _lit_rect: TextureRect
-
-
-## A painted building under the mouse lit as the ships are (HarborScene.light): its patch's "_lit"
-## twin, a quarter brighter with a warm rim inside its outline (tools/comfyui, 2026-11-20).
-func _light_patch(kind: String, on: bool) -> void:
-	if not painted_buildings():
-		return
-	if _lit_rect == null:
-		_lit_rect = TextureRect.new()
-		_lit_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_lit_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_lit_rect.stretch_mode = TextureRect.STRETCH_SCALE
-		_lit_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_lit_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_picture.add_child(_lit_rect)
-	_lit_rect.visible = false
-	if not on:
-		return
-	var look := ["", null]
-	match kind:
-		"fort":
-			var name := str(_patch_names.get("fort", ""))
-			if name != "none" and name != "":
-				look = patch_look("fort", name + "_lit")
-		"market":
-			look = ["res://assets/harbor/ny/kontor_lit.png", _storm_material]
-		"shipyard":
-			var name := str(_patch_names.get("yard", ""))
-			if name != "none":
-				look = patch_look("yard", (name if name != "" else "work") + "_lit")
-	if look[0] != "" and ResourceLoader.exists(look[0]):
-		_lit_rect.texture = Style.art(look[0])
-		_lit_rect.material = look[1]
-		_lit_rect.visible = true
-
-
-static func fort_look(port: Dictionary) -> Array:
-	var damage := int(port.get("fort_damage", 0))
-	var level := int(port.get("fort_level", 1))
-	if Balance.fort_standing(damage) and level <= 0:
-		return [1, "building" if int(port.get("fort_ordered", 0)) > 0 else "none", 0]
-	if not Balance.fort_standing(damage):
-		return [level, "ruin", 0]
-	if int(port.get("fort_ordered", level)) > level or bool(port.get("fort_repairing", false)):
-		return [level, "building", _damage_stage(damage)]
-	return [level, "standing", _damage_stage(damage)]
-
-
-## HFORT chunk 0's frame by the damage (FUN_00045910): 0 below 20, 1 below 35 ... 5 from 80.
-static func _damage_stage(damage: int) -> int:
-	for index in FORT_DAMAGE_STEPS.size():
-		if damage < FORT_DAMAGE_STEPS[index]:
-			return index
-	return FORT_DAMAGE_STEPS.size()

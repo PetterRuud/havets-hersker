@@ -187,7 +187,7 @@ Open work is in the GitHub issues, not in a file. An issue number in the notes, 
 
 ## Exports
 
-`export_presets.cfg` has the presets `macOS`, `Windows` and `Linux`, which export to `builds/`. All leave the `oldgame` folders, `.shots/`, `tools/`, `tests/`, `notes/` and `builds/` out of the pack. The version is `config/version` in `project.godot` and nowhere else: the presets' own are empty, so that Godot takes that one.
+`export_presets.cfg` has the presets `macOS`, `Windows` and `Linux`, which export to `builds/`. All leave the `oldgame` folders, `.shots/`, `tools/`, `tests/`, `notes/`, `builds/` and `assets/models/` (which only the tools read) out of the pack. The version is `config/version` in `project.godot` and nowhere else: the presets' own are empty, so that Godot takes that one.
 
 ## Releases
 

@@ -25,8 +25,7 @@ harbor picture.
 ## From the user's picture (the way that works)
 
 All five hulls in `assets/models/ships/tripo/` were made this way on 2026-11-20, each from the ship
-in `assets/harbor/ny/harbor.png` that the Blender harbor reads as that type (and that
-`Harbor.PICTURE_FALLBACK` now gives that type when it is for sale): the long one with gun ports is
+in the owner's harbor picture (`refs/harbor_user.png`) that the Blender harbor read as that type: the long one with gun ports is
 the frigate, the upper pier's middle one the corvette, its end one the brig, the small golden
 two-master the fluyt, the big one at the lower pier the galleon.
 
@@ -57,35 +56,8 @@ two-master the fluyt, the big one at the lower pier the galleon.
 4. `Godot --headless --path . --import`. The Blender-only GLBs (the lower pier, its hulls, the harbor
    town) stand in `tools/blender/models/`, which has a `.gdignore`, so the import leaves them alone.
 
-In the game `HarborScene._hoist` puts the owner's flag, cut from the boards' small flags
-(`HarborScene.flag_picture`), on the model's highest masthead. About 80 credits a ship in all.
-
-## The harbor picture without its pier ships
-
-`assets/harbor/ny/harbor_bare.png` is the user's picture with the five ships at its piers taken out,
-so the game can draw the hulls for sale in 3D there (`Harbor.BACKDROP_BARE`). Tripo's image-to-image
-(banana_pro, 15 credits) was asked to remove the five pier ships and keep all else; its answer came
-back as a 2048 square in a different framing, so it was lined up on the original with SIFT matches and
-a similarity transform (OpenCV, 205 inliers, scale 0.49), and only the sea (the original's blue,
-closed, both pier zones added, grown 4 px into the sand) was taken from it, colour-matched to the
-original along its inner edge and feathered by 3 px.
-
-2026-12-25 (issue #68): the answer had been laid 10 to 20 pixels too low, and took a strip of the land
-along the shore with it, in greyer colours: a vertical step left of the yard, a second, grey beach under
-the first (also in the right wing, which was painted on from it), a doubled cow and crate, and the yard's
-posts without their tops. `mend_shore.py` mends it without credits:
-
-    PYTHON -I tools/comfyui/mend_shore.py
-    PYTHON -I tools/comfyui/painted/make_b.py tools/comfyui/painted
-    PYTHON -I tools/comfyui/fort_sizes.py patches
-    PYTHON -I tools/comfyui/storm_compose.py
-
-The piers and the waterline stay where they were, as the hulls, the wings and the storm go by them. The
-land is the user's own again, its beaches stretched down to that waterline; round the piers the painter's
-sand takes the user's colours. The yard's `none` and `idle` are the mended picture with only what differs
-painted in (`none` has no painter's pixels left). The pictures as they were are `refs/harbor_bare_with_seam.png`
-and `refs/wide_right_with_seam.png`: what was painted over them (the forts, the storm) is still lined up
-on those, and then laid on the mended ones.
+About 80 credits a ship in all. The game itself draws none of them any more (2026-12-29); the buttons, the
+battle, the chart and the boards are rendered from them.
 
 ## Buildings, and the cheaper route (2026-11-20)
 
@@ -107,132 +79,29 @@ MPRODS sprites in the town's grey (`crops/factory_*.png`, from `assets/town/lots
 building mode (`building`) stands the model on the ground, scales it by width, drops Tripo's grass
 plate (`base=`) and darkens it to the picture's tone (`gain=`).
 
-The town screen uses `factory_<a|b><1-3>.glb` when it is there (`TownScene.tripo_factory`); `factory_a1` was made with `make_assets.py` in one go and is in (`.shots/check_tripo_town.gd` shoots a town of them). In the harbor, over the bare picture (which has its castle taken out
-too, by banana2) `HarborScene._picture_fort` draws `fort.glb` where the picture drew the castle, cut by
-height for the damage stages (`FORT_STAGE_LEFT`), in the builder's scaffolding while it is built, a
-charred stump that smokes when in ruins. `.shots/check_tripo_fort.gd` shoots every look.
-
 ## The rest of the port (2026-11-20)
 
 `make_assets.py` made the kontor, market, yard and the other five factories in one run (380
 credits, the factories capped at their mills' height, `FACTORY_HEIGHT`). The yard's redraw drew the
 picture's sand square as a tan block, which the converter drops (`drop=`, everything standing on the
-footprint of the large faces of that colour). The bare picture has its yard taken out too (a third
-banana2 edit, the sand square kept; the previous one is `refs/harbor_bare_with_yard.png`), and
-`HarborScene._picture_yard` draws the model there in its three states. `.shots/check_tripo_fort.gd`
-shoots the yard's states after the fort's; `.shots/check_tripo_town.gd` a town of every factory.
+footprint of the large faces of that colour). The game draws none of these models itself any more: the
+buttons, the boards and the chart's markers are rendered from them.
 
-The bare picture has its kontor taken out as well (a fourth banana2 edit; the previous picture is
-`refs/harbor_bare_with_kontor.png`). That edit came back stretched to a square, unevenly (0.497
-across, 0.376 down): a similarity fit fails on it, so it was lined up with a homography
-(`cv2.findHomography`, RANSAC). `HarborScene._picture_kontor` draws `kontor.glb` in its place.
+## The painted harbor (2026-11-20 to 2026-12-29, replaced)
 
-## Painted buildings (2026-11-20, replacing the 3D fort, kontor and yard)
+Until 2026-12-29 the harbor of "Grafikk: ny" was one low-poly picture, the owner's own
+(`refs/harbor_user.png`), with its pier ships painted out (`refs/harbor_bare.png`) and the forts, the
+yard, the storm and the wide window's wings painted over it by Tripo's banana_pro. "The harbor built in
+3D" below has taken its place. The game's files of it and how each was made are in git at `4fc4dd18`
+(this file and `assets/harbor/ny/`). `storm_picture.py`, `storm_compose.py`, `mend_shore.py`,
+`even_wings.py`, `extend_picture.py`, `fix_wing_seams.py`, `paint_patch.py` and `painted/` made them, and
+so did `harbor_scene.py`, `build_models.py`, `ship_preview.py` and `strip_ships.py` in `tools/blender/`;
+nothing runs these any more.
 
-The 3D fort and kontor never matched the user's picture (Tripo's models of thin, tall shapes break up,
-and the game's camera is lower than the picture's). So the buildings stay painted: `harbor_bare.png`
-is the picture with only its pier ships out, and each other state of the fort and the yard is a patch
-of the picture repainted by banana_pro (`paint_patch.py`: crop, repaint, line up with a homography,
-set back feathered), in `assets/harbor/ny/yard/` (and `fort/`, whose patches are since 2026-12-25 the
-seven sizes of the next section). `Harbor._show_patches` lays the state's patch over the picture; the 3D buildings stay off
-(`HarborScene.painted`). Under the mouse the fort, kontor and yard light as the ships do: their
-`_lit` twin, a quarter brighter with a thin warm line round the building's solid outline (the user's
-pick B of five, `.shots/outline-boxes.png`). `painted/` holds the scripts that traced the outlines
-(GrabCut seeded by colour against the emptied picture) and made the lit twins, with the full
-pictures of every state in `painted/sources/`:
-
-    PYTHON -I tools/comfyui/painted/make_b.py tools/comfyui/painted
-
-(run from the repo root; the fort's lit twins are `fort_sizes.py`'s own).
-
-## The fort in seven sizes (issue #66, 2026-12-25)
-
-The painted harbor showed one castle at every level. The original picks HFORT1..7 by half the fort's places
-(`FUN_00045910`), and so does `Harbor.fort_patch` now: `assets/harbor/ny/fort/N/STATE.png`, with the states
-`intact`, `stage1`..`5` (the damage frames), `building` (scaffolding) and `ruin`, `0/building` for a new
-fort's site (HFORT0) and `none.png` for the bare hill, each but the last with a `_lit` twin.
-
-- **The user's castle is HFORT5**: a pair of towers at the left, one at the front right, one at the back
-  right, the roof on the left. HFORT3 (two towers), 4 (three), 6 (five) and 7 (six, white with gilded tops)
-  stand on the same ground plan, so they are edits of it. The wooden 1 and 2 are painted over the kontor's
-  renders of them, in a narrower crop: the painter fills about half its frame whatever it is asked.
-- **What the painter would not do** is drawn on its input or its answer (`sketch`, `MEND`, `cut_low`): it
-  always set fort 3's rear tower back and left the sixth tower of 7 out, and it left the towers' stumps
-  standing in the last stage, where HFORT's frame 5 has nothing higher than the walls.
-- **The damage** comes four states to a picture, after the original's frames laid out the same way.
-- **A patch covers only what differs** from the harbor picture, so the storm's sky stays the storm's.
-  The wooden forts and the building site, painted in a narrow crop, keep only themselves and the ground at
-  their foot; the hill behind them is `none`'s (`on_the_hill`), as the trees were cut off at the crop's edge.
-- The painter's answers are in `refs/fort_sizes/` (Tripo's banana_pro, 15 credits each; the tasks are in
-  `tripo_made.json`, which also has the tries that were thrown away: 705 credits in all).
-
-      PYTHON -I tools/comfyui/fort_sizes.py paint       # what is missing in refs/fort_sizes (paid)
-      PYTHON -I tools/comfyui/fort_sizes.py states      # the same for the damage (paid)
-      PYTHON -I tools/comfyui/fort_sizes.py patches     # the game's files
-      PYTHON -I tools/comfyui/fort_sizes.py sheet OUT.jpg
-
-`tests/fort_sizes.gd` goes through every level and state.
-
-## The harbor for wide windows (2026-11-20)
-
-`extend_picture.py` paints `harbor_bare.png` out to both sides, 853 file pixels each (32:9 with the
-picture): square steps outwards (the inner half the picture's edge so far, the outer half grey),
-three a side, banana_pro, 15 credits a step. A wide input was redrawn from scratch in the editor's
-own framing; a square one comes back in the same framing and lines up. `Harbor._show_wings` draws
-`wide/left.png` and `wide/right.png` beside the picture; nothing in them is clickable.
-
-2026-12-08: the joins showed a step and a ghost (the user: "the fill isn't perfect", and a dark line
-on the right). The blend in `step` copied the neighbour's first 24 columns into each step's edge, so
-every join repeated a 24-pixel strip. `extend_picture.seam` now fades the painted half's last three
-columns to the neighbour's edge column; `fix_wing_seams.py` mended the harbor's and the town's wings
-in place (it works the painted columns back out from the known blend), the harbor's with the bare
-picture as it was then (`git show 470c972:assets/harbor/ny/harbor_bare.png`). The wings now lie under
-the picture and reach `SideWings.TUCK` in beneath it, so the side strips' dark edge cannot show
-through a hairline at the join.
-
-2026-12-25 (issue #69): `even_wings.py` makes the three one picture. Each painted step was 2 to 4 levels
-off its neighbour, which stood as faint vertical lines in the sky, the sea and the grass; each now takes
-its neighbour's edge, from the picture outwards, the difference spread over the step (a membrane, so
-the picture itself is not touched). The left wing's choppy sea is painted anew as the picture's calm
-water (`refs/wide_left_sea.jpg`, banana_pro, 15 credits), laid under the land as it was, and fades into
-the picture's own between its x 157 and 287, past the last dark facets that had reached in. The far
-mountain on the outermost join is mended by hand (`mended_peak`). It rebuilds `harbor_bare.png` and both wings from
-`mend_shore.py`'s sources and `refs/wide_left_choppy.png`, so the order is `mend_shore.py`, `even_wings.py`,
-`storm_compose.py`.
-
-    PYTHON -I tools/comfyui/even_wings.py paint   # the calm sea, if refs/ lacks it (paid)
-    PYTHON -I tools/comfyui/even_wings.py         # the picture and its wings
-
-## The harbor in a storm (issue #24, 2026-12-24)
-
-The owner's choice (2026-12-19): a storm version of the harbor picture, made with Tripo images, shown
-when the original shows its stormy picture, with the bolts kept.
-
-- **The repaint** (`storm_picture.py`, through the signed-in `tripo` command line tool, banana_pro, 15
-  credits a picture): `harbor_bare.png` as in a storm, then each wing from a crop that already holds a
-  strip of the finished storm. The left wing's sea needed a second one. The answers stay in
-  `refs/storm_*.png`; a picture already there is skipped.
-- **Composing** (`storm_compose.py`): the repaint's sky and sea behind the user's own land, over the
-  whole panorama, so nothing steps at a join. The land is the fair picture under one colour change
-  fitted to the repaint's.
-- **What the game reads** (`Harbor.storm_root`, `Harbor.storm_grade_path`; `Harbor.storm_picture`
-  wants the first two):
-  - `assets/harbor/ny/storm/harbor_bare.png`, `storm/wide/left.png` and `storm/wide/right.png`, in the
-    fair pictures' sizes;
-  - `src/data/harbor_storm.json`, the fitted colour change, `{"rows": [[r], [g], [b]], "offset": [r,
-    g, b]}` (out = rows · colour + offset, colours 0..1). It goes through
-    `src/view/ui/storm_grade.gdshader` over everything drawn on the picture: the fort's patches, their
-    lit twins, `kontor_lit.png` and the fleet groups. The 3D hulls over the picture dim with
-    `HarborScene.set_weather("b")`;
-  - `storm/yard/*.png`, the yard's patches: their cove shows the sea, so they have twins of their own,
-    already in the storm's colours (`Harbor.patch_look`).
-- **When it shows:** with the weather letter "b" (`Harbor._weather_letter`, from `Balance.STORM_LEVEL`
-  up). The harbor's refresh switches when the weather changes with it open, and `picture_paths`
-  prefetches the storm's three pictures in a storm. tests/harbor_storm.gd covers it;
-  `.shots/check_storm_ny.gd` shoots it.
-
-    PYTHON -I tools/comfyui/storm_picture.py      # the repaints that are missing (paid)
-    PYTHON -I tools/comfyui/storm_compose.py      # the storm's pictures and the colour change
+Two things are still made from it: the picture on the fleet and port cards (`map_markers/view_paint.py`,
+"The chart's markers"), whose painter was shown `refs/harbor_bare.png`, and that picture's forts, from the
+large answers in `refs/fort_sizes/` through `fort_sizes.py` (issue #66: the seven sizes, 705 credits in all;
+its `patches` and `sheet` made the harbor's own).
 
 ## The models of December 24 (issue #31, 2026-12-24)
 
@@ -406,6 +275,48 @@ the PNG's size and alike on the flat facets; all seventy views take 64 MB); the 
 they must be exact. `slice_view.py` writes `viewGG.jpg`, `viewGG_left.jpg`, `viewGG_right.jpg` and
 `viewGG_depth.png`. A view's import can come out broken (`valid=false`) when Godot imports a file still
 being written: delete its `.import` and import again.
+
+## The harbor built in 3D (2026-12-29)
+
+The harbor of "Grafikk: ny" after the original's own: the bay of HBACK1A to HBACK7C with the town in its
+seven sizes and three weathers, and over it the seven forts in their states, the kontor, the piers, the
+yard, the hulls for sale, the chosen fleet and the fleets far out, each where the classic harbor draws it,
+in the town views' look. The owner chose it on 2026-12-29 from a mock, with sandy land as the original's.
+None of the original's pixels are in it, and no credits went into it.
+
+    caffeinate -i PYTHON -I tools/comfyui/harbor_ny/make_harbor.py land [stages]    # Blender: the bays and the skies
+    caffeinate -i PYTHON -I tools/comfyui/harbor_ny/make_harbor.py parts [names]    # Blender: what lies over them
+    PYTHON -I tools/comfyui/harbor_ny/make_harbor.py cut [views water parts forts storm]   # the game's files
+    Godot --headless --path . --import
+
+The renders are kept in `.shots/harbor_ny/`; the times are in the script. HARBOR_SAMPLES=8 gives a quick look.
+
+- **The scene** is `tools/blender/harbor_view.py`, in code from the mission pictures' kit
+  (`missions_scenes.py`, `open_sea.py`, `sail_ships.py`). Its places are the original picture's own 640 x
+  480: `COAST` the waterline, `LAND` the height by column and distance, `TOWN` what each size has, traced
+  on HBACK. The camera stands where the original's horizon (row 165) and its ships' sizes put it. What
+  lies outside the original's picture, in a wide window, is ours.
+- **The bays** (`assets/harbor/ny/x4/hback1a.jpg` to `7c.jpg`, 1536 x 1152, with `_left` and `_right`) are one
+  render of 32:9 each, so the joins cannot show. A bay is rendered in fair light and in the storm's, with
+  nothing where the sky is, and laid over the sky of its weather; the calm has the fair bay, as HBACK's.
+- **The parts** (`assets/harbor/ny/parts/`, `src/data/harbor_ny.json`) are rendered in the bay's own light three
+  times: the place without the thing, with it, and its outline. `cut` works out the least cover and the
+  colour that turn the first into the second, so a part brings its shadow, its mirror image and its white
+  water, and laid over its place gives the render back.
+- **The storm on the parts** is one colour change (`src/data/harbor_storm.json`), fitted from the fair bays' land to
+  the storm's, in `harbor_part.gdshader`.
+- **In the game** a part (`HarborPart`) lies under the button that the classic look draws its picture with, which
+  keeps the original's box and is not seen. It lights up under the mouse, a ship rolls at anchor and flies
+  her owner's flag (the owner's wish, 2026-12-28; the original's have none), the yard's men work and a fallen
+  fort burns (HYARDA and HFANIM in the original; the fires stand and flare as the films'). The water moves by `HarborWater`, a shader over the bay
+  that knows the water from `water.png`, in the place of the HWATER films.
+- **The chosen fleet's ships** are seen from astern, as GSHIPS' 44 x 77 are, and narrow enough to keep clear of
+  each other at all ten places (`tests/harbor_ships_apart.gd`). A lost one is GSHIPS' wreck, the redrawn
+  sheet's.
+- The kontor's fort button (`fort1_damage.png` to `fort7_damage.png`) is cut from the same forts (`forts`).
+
+`tests/fort_sizes.gd`, `harbor_storm.gd` and `ship_flags.gd` go through the forts' states, the weathers and the
+flags.
 
 ## The goods icons through the Tripo Studio MCP (2026-12-11)
 
@@ -1146,7 +1057,7 @@ England, Sweden, Denmark, the Hanse (Østersjøen, `_n`); Montague, Kreuzheim, E
   flags, 2 for the small), so that a white flag stands off the parchment. The lit sheets take the
   original's lit step, measured on all four lit sheets as V' = 1 - (1 - V)^1.85 with the hue and
   saturation kept, and the large ones a soft warm glow (ffdc80) in the shadow's place, as the chart's
-  ships have. The masthead flags of the harbor are cut from the small ones (`HarborScene.FLAG_CLOTH`).
+  ships have. The masthead flags of the harbor are cut from the small ones (`HarborPart.FLAG_CLOTH`).
 
 Two places differ from the original on purpose. XFLAGS2's frames 15, 17 and 18 (the made-up set's
 pirates under a master out of play) hold a coloured Montague and the Baltic set's grey Denmark and
@@ -1208,20 +1119,21 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
   and a low wall between them ("Straight on, as the original's", above). Both rows are laid by the plain
   frames' places: measured on the lit ones the marked wreck came out a fifth smaller.
 - The kontor's fort button, `assets/harbor/ny/x4/fort1_damage.png` .. `fort7_damage.png` (HFORT1-7
-  chunk 0, all six damage frames): `map_markers/town_models.py`'s Tripo forts since 2026-12-24 (two in
+  chunk 0, all six damage frames): since 2026-12-29 the built harbor's own forts
+  (`harbor_ny/make_harbor.py forts`, "The harbor built in 3D"). Before that `map_markers/town_models.py`'s Tripo forts since 2026-12-24 (two in
   sandstone, the grey castle growing, the white one with gilt domes, the same seven as the original's;
   the battle keeps its code-built ones) seen as
   the harbor sees its fort, from 16 degrees, the front wall across, lit from the front left, each
   level as wide as the original's frame 0 and standing on its bottom edge; the battle's flames left
-  out (the original's ruined frames do not burn). The ny harbor hides these sheets (its picture
-  draws the fort), so only the kontor shows them.
+  out (the original's ruined frames do not burn). Only the kontor shows these sheets; the ny harbor
+  has its forts as parts.
 
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
     $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03]   # ~1 min each
     $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR kontor tback01 tback02 tback03
     $PY tools/comfyui/kontor_ny/wings.py                                                             # what lies beside the boards
-    $PY tools/comfyui/kontor_ny/kontor_sheets.py render fort    # the masters (~20 s), the forts (~6 min), the sheets
+    $PY tools/comfyui/kontor_ny/kontor_sheets.py render    # the masters (~20 s), the sheets
 
 `.shots/kontor_ny/icons_compare.png` has every sheet, the original at 4x over the new one.
 `.shots/check_kontor_ny.gd` stages the kontor (an own stone fort, all five hulls and a wreck, a marked

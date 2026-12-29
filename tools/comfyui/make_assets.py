@@ -27,7 +27,7 @@ import clean_reference  # noqa: E402
 COMFY = "http://127.0.0.1:8188"
 COMFY_DIR = os.path.expanduser("~/Developer/ComfyUI")
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
-PICTURE = os.path.join(ROOT, "assets", "harbor", "ny", "harbor.png")
+PICTURE = os.path.join(HERE, "refs", "harbor_user.png")
 MADE = os.path.join(HERE, "made.json")
 # Credits (developers.tripo3d.ai/en/pricing, 2026-11-20): the image model's redraw, then image to
 # model with standard texture (30) and smart low poly (+10).

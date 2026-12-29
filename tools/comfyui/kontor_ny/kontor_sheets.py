@@ -12,7 +12,8 @@ from the masters kontor_render.py renders (render/<id>.png) and fort_render.py's
     PYTHON -I tools/comfyui/kontor_ny/kontor_sheets.py [render [ID ...]] [fort]
 
 render first renders the icon masters (all, or the ids given) in one Blender run; fort renders the
-forts (about 2 minutes). Then every sheet is laid from the masters on disk, and
+forts (about 2 minutes) and lays their sheets, which since 2026-12-29 are the harbor's own forts
+(tools/comfyui/harbor_ny/make_harbor.py forts), so leave it out. Then every sheet is laid from the masters on disk, and
 .shots/kontor_ny/icons_compare.png shows each sheet, the original at 4x over the new one.
 
 - TSHIPS (Style.tships_frame): frames 0-4 face right (the transfer's left side; the hulls fluyt,
@@ -274,7 +275,8 @@ def compare(made):
 
 def main():
     args = sys.argv[1:]
-    if "fort" in args:
+    forts = "fort" in args
+    if forts:
         args.remove("fort")
         render_forts()
     if args and args[0] == "render":
@@ -282,7 +284,8 @@ def main():
     made = {}
     for sheet in SHEETS:
         made.update(make_sheet(sheet))
-    made.update(make_forts())
+    if forts:
+        made.update(make_forts())
     for name, (orig, new) in made.items():
         path = dest(name)
         os.makedirs(os.path.dirname(path), exist_ok=True)

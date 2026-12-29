@@ -1,14 +1,14 @@
 extends SceneTree
 
-## Issue #66: the painted harbor of "Grafikk: ny" shows the fort in the original's seven sizes. The
-## picture is HFORT(places / 2, held to 1..7) by FUN_00045910, in its six damage frames, in scaffolding
-## or in ruins, and HFORT0's building site where the first place is ordered; each with its lit twin.
+## Issue #66: the harbor of "Grafikk: ny" shows the fort in the original's seven sizes. The picture is
+## HFORT(places / 2, held to 1..7) by FUN_00045910, in its six damage frames, in scaffolding or in ruins (its
+## last damage frame, burning), and HFORT0's building site where the first place is ordered.
 
 const HarborView := preload("res://src/view/port/harbor.gd")
 ## Places to HFORT's number.
 const SIZE_OF := {1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 4, 9: 4, 10: 5, 11: 5, 12: 6, 13: 6, 14: 7, 15: 7, 20: 7}
-## Damage to the state's name: each frame's first and last value.
-const STATE_OF := {0: "intact", 19: "intact", 20: "stage1", 34: "stage1", 35: "stage2", 49: "stage2", 50: "stage3", 64: "stage3", 65: "stage4", 79: "stage4", 80: "stage5", 98: "stage5", 99: "ruin"}
+## Damage to the frame: each frame's first and last value.
+const STATE_OF := {0: 0, 19: 0, 20: 1, 34: 1, 35: 2, 49: 2, 50: 3, 64: 3, 65: 4, 79: 4, 80: 5, 98: 5, 99: 5}
 
 var failed: Array = []
 
@@ -34,11 +34,11 @@ func _initialize() -> void:
 	var world: World = game.world
 	var port: Dictionary = world.port_by_id(game.current_port_id)
 	game._show_harbor(game.current_port_id)
-	_check(HarborView.painted_buildings(), "the painted buildings are not there")
 	for level: int in SIZE_OF:
 		for damage: int in STATE_OF:
 			port.merge({"fort_level": level, "fort_ordered": level, "fort_damage": damage, "fort_repairing": false}, true)
-			_shown(game, "%d/%s" % [SIZE_OF[level], STATE_OF[damage]], "%d places, damage %d" % [level, damage])
+			_shown(game, "%d/%d" % [SIZE_OF[level], STATE_OF[damage]], "%d places, damage %d" % [level, damage])
+			_check((game.harbor._fit.get_node_or_null("Fire") != null) == (damage >= 99), "%d places, damage %d: the fire" % [level, damage])
 		port.merge({"fort_ordered": level + 1, "fort_damage": 0}, true)
 		_shown(game, "%d/building" % SIZE_OF[level], "%d places, one ordered" % level)
 		port.merge({"fort_ordered": level, "fort_damage": 40, "fort_repairing": true}, true)
@@ -52,19 +52,24 @@ func _initialize() -> void:
 	quit(0 if failed.is_empty() else 1)
 
 
-## The harbor drawn again lays the patch over the picture, and lights its twin under the mouse.
-func _shown(game: Node, patch: String, when: String) -> void:
+## The harbor drawn again has the fort's part under its button, and lights it under the mouse.
+func _shown(game: Node, state: String, when: String) -> void:
 	var harbor = game.harbor
 	harbor._signature = ""
 	harbor.refresh(game.world, game.current_port_id)
-	var path: String = HarborView.PAINTED % ["fort", patch]
-	_check(ResourceLoader.exists(path), "%s is not there" % path)
-	var rect: TextureRect = harbor._patches.get("fort")
-	_check(rect != null and rect.visible and rect.texture == Style.art(path), "%s does not show %s" % [when, patch])
-	harbor._light_patch("fort", true)
-	var twin: String = HarborView.PAINTED % ["fort", patch + "_lit"]
-	if patch == "none":
-		_check(not harbor._lit_rect.visible, "an empty site lights up")
-	else:
-		_check(ResourceLoader.exists(twin) and harbor._lit_rect.visible and harbor._lit_rect.texture == Style.art(twin), "%s does not light %s" % [when, twin])
-	harbor._light_patch("fort", false)
+	var forts: Array = harbor._fit.find_children("*", "HarborPart", true, false).filter(func(part: HarborPart) -> bool: return str(part.get_meta("part")).begins_with("fort/"))
+	if state == "none":
+		_check(forts.is_empty(), "%s shows a fort" % when)
+		return
+	var shown := forts.map(func(part: HarborPart) -> String: return str(part.get_meta("part")).trim_prefix("fort/"))
+	_check(shown == [state], "%s shows %s, not %s" % [when, shown, state])
+	if shown != [state]:
+		return
+	var part: HarborPart = forts[0]
+	var button := part.get_parent() as TextureButton
+	_check(button.self_modulate.a == 0.0 and button.position == HarborView.FORT_ORIGIN and button.size == Vector2(HarborView.FORT_SIZE), "%s: the button is not the original's, unseen" % when)
+	_check(Rect2(part.global_position, part.size * part.get_global_transform().get_scale()).intersects(button.get_global_rect()), "%s: the fort is not at its button" % when)
+	button.mouse_entered.emit()
+	_check(part.lit, "%s does not light up" % when)
+	button.mouse_exited.emit()
+	_check(not part.lit, "%s stays lit" % when)

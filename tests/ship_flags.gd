@@ -1,9 +1,8 @@
 extends SceneTree
 
-## The 3D ships of the harbor fly the flag of their owner, the one the boards show (Balance.flag_sheet
+## The ships in the harbor of "Grafikk: ny" fly the flag of their owner, the one the boards show (Balance.flag_sheet
 ## and flag_frame): the hulls for sale the port's owner's, the chosen fleet the player's, on every
 ## chart's set of flags, and after another country has taken the chair.
-const PLACE := Rect2(118, 297, 44, 77)
 ## A part of the cloth that is the field's colour, by the set and the country.
 const FIELDS := {
 	"": [Color(0.85, 0.85, 0.83), Color(0.12, 0.12, 0.6), Color(0.72, 0.03, 0.03), Color(0.72, 0.03, 0.03)],
@@ -16,6 +15,23 @@ func _initialize() -> void:
 	var failed := []
 	await process_frame
 	GraphicsOptions.scenes = true
+	var game = load("res://src/view/game.tscn").instantiate()
+	root.add_child(game)
+	for _i in 4:
+		await process_frame
+	game._start_menu.settings.merge({"map": 0, "year": 1540, "seed": 1540}, true)
+	game._start_menu.fresh = true
+	game._start_menu.new_game.emit(game._start_menu.settings.duplicate(true))
+	game._start_menu.click(Vector2(100, 228))
+	for _i in 6:
+		await process_frame
+	var world: World = game.world
+	var harbor = game.harbor
+	var port_id: String = game.current_port_id
+	world.port_by_id(port_id).merge({"has_shipyard": true, "yard_work": {"brig": 1}}, true)
+	var ship := {"type": "galleon", "crew": 40, "guns": 2, "gun_type": 1, "shot": 17, "morale": 0, "provisions": 400, "leaks": 0, "damage": 0, "cargo": {}, "sail": 0}
+	world.fleets.append({"id": "fleet-1", "name": "A", "color": Color.WHITE, "port_id": port_id, "dest_id": "", "lane": [], "wind": 1.0, "segment": 0, "segment_progress": 0.0, "order": {}, "ships": [ship]})
+	harbor.selected_fleet = "fleet-1"
 	var was := [Balance.flag_set, Balance.player_nation]
 	for flags: String in ["", "_n", "_x"]:
 		Balance.flag_set = flags
@@ -24,22 +40,15 @@ func _initialize() -> void:
 			Balance.player_nation = nation
 			var abroad := Balance.owner_for((nation + 1) % 4)
 			for holder: String in ["player", abroad, "neutral"]:
-				var scene := HarborScene.new()
-				scene.picture_mode = true
-				scene.holder = holder
-				root.add_child(scene)
-				scene.show_moored([["moor:brig", "brig", PLACE]])
-				scene.show_fleet([["fleet:0", "galleon", PLACE]])
-				for each: Array in [["moor:brig", holder], ["fleet:0", "player"]]:
-					var got := _sheet_and_frame(scene, each[0])
+				world.port_by_id(port_id)["owner"] = holder
+				harbor._signature = ""
+				harbor.refresh(world, port_id)
+				for each: Array in [["hull/brig", holder], ["fleet/galleon", "player"]]:
+					var got := _sheet_and_frame(harbor, each[0])
 					var due := [Balance.flag_sheet("_small"), Balance.flag_frame(each[1])]
 					if got != due:
 						failed.append("%s of %s, %d in the chair: %s, not %s" % [each[0], each[1], nation, got, due])
-				scene.light("fleet:0", true)
-				if _sheet_and_frame(scene, "fleet:0")[1] != nation:
-					failed.append("lit, another flag")
-				scene.free()
-			var picture := HarborScene.flag_picture(Balance.flag_sheet("_small"), nation).get_image()
+			var picture := HarborPart.flag_picture(Balance.flag_sheet("_small"), nation).get_image()
 			seen[picture.get_data().hex_encode().hash()] = true
 			if FIELDS.has(flags):
 				var field := picture.get_pixelv(Vector2i(FIELD_AT * Vector2(picture.get_size())))
@@ -54,10 +63,9 @@ func _initialize() -> void:
 	quit(0 if failed.is_empty() else 1)
 
 
-## Which flag of HarborScene's a ship flies.
-func _sheet_and_frame(scene: HarborScene, part: String) -> Array:
-	var flag := (scene._parts[part] as Node).get_node("Flag") as MeshInstance3D
-	for key: String in HarborScene._flag_materials:
-		if flag.material_override in HarborScene._flag_materials[key]:
-			return [key.get_slice("|", 0), int(key.get_slice("|", 1))]
+## Which flag a ship of the harbor flies.
+func _sheet_and_frame(harbor: Node, part: String) -> Array:
+	for node: Node in harbor._fit.find_children("*", "HarborPart", true, false):
+		if str(node.get_meta("part")) == part:
+			return node.get_node("Flag").get_meta("flag") if node.has_node("Flag") else []
 	return []

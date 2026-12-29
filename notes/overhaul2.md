@@ -1,8 +1,8 @@
 # Graphics overhaul 2: the low-poly harbor and town
 
 The plan for taking the low-poly prototype (branch `graphics-overhaul2`) into the game, written to run
-with as little supervision as possible. The prototype is gone; what is left of it is the viewer
-`tools/harbor_viewer.tscn`.
+with as little supervision as possible. A log, not a description: since 2026-12-29 no live 3D scene is left in
+the game (notes/remake.md, "The low-poly harbor and town").
 
 ## Goal
 

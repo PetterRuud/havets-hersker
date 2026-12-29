@@ -160,121 +160,108 @@ factories to match, and the red darker, which the pooled red is). The five are l
 the brightness of the picture's own walls, so each keeps its hue and strength and how dark it stands
 beside the others. `.shots/check_factory_colours.gd` shoots a town per colour.
 
-## Town views built in 3D (test, 2026-12-08)
+## Town views built in 3D (2026-12-08, the rendered look 2026-12-28)
 
-The question was whether the 70 town views (MBACK: 7 sets x 10 grounds) are better built in 3D than
-painted. The test is view 0 (set 0, ground 0: the river with two bridges). `town/views/view00.json`
-is its layout traced by eye on the original's 640 x 480 picture (the river from
-`tools/comfyui/town/ground.json`, the bridges, roads, fields, the pond and meadow, the forest band, the
-towns, the cattle), and `tools/blender/town_view.py` builds it: the ground a grid in the picture's own
-space (so the facets are one size on the screen), roads and the river as bands of constant width,
-mountains, clouds and trees made in code, the houses, cows and footbridges Tripo models
-(`town/tripo/house_a.glb`, `cow.glb`, `bridge.glb`, Tripo Studio text to model, Smart Mesh Nexus
-v2). The camera is the one the original's picture implies (the ground's horizon at y 95, from the
-river's width near and far and FUN_0007f920's lot sizes: height 10, pitch 14 degrees, 45 degrees
-high), so every point of the layout, and every one of the original's lots, lands where the original
-has it. The light is the factory sprites'. A render takes about a minute at 1600 x 1200 (Cycles, 64
-samples); a wider one shows more ground at the sides, with no painted wings.
+The original's 70 town views (MBACK: 7 sets x 10 grounds) are built in 3D and rendered offline, each at
+32:9, so a wide window sees more of the same ground. Set 4 is set 0 and set 5 is set 3 with small
+changes, so fifty views cover them all. `Plots.town_view` finds a town's by its number: ground `t % 10`
+in `views/viewGG.jpg` for set 0's look, `views/sS/viewGG.jpg` for another set's (`SET_LOOK`). Every
+ground is used by about 40 ports over the eleven maps.
 
-In the game since the same day (`Plots.TOWN_VIEWS`, `town_view`): view 0 is
-`assets/town/ny/views/view00.png` with `view00_left.png` and `view00_right.png`, one 4096 x 1152 render
-(32:9) cut by `town/slice_view.py` into the 4:3 picture and its wings, so the joins cannot show. Towns 0
-and 40 draw it (set 4's ground 0 is set 0's with small changes, its lots on the same fields; Lima and
-Leskari are town 40), with the original's own lots (towns.json, unspread) in place of `TOWN_SLOTS`.
-The props are seven Tripo models (Tripo Studio text to model, Smart Mesh Nexus v2): three house kinds
-(`house_a`, half-timbered `house_b`, long `house_c`), `cow`, `horse`, `bridge` and `tree_round`, toned
-in the scene (`tone`: the tree's lime deepened, the roofs turned from magenta towards crimson).
-`.shots/check_town_view_game.gd` shoots Lima's town in each colour.
+The look is the owner's pick of five on 2026-12-28, "rendered": near the original's own pictures, with
+worn ground, tiled roofs, dark woods, haze over the hills and a wind-drawn sky. The bright low-poly one
+of 2026-12-08 is what it replaces. None of the original's pixels are in a view: it is all our own scene.
 
-More detail the same day, at the user's wish: six more Tripo props (`church`, `haystack`, `cart`,
-`sheep`, `bush`, `boat`; the builder uses each when its file is there, `maybe_model`), and details
-made in code: fences on one side of three roads (`fence_roads`), furrows across the ploughed fields
-(each field its own way, not under a meadow laid over it), reeds along the river and round the pond,
-rocks, and people on the roads. Nothing is put on the original's lots of the towns that draw the view
-(`lot_towns`, `clear_of_lots`: each lot's half width kept clear; people and carts on the roads keep
-only its inner half clear, as the roads run between lots). A render is now about 90 s at 4096 x 1152.
+    MISSING=1 caffeinate -i sh tools/comfyui/town/render_views.sh [0 1 2 3 6]
 
-    B=/Applications/Blender.app/Contents/MacOS/Blender
-    $B -b -P tools/blender/town_view.py -- tools/comfyui/town/views/view00.json tools/comfyui/town/tripo .shots/townview/v0_wide.png width=4096 height=1152
-    PYTHON -I tools/comfyui/town/slice_view.py .shots/townview/v0_wide.png assets/town/ny/views/view00
+makes every view of the given looks, in three steps:
 
-The houses, churches and bridges are built in code since 2026-12-11 (`tools/blender/town_buildings.py`),
-after the user found the Tripo houses' roofs wrong, the cities too alike with too many churches, and the
-bridges unlike the original's. As the original's MBACK: pale stone or half-timbered houses of one to three
-storeys under steep warm red roofs in rows of tiles (its roof pixels run R:G:B about 76:24:20, green a
-little above blue, so not the Tripo roofs' crimson), a chimney each; the cities and towns of forty houses
-or more add tall stepped-gable town houses (stone or brick), long halls with a turret, and towers with
-copper or slate spires (`city_set`), with a church in a few hundred buildings (`church_share` 0.004 in
-`looks/s1.json`); the bridges are wooden footbridges as long as the crossing, a ramp up from each bank to
-a level span on X-braced trestles, rails on both sides. `Blender -b -P tools/blender/town_buildings.py --
-OUT.png` renders the whole set in a row under the view's light. The woods are planted thicker
-(`FOREST_THICK` 5 times the layout's forest density, `GROVE_THICK` 6 for a grove of conifers, a wood,
-`ROUND_GROVE_THICK` 2 for round trees scattered in a field; a look may set its own) and by how much of
-the picture a tree covers at its depth (`tree_cover`: a layout's density is per 100 picture pixels where
-a tree is 10 pixels across, so near trees are fewer and far ones more, and a wood covers its ground alike
-near and far). Nothing tall stands in front of a lot's factory as the game draws it (`hides_lot`: the
-factory's box from `Plots.view_factory` in the picture, against each tree's, house's, bush's and
-haystack's, when it is nearer), as the game hides a factory's pixels behind anything nearer; a tree of a
-wood that would is a clump of low bushes instead, so the wood keeps its undergrowth there. Set 6's look
-dots its open grass with bushes and small trees (`scrub` in `looks/s6.json`, as its original's), and set
-2's groves are orchards and vineyards in rows (`orchard`). The Tripo `house_a-c`, `church` and `bridge`
-models are no longer used.
+1. `tools/blender/town_view.py` renders the ground, with a clear sky, and beside the picture how far off
+   everything stands (`_far.png`) and the objects' depth for the game (`_depth.png`). 4096 x 1152 at 48
+   samples takes 81 s on an M1 Pro's graphics chip and 185 s on its processor, so all fifty take about
+   an hour and a quarter. Blender started with `-b` knows of no graphics chip until it is told
+   (`town_surfaces.render_on_gpu`), and says nothing.
+2. `town/finish_view.py` paints the sky and the air: wisps, or heaped clouds for sets 1 and 2
+   (`"sky": "heaps"`), and a haze that thickens with the distance (`"air"`: how far off a thing still
+   shows a third of its own colour).
+3. `town/slice_view.py` cuts it into the 4:3 picture and its two wings, one render, so the joins cannot
+   show, and packs the depth. The pictures are JPEG at quality 94 (the owner's choice, 2026-12-09); the
+   depth stays PNG, as it must be exact.
 
-The factories over a view meet the original's lot sizes half way since 2026-12-11
-(`Plots.view_lot_rule`, `VIEW_LOT_RULE` 0.5): the original sizes a lot by its picture y
-(`lot_percent`), so its far lots are larger than true perspective (by 25 % at y 150) and its near ones
-smaller (by 30 % at y 440); a factory is drawn at the square root of that against perspective (the two
-agreeing at y 250), and `town_view.py`'s `hides_lot` sizes its boxes the same way.
+`MISSING=1` skips a view whose render is newer than the scripts, its layout and its look, so a batch that
+was stopped goes on where it was. A view's import can come out broken (`valid=false`) when Godot imports
+a file still being written: delete its `.import` and import again.
 
-The factories over a rendered view (2026-12-08) are the same two models rendered again at the view
-camera's slants (11, 16, 21 and 26 degrees, one scale, `factory_sprite.py ortho=4.0`, which also writes
-where the model's base middle falls), made into sprites by `town/make_factories.py view`
-(`assets/town/ny/factory/view/`, `view.json`). `Plots.view_factory` picks the slant nearest the
-camera's line to the lot, sizes the sprite by its depth (2 world units across, by the lot's class) and
-stands its base middle 0.8 behind the lot's point, through the view's own camera (`view_ground`,
-`view_picture`, the numbers of `town_view.py`).
+**The layout and the camera.** `town/views/viewGG.json` is ground GG traced by eye on the original's 640 x
+480 picture: river, ponds, bridges, roads, fields (`zones`), woods and groves, towns, cattle, fences. A
+zone or grove may be `{"blob": [cx, cy, rx, ry]}`, an irregular patch round a point. Grounds 6 to 9 are
+open, without water or roads, and 6 to 8 have a low hill (`mounds`). The camera is the one the original's picture implies (the ground's horizon
+at y 95, from the river's width near and far and FUN_0007f920's lot sizes: height 10, pitch 14 degrees,
+45 degrees high), so every point of the layout, and every one of the original's lots, lands where the
+original has it. What lies left of x 0 and right of 640 is ours: no original shows it.
 
-More views (2026-12-08): ground 1 (`views/view01.json`: the big pond, the river with two bridges, the
-cattle's paddock) and ground 2 (`views/view02.json`: the boot-shaped field, the pale field with
-conifers, the meadow), each for its set 0 and set 4 towns. The builder takes layouts without a river,
-pond or animals now, draws explicit `fences` and `tree_lines`, and draws the road fences it used to
-build and drop (view 0 rendered again with them). Every ground is used by about 40 ports over the
-eleven maps; sets 0 and 4 go first as they share view 0's mountains (`.shots/list_towns.gd` counts
-them). `.shots/check_town_view_game.gd -- town=N` shoots Lima drawn with town picture N.
+**The ground** is one fine mesh whose corners carry their field's colour and the way of its plough
+(`build_ground`); the materials of `town_surfaces.py` put the soil, the furrows, the stubble and the
+grass on it from noise, and the fields' edges wander. Roads and the river are bands of constant width
+that lie in it. `COLOURS` in `town_view.py` are set 0's, near the original's own hues and a step lighter,
+and a look has its own.
 
-Each view render also writes the depth of its objects (trees, houses, fences, animals, props; not the
-ground, water, mountains or sky): `town_view.py` renders it again through a depth material with no
-antialiasing, 16-bit over 400 units, and `slice_view.py` packs its 4:3 middle into the red and green
-bytes of `views/viewNN_depth.png`. `Plots.VIEW_DEPTH_SHADER` then leaves out a factory's pixels where
-the render has something nearer than the factory's front, so the picture's own trees and houses stand in
-front of it. The mountains cast no shadow (their foot's shadow drew a dark line across the forest).
-Grounds 3 (`view03.json`: the pale field, the crop field, the brown field) and 4 (`view04.json`: open
-fields and the meandering river, no roads) are in for their set 0 and set 4 towns; a layout may have no
-roads now, and `river_bushes` sets how thick the bushes grow along the river.
+**The looks** (`town/looks/sS.json`), each measured against its set's ten original pictures:
 
-All ten grounds are built for sets 0 and 4 (2026-12-08): ground 5 (`view05.json`: the S-shaped river,
-the horses grazing free, `horse_fence: false`, `river_trees`) and the open grounds 6 to 9 (no water or
-roads; tree belts, villages, the cattle). A zone or grove may be given as `{"blob": [cx, cy, rx, ry]}`,
-an irregular patch round a point (`blob` in `town_view.py`), so the tree belts are not boxes.
-`Plots.town_view` finds a town's view by its number: ground `t % 10` in `views/viewGG.png` for set 0's
-look, `views/sS/viewGG.png` for another set's, set 4 drawing set 0's (`SET_LOOK`).
+- set 0 (no file): the forest band and grey mountains; its open grounds 4 to 9 are darker than 0 to 3;
+- set 1: a red-roofed city of 1500 houses fills the back to the horizon (`city`), pale ground;
+- set 2: the sea from the left, its shore bending away to the right (`shore`), and plantations in blocks
+  of rows and palms where set 0 has woods (`trees: palms`; `palm_model` and `cane_model`, in code);
+- sets 3 and 5: hills of woods and bright meadows with the original's outline (`HILL_TOPS`, the dip
+  right of the middle), a village on their slope (`hill_village`), and villages of round huts
+  (`town_buildings.round_hut`);
+- set 6: a flat broadleaf horizon and green ground dotted with trees (`scrub`).
 
-The other sets' looks (2026-12-08). Set 4 is set 0 and set 5 is set 3 with small changes, so four looks
-cover the other fifty towns, each a file in `town/looks/` given to the builder as `look=`: set 1 (a
-red-roofed city filling the back to the horizon, larger with distance, `city`; pale grey ground),
-set 2 (the sea along the horizon down to picture y 140, `sea_below`, flat water and a sand shore,
-vineyards where set 0 has its forest, `vineyards`; sandy ground, turquoise water), sets 3 and 5 (low
-green forested hills, `backdrop: hills`; broadleaf woods, `round_share`) and set 6 (a flat broadleaf
-horizon, `backdrop: flat`; greener ground). The ground colours follow each set's original ground
-against set 0's (measured over its ten pictures). Every look keeps its props off its own towns' lots
-(`sets`). `town/render_views.sh [0 1 2 3 6]` renders and cuts every view of the given looks
-(set 0's into `views/`, the others into `views/sS/`); all fifty take about an hour.
+A set is more than set 0 in other colours: on each ground its originals have things of their own. Set 1
+has no pond on ground 0 and houses where set 0 keeps cattle; sets 1, 2, 3 and 6 have a row of houses
+across grounds 4 and 5; set 2 has palm groves where set 0 has woods; set 6 has a lake behind ground 0. A
+look's `grounds` says so for each ground, against the shared layout: `without` (a key of the layout, or
+one of its zones, groves or towns by number), `as` (a zone is another kind of ground), and more zones,
+groves, towns and so on, all traced on the set's own original beside set 0's (2026-12-29).
 
-The views' pictures and wings are JPEG at quality 94 since 2026-12-09 (the user's choice: a quarter of
-the PNG's size and alike on the flat facets; all seventy views take 64 MB); the depth maps stay PNG, as
-they must be exact. `slice_view.py` writes `viewGG.jpg`, `viewGG_left.jpg`, `viewGG_right.jpg` and
-`viewGG_depth.png`. A view's import can come out broken (`valid=false`) when Godot imports a file still
-being written: delete its `.import` and import again.
+**What stands on it.** The houses, halls, churches, towers and bridges are built in code
+(`town_buildings.py`, since 2026-12-11, when the Tripo houses' roofs were wrong): pale stone or
+half-timbered houses under steep red roofs in rows of tiles, a chimney each; the cities add stepped-gable
+town houses, long halls with a turret and towers with copper or slate spires, with a church in a few
+hundred buildings; the bridges are the original's ramped trestles. `Blender -b -P
+tools/blender/town_buildings.py -- OUT.png` renders the set in a row. The spruce and the broadleaf tree
+are two Tripo Studio models (HD v3.5, 2026-12-28, `town/tripo/spruce.glb`, `broadleaf.glb`), and so are
+the cattle, horses, sheep, carts, haystacks, bushes and the boat (Smart Mesh, 2026-12-08). The woods are
+planted by how much of the picture a tree covers at its depth (`tree_cover`), so they are as thick far off
+as near (`FOREST_THICK`, `GROVE_THICK`, `ROUND_GROVE_THICK`). `tree_round`, `house_a` to `house_c`,
+`church` and `bridge` in `town/tripo/` are not used any more.
+
+**The lots.** Nothing is put on the original's lots of the towns that draw the view (`lot_towns`,
+`clear_of_lots`; people and carts keep only its inner half clear, as the roads run between lots), and
+nothing tall stands in front of a lot's factory as the game draws it (`hides_lot`: the factory's box
+against each tree's, house's, church's and haystack's): a wood's tree that would is a clump of low bushes,
+and a house is left out. So the row of houses across ground 4 is thinner than the original's, which stands
+in front of eight lots and is painted over by the factories there. Where
+something still does, the game leaves the factory's pixels out behind it: the depth of the objects (not
+of the ground, water, hills or sky), 16-bit over 400 units, goes into the red and green bytes of
+`viewGG_depth.png`, and `Plots.VIEW_DEPTH_SHADER` compares it with the factory's front.
+
+**The factories over a view** are the two models of the section above rendered again at the view camera's
+slants (11, 16, 21 and 26 degrees, one scale) and in the views' own light, a low warm sun and a blue sky
+(`factory_sprite.py ... warm=1`, the command in `make_factories.py`'s docstring), then made into sprites
+by `town/make_factories.py view` (`assets/town/ny/factory/view/`, `view.json`). In that light a grey wall
+is not grey, so the renderer also writes the building in even daylight (`_flat.png`), from which the
+walls are found. `Plots.view_factory` picks the slant nearest the camera's line to the lot, sizes the
+sprite by its depth (2 world units across, by the lot's class) and stands its base middle 0.8 behind the
+lot's point, through the view's own camera (`view_ground`, `view_picture`, `town_view.py`'s numbers).
+They meet the original's lot sizes half way (`Plots.view_lot_rule`, `VIEW_LOT_RULE` 0.5): the original
+sizes a lot by its picture y (`lot_percent`), its far lots larger than true perspective (by 25 % at y
+150) and its near ones smaller (by 30 % at y 440), and a factory is drawn at the square root of that. The
+low sun throws a long shadow over the lot beside, so a factory is clicked on its building only
+(`Plots._view_body`, `tests/town_factory_click.gd`).
+
+If the views' sun changes (`town_view.py`: bearing 76, 34 degrees up, energy 4.4), the factories' must
+change with it.
 
 ## The harbor built in 3D (2026-12-29)
 
@@ -1732,8 +1719,8 @@ built in code by `tools/comfyui/town/pennant.py` (Blender):
   12 deep at the pole, sagging to 15, its tail curling up to a point 23 to the right), mid grey, with
   two folds in depth so its facets catch the light in bands as the original's folds;
 - a tuft of faceted grass blades round the foot;
-- lit as the view's factories (`make_factories.py`: the sun 80 degrees from the line of sight and 50
-  up, energy 3.9, sky 0.6), its shadow on the ground at their strength (40 %).
+- lit as the view's factories were until 2026-12-28 (the sun 80 degrees from the line of sight and 50 up,
+  energy 3.9, sky 0.6; in their lower sun of now its shadow would run out of the lot's cell), its shadow on the ground at their strength (40 %).
 
 Over a rendered view a ruin's pennant stands on the ruin's lot, where a free lot's stands, not at the
 burnt factory's corner (the burnt factory stands larger at the view's slant). `tests/town_pennant.gd`

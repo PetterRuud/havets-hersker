@@ -36,7 +36,8 @@ CELL = (63 * SCALE, 54 * SCALE)
 FOOT = (29.0 * SCALE, 46.5 * SCALE)
 TOP_Y = 7.0 * SCALE
 ELEV = math.radians(16)
-# The town views' factory light (make_factories.py: sun 80, sunel 50, energy 3.9, sky 0.6).
+# The town views' factory light until 2026-12-28; in the lower sun they have now (34 up) the pole's
+# shadow would run out of the cell.
 SUN, SUNEL, ENERGY, SKY = math.radians(80), math.radians(50), 3.9, 0.6
 
 POLE_H = 1.0            # the pole, foot to top, in world units

@@ -17,11 +17,12 @@ twin (a quarter brighter, a thin warm line round the building) and a burnt one (
 
 For the town views built in 3D (Plots.town_view) the same two models are rendered again at the view
 camera's slants, at one scale with their point on the ground known (factory_sprite.py ortho=, its
-.json), so the game can stand each on its lot in the view's own perspective:
+.json) and in the views' own light, so the game can stand each on its lot in the view's perspective:
 
+    LIGHT="ortho=6.0 size=1536 sun=76 sunel=34 energy=4.4 sky=0.7 warm=1"
     for e in 11 16 21 26; do
-      $B -b -P tools/blender/factory_sprite.py -- $T/factory_a.glb $T/view/a_$e.png yaw=225 elev=$e ortho=4.0 sky=0.6 energy=3.9
-      $B -b -P tools/blender/factory_sprite.py -- $T/factory_b.glb $T/view/b_$e.png yaw=315 elev=$e ortho=4.0 sky=0.6 energy=3.9
+      $B -b -P tools/blender/factory_sprite.py -- $T/factory_a.glb $T/view/a_$e.png yaw=225 elev=$e $LIGHT
+      $B -b -P tools/blender/factory_sprite.py -- $T/factory_b.glb $T/view/b_$e.png yaw=315 elev=$e $LIGHT
     done
     PYTHON -I tools/comfyui/town/make_factories.py view
 
@@ -83,12 +84,12 @@ def load(pose):
     return out, oba, osh
 
 
-def original_walls():
+def original_walls(bright=WALL_V):
     """The five nations' wall colours (red, blue, yellow, green, the town's grey), BGR 0-255, one per
     nation for both kinds, so a builder's two factories match: the walls are the pixels that change
     between the nations' frames of the original's lot sheet (roofs, windows and shadow are the same in
     all five), over both kinds and the three sizes, and their median is the colour. The five are lifted
-    by one factor, so that their mean brightness is WALL_V: each keeps its hue, its strength and how
+    by one factor, so that their mean brightness is bright: each keeps its hue, its strength and how
     dark it stands beside the others."""
     sheet = cv2.imread(SHEET, cv2.IMREAD_UNCHANGED)
     px = [[] for _ in range(5)]
@@ -101,17 +102,17 @@ def original_walls():
             for n in range(5):
                 px[n].append(frames[n][walls][:, :3])
     medians = [np.median(np.concatenate(px[n]), 0).astype(np.float32) for n in range(5)]
-    lift = WALL_V * 255 / np.mean([c.max() for c in medians])
+    lift = bright * 255 / np.mean([c.max() for c in medians])
     return [c * lift for c in medians]
 
 
-def roofs(img, body):
-    hsv = cv2.cvtColor(np.clip(img, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
+def roofs(img, body, tile=ROOF, flat=None):
+    hsv = cv2.cvtColor(np.clip(img if flat is None else flat, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
     red = ((hsv[..., 0] < 12) | (hsv[..., 0] > 165)) & (hsv[..., 1] > 60) & (body > 0.5)
     if not red.any():
         return img
     out = img.copy()
-    out[red] = img[red] * (ROOF / np.median(img[red], axis=0))
+    out[red] = img[red] * (tile / np.median(img[red], axis=0))
     return out
 
 
@@ -124,6 +125,17 @@ def tint(img, body, wall):
     out = img.copy()
     out[walls] = (np.array(wall) * shade)[walls]
     return out
+
+
+def view_tint(img, body, flat, wall):
+    """The view's own: the walls known from the even light (flat), their shading and the light's colour
+    kept from the render."""
+    hsv = cv2.cvtColor(np.clip(flat, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32)
+    grey = (hsv[..., 1] < 40) & (body > 0.5)
+    walls = grey & (hsv[..., 2] > hsv[..., 2][grey].mean() * 0.55)
+    share = cv2.GaussianBlur(walls.astype(np.float32), (0, 0), 0.6)[..., None]
+    light = np.clip(img / max(img[walls].mean(), 1), 0.18, 1.9)
+    return img * (1 - share) + np.array(wall) * light * share
 
 
 def save(path, img, body, shadow):
@@ -161,41 +173,50 @@ VIEW_OUT = OUT + "view/"
 # comes out near 190 pixels wide, enough for the HD view at 2.4 times the 640 x 480 picture.
 VIEW_PX = 96.0
 VIEW_SLANTS = [11, 16, 21, 26]
+# In the rendered views (2026-12-28): the walls' mean brightness, the houses' own tile red there (BGR)
+# and how much the low sun's shadows darken the ground.
+VIEW_WALL_V = 0.40
+VIEW_ROOF = np.array([27, 28, 92], np.float32)
+VIEW_SHADOW = 0.55
 
 
 def view_load(name):
-    """A view render's building, its shadow and its anchor, cropped and scaled to VIEW_PX."""
+    """A view render's building, the same in even light, its shadow and its anchor, cropped and scaled
+    to VIEW_PX."""
     meta = json.load(open(f"{T}view/{name}.json"))
     full = cv2.imread(f"{T}view/{name}.png", cv2.IMREAD_UNCHANGED).astype(np.float32)
     body = cv2.imread(f"{T}view/{name}_body.png", cv2.IMREAD_UNCHANGED).astype(np.float32)
+    flat = cv2.imread(f"{T}view/{name}_flat.png", cv2.IMREAD_UNCHANGED).astype(np.float32)[..., :3]
     ba = body[..., 3] / 255
     fa = full[..., 3] / 255
     shadow = np.where(ba < 0.999, np.clip((fa - ba) / np.maximum(1 - ba, 1e-3), 0, 1), 0)
-    shadow = shadow / max(shadow.max(), 1e-3) * SHADOW
+    # The ground darkens a little all round the building; only its shadow is wanted.
+    shadow = np.clip(shadow / max(shadow.max(), 1e-3) - 0.12, 0, 1) / 0.88 * VIEW_SHADOW
     alpha = ba + (1 - ba) * shadow
     ys, xs = np.nonzero(alpha > 0.01)
     y0, y1, x0, x1 = max(ys.min() - 3, 0), ys.max() + 4, max(xs.min() - 3, 0), xs.max() + 4
     k = VIEW_PX / meta["px_per_unit"]
-    img, ba, shadow = body[y0:y1, x0:x1, :3], ba[y0:y1, x0:x1], shadow[y0:y1, x0:x1]
+    img, flat, ba, shadow = body[y0:y1, x0:x1, :3], flat[y0:y1, x0:x1], ba[y0:y1, x0:x1], shadow[y0:y1, x0:x1]
     size = (round(img.shape[1] * k), round(img.shape[0] * k))
-    pre = cv2.resize(img * ba[..., None], size, interpolation=cv2.INTER_AREA)
+    img, flat = (cv2.resize(i * ba[..., None], size, interpolation=cv2.INTER_AREA) for i in (img, flat))
     ba = cv2.resize(ba, size, interpolation=cv2.INTER_AREA)
     shadow = cv2.resize(shadow, size, interpolation=cv2.INTER_AREA)
-    img = roofs(pre / np.maximum(ba, 1e-3)[..., None], ba)
+    img, flat = (i / np.maximum(ba, 1e-3)[..., None] for i in (img, flat))
+    img = roofs(img, ba, VIEW_ROOF, flat)
     anchor = [(meta["anchor"][0] - x0) * k, (meta["anchor"][1] - y0) * k]
-    return img, ba, shadow, anchor
+    return img, flat, ba, shadow, anchor
 
 
 def make_view():
     os.makedirs(VIEW_OUT, exist_ok=True)
-    walls = original_walls()
+    walls = original_walls(VIEW_WALL_V)
     table = {"px_per_unit": VIEW_PX, "slants": VIEW_SLANTS, "sprites": {}}
     for pose in "ab":
         for slant in VIEW_SLANTS:
             name = f"{pose}_{slant}"
-            img, body, shadow, anchor = view_load(name)
+            img, flat, body, shadow, anchor = view_load(name)
             for n, wall in enumerate(walls):
-                t = tint(img, body, wall)
+                t = view_tint(img, body, flat, wall)
                 save(f"{VIEW_OUT}{name}_{n}.png", t, body, shadow)
                 save(f"{VIEW_OUT}{name}_{n}_lit.png", *lit(t, body, shadow))
             save(f"{VIEW_OUT}{name}_burnt.png", *burnt(img, body, shadow))

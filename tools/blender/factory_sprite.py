@@ -15,13 +15,19 @@ by eye against the user's town picture's factories (tools/comfyui/refs/town_user
 drops the faces lying in the lowest F of its height, a plate Tripo stood it on. ortho=W fixes the
 camera's width in world units (the model is 2 across), so renders at different slants share one scale;
 OUT with .json for .png then gives that scale (px_per_unit) and where the model's base middle, its
-point on the ground, falls in the picture (anchor, in pixels from the top left).
+point on the ground, falls in the picture (anchor, in pixels from the top left). warm=1 lights it with the
+town views' low yellow sun and blue sky (town_view.py) instead of white ones, and writes the building
+in even daylight as well (_flat).
 """
 import math
+import os
 import sys
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import town_surfaces  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, out = argv[0], argv[1]
@@ -75,10 +81,7 @@ sc = bpy.context.scene
 sc.render.engine = "CYCLES"
 sc.cycles.samples = int(opts.get("samples", 128))
 sc.cycles.use_denoising = True
-try:
-    sc.cycles.device = "GPU"
-except Exception:
-    pass
+town_surfaces.render_on_gpu(sc)
 sc.render.film_transparent = True
 sc.view_settings.view_transform = "Standard"
 sc.render.resolution_x = sc.render.resolution_y = size
@@ -90,7 +93,7 @@ ground.is_shadow_catcher = True
 
 w = bpy.data.worlds.new("sky")
 w.use_nodes = True
-w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.72, 0.8, 0.9, 1)
+w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.30, 0.42, 0.66, 1) if "warm" in opts else (0.72, 0.8, 0.9, 1)
 w.node_tree.nodes["Background"].inputs["Strength"].default_value = float(opts.get("sky", 0.3))
 sc.world = w
 
@@ -113,6 +116,8 @@ light_dir = -toward
 sun_data = bpy.data.lights.new("sun", "SUN")
 sun_data.energy = float(opts.get("energy", 4))
 sun_data.angle = math.radians(2.0)
+if "warm" in opts:
+    sun_data.color = (1.0, 0.89, 0.72)
 sun_obj = bpy.data.objects.new("sun", sun_data)
 sc.collection.objects.link(sun_obj)
 sun_obj.rotation_euler = light_dir.to_track_quat("-Z", "Y").to_euler()
@@ -122,6 +127,13 @@ bpy.ops.render.render(write_still=True)
 ground.hide_render = True
 sc.render.filepath = out[:-4] + "_body.png"
 bpy.ops.render.render(write_still=True)
+if "warm" in opts:
+    # The building once more in even daylight, _flat: which of it is grey wall, whatever the sun's colour.
+    sun_obj.hide_render = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.72, 0.8, 0.9, 1)
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
+    sc.render.filepath = out[:-4] + "_flat.png"
+    bpy.ops.render.render(write_still=True)
 # The base middle (the origin) seen by the orthographic camera: straight below the target, so the
 # middle column, and lower by the target's height along the camera's up.
 px_per_unit = size / cam_data.ortho_scale

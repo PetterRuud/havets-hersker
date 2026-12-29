@@ -381,6 +381,42 @@ def bridge(length, high=None, width=0.5):
     return m
 
 
+def round_hut(rng):
+    """The original's round huts (its sets 3 and 5): an eight-sided wall under a wide red roof with a
+    small cap standing on its top, ragged at the eave."""
+    m = Mesh()
+    roof, wall = rng.choice(ROOFS), rng.choice(WALLS)
+    sides, r, h = 8, rng.uniform(0.34, 0.4), rng.uniform(0.3, 0.38)
+    ring = lambda radius, z: [(radius * math.cos(math.tau * (i + 0.5) / sides), radius * math.sin(math.tau * (i + 0.5) / sides), z) for i in range(sides)]
+    foot, top = ring(r, 0.0), ring(r, h)
+    for i in range(sides):
+        j = (i + 1) % sides
+        m.face([foot[i], foot[j], top[j], top[i]], shade(wall, 0.92 if i % 2 else 1.0))
+        # A dark post at each corner.
+        m.beam(foot[i], top[i], 0.03, TIMBER)
+    capped = rng.random() < 0.7
+    levels = [(r * 1.36, h - 0.06), (r * 0.98, h + 0.08), (r * 0.52, h + 0.22)]
+    for k, ((r0, z0), (r1, z1)) in enumerate(zip(levels, levels[1:])):
+        low, high = ring(r0, z0), ring(r1, z1)
+        for i in range(sides):
+            j = (i + 1) % sides
+            m.face([low[i], low[j], high[j], high[i]], shade(roof, 1.0 - 0.05 * ((i + k) % 3)))
+    base = levels[-1]
+    if capped:
+        neck = ring(base[0] * 0.9, base[1] + 0.05)
+        low = ring(base[0], base[1])
+        for i in range(sides):
+            j = (i + 1) % sides
+            m.face([low[i], low[j], neck[j], neck[i]], shade(wall, 0.7))
+        base = (base[0] * 1.25, base[1] + 0.04)
+    low = ring(*base)
+    for i in range(sides):
+        m.face([low[i], low[(i + 1) % sides], (0.0, 0.0, base[1] + base[0] * 0.55)], shade(roof, 1.0 - 0.05 * (i % 3)))
+    a = math.tau * 0.5 / sides
+    m.beam((0.0, r * math.cos(a) + 0.004, 0.0), (0.0, r * math.cos(a) + 0.004, h * 0.7), 0.1, DOOR)
+    return m
+
+
 def village_set(rng, count=18):
     return [house(rng) for _ in range(count)]
 

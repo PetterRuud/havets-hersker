@@ -102,7 +102,7 @@ func _initialize() -> void:
 		failed.append("globe after a switch %s" % str(sizes))
 
 	# Ny's fire over a rendered view: its foot on the ground point the burnt factory's sprite stands
-	# on, about the sprite's width across.
+	# on, half again as wide as the building (two units; its sprite is wider, with its shadow).
 	GraphicsOptions.scenes = true
 	for case in [[Vector2(320, 300), "a", 2], [Vector2(150, 420), "b", 3], [Vector2(500, 210), "a", 1]]:
 		var fire := Plots.view_fire(case[0], case[1], case[2])
@@ -112,8 +112,9 @@ func _initialize() -> void:
 			continue
 		var ground := Plots.view_picture(Plots.view_ground(case[0]) + Vector3(0, Plots.VIEW_LOT_DEPTH, 0))
 		var foot: Vector2 = fire[0] + Plots.FIRE_FOOT * float(fire[1])
-		var across := 68.0 * float(fire[1]) / (placed[1] as Rect2).size.x
-		if foot.distance_to(ground) > 0.5 or across < 0.7 or across > 1.2 or fire[2] != placed[2]:
+		var unit := (placed[1] as Rect2).size.x / float(Plots.view_table()["sprites"][placed[0]]["size"][0]) * float(Plots.view_table()["px_per_unit"])
+		var across := 68.0 * float(fire[1]) / (2.0 * unit)
+		if foot.distance_to(ground) > 0.5 or across < 1.2 or across > 1.7 or fire[2] != placed[2]:
 			failed.append("fire at %s: foot %s ground %s across %.2f" % [str(case[0]), str(foot), str(ground), across])
 	GraphicsOptions.scenes = was
 	print("FILMS NY OK" if failed.is_empty() else "FILMS NY FAIL " + ", ".join(failed))

@@ -2,6 +2,7 @@
  "about": "Town view 6 (MBACK set 0, ground 6: open rolling ground, no water or roads; a village at the back left, a bare hill with a village at the back, tree belts across the middle and on the right), traced by eye from assets/town/mback06.png on its 640 x 480 picture. Set 4's ground 6 (town 46) has the same land. Read by tools/blender/town_view.py.",
  "roads": [],
  "bridges": [],
+ "mounds": [[492, 206, 170, 26]],
  "zones": [
   [
    "far",

@@ -393,6 +393,25 @@ static func view_factory(point: Vector2, shape: String, size_class: int) -> Arra
 	return [stem, Rect2(view_picture(base) - anchor * scale, size * scale), v.dot(axes[1]) - world_scale]
 
 
+## Where a view's factory sprite can be clicked: on the building. Its shadow, long in the views' low
+## sun (never darker than half: make_factories.py's VIEW_SHADOW), lies over the lot beside it.
+static var _view_bodies: Dictionary = {}
+
+
+static func _view_body(stem: String) -> BitMap:
+	if not _view_bodies.has(stem):
+		var picture := Style.art(VIEW_FACTORY % (stem + "_0"))
+		var image := picture.get_image() if picture != null else null
+		var body: BitMap = null
+		if image != null and not image.is_empty():
+			if image.is_compressed():
+				image.decompress()
+			body = BitMap.new()
+			body.create_from_image_alpha(image, 0.75)
+		_view_bodies[stem] = body
+	return _view_bodies[stem]
+
+
 ## How much larger (or smaller) than true perspective a factory is drawn at the picture's y
 ## (VIEW_LOT_RULE): the original's lot size against the view's perspective, both taken against y
 ## VIEW_LOT_EVEN, to that share. A ground point's depth along the camera's line depends on its y only.
@@ -725,6 +744,7 @@ func _add_plot(port: Dictionary, index: int, scene: Array, town_index: int) -> v
 				button.texture_hover = null
 			button.position = (placed[1] as Rect2).position
 			button.size = (placed[1] as Rect2).size
+			button.texture_click_mask = _view_body(stem)
 			button.material = _view_hide(town, placed[1], placed[2])
 			if pennant != null:
 				# The pennant stays on the lot, where a free lot's stands, as the sheet's frames

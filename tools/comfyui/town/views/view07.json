@@ -2,6 +2,7 @@
  "about": "Town view 7 (MBACK set 0, ground 7: open rolling ground, no water or roads; a long tree belt across the front middle, more trees at the back right), traced by eye from assets/town/mback07.png on its 640 x 480 picture. Set 4's ground 7 (town 47) has the same land. Read by tools/blender/town_view.py.",
  "roads": [],
  "bridges": [],
+ "mounds": [[498, 206, 180, 28]],
  "zones": [
   [
    "far",

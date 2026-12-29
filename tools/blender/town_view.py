@@ -1,20 +1,28 @@
-"""A town view built in 3D and rendered to a picture (the test of 2026-12-08: the original's town
-views rebuilt as low-poly scenes instead of painted pictures). The layout is the original view's own,
-traced on its 640 x 480 picture (tools/comfyui/town/views/viewNN.json); the camera is the one that
-picture implies (the ground's horizon at y 95, from the river's width at the near and far banks and
+"""A town view built in 3D and rendered to a picture. The layout is the original view's own, traced on
+its 640 x 480 picture (tools/comfyui/town/views/viewNN.json); the camera is the one that picture
+implies (the ground's horizon at y 95, from the river's width at the near and far banks and
 FUN_0007f920's lot sizes), so a point of the layout, and every lot, lands where the original has it.
-The cattle, horses and round trees are Tripo models (MODELS/cow.glb, horse.glb, tree_round.glb); the
-houses, churches, halls, towers and bridges are built by tools/blender/town_buildings.py; the ground,
-fields, roads, water, conifers, mountains and clouds are built here. Light as the town's factory sprites
-(tools/blender/factory_sprite.py): the sun from the right and a little behind.
+The look is the original's too (the owner's pick of five on 2026-12-28, over the bright low-poly one of
+2026-12-08): worn ground, tiled roofs, dark woods, haze over the hills, a wind-drawn sky. The cattle,
+horses, spruces and broadleaf trees are Tripo models (MODELS/*.glb); the houses, churches, halls,
+towers and bridges are built by tools/blender/town_buildings.py, the palms and the ground here; the
+materials are tools/blender/town_surfaces.py's.
 
-    Blender -b -P tools/blender/town_view.py -- LAYOUT.json MODELS OUT.png [width=1600] [height=1200] [samples=64]
+    Blender -b -P tools/blender/town_view.py -- LAYOUT.json MODELS OUT.png [width=1600] [height=1200] [samples=48]
         [look=LOOK.json]
+
+writes OUT with a clear sky, OUT_far.png (everything's distance, over FAR_MAX) and OUT_depth.png (the
+objects' distance, for the game); tools/comfyui/town/finish_view.py puts the sky and the air on.
 
 LOOK is a town set's look (tools/comfyui/town/looks/sS.json): the sets it is for (so the props keep
 off those towns' lots), ground and water colours, the backdrop (mountains, hills, flat or none), the
-share of round trees in the woods, and for set 1 a city filling the back, for set 2 the sea along the
-horizon with vineyards before it. Without one the view is set 0's (and set 4's).
+share of broadleaf trees in the woods, and for set 1 a city filling the back, for set 2 the shore's
+line with palm plantations before it, for sets 3 and 5 a village on the hills. Its "grounds" are what
+the set has of its own on each of the ten grounds, against set 0's layout: "without" (a key of the
+layout, or one of its zones, groves or towns by number), "as" (a zone by number is another kind of
+ground), "colours", "scrub", and more "zones", "groves", "towns", "roads" and so on. A town may say what
+stands in it ("huts": round ones only), and a grove may be "palms" (rows this far apart) or "cane" (a
+plantation). Without a look the view is set 0's (and set 4's).
 
 The picture's 4:3 middle is always the original's frame; a wider render shows more ground at the sides.
 """
@@ -27,22 +35,42 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import town_buildings  # noqa: E402
+import town_surfaces  # noqa: E402
+from town_surfaces import linear  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 LAYOUT, MODELS, OUT = argv[:3]
 opts = dict(a.split("=", 1) for a in argv[3:] if "=" in a)
 WIDTH = int(opts.get("width", 1600))
 HEIGHT = int(opts.get("height", 1200))
-SAMPLES = int(opts.get("samples", 64))
+SAMPLES = int(opts.get("samples", 48))
 L = json.load(open(LAYOUT))
 LOOK = json.load(open(opts["look"])) if "look" in opts else {}
 if "sets" in LOOK:
     _ground_number = L["lot_towns"][0] % 10
     L["lot_towns"] = [10 * s_ + _ground_number for s_ in LOOK["sets"]]
+GROUND = L["lot_towns"][0] % 10
+# What the look's set has of its own on this ground.
+OWN = LOOK.get("grounds", {}).get(str(GROUND), {})
+for _i, _kind in OWN.get("as", {}).items():
+    L["zones"][int(_i)][0] = _kind
+for _what in OWN.get("without", []):
+    _key, *_at = _what.split()
+    if _at:
+        L[_key][int(_at[0])] = None
+    else:
+        del L[_key]
+for _key in ("zones", "groves", "towns"):
+    L[_key] = [e for e in L[_key] if e is not None]
+for _key, _more in OWN.items():
+    if _key in ("zones", "groves", "towns", "roads", "haystacks", "bushes", "mounds"):
+        L[_key] = L.get(_key, []) + _more
+    elif _key in ("pond", "boat", "churches", "forest"):
+        L[_key] = _more
 
 
 def blob(cx, cy, rx, ry):
@@ -75,20 +103,17 @@ FWD = np.array([0.0, math.cos(PITCH), -math.sin(PITCH)])
 UP = np.array([0.0, math.sin(PITCH), math.cos(PITCH)])
 RIGHT = np.array([1.0, 0.0, 0.0])
 
+# The original's own hues (its pictures' means), a step lighter than its dark pictures.
 COLOURS = {
-    "tan": (206, 172, 108), "olive": (174, 156, 92), "far": (150, 140, 90), "plough": (118, 86, 56),
-    "plough2": (146, 110, 72), "pale": (216, 194, 144), "field": (150, 122, 78), "crop": (84, 122, 56), "meadow": (92, 156, 64), "dirt": (118, 92, 66), "bank": (88, 146, 70),
-    "road": (138, 128, 112), "water": (78, 128, 166), "pond": (70, 116, 150), "forest": (66, 96, 56),
-    "conifer": (52, 104, 62), "conifer2": (70, 120, 60), "round": (92, 140, 64), "trunk": (96, 70, 48),
-    "rock": (124, 128, 110), "rock2": (104, 110, 96), "snow": (226, 230, 236), "slope": (110, 120, 84),
-    "cloud": (246, 248, 252), "chicken": (240, 236, 226), "fence": (110, 82, 58),
+    "tan": (152, 126, 76), "olive": (118, 104, 60), "far": (112, 100, 64), "plough": (88, 64, 42),
+    "plough2": (112, 84, 54), "pale": (170, 150, 108), "field": (126, 100, 60), "crop": (62, 92, 40),
+    "meadow": (56, 96, 44), "dirt": (88, 66, 46), "bank": (54, 84, 42), "road": (92, 72, 52),
+    "water": (50, 68, 92), "pond": (34, 52, 62), "forest": (40, 54, 32), "rock": (96, 92, 80),
+    "hill": (86, 84, 62), "hill_meadow": (120, 112, 66), "hill_wood": (38, 54, 34),
+    "soil": (108, 94, 58), "ochre": (146, 114, 56), "pasture": (84, 98, 60),
+    "sea": (30, 92, 116), "sand": (172, 150, 106), "chicken": (240, 236, 226), "fence": (74, 54, 38),
 }
-COLOURS.update({k: tuple(v) for k, v in LOOK.get("colours", {}).items()})
-COLOURS.setdefault("sea", (52, 136, 172))
-COLOURS.setdefault("sand", (222, 200, 150))
-COLOURS.setdefault("vine", (66, 112, 46))
-COLOURS.setdefault("hill", (70, 104, 60))
-COLOURS.setdefault("hill2", (88, 120, 66))
+COLOURS.update({k: tuple(v) for k, v in {**LOOK.get("colours", {}), **OWN.get("colours", {})}.items()})
 BACKDROP = LOOK.get("backdrop", "mountains")
 ROUND_SHARE = float(LOOK.get("round_share", 0.22))
 # The woods as thick as the original's: a layout's forest and grove densities times these (a grove
@@ -98,14 +123,19 @@ GROVE_THICK = float(LOOK.get("grove_thick", 6.0))
 ROUND_GROVE_THICK = float(LOOK.get("round_grove_thick", 2.0))
 # Set 6's open ground is dotted with bushes and small trees: how many per 100 picture pixels (of a
 # tree 10 pixels across, as plant counts).
-SCRUB = float(LOOK.get("scrub", 0.0))
-SEA_BELOW = float(LOOK.get("sea_below", -1))
+SCRUB = float(OWN.get("scrub", LOOK.get("scrub", 0.0)))
+# The open grounds 4 to 9 of sets 0 and 3 are darker.
+if GROUND >= 4 and BACKDROP in ("mountains", "hills"):
+    COLOURS["tan"] = tuple(0.84 * c for c in COLOURS["tan"])
+# Set 2's shore: a line of picture points from left to right, the sea above it.
+SHORE = LOOK.get("shore")
+SEA = bool(SHORE)
 CITY = LOOK.get("city")
 
 
-def linear(c):
-    c = np.asarray(c, np.float64) / 255.0
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+def sea_at(x):
+    """The picture's y of the shore at x (the sea is above it); far above the picture without a sea."""
+    return np.interp(x, [p[0] for p in SHORE], [p[1] for p in SHORE]) if SEA else np.full(np.shape(x), -1e9)
 
 
 def ground(x, y, z=0.0):
@@ -124,11 +154,23 @@ def picture_of(w):
     return 320 + (v @ RIGHT) / depth * F, 240 - (v @ UP) / depth * F
 
 
+# The low hills in the open grounds (`mounds`: a hill's middle in the picture, its width and its height
+# there), each as where it stands in the world, its reach across and away, and how high it is.
+MOUNDS = []
+for _x, _y, _wide, _high in L.get("mounds", []):
+    _w = ground(_x, _y)
+    _px = float((_w - np.array([0.0, 0.0, CAM_H])) @ FWD) / F
+    MOUNDS.append((_w[0], _w[1], _wide * _px / 3.4, _wide * _px / 3.4 * 0.8, _high * _px))
+
+
 def height(X, Y):
-    """The ground's gentle swell, so the facets catch the light differently."""
+    """The ground's gentle swell, so that it catches the light differently, and its low hills."""
     X = np.asarray(X)
     Y = np.asarray(Y)
-    return 0.0035 * Y * (0.5 + 0.25 * np.sin(1.7 * X + 0.31 * Y) + 0.25 * np.sin(0.93 * X - 1.27 * Y + 1.0))
+    up = 0.0035 * Y * (0.5 + 0.25 * np.sin(1.7 * X + 0.31 * Y) + 0.25 * np.sin(0.93 * X - 1.27 * Y + 1.0))
+    for x_, y_, across, away, high in MOUNDS:
+        up = up + high * np.exp(-((X - x_) / across) ** 2 - ((Y - y_) / away) ** 2) * (1 + 0.12 * np.sin(0.9 * X + 0.5 * Y))
+    return up
 
 
 def inside(px, py, poly):
@@ -162,24 +204,15 @@ sc = bpy.context.scene
 rng = random.Random(1540)
 
 
-def flat_material(name="flat"):
-    if name in bpy.data.materials:
-        return bpy.data.materials[name]
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    attr = nt.nodes.new("ShaderNodeAttribute")
-    attr.attribute_name = "col"
-    nt.links.new(attr.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.92
-    if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.15
-    return m
+SURFACES = {
+    "ground": town_surfaces.ground(), "road": town_surfaces.road(), "water": town_surfaces.water(), "sea": town_surfaces.sea(),
+    "building": town_surfaces.building(), "rough": town_surfaces.rough(), "leaves": town_surfaces.leaves(),
+    "hills": town_surfaces.hills(COLOURS["hill"], COLOURS["hill_wood"], COLOURS["hill_meadow"], bool(LOOK.get("hills_wooded"))),
+}
 
 
-def mesh_object(name, verts, faces, colours):
-    """A flat-shaded mesh, one colour per face (linear RGB, 0-1)."""
+def mesh_object(name, verts, faces, colours, surface="rough", soft=False):
+    """A mesh with one colour per face (linear RGB, 0-1) and one of SURFACES, its faces flat or soft."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
     me.update()
@@ -187,9 +220,8 @@ def mesh_object(name, verts, faces, colours):
     data = np.repeat(np.asarray(colours, np.float32), [len(f) for f in faces], axis=0)
     rgba = np.concatenate([data, np.ones((len(data), 1), np.float32)], axis=1)
     col.data.foreach_set("color", rgba.ravel())
-    me.materials.append(flat_material())
-    for p in me.polygons:
-        p.use_smooth = False
+    me.materials.append(SURFACES[surface])
+    me.polygons.foreach_set("use_smooth", np.full(len(me.polygons), soft))
     ob = bpy.data.objects.new(name, me)
     sc.collection.objects.link(ob)
     return ob
@@ -200,40 +232,20 @@ def jitter(name, n, amount=0.05):
     return np.clip(base[None, :] * (1 + np.array([rng.uniform(-amount, amount) for _ in range(n)]))[:, None], 0, 1)
 
 
-# --- Ground: a grid in the picture's own space, so the facets are one size on the screen ----------
-xs = np.arange(-700, 1341, 8.0)
-ys = np.concatenate([np.arange(112, 200, 4.0), np.arange(200, 524, 6.0)])
-gx, gy = np.meshgrid(xs, ys)
-jx = gx + np.array([[rng.uniform(-2.5, 2.5) for _ in xs] for _ in ys])
-jy = gy + np.array([[rng.uniform(-1.5, 1.5) for _ in xs] for _ in ys])
-world = ground(jx, jy)
-world[..., 2] = height(world[..., 0], world[..., 1]) + np.array([[rng.uniform(0, 0.0015) for _ in xs] for _ in ys]) * world[..., 1]
-if SEA_BELOW > 0:
-    # The sea lies flat; the land rises a little from its shore.
-    world[..., 2] = np.where(jy < SEA_BELOW, -0.05, world[..., 2] * np.clip((jy - SEA_BELOW) / 25.0, 0, 1))
-rows, cols = gx.shape
-verts = world.reshape(-1, 3)
-faces = []
-centres = []
-for r in range(rows - 1):
-    for c in range(cols - 1):
-        a, b, d, e = r * cols + c, r * cols + c + 1, (r + 1) * cols + c, (r + 1) * cols + c + 1
-        tris = [(a, d, b), (b, d, e)] if (r + c) % 2 == 0 else [(a, d, e), (a, e, b)]
-        for t in tris:
-            faces.append(t)
-            centres.append(((jx.flat[t[0]] + jx.flat[t[1]] + jx.flat[t[2]]) / 3, (jy.flat[t[0]] + jy.flat[t[1]] + jy.flat[t[2]]) / 3))
-centres = np.array(centres)
-kind = np.full(len(faces), "tan", dtype=object)
-for name, poly in L["zones"]:
-    kind[inside(centres[:, 0], centres[:, 1], poly)] = name
+# --- Ground: a fine grid in the picture's own space, its zones with worn edges ---------------------
+def soft_noise(shape, cell, seed):
+    """Smooth noise, about -1 to 1, its lumps `cell` corners across."""
+    a = np.random.default_rng(seed).normal(0, 1, (int(shape[0] / cell) + 4, int(shape[1] / cell) + 4))
+    yy, xx = np.arange(shape[0]) / cell, np.arange(shape[1]) / cell
+    y0, x0 = yy.astype(int), xx.astype(int)
+    fy, fx = yy - y0, xx - x0
+    fy, fx = (3 * fy ** 2 - 2 * fy ** 3)[:, None], (3 * fx ** 2 - 2 * fx ** 3)[None, :]
+    g = lambda i, j: a[np.ix_(y0 + i, x0 + j)]
+    return ((g(0, 0) * (1 - fx) + g(0, 1) * fx) * (1 - fy) + (g(1, 0) * (1 - fx) + g(1, 1) * fx) * fy) * 0.8
+
+
 forest_poly = L["forest"][0]
-kind[inside(centres[:, 0], centres[:, 1], forest_poly)] = "forest"
-if SEA_BELOW > 0:
-    kind[centres[:, 1] < SEA_BELOW + 5] = "sand"
-    kind[centres[:, 1] < SEA_BELOW] = "sea"
-if CITY:
-    kind[inside(centres[:, 0], centres[:, 1], forest_poly)] = "far"
-# The river's banks: faces near its line, green. A ground without a river (6 to 9) gets none.
+# A ground without a river (6 to 9) gets no banks.
 RIVER = L.get("river", {"width": 0.0, "line": []})
 if RIVER["line"]:
     river_line = smooth(RIVER["line"], 2.0)
@@ -241,26 +253,88 @@ if RIVER["line"]:
 else:
     river_line = np.zeros((0, 2))
     river_world = np.array([[0.0, 1e6, 0.0]])
-face_world = ground(centres[:, 0], centres[:, 1])
+pond_world = ground(*np.asarray(L["pond"], np.float64).T) if "pond" in L else np.zeros((0, 3))
+pond_level = float(np.max(height(pond_world[:, 0], pond_world[:, 1]))) + 0.04 if len(pond_world) else 0.0
 
 
-def near_line(points, line_world, reach):
-    out = np.zeros(len(points), bool)
-    for k in range(0, len(points), 4000):
-        p = points[k:k + 4000, None, :2]
-        d = np.min(np.linalg.norm(p - line_world[None, :, :2], axis=2), axis=1)
-        out[k:k + 4000] = d < reach
-    return out
+def build_ground():
+    """The ground's mesh: at each corner its zone's colour ("col"), the way and strength of the
+    plough's rows ("field"), and whether it is crop or grass ("more"), for the ground's material."""
+    xs = np.arange(-700, 1341, 2.5)
+    ys = np.concatenate([np.arange(108, 200, 1.2), np.arange(200, 530, 2.0)])
+    gx, gy = np.meshgrid(xs, ys)
+    shape = gx.shape
+    # The zones are looked up a little off, so that their edges wander.
+    wx = gx + 5 * soft_noise(shape, 9, 1) + 2.5 * soft_noise(shape, 3, 2)
+    wy = gy + (2.6 * soft_noise(shape, 9, 3) + 1.3 * soft_noise(shape, 3, 4)) * np.clip((gy - 100) / 200, 0.3, 1.4)
+    w = ground(gx, gy)
+    w[..., 2] = height(w[..., 0], w[..., 1])
+    kind = np.full(shape, "tan", dtype=object)
+    rows = np.zeros(shape + (3,), np.float32)
+    crop = np.zeros(shape, np.float32)
+    for i, (name, poly) in enumerate(L["zones"]):
+        here = inside(wx, wy, poly)
+        kind[here] = name
+        crop[here] = name.startswith("crop")
+        a = random.Random(i * 31 + 5).uniform(0, math.pi)
+        rows[here] = (math.cos(a), math.sin(a), 1.0) if name.startswith(("plough", "crop")) else (0.0, 0.0, 0.0)
+    kind[inside(wx, wy, forest_poly)] = "far" if CITY or SEA else "forest"
+    if SEA:
+        # The land comes down to its shore as sand, and lies under the sea beyond it.
+        above = gy - sea_at(gx) + 1.5 * soft_noise(shape, 5, 6)
+        kind[above < 9] = "sand"
+        w[..., 2] = np.where(above < 0, -0.6, w[..., 2] * np.clip(above / 25.0, 0, 1))
+    grass = np.isin(kind, ("meadow", "pasture", "bank", "forest", "crop")).astype(np.float32)
+    flat = w.reshape(-1, 3)
+    if RIVER["line"]:
+        d = np.concatenate([np.min(np.linalg.norm(flat[k:k + 4000, None, :2] - river_world[None, ::2, :2], axis=2), axis=1) for k in range(0, len(flat), 4000)])
+        d = d.reshape(shape) - RIVER["width"] / 2 + 0.16 * soft_noise(shape, 4, 9)
+        kind[d < 0.4] = "bank"
+        grass[d < 0.4] = 1
+        rows[d < 0.4] = 0
+        # The bed lies under the water, the banks fall to it.
+        w[..., 2] -= 0.12 * np.clip((0.12 - d) / 0.12, 0, 1)
+    if len(pond_world):
+        middle = pond_world.mean(axis=0)
+        ring = lambda grow: np.array([picture_of(middle + (q - middle) * grow) for q in pond_world])
+        shore = inside(wx * 0.4 + gx * 0.6, wy * 0.4 + gy * 0.6, ring(1.09))
+        kind[shore] = "bank"
+        grass[shore] = 1
+        rows[shore] = 0
+        # The land comes down to the water's level over some way, and the bed lies under it.
+        near = inside(gx, gy, ring(1.05)).astype(np.float64)
+        for _ in range(14):
+            p = np.pad(near, 1, mode="edge")
+            near = np.maximum((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4, near * 0.98)
+        w[..., 2] = w[..., 2] * (1 - near) + (pond_level - 0.025) * near
+        w[inside(gx, gy, ring(0.985)), 2] = pond_level - 0.16
+    colour = np.zeros(shape + (3,), np.float32)
+    for name in set(kind.ravel()):
+        colour[kind == name] = linear(COLOURS[name])
+    index = np.arange(kind.size).reshape(shape)
+    faces = np.stack([index[:-1, :-1], index[1:, :-1], index[1:, 1:], index[:-1, 1:]], axis=-1).reshape(-1, 4)
+    me = bpy.data.meshes.new("ground")
+    me.vertices.add(kind.size)
+    me.vertices.foreach_set("co", w.reshape(-1).astype(np.float32))
+    me.loops.add(faces.size)
+    me.loops.foreach_set("vertex_index", faces.ravel().astype(np.int32))
+    me.polygons.add(len(faces))
+    me.polygons.foreach_set("loop_start", np.arange(0, faces.size, 4, dtype=np.int32))
+    me.polygons.foreach_set("loop_total", np.full(len(faces), 4, np.int32))
+    me.update(calc_edges=True)
+    me.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+    one = np.ones(shape, np.float32)
+    for name, layers in (("col", np.dstack([colour, one])), ("field", np.dstack([rows * 0.5 + 0.5, one])), ("more", np.dstack([crop, grass, one * 0, one]))):
+        me.color_attributes.new(name, "FLOAT_COLOR", "POINT").data.foreach_set("color", layers.astype(np.float32).ravel())
+    me.materials.append(SURFACES["ground"])
+    sc.collection.objects.link(bpy.data.objects.new("ground", me))
 
 
-if RIVER["line"]:
-    kind[near_line(face_world, river_world, RIVER["width"] * 0.5 + 0.35)] = "bank"
-cols_ = np.array([linear(COLOURS[k]) for k in kind]) * (1 + np.array([rng.uniform(-0.06, 0.06) for _ in kind]))[:, None]
-mesh_object("ground", verts, faces, np.clip(cols_, 0, 1))
+build_ground()
 
 
-def strip(name, line_pic, width, colour, lift, amount=0.05):
-    """A band of constant width along a picture line, on the ground."""
+def strip(name, line_pic, width, colour, lift, surface, amount=0.05):
+    """A band of constant width along a picture line, on the ground; its "side" runs from 1 to -1 across."""
     pts = smooth(line_pic, 2.0)
     w = ground(pts[:, 0], pts[:, 1])
     w[:, 2] = height(w[:, 0], w[:, 1]) + lift + 0.003 * w[:, 1]
@@ -276,112 +350,64 @@ def strip(name, line_pic, width, colour, lift, amount=0.05):
     faces = []
     for i in range(n - 1):
         faces += [(i, i + 1, n + i), (i + 1, n + i + 1, n + i)]
-    return mesh_object(name, verts, faces, jitter(colour, len(faces), amount))
+    ob = mesh_object(name, verts, faces, jitter(colour, len(faces), amount), surface)
+    ob.data.attributes.new("side", "FLOAT", "POINT").data.foreach_set("value", np.r_[np.ones(n), -np.ones(n)].astype(np.float32))
+    return ob
 
 
 if RIVER["line"]:
-    strip("river_bank", RIVER["line"], RIVER["width"] + 0.5, "bank", 0.02)
-    strip("river", RIVER["line"], RIVER["width"], "water", 0.035, 0.04)
+    strip("river", RIVER["line"], RIVER["width"], "water", 0.035, "water", 0.0)
 for k, line in enumerate(L["roads"]):
-    strip("road%d" % k, line, 0.42, "road", 0.03, 0.05)
+    strip("road%d" % k, line, 0.46, "road", 0.03, "road")
 
 
-def polygon(name, poly_pic, colour, lift, grow=1.0):
-    pts = np.asarray(poly_pic, np.float64)
-    w = ground(pts[:, 0], pts[:, 1])
-    centre = w.mean(axis=0)
-    w[:, :2] = centre[:2] + (w[:, :2] - centre[:2]) * grow
-    z = float(np.max(height(w[:, 0], w[:, 1]))) + lift
+if len(pond_world):
     bm = bmesh.new()
-    vs = [bm.verts.new((p[0], p[1], z)) for p in w]
-    bm.faces.new(vs)
+    bm.faces.new([bm.verts.new((p[0], p[1], pond_level)) for p in pond_world])
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
+    bm.verts.index_update()
+    mesh_object("pond", [v.co[:] for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces],
+                np.tile(linear(COLOURS["pond"]), (len(bm.faces), 1)), "water")
     bm.free()
-    verts = [v.co[:] for v in me.vertices]
-    faces = [tuple(p.vertices) for p in me.polygons]
-    bpy.data.meshes.remove(me)
-    return mesh_object(name, verts, faces, jitter(colour, len(faces), 0.04))
+
+# --- The hills, far away along the horizon ---------------------------------------------------------
+# The outline of the original's hills on its picture (sets 0, 3, 4 and 5 share it): high on the left,
+# a dip right of the middle, rising again; past the picture's sides they roll on.
+HILL_TOPS = [(-700, 66), (-420, 82), (-200, 70), (-60, 80), (60, 70), (150, 72), (240, 90), (330, 104), (420, 102), (520, 90), (620, 85), (760, 74),
+             (900, 88), (1080, 72), (1340, 80)]
+HILL_CREST = 300.0
 
 
-if "pond" in L:
-    polygon("pond_bank", L["pond"], "bank", 0.02, 1.05)
-    polygon("pond", L["pond"], "pond", 0.04)
-
-# --- Mountains, far away along the horizon: forested foothills rising to grey-green rock ----------
-# The original's mountains (set 0) are grey-green to their tops, under a blue haze, without snow; a
-# look may give them a snow line (snow_line, in world units of height: 28 snows the highest peaks).
-SNOW_LINE = float(LOOK.get("snow_line", 1e9))
-HILL_SCALE = {"mountains": 1.0, "hills": 0.6, "flat": 0.14, "none": 0.0}[BACKDROP]
-
-
-def mountain_height(x, d):
-    if BACKDROP in ("hills", "flat"):
-        # Low rolling hills, rounder than the mountains.
-        rise = min(1.0, max(0.0, (d - 150.0) / 140.0))
-        return HILL_SCALE * rise * (20 + 7 * math.sin(0.006 * x + 0.8) + 5 * math.sin(0.017 * x + 2.1 + 0.01 * d) + 2 * math.sin(0.05 * x - 0.03 * d))
-    rise = min(1.0, max(0.0, (d - 150.0) / 110.0)) ** 1.3
-    fall = 1.0 - max(0.0, (d - 360.0) / 140.0) * 0.6
-    ridge = (19 + 9 * math.sin(0.0088 * x + 1.3) + 6 * math.sin(0.023 * x + 0.4 + 0.012 * d)
-             + 5 * abs(math.sin(0.051 * x + 0.031 * d)) + 3 * math.sin(0.11 * x - 0.05 * d))
-    return rise * fall * ridge
+def hill_height(x, d):
+    """The hills' height at x, d away: up out of the plain at 150 to a crest that meets HILL_TOPS on the
+    picture, with a ridge's folds on it; a flat backdrop only swells a little."""
+    rise = min(1.0, max(0.0, (d - 150.0) / 130.0))
+    rise = rise * rise * (3 - 2 * rise)
+    p = Vector((x * 0.0062, d * 0.0075, 3.1))
+    folds = 1 - abs(noise.fractal(p * 3.1, 0.9, 2.1, 5))
+    if BACKDROP == "flat":
+        return rise * (2.0 + 2.0 * noise.fractal(p, 1.0, 2.0, 2) + folds)
+    top = np.interp(320 + x / HILL_CREST * F, [t[0] for t in HILL_TOPS], [t[1] for t in HILL_TOPS])
+    crest = CAM_H + (95.0 - top) / F * HILL_CREST
+    fall = 1.0 - max(0.0, (d - HILL_CREST) / 170.0) * 0.5
+    return rise * fall * (crest + 5.0 * (folds - 0.75) + 3.0 * noise.fractal(p * 1.7, 1.0, 2.0, 3))
 
 
-mv, mf, mc = [], [], []
-xs_m = np.arange(-1500, 1501, 22.0)
-ds_m = np.arange(150.0, 470.0, 20.0)
-for d in ds_m:
-    for x in xs_m:
-        xx, dd = x + rng.uniform(-7, 7), d + rng.uniform(-7, 7)
-        mv.append((xx, dd, mountain_height(xx, dd) + (rng.uniform(-1.2, 1.2) if d > 160 else 0.0)))
-cols_m = len(xs_m)
-for i in range(len(ds_m) - 1):
-    for j in range(cols_m - 1):
-        a_, b_, d_, e_ = i * cols_m + j, i * cols_m + j + 1, (i + 1) * cols_m + j, (i + 1) * cols_m + j + 1
-        for t in ([(a_, b_, d_), (b_, e_, d_)] if (i + j) % 2 == 0 else [(a_, b_, e_), (a_, e_, d_)]):
-            mf.append(t)
-            p0, p1, p2 = (np.array(mv[k]) for k in t)
-            n = np.cross(p1 - p0, p2 - p0)
-            n = n / (np.linalg.norm(n) + 1e-9)
-            nz = abs(n[2])
-            h = (p0[2] + p1[2] + p2[2]) / 3
-            if BACKDROP in ("hills", "flat"):
-                name = "hill" if rng.random() < 0.6 else "hill2"
-            elif h > SNOW_LINE and (nz > 0.7 or rng.random() < 0.25):
-                name = "snow"
-            elif nz < 0.62:
-                name = "rock" if rng.random() < 0.55 else "rock2"
-            elif h < 5:
-                name = "forest"
-            elif h < 13:
-                name = "slope" if rng.random() < 0.7 else "forest"
-            else:
-                name = "rock" if rng.random() < 0.5 else "slope"
-            # Further away a little paler and bluer: the air between.
-            haze = min(0.45, max(0.0, ((p0[1] + p1[1] + p2[1]) / 3 - 160.0) / 300.0 * 0.45))
-            c = linear(COLOURS[name]) * (1 + rng.uniform(-0.07, 0.07))
-            mc.append(c * (1 - haze) + linear((180, 196, 214)) * haze)
-if BACKDROP in ("mountains", "hills", "flat"):
-    mountains = mesh_object("mountains", mv, mf, np.clip(mc, 0, 1))
+if BACKDROP != "none":
+    xs_h, ds_h = np.arange(-1300, 1301, 6.0), np.arange(140.0, 470.0, 4.5)
+    n_h = len(xs_h)
+    verts_h = [(x, d, hill_height(x, d)) for d in ds_h for x in xs_h]
+    faces_h = [(i * n_h + j, i * n_h + j + 1, (i + 1) * n_h + j + 1, (i + 1) * n_h + j) for i in range(len(ds_h) - 1) for j in range(n_h - 1)]
+    mountains = mesh_object("mountains", verts_h, faces_h, np.tile(linear(COLOURS["hill"]), (len(faces_h), 1)), "hills", soft=True)
     # They cast no shadow: with the sun from behind, their foot's shadow drew a dark line across the forest.
     mountains.visible_shadow = False
-# The ground beyond the grid, to the horizon, where no mountains stand behind it: land or the sea.
-far_y = float(ground(320, 113)[1])
-far_kind = "sea" if SEA_BELOW > 0 else "far"
-mesh_object("beyond", [(-6000, far_y - 20, -0.06), (6000, far_y - 20, -0.06), (6000, 9000, -0.06), (-6000, 9000, -0.06)], [(0, 1, 2, 3)], [linear(COLOURS[far_kind])])
-
-# --- Clouds: faceted, far and high ----------------------------------------------------------------
-for k in range(7):
-    far = rng.uniform(800, 1100)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0, location=(rng.uniform(-900, 900), far, CAM_H + far * rng.uniform(0.12, 0.17)))
-    ob = bpy.context.active_object
-    ob.scale = (rng.uniform(50, 110), rng.uniform(20, 40), rng.uniform(6, 12))
-    me = ob.data
-    col = me.color_attributes.new("col", "FLOAT_COLOR", "CORNER")
-    for li in range(len(col.data)):
-        col.data[li].color = (*linear(COLOURS["cloud"]), 1.0)
-    me.materials.append(flat_material())
+# The ground beyond the grid, to the horizon, where no hills stand behind it: land or the sea.
+if SEA:
+    near_sea = float(ground(320, max(p[1] for p in SHORE) + 12)[1])
+    mesh_object("beyond", [(-6000, near_sea, -0.05), (6000, near_sea, -0.05), (6000, 9000, -0.05), (-6000, 9000, -0.05)], [(0, 1, 2, 3)], [linear(COLOURS["sea"])], "sea")
+else:
+    far_y = float(ground(320, 113)[1])
+    mesh_object("beyond", [(-6000, far_y - 20, -0.06), (6000, far_y - 20, -0.06), (6000, 9000, -0.06), (-6000, 9000, -0.06)], [(0, 1, 2, 3)], [linear(COLOURS["far"])])
 
 
 # --- Models ---------------------------------------------------------------------------------------
@@ -443,7 +469,6 @@ def place(data, at, yaw, scale, name="prop"):
 
 
 roads_world = [ground(*smooth(r, 3.0).T) for r in L["roads"]]
-pond_world = ground(*np.asarray(L["pond"], np.float64).T) if "pond" in L else np.zeros((0, 3))
 
 
 # The original's lots of every town that draws this view (towns.json): nothing is put on them, as
@@ -557,35 +582,35 @@ def maybe_model(name, size, saturation=1.0, value=1.0, hue=0.5):
 
 def building_data(mesh, name="building"):
     """A town_buildings.Mesh as mesh data to place (its sRGB face colours made linear)."""
-    ob = mesh_object(name, mesh.v, mesh.f, np.array([linear(c) for c in mesh.c]))
+    ob = mesh_object(name, mesh.v, mesh.f, np.array([linear(c) for c in mesh.c]), "building" if name in ("house", "church") else "rough")
     sc.collection.objects.unlink(ob)
     return ob.data
 
 
 _brng = random.Random(1541)
 houses = [(building_data(town_buildings.house(_brng), "house"), 1.0) for _ in range(20)]
+# Sets 3 and 5 have round huts in their villages far off (a town whose fourth is "huts").
+huts = [(building_data(town_buildings.round_hut(_brng), "house"), 1.0) for _ in range(8)]
 # A big town's buildings beyond the village houses: tall town houses with stepped gables, three-storey
 # houses, halls and towers (town_buildings.city_set), each with its weight.
 city_buildings = [(building_data(b, "house"), wt) for b, wt in town_buildings.city_set(_brng)]
 church_model = building_data(town_buildings.church(_brng), "church")
 cow, cow_axis, _ = load_model(f"{MODELS}/cow.glb", 0.65)
 horse, _, _ = load_model(f"{MODELS}/horse.glb", 0.8)
-round_tree, _, _ = load_model(f"{MODELS}/tree_round.glb", 0.95)
-tone(round_tree, 1.0, 0.42)
-
-
 
 def pick(pool):
     return rng.choices([h[0] for h in pool], [h[1] for h in pool])[0]
 
 
-# A town of forty houses or more is a market town: a few of a city's buildings among its houses.
-for poly, count, size in L["towns"]:
+# A town of forty houses or more in its layout is a market town: a few of a city's buildings among its houses.
+for poly, count, size, *of in L["towns"]:
+    # As many and as small as the original's stand.
+    count, size = round(count * 1.7), size * 0.86
     for w in scatter(poly, count, size * 0.95, size * 0.55, tall=size * 1.7, reach=size * 0.55):
-        if SEA_BELOW > 0 and picture_of(w)[1] < SEA_BELOW + 8:
+        if picture_of(w)[1] < sea_at(picture_of(w)[0]) + 8:
             continue
         yaw = math.radians(rng.choice([0, 90, 180, 270]) + rng.uniform(-14, 14))
-        data = pick(city_buildings) if count >= 40 and rng.random() < 0.15 else pick(houses)
+        data = pick(huts) if "huts" in of else pick(city_buildings) if count >= 68 and rng.random() < 0.12 else pick(houses)
         ob = place(data, w, yaw, size * rng.uniform(0.85, 1.15), "house")
         ob.scale[2] *= rng.uniform(0.92, 1.1)
 
@@ -605,80 +630,168 @@ for kind_, model, herd in (("cows", cow, L.get("cows")), ("horses", horse, L.get
         place(model, w, rng.uniform(0, math.tau), rng.uniform(0.9, 1.1), kind_)
 
 
-def tree_mesh(kind_):
-    bm = bmesh.new()
-    colours = []
-    if kind_ == "conifer":
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.07, radius2=0.07, depth=0.5, matrix=Matrix.Translation((0, 0, 0.25)))
-        colours += ["trunk"] * len(bm.faces)
-        for k, (r, z, hgt) in enumerate([(0.42, 0.35, 0.7), (0.34, 0.75, 0.6), (0.24, 1.12, 0.55)]):
-            n0 = len(bm.faces)
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=r, radius2=0.0, depth=hgt, matrix=Matrix.Translation((0, 0, z + hgt / 2)))
-            colours += ["conifer" if k % 2 == 0 else "conifer2"] * (len(bm.faces) - n0)
+def tree_model(name, tall, *toned):
+    """A Tripo tree standing `tall` high, its colours brought to the view's (town_surfaces.tone_tree)."""
+    data, _axis, ext = load_model(f"{MODELS}/{name}.glb", 1.0)
+    data.transform(Matrix.Scale(tall / float(ext[2]), 4))
+    town_surfaces.tone_tree(data, *toned)
+    return data
+
+
+def blades(plant, foot, way, length, width, droop, colour, leaflets=0):
+    """One leaf from foot, pointing way (its bearing and rise) and bending down by droop: a blade, or
+    with leaflets a palm's frond."""
+    verts, faces, colours = plant
+    bearing, rise = way
+    out = np.array([math.cos(bearing), math.sin(bearing), 0.0])
+    side = np.array([-out[1], out[0], 0.0])
+    steps = 6
+    spine, at, a = [np.array(foot, np.float64)], np.array(foot, np.float64), rise
+    for _ in range(steps):
+        at = at + (out * math.cos(a) + np.array([0.0, 0.0, math.sin(a)])) * length / steps
+        a -= droop / steps
+        spine.append(at)
+
+    def quad(points, shade):
+        faces.append(tuple(range(len(verts), len(verts) + len(points))))
+        verts.extend(tuple(p) for p in points)
+        colours.append(linear(colour) * shade)
+
+    if leaflets:
+        for k in range(1, leaflets):
+            t = k / leaflets * steps
+            i = min(int(t), steps - 1)
+            p = spine[i] + (spine[i + 1] - spine[i]) * (t - i)
+            q = spine[i] + (spine[i + 1] - spine[i]) * min(1.0, t - i + 0.45)
+            reach = width * math.sin(math.pi * (0.12 + 0.8 * k / leaflets))
+            for hand in (-1, 1):
+                tip = q + side * hand * reach + np.array([0.0, 0.0, -reach * 0.45]) + out * reach * 0.35
+                quad([p, q, tip], rng.uniform(0.75, 1.2))
     else:
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.08, radius2=0.06, depth=0.55, matrix=Matrix.Translation((0, 0, 0.27)))
-        colours += ["trunk"] * len(bm.faces)
-        n0 = len(bm.faces)
-        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.45, matrix=Matrix.Translation((0, 0, 0.85)))
-        colours += ["round"] * (len(bm.faces) - n0)
-    me = bpy.data.meshes.new("tree_" + kind_)
-    bm.to_mesh(me)
-    bm.free()
-    verts = [v.co[:] for v in me.vertices]
-    faces = [tuple(p.vertices) for p in me.polygons]
-    bpy.data.meshes.remove(me)
-    cs = np.array([linear(COLOURS[c]) * (1 + rng.uniform(-0.08, 0.08)) for c in colours])
-    ob = mesh_object("tree_" + kind_, verts, faces, np.clip(cs, 0, 1))
+        for i in range(steps):
+            w0, w1 = (width * math.sin(math.pi * (0.1 + 0.88 * j / steps)) for j in (i, i + 1))
+            for hand in (-1, 1):
+                fold = np.array([0.0, 0.0, 0.35])
+                quad([spine[i], spine[i + 1], spine[i + 1] + (side * hand + fold) * w1, spine[i] + (side * hand + fold) * w0], rng.uniform(0.8, 1.15))
+
+
+def stem(plant, height_, thick, lean, colour):
+    """A plant's stem, bending as it rises; gives its top."""
+    verts, faces, colours = plant
+    at = lambda t: np.array([lean * t * t, 0.0, height_ * t])
+    n, rings = 6, 5
+    base = len(verts)
+    for r in range(rings + 1):
+        t = r / rings
+        verts.extend(tuple(at(t) + np.array([math.cos(math.tau * k / n), math.sin(math.tau * k / n), 0.0]) * thick * (1.25 - 0.5 * t)) for k in range(n))
+    for r in range(rings):
+        for k in range(n):
+            faces.append(tuple(base + v for v in (r * n + k, r * n + (k + 1) % n, (r + 1) * n + (k + 1) % n, (r + 1) * n + k)))
+            colours.append(linear(colour) * (0.8 if r % 2 else 1.05))
+    return at(1.0)
+
+
+def plant_data(name, plant):
+    ob = mesh_object(name, *plant[:2], np.clip(plant[2], 0, 1), "leaves")
     sc.collection.objects.unlink(ob)
     return ob.data
 
 
-trees = {"conifer": tree_mesh("conifer"), "round": round_tree}
-bush_model = maybe_model("bush", 0.45, 0.8, 0.7)
+def palm_model():
+    """A palm one unit high, as the original's coast has: a bent stem and a wide crown of hanging fronds."""
+    plant = ([], [], [])
+    top = stem(plant, 0.8, 0.02, rng.uniform(-0.12, 0.12), (122, 104, 72))
+    for k in range(12):
+        green = rng.choice([(92, 138, 44), (110, 152, 50), (74, 118, 40)])
+        blades(plant, top, (math.tau * k / 12 + rng.uniform(-0.2, 0.2), rng.uniform(0.3, 1.0)), rng.uniform(0.42, 0.52), 0.13, rng.uniform(1.5, 2.2), green, leaflets=12)
+    return plant_data("palm", plant)
 
 
-def vineyards(poly):
-    """Rectangular vineyards over a picture polygon: rows of vines as short raised segments, each
-    plot's rows one way or the other, paths between the plots."""
+def cane_model(green):
+    """The tall leafy plant of the original's plantations, one unit high: blades all the way up."""
+    plant = ([], [], [])
+    top = stem(plant, 0.72, 0.022, rng.uniform(-0.04, 0.04), (112, 108, 58))
+    for k in range(17):
+        t = 0.3 + 0.7 * k / 16
+        shade = 0.55 + 0.5 * t
+        blades(plant, top * t, (k * 2.4 + rng.uniform(-0.3, 0.3), rng.uniform(0.7, 1.15)), rng.uniform(0.34, 0.44), 0.035, rng.uniform(1.4, 2.1), tuple(c * shade for c in green))
+    return plant_data("cane", plant)
+
+
+TREES = LOOK.get("trees", "woods")
+if TREES == "palms":
+    palms = [palm_model() for _ in range(4)]
+    canes = [[cane_model(green) for _ in range(3)] for green in ((86, 146, 40), (112, 152, 46), (66, 128, 40))]
+else:
+    trees = {"conifer": tree_model("spruce", 1.75, 0.42, 0.6, 1.0, 0.5, (0.62, 0.82, 0.42)),
+             "round": tree_model("broadleaf", 1.3, 0.5, 0.95, 1.7, 0.8, (0.95, 1.1, 0.75))}
+# A palm by a road or a river stands twice as high as the trees there do.
+BY_THE_WAY = 2.0 if TREES == "palms" else 1.0
+bush_model = maybe_model("bush", 0.45, 0.8, 0.42)
+
+
+def tree(kind_):
+    """A tree of the look's own: on set 2's coast every tree is a palm."""
+    return rng.choice(palms) if TREES == "palms" else trees[kind_]
+
+
+def plantation(poly, tall, apart, step, rows=6, gap=3.5):
+    """Blocks of plants in straight rows over a picture polygon, `tall` high, each block of one kind,
+    bare ground round it, as the original's coast has. The rows run away from the eye, a little to
+    one side or the other, so that the ground shows between them."""
     pts = np.asarray(poly, np.float64)
-    w = ground(pts[:, 0].clip(-700, 1300), pts[:, 1])
+    w = ground(pts[:, 0].clip(-700, 1340), pts[:, 1])
     lo, hi = w[:, :2].min(0), w[:, :2].max(0)
-    hi[1] = min(hi[1], 150.0)
-    vv, vf, vc = [], [], []
-    plot = 7.0
-    for px in np.arange(lo[0], hi[0], plot):
-        for py in np.arange(lo[1], hi[1], plot * 0.8):
-            centre = np.array([px + plot / 2, py + plot * 0.4, 0.0])
-            x_, y_ = picture_of(centre)
-            if not inside(np.array([x_]), np.array([y_]), pts)[0] or not clear_of_ways(centre, 1.5) or not clear_of_lots(centre, 1.0) or in_town(centre):
+    hi[1] = min(hi[1], 200.0)
+    wide = rows * apart
+    by = lo[1] - 1.0
+    while by < hi[1]:
+        # A block looks as deep far off as near, so it is deeper there.
+        deep = wide * (0.9 + by * 0.012)
+        for bx in np.arange(lo[0] - wide, hi[0] + wide, wide + gap):
+            bx += rng.uniform(-0.3, 0.3) * gap
+            lean = (bx + wide / 2) / (by + deep / 2) + rng.uniform(-0.14, 0.14)
+            kind_, high = rng.choice(canes), tall * rng.uniform(0.8, 1.1)
+            if rng.random() < 0.08:
                 continue
-            if rng.random() < 0.12:
-                continue
-            along_x = rng.random() < 0.5
-            span = plot - 1.2
-            for r_ in np.arange(0.0, span, 0.8):
-                for t in np.arange(0.0, span, 1.1):
-                    if along_x:
-                        x0, y0, x1, y1 = px + 0.6 + t, py + 0.5 + r_, px + 0.6 + min(t + 1.0, span), py + 0.5 + r_ + 0.34
-                    else:
-                        x0, y0, x1, y1 = px + 0.6 + r_, py + 0.5 + t, px + 0.6 + r_ + 0.34, py + 0.5 + min(t + 1.0, span * 0.8)
-                    row_mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0.0])
-                    if not clear_of_lots(row_mid, 0.3) or hides_lot(row_mid, 0.5, 0.6):
+            for r in range(rows):
+                for t in np.arange(0.0, deep, step * (1 + by * 0.004)):
+                    p = np.array([bx + r * apart * (1 + t / max(by, 20.0) * 0.6) + lean * t + rng.uniform(-0.08, 0.08), by + t + rng.uniform(-0.08, 0.08), 0.0])
+                    x_, y_ = picture_of(p)
+                    if not inside(np.array([x_]), np.array([y_]), pts)[0] or y_ < sea_at(x_) + 6 or in_town(p) or not clear_of_ways(p, 0.3) or not clear_of_lots(p, 0.3):
                         continue
-                    z0 = float(height((x0 + x1) / 2, (y0 + y1) / 2)) + 0.01
-                    h = 0.46
-                    base = len(vv)
-                    vv.extend([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z0 + h), (x1, y0, z0 + h), (x1, y1, z0 + h), (x0, y1, z0 + h)])
-                    for f in [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)]:
-                        vf.append(tuple(base + k for k in f))
-                        vc.append(linear(COLOURS["vine"]) * (1 + rng.uniform(-0.12, 0.08)))
-    if vv:
-        mesh_object("vines", vv, vf, vc)
+                    if hides_lot(p, high * 1.1, 0.3 * high):
+                        continue
+                    p[2] = float(height(p[0], p[1]))
+                    place(rng.choice(kind_), p, rng.uniform(0, math.tau), high * rng.uniform(0.9, 1.1), "tree")
+        by += deep + gap * (1 + by * 0.012)
+
+
+def palm_rows(poly, apart=2.1):
+    """Tall palms standing in loose rows over a picture polygon."""
+    pts = np.asarray(poly, np.float64)
+    w = ground(pts[:, 0].clip(-700, 1340), pts[:, 1])
+    lo, hi = w[:, :2].min(0), w[:, :2].max(0)
+    turn = rng.uniform(-0.3, 0.3)
+    mid, reach = (lo + hi) / 2, float(np.linalg.norm(hi - lo)) / 2 + 1
+    for u in np.arange(-reach, reach, apart):
+        for v in np.arange(-reach, reach, apart * 0.7):
+            p = np.array([mid[0] + u * math.cos(turn) - v * math.sin(turn) + rng.uniform(-0.3, 0.3), mid[1] + u * math.sin(turn) + v * math.cos(turn) + rng.uniform(-0.3, 0.3), 0.0])
+            x_, y_ = picture_of(p)
+            if not inside(np.array([x_]), np.array([y_]), pts)[0] or y_ < sea_at(x_) + 5 or in_town(p) or not clear_of_ways(p, 0.2) or not clear_of_lots(p, 0.1):
+                continue
+            if "pond" in L and any(inside(np.array([x_]), np.array([y_ + off]), np.asarray(L["pond"]))[0] for off in (-5, 0, 5)):
+                continue
+            tall = 2.3 * rng.uniform(0.8, 1.15)
+            if rng.random() < 0.12 or hides_lot(p, tall, 0.4 * tall):
+                continue
+            p[2] = float(height(p[0], p[1]))
+            place(rng.choice(palms), p, rng.uniform(0, math.tau), tall, "tree")
 
 
 def tree_size(w, big=1.0):
     """A tree's mean size at w: larger with distance, so the far woods do not dwindle to dots."""
-    return big * 1.05 * (1 + max(0.0, float(w[1]) - 30) * 0.015)
+    return (1.5 if TREES == "palms" else 0.78) * big * (1 + max(0.0, float(w[1]) - 30) * 0.007)
 
 
 def tree_cover(w, big=1.0):
@@ -688,29 +801,6 @@ def tree_cover(w, big=1.0):
     depth = float((np.asarray(w) - np.array([0.0, 0.0, CAM_H])) @ FWD)
     across = 0.84 * tree_size(w, big) / max(depth, 1.0) * F
     return min(3.0, (10.0 / across) ** 2)
-
-
-def orchard(poly, rows=1.5, step=1.0, size=0.56):
-    """An orchard over a picture polygon: small round trees in straight rows `rows` apart, `step`
-    apart along them, the rows turned its own way, clear of the roads, water, towns and lots (a
-    vineyard is the same with smaller plants closer together)."""
-    pts = np.asarray(poly, np.float64)
-    w = ground(pts[:, 0].clip(-700, 1300), pts[:, 1])
-    lo, hi = w[:, :2].min(0), w[:, :2].max(0)
-    turn = rng.uniform(0, math.pi)
-    c, s_ = math.cos(turn), math.sin(turn)
-    mid = (lo + hi) / 2
-    reach = float(np.linalg.norm(hi - lo)) / 2 + 1
-    for u in np.arange(-reach, reach, rows):
-        for v in np.arange(-reach, reach, step):
-            p = np.array([mid[0] + u * c - v * s_, mid[1] + u * s_ + v * c, 0.0])
-            x_, y_ = picture_of(p)
-            if not inside(np.array([x_]), np.array([y_]), pts)[0] or in_town(p) or not clear_of_ways(p, 0.2) or not clear_of_lots(p, 0.1):
-                continue
-            p[2] = float(height(p[0], p[1]))
-            if hides_lot(p, 1.6 * size, 0.6 * size) or rng.random() < 0.08:
-                continue
-            place(trees["round"], p, rng.uniform(0, math.tau), size * rng.uniform(0.9, 1.1) * (1 + max(0.0, float(p[1]) - 30) * 0.01), "tree")
 
 
 def zone_at(x_, y_):
@@ -739,12 +829,12 @@ def plant(poly, density, kind_, big=1.0, where=None):
             continue
         if where is not None and not where(x_, y_):
             continue
-        size = tree_size(w, big) * rng.uniform(0.8 / 1.05, 1.3 / 1.05)
+        size = tree_size(w, big) * rng.uniform(0.76, 1.24)
         if hides_lot(w, 1.8 * size, 0.45 * size):
             # Where a tree would cover a lot's factory, a clump of low bushes keeps the wood's
             # undergrowth.
             for _ in range(3 if bush_model is not None else 0):
-                bush_size = rng.uniform(1.1, 1.6) * size / 1.05
+                bush_size = rng.uniform(1.4, 2.0) * size
                 q = w + np.array([rng.uniform(-0.5, 0.5) * size, rng.uniform(-0.5, 0.5) * size, 0.0])
                 q[2] = float(height(q[0], q[1]))
                 if clear_of_ways(q, 0.05) and clear_of_lots(q, 0.1) and not hides_lot(q, 0.35 * bush_size, 0.3 * bush_size):
@@ -754,8 +844,8 @@ def plant(poly, density, kind_, big=1.0, where=None):
         k = kind_
         if kind_ == "conifer" and rng.random() < ROUND_SHARE:
             k = "round"
-        ob = place(trees[k], w, rng.uniform(0, math.tau), size * (1.15 if k == "round" else 1.0), "tree")
-        if k == "conifer" and rng.random() < 0.4:
+        ob = place(tree(k), w, rng.uniform(0, math.tau), size * (1.15 if k == "round" else 1.0), "tree")
+        if k == "conifer" and TREES != "palms" and rng.random() < 0.4:
             ob.scale = (size * 0.75, size * 0.75, size * 1.3)
 
 
@@ -764,24 +854,31 @@ if CITY:
     city_poly = [[x_, 100.0 if y_ < 130 else y_] for x_, y_ in forest_poly]
     # Half of them village houses, half a city's (town houses, halls and towers), a church in a few
     # hundred.
-    for w in scatter(city_poly, int(CITY.get("houses", 520)), 0.0, 0.3, tries=12000, tall=2.4, reach=0.8):
+    for w in scatter(city_poly, int(CITY["houses"]), 0.0, 0.3, tries=12000, tall=2.4, reach=0.8):
         size = 1.4 * (1 + max(0.0, float(w[1]) - 40) * 0.022) * rng.uniform(0.85, 1.15)
         if rng.random() < float(CITY.get("church_share", 0.004)):
             data, size = church_model, size * 0.85
         else:
             data = pick(city_buildings) if rng.random() < float(CITY.get("city_share", 0.5)) else pick(houses)
         place(data, w, math.radians(rng.choice([0, 90, 180, 270]) + rng.uniform(-10, 10)), size, "house")
-elif SEA_BELOW > 0:
-    # Set 2: vineyards where set 0 has its forest, between the shore and the fields.
-    vine_poly = [[x_, max(y_, SEA_BELOW + 6)] for x_, y_ in forest_poly]
-    vineyards(vine_poly)
-    plant(vine_poly, L["forest"][1] * 0.08, "conifer")
+elif SEA:
+    # Set 2: plantations from the shore to the fields, where set 0 has its forest.
+    plantation([[-700, 100], [1340, 100]] + [[x_, y_] for x_, y_ in forest_poly if y_ > 150], 3.0, 2.1, 0.7)
 else:
     plant(L["forest"][0], L["forest"][1] * FOREST_THICK, "conifer")
 for poly, density, kind_ in L["groves"]:
-    if SEA_BELOW > 0 and kind_ == "conifer":
-        # Set 2's groves are orchards and vineyards, as its original's.
-        orchard(poly, *rng.choice([(1.5, 1.0, 0.56), (1.0, 0.6, 0.38)]))
+    if kind_ == "palms":
+        palm_rows(poly, density)
+        continue
+    if kind_ == "cane":
+        plantation(poly, 1.6, 1.3, 0.5, gap=0.9)
+        continue
+    if SEA and kind_ == "conifer":
+        # Set 2's groves are plantations and rows of palms, as its original's.
+        if L["roads"]:
+            plantation(poly, 1.6, 1.3, 0.5, gap=2.0)
+        else:
+            palm_rows(poly)
         continue
     plant(poly, density * (GROVE_THICK if kind_ == "conifer" else ROUND_GROVE_THICK), kind_)
 if SCRUB > 0:
@@ -789,7 +886,7 @@ if SCRUB > 0:
     # Not on the fields: only where the ground is grass (its zone tan, olive, meadow, far or field, all
     # grass in set 6's colours).
     open_poly = [[-700, 480], [1340, 480]] + [[x_, y_ + 6] for x_, y_ in forest_poly if y_ > 150]
-    plant(open_poly, SCRUB, "round", big=0.55, where=lambda x_, y_: zone_at(x_, y_) in ("tan", "olive", "meadow", "far", "field"))
+    plant(open_poly, SCRUB, "round", big=1.35, where=lambda x_, y_: zone_at(x_, y_) in ("tan", "olive", "meadow", "far", "field"))
 # A few round trees along the river's banks, as the user's picture has.
 # river_trees: every how many of the river line's points (2 picture pixels apart) a tree may stand.
 for i in range(10, len(river_line) - 10, int(L.get("river_trees", 11))):
@@ -800,7 +897,7 @@ for i in range(10, len(river_line) - 10, int(L.get("river_trees", 11))):
         w[2] = float(height(w[0], w[1]))
         if clear_of_ways(w, 0.1) and clear_of_lots(w, 0.1) and not hides_lot(w, 1.4, 0.45):
             k = rng.choice(["round", "conifer"])
-            place(trees[k], w, rng.uniform(0, math.tau), rng.uniform(0.8, 1.1) * (1.0 if k == "round" else 1.0), "tree")
+            place(tree(k), w, rng.uniform(0, math.tau), BY_THE_WAY * rng.uniform(0.8, 1.1), "tree")
 # Rows of trees along some roads, as the user's picture has.
 for r_index in L.get("tree_roads", []):
     line = smooth(L["roads"][r_index], 2.0)
@@ -817,7 +914,25 @@ for r_index in L.get("tree_roads", []):
         w[2] = float(height(w[0], w[1]))
         if clear_of_ways(w, 0.05) and clear_of_lots(w, 0.1) and not hides_lot(w, 1.3, 0.45):
             k = "round" if rng.random() < 0.6 else "conifer"
-            place(trees[k], w, rng.uniform(0, math.tau), rng.uniform(0.75, 1.0), "tree")
+            place(tree(k), w, rng.uniform(0, math.tau), BY_THE_WAY * rng.uniform(0.75, 1.0), "tree")
+
+# Sets 3 and 5: trees over the hills and a village on their slope (`hill_village`: its picture's
+# left, right, top and bottom), as their originals have.
+if LOOK.get("hills_wooded"):
+    for _ in range(5200):
+        d = rng.uniform(165, 330)
+        x = rng.uniform(-1.9, 1.9) * d
+        if noise.fractal(Vector((x * 0.02, d * 0.03, 8.0)), 1.0, 2.0, 3) < 0.05:
+            continue
+        place(tree("conifer" if rng.random() < 0.35 else "round"), (x, d, hill_height(x, d) - 0.2), rng.uniform(0, math.tau), rng.uniform(2.2, 3.6), "mountains_tree")
+if "hill_village" in LOOK:
+    x0, x1, y0, y1 = LOOK["hill_village"]
+    for _ in range(4000):
+        d = rng.uniform(165, 330)
+        x = (rng.uniform(x0, x1) - 320) / F * d
+        w = np.array([x, d, hill_height(x, d) - 0.3])
+        if y0 < picture_of(w)[1] < y1 and rng.random() < 0.02:
+            place(pick(houses), w, rng.uniform(0, math.tau), rng.uniform(3.4, 4.6), "mountains_house")
 
 # Chickens: small white birds.
 bm = bmesh.new()
@@ -940,45 +1055,9 @@ if fv:
 for line_pic, kind_line, step in L.get("tree_lines", []):
     for p, d in along(ground(*smooth(line_pic, 2.0).T), step):
         q = p + np.array([rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), 0.0])
-        if clear_of_ways(q, 0.05) and clear_of_lots(q) and not in_town(q):
+        if clear_of_ways(q, 0.05) and clear_of_lots(q) and not in_town(q) and not hides_lot(q, 1.9 * BY_THE_WAY, 0.45):
             q[2] = float(height(q[0], q[1]))
-            place(trees[kind_line], q, rng.uniform(0, math.tau), rng.uniform(0.85, 1.15), "tree")
-# Furrows across the ploughed fields: darker lines, each field its own way.
-for k, (name, poly) in enumerate(L["zones"]):
-    if not name.startswith(("plough", "crop")):
-        continue
-    pts = np.asarray(poly, np.float64)
-    w = ground(pts[:, 0].clip(-700, 1300), pts[:, 1])
-    lo, hi = w[:, :2].min(0), w[:, :2].max(0)
-    angle = rng.uniform(0, math.pi)
-    d = np.array([math.cos(angle), math.sin(angle)])
-    n = np.array([-d[1], d[0]])
-    span = np.linalg.norm(hi - lo)
-    centre = (lo + hi) / 2
-    for off in np.arange(-span / 2, span / 2, 0.55):
-        run = []
-        for t in np.arange(-span / 2, span / 2, 0.3):
-            q = centre + n * off + d * t
-            x_, y_ = picture_of(np.array([q[0], q[1], 0.0]))
-            # Only where the ground stays ploughed: a later zone (a meadow laid over it) wins.
-            later = any(inside(np.array([x_]), np.array([y_]), np.asarray(z[1]))[0] for z in L["zones"][k + 1:] if not z[0].startswith("plough"))
-            ok = 112 < y_ < 560 and inside(np.array([x_]), np.array([y_]), pts)[0] and not later and clear_of_ways(np.array([q[0], q[1], 0.0]), 0.05)
-            if ok:
-                run.append([x_, y_])
-            elif len(run) > 2:
-                strip("furrow", run, 0.1, name, 0.022, 0.0)
-                run = []
-            else:
-                run = []
-        if len(run) > 2:
-            strip("furrow", run, 0.1, name, 0.022, 0.0)
-for ob in [o for o in sc.objects if o.name.startswith("furrow")]:
-    me = ob.data
-    col = me.color_attributes["col"]
-    for li in range(len(col.data)):
-        c = col.data[li].color
-        col.data[li].color = (c[0] * 0.72, c[1] * 0.72, c[2] * 0.72, 1.0)
-
+            place(tree(kind_line), q, rng.uniform(0, math.tau), BY_THE_WAY * rng.uniform(0.85, 1.15), "tree")
 # Reeds by the water: thin dark-green blades in clumps along the river and round the pond.
 reed_v, reed_f, reed_c = [], [], []
 
@@ -991,7 +1070,7 @@ def reed_clump(p):
         base = len(reed_v)
         reed_v.extend([(x0 - 0.015, y0, z0), (x0 + 0.015, y0, z0), (x0 + rng.uniform(-0.04, 0.04), y0 + rng.uniform(-0.04, 0.04), z0 + h)])
         reed_f.append((base, base + 1, base + 2))
-        reed_c.append(linear((70, 112, 52)) * (1 + rng.uniform(-0.15, 0.15)))
+        reed_c.append(linear((58, 84, 42)) * (1 + rng.uniform(-0.15, 0.15)))
 
 
 for p, d in (along(river_world, 0.9) if RIVER["line"] else []):
@@ -1053,12 +1132,14 @@ if pv:
 
 # The Tripo props.
 for x_, y_ in L.get("churches", []):
-    if SEA_BELOW > 0 and y_ < SEA_BELOW + 8:
+    if y_ < sea_at(x_) + 8:
         continue
     w = ground(x_, y_)
     w[2] = float(height(w[0], w[1]))
+    if hides_lot(w, 2.4, 0.5):
+        continue
     place(church_model, w, math.radians(rng.choice([0, 90, 180, 270]) + rng.uniform(-8, 8)), 0.95, "church")
-haystack = maybe_model("haystack", 0.75, 0.7, 0.85)
+haystack = maybe_model("haystack", 0.75, 0.9, 0.5)
 if haystack is not None:
     for poly, count in L.get("haystacks", []):
         for w in scatter(poly, count, 0.8, 0.2, tall=0.7, reach=0.35):
@@ -1100,7 +1181,7 @@ if boat is not None and "boat" in L:
     w[2] = float(np.max(height(pond_world[:, 0], pond_world[:, 1]))) + 0.05
     place(boat, w, rng.uniform(0, math.tau), 1.0, "boat")
 
-# --- Sky, sun and camera --------------------------------------------------------------------------
+# --- Light and camera (the sky in the picture is finish_view.py's) --------------------------------------------------------------------------
 world_ = bpy.data.worlds.new("sky")
 world_.use_nodes = True
 nt = world_.node_tree
@@ -1115,16 +1196,16 @@ ramp.color_ramp.elements[0].color = (*linear((212, 226, 236)), 1)
 ramp.color_ramp.elements[1].position = 0.22
 ramp.color_ramp.elements[1].color = (*linear((74, 122, 196)), 1)
 nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
-bg.inputs["Strength"].default_value = float(opts.get("sky", 0.75))
+bg.inputs["Strength"].default_value = float(opts.get("sky", 0.7))
 sc.world = world_
 
-sun_bearing = math.radians(float(opts.get("sun", 80)))
-sun_height = math.radians(float(opts.get("sunel", 50)))
+sun_bearing = math.radians(float(opts.get("sun", 76)))
+sun_height = math.radians(float(opts.get("sunel", 34)))
 toward = Vector((math.sin(sun_bearing) * math.cos(sun_height), math.cos(sun_bearing) * math.cos(sun_height), math.sin(sun_height)))
 sun = bpy.data.lights.new("sun", "SUN")
-sun.energy = float(opts.get("energy", 3.9))
+sun.energy = float(opts.get("energy", 4.4))
 sun.angle = math.radians(1.5)
-sun.color = (1.0, 0.97, 0.92)
+sun.color = (1.0, 0.89, 0.72)
 sun_ob = bpy.data.objects.new("sun", sun)
 sc.collection.objects.link(sun_ob)
 sun_ob.rotation_euler = (-toward).to_track_quat("-Z", "Y").to_euler()
@@ -1142,13 +1223,12 @@ sc.camera = cam
 sc.render.engine = "CYCLES"
 sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True
-try:
-    sc.cycles.device = "GPU"
-except Exception:
-    pass
+town_surfaces.render_on_gpu(sc)
 sc.view_settings.view_transform = "Standard"
 sc.render.resolution_x = WIDTH
 sc.render.resolution_y = HEIGHT
+sc.render.film_transparent = True
+sc.render.image_settings.color_mode = "RGBA"
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
 print("RENDERED", OUT, len(sc.objects), "objects")
@@ -1158,10 +1238,9 @@ print("RENDERED", OUT, len(sc.objects), "objects")
 # (trees, houses, fences, animals, props) over DEPTH_MAX; the ground, water, mountains and sky are far
 # (white). Rendered without antialiasing so each pixel is one object's depth.
 DEPTH_MAX = 400.0
-FLAT_GROUND = ("ground", "river", "pond", "furrow", "mountains", "Icosphere")
-for ob in sc.objects:
-    if ob.type == "MESH" and (ob.name.startswith(FLAT_GROUND) or (ob.name.startswith("road") and not ob.name.startswith("road_fences"))):
-        ob.hide_render = True
+# Everything's distance first, over FAR_MAX: how much air lies between, for finish_view.py.
+FAR_MAX = 2000.0
+FLAT_GROUND = ("ground", "river", "pond", "mountains", "beyond")
 depth = bpy.data.materials.new("depth")
 depth.use_nodes = True
 nt = depth.node_tree
@@ -1170,7 +1249,7 @@ for n in list(nt.nodes):
 cam_node = nt.nodes.new("ShaderNodeCameraData")
 scale = nt.nodes.new("ShaderNodeMath")
 scale.operation = "DIVIDE"
-scale.inputs[1].default_value = DEPTH_MAX
+scale.inputs[1].default_value = FAR_MAX
 emit = nt.nodes.new("ShaderNodeEmission")
 outn = nt.nodes.new("ShaderNodeOutputMaterial")
 nt.links.new(cam_node.outputs["View Z Depth"], scale.inputs[0])
@@ -1183,9 +1262,9 @@ for link in list(world_.node_tree.links):
         world_.node_tree.links.remove(link)
 world_.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
 sun_ob.hide_render = True
-sc.cycles.samples = 1
+sc.render.film_transparent = False
+sc.cycles.samples = 4
 sc.cycles.use_denoising = False
-sc.cycles.filter_width = 0.01
 # Raw: the depth is written as it is, not through the display's sRGB curve.
 try:
     sc.view_settings.view_transform = "Raw"
@@ -1197,6 +1276,14 @@ sc.view_settings.gamma = 1.0
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "BW"
 sc.render.image_settings.color_depth = "16"
+sc.render.filepath = OUT[:-4] + "_far.png"
+bpy.ops.render.render(write_still=True)
+for ob in sc.objects:
+    if ob.type == "MESH" and (ob.name.startswith(FLAT_GROUND) or (ob.name.startswith("road") and not ob.name.startswith("road_fences"))):
+        ob.hide_render = True
+scale.inputs[1].default_value = DEPTH_MAX
+sc.cycles.samples = 1
+sc.cycles.filter_width = 0.01
 sc.render.filepath = OUT[:-4] + "_depth.png"
 bpy.ops.render.render(write_still=True)
 print("DEPTH", sc.render.filepath, sc.view_settings.view_transform)

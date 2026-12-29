@@ -53,8 +53,7 @@ two-master the fluyt, the big one at the lower pier the galleon.
        Blender -b -P tools/blender/tripo_to_flat.py -- MODEL.glb assets/models/ships/tripo/HULL.glb LENGTH height=H
 
    The converter finds the bow by itself; `flip` turns it if it guessed wrong.
-4. `Godot --headless --path . --import`. The Blender-only GLBs (the lower pier, its hulls, the harbor
-   town) stand in `tools/blender/models/`, which has a `.gdignore`, so the import leaves them alone.
+4. `Godot --headless --path . --import`.
 
 About 80 credits a ship in all. The game itself draws none of them any more (2026-12-29); the buttons, the
 battle, the chart and the boards are rendered from them.

@@ -305,6 +305,6 @@ the first three of what nobody has taken:
 Run notes:
 - The sweep keeps its window on top. A covered window stops drawing on macOS and the run hangs
   waiting for a frame, which is likely the hang once noted for `check_overhaul2.gd`.
-- Blender's own models (`harbor_town.glb`, `lower_pier.glb`, `lower_hulls.glb`) stand in
-  `tools/blender/models/` since 2026-12-15, which has a `.gdignore`, so a run no longer leaves
-  import files or pulled-out textures beside them to delete.
+- Blender's own models (`harbor_town.glb`, `lower_pier.glb`, `lower_hulls.glb`) stood in
+  `tools/blender/models/` from 2026-12-15 so that a run left no import files beside them. They are gone since
+  2026-12-29, as nothing uses them (git has them at `cc391285`).

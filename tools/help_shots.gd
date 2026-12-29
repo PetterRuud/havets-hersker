@@ -4,9 +4,9 @@ extends SceneTree
 ## original's are of its own boards, in the language of the edition. A game on Østersjøen is set up and played
 ## on, each screen is opened in it and written to assets/help/shots/ny/x4/<name>.webp at four times the size it
 ## has in the page, the ones in another language as <name>_<language>.webp. A board stands alone, clear around
-## it. Needs a window, once for each language:
+## it. Once for each language:
 ##
-##   Godot --path . -s tools/help_shots.gd [-- en|sv|da|fi] [only=fleet,win]
+##   python3 tools/godot_quiet.py --path . --fixed-fps 60 -s tools/help_shots.gd [-- en|sv|da|fi] [only=fleet,win]
 ##
 ## Swedish, Danish and Finnish need the texts of the Nordic disc in the checkout (tools/original_languages.gd).
 ## The pictures are made again when a board they show has changed. The icons of the pages are not here: they are

@@ -53,7 +53,7 @@ $GODOT --path . -- --startup-ms                    # prints the start-up times a
 - Online play by code needs Godot's webrtc-native extension, which is not in git: run `tools/fetch-webrtc.sh` once in a checkout (and before an export). Without it `tests/online_code.gd` skips its games by code, and the game says it cannot play by code. Those games also need a code server: in a clone of godot-rendezvous, `cd worker && pnpm install && pnpm exec wrangler dev --port 8787 --ip 127.0.0.1 --var GAMES:havets-hersker` (notes/multiplayer.md, "A relay"); without it the test skips them too.
 - The data folder is `user://`, or the folder in `RECOMPLAUNCHER_DATA` when that is set (`src/user_files.gd`). Whatever the game writes asks `UserFiles` where, and what can be made again goes under `cache/` in it. Only Godot's own shader cache and logs stay in `user://`.
 - A script run with `-s` keeps its files in `tests/` in the data folder, so a test never touches the player's saves or settings. It also ignores the player's "Grafikk" choice: set `GraphicsOptions.scenes` in the script.
-- A screenshot needs a window: run a check script without `--headless`, at `--resolution 1280x960` for a whole 4:3 screen. `.shots/check_*.gd` are the check scripts of earlier work; they are scratch and may lag behind the code.
+- A screenshot needs a Godot that draws, which `--headless` does not. On macOS `python3 tools/godot_quiet.py --path . --resolution 1280x960 -s SCRIPT` runs a check script without a window: nothing comes to the front, the keyboard stays where it is, and the pictures are the same to the pixel as a window's (2026-12-29). Anywhere else run it in a window, without `--headless`. 1280x960 is a whole 4:3 screen. `.shots/check_*.gd` are the check scripts of earlier work; they are scratch and may lag behind the code.
 - `tools/profile_months.gd`, `profile_frames.gd` and `profile_hitches.gd` measure the simulation and the frames.
 - `tools/step_equivalence.gd [-- months off|walk]` prints the hash of a seeded game of traders after some months, with whole steps or with the human's walk stopped after every news and resumed at once (`World.stop_mid_step`). The two must match; a change to the step that should not change the game keeps the hash. tests/step_walk.gd runs it for two months.
 - The game is also played embedded in the editor's Game tab, where the cursor is drawn by `Game._draw_pointer` and the window's place is not kept. Check a change to the cursor or the window there too.
@@ -262,12 +262,12 @@ To check a change: validate the file against its schema (https://recomplauncher.
 
 ## The help's pictures
 
-In "Grafikk: ny" the screens and boards in the help's pages are the game's own, in `assets/help/shots/ny/x4/` (`<name>.webp`, and `<name>_en.webp`, `_sv`, `_da` and `_fi` for a picture with words). `tools/help_shots.gd` plays a game on Østersjøen and shoots them, in half a minute for each language. Run it again when a board it shows changes its look, then import. macOS stalls a window that lies covered, so give Godot `--always-on-top`, and `--fixed-fps 60` so what blinks is shot in the same half each time. `HelpPage.SHEETS` has the icons, which need no shot.
+In "Grafikk: ny" the screens and boards in the help's pages are the game's own, in `assets/help/shots/ny/x4/` (`<name>.webp`, and `<name>_en.webp`, `_sv`, `_da` and `_fi` for a picture with words). `tools/help_shots.gd` plays a game on Østersjøen and shoots them, in half a minute for each language. Run it again when a board it shows changes its look, then import. Run it with `tools/godot_quiet.py` (macOS stalls a window that lies covered, so one that is there needs `--always-on-top`), and with `--fixed-fps 60` so what blinks is shot in the same half each time. `HelpPage.SHEETS` has the icons, which need no shot.
 
 ```bash
-$GODOT --path . -s tools/help_shots.gd                          # Norwegian, and those without words
-$GODOT --path . -s tools/help_shots.gd -- en                    # English; also sv, da and fi, with the Nordic disc's files
-$GODOT --path . -s tools/help_shots.gd -- en only=fleet,win     # some of them
+python3 tools/godot_quiet.py --path . --fixed-fps 60 -s tools/help_shots.gd                          # Norwegian, and those without words
+python3 tools/godot_quiet.py --path . --fixed-fps 60 -s tools/help_shots.gd -- en                    # English; also sv, da and fi, with the Nordic disc's files
+python3 tools/godot_quiet.py --path . --fixed-fps 60 -s tools/help_shots.gd -- en only=fleet,win     # some of them
 $GODOT --headless --path . --import
 ```
 
@@ -278,8 +278,8 @@ A new picture is imported lossy: set `compress/mode=1` and `compress/lossy_quali
 `docs/screenshots/` is written by `tools/readme_shots.gd`, once for each look. Run it again when a screen it shows changes its look:
 
 ```bash
-$GODOT --path . --resolution 1280x960 -s tools/readme_shots.gd
-$GODOT --path . --resolution 1280x960 -s tools/readme_shots.gd -- ny
+python3 tools/godot_quiet.py --path . --resolution 1280x960 -s tools/readme_shots.gd
+python3 tools/godot_quiet.py --path . --resolution 1280x960 -s tools/readme_shots.gd -- ny
 ```
 
 `docs/logo.jpg` is the title cut from `assets/menu/ny/x4/back.jpg`: 1100 × 190 from (90, 26). `docs/` has a `.gdignore`, so Godot imports nothing in it.

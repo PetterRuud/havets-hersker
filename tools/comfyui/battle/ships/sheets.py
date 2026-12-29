@@ -1,16 +1,14 @@
 """Lays the renders of the battle sprites into the game's sheets (assets/battle/ny/x4/, the originals'
 names and layouts) and draws the comparison, original | new, per sheet (.shots/battle_ny/ships/).
 
-A render comes as two pictures (kit.Sheet.render_split): the objects, and the shadow they cast on the
-water alone. The shadow is laid under the objects as see-through dark blue-black (SHADOW of the
-render's darkness), so it darkens whatever sea the game draws as the original's opaque dark blue
-did. The objects have a thin dark line round them where the tables below say so; the ships, sailing,
-sinking and wrecked, have had none since 2026-12-28 (the owner's choice of two).
+A render comes as two pictures: the objects, and the shadow they cast on the water alone. The shadow is laid under
+the objects as see-through dark blue, so it darkens whatever sea the game draws, as the original's opaque dark blue
+did. Nothing has an outline (the owner's choice of 2026-12-28).
 
-    PYTHON -I sheets.py ships        # out/ships/ships_<colour>.png -> ships_0..4.png
-    PYTHON -I sheets.py fx           # out/fx/* -> sink_0..3, wreck_0..2, ram, splash, ... (fx:NAME,... for some)
-    PYTHON -I sheets.py fort         # out/fort/fort -> fort.png
-    PYTHON -I sheets.py life         # out/life/fun_N -> fun_0..10.png (life:N,... for some)
+    PYTHON -I sheets.py ships        # out/ships/<hull>_<colour>_<heading>.png -> ships_0..4.webp
+    PYTHON -I sheets.py sink         # out/ships/sink_<film>_<frame>.png and wreck_... -> sink_0..3, wreck_0..2.webp
+    PYTHON -I sheets.py fort         # out/ships/fort_<row>_<column>.png -> fort.webp
+    PYTHON -I sheets.py life         # out/ships/fun_<film>_<frame>.png -> fun_0..10.png but 5 (life:N,... for some)
     PYTHON -I sheets.py compare      # the comparison sheets of everything there is
 """
 import os
@@ -28,9 +26,6 @@ SHOTS = os.path.join(ROOT, ".shots", "battle_ny", "ships")
 # Album N is BSHIPSA0..A4 then B0..B4, the same five colours twice (B differs from A in a few pixels).
 # One sheet a colour is written, ships_0..4; the game draws albums 5 to 9 with them (Style.NY_SAME).
 ALBUMS = ["red", "blue", "yellow", "green", "black"]
-SHADOW = 0.5
-SHADOW_RGB = (20, 14, 8)        # BGR, a deep sea-blue black
-INK_RGB = (14, 18, 24)          # BGR
 
 
 def load(path):
@@ -50,19 +45,6 @@ def over(top, under):
     return np.dstack([rgb, a])
 
 
-def ink(obj, px, strength=0.7, solid_at=0.5):
-    """A thin dark line round obj's solid outline (alpha over solid_at), px wide."""
-    a = obj[:, :, 3]
-    solid = (a > solid_at).astype(np.uint8)
-    k = max(1, int(round(px * 2 + 1)))
-    grown = cv2.dilate(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))).astype(np.float32)
-    grown = cv2.GaussianBlur(grown, (0, 0), 0.5)
-    line = np.zeros_like(obj)
-    line[:, :, :3] = np.array(INK_RGB, np.float32) / 255
-    line[:, :, 3] = grown * strength
-    return over(obj, line)
-
-
 def edge_fade(shape, cols, rows, cw, ch, px):
     """1 inside every frame, falling to 0 over its outer px pixels: a shadow that runs to a frame's
     edge would be cut off straight where the game stops drawing the frame."""
@@ -73,49 +55,6 @@ def edge_fade(shape, cols, rows, cw, ch, px):
     fx = np.clip(np.minimum(x + 0.5, cw - x - 0.5) / px, 0, 1)
     f = np.outer(fy, fx)
     return f * f * (3 - 2 * f)
-
-
-def assemble(name, suffix=""):
-    """out/<name><suffix>.png, or its four interleaved renders put together frame by frame."""
-    import json
-    meta_path = os.path.join(OUT, name + ".json")
-    meta = json.load(open(meta_path)) if os.path.exists(meta_path) else None
-    if not meta or not meta.get("passes"):
-        return load(os.path.join(OUT, name + suffix + ".png")), meta
-    cw, ch = meta["cw"] * meta["scale"], meta["ch"] * meta["scale"]
-    result = None
-    for tag in meta["passes"]:
-        part = load(os.path.join(OUT, "%s%s_%s.png" % (name, suffix, tag)))
-        if result is None:
-            result = np.zeros_like(part)
-        a, b = int(tag[0]), int(tag[1])
-        for r in range(b, meta["rows"], 2):
-            for c in range(a, meta["cols"], 2):
-                sl = (slice(r * ch, (r + 1) * ch), slice(c * cw, (c + 1) * cw))
-                result[sl] = part[sl]
-    return result, meta
-
-
-def compose(name, shadow=SHADOW, line=1.0, blur=1.0, fade=5, solid_at=0.5):
-    """out/<name>.png over its shadow, with the ink line (px at the render's scale, 0 for none) round
-    what is more solid than solid_at, and the shadow faded over the outer `fade` pixels (the
-    original's) of every frame."""
-    obj, meta = assemble(name)
-    if line:
-        obj = ink(obj, line, solid_at=solid_at)
-    try:
-        sh = assemble(name, "_shadow")[0][:, :, 3]
-    except SystemExit:
-        return obj
-    if blur:
-        sh = cv2.GaussianBlur(sh, (0, 0), blur)
-    if meta and fade:
-        sh = sh * edge_fade(sh.shape, meta["cols"], meta["rows"], meta["cw"] * meta["scale"],
-                            meta["ch"] * meta["scale"], fade * meta["scale"])
-    under = np.zeros_like(obj)
-    under[:, :, :3] = np.array(SHADOW_RGB, np.float32) / 255
-    under[:, :, 3] = sh * shadow
-    return over(obj, under)
 
 
 def bleed(im):
@@ -141,53 +80,74 @@ def save(im, name):
     cv2.imwrite(os.path.join(DEST, name + ".png"), out, [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 
+# The ships are rendered one picture a heading (ships_view.py), at four times the original's pixels, and kept at three:
+# sharp on a 1440p screen, 36 MB of pixels a colour. WebP at 92 is a fifth of the PNG and shows no difference.
+HULLS = ["brig", "corvette", "frigate", "fluyt", "galleon"]
+FRAME, HEADINGS, SHIP_SCALE = 79, 24, 3
+SHIP_SHADOW, SHIP_SHADOW_RGB = 0.72, (40, 22, 8)        # BGR, against the seas of the same look
+
+
+def laid(name, frame=(FRAME, FRAME), scale=SHIP_SCALE):
+    """A picture of ships_view.py, sink_view.py or fort_view.py over its shadow, softened and faded towards the frame's edge."""
+    picture, shade = name if isinstance(name, tuple) else (name, name + "_shadow")
+    folder = os.path.join(OUT, "ships")
+    obj, sh = load(os.path.join(folder, picture + ".png")), load(os.path.join(folder, shade + ".png"))[:, :, 3]
+    h, w = obj.shape[:2]
+    px = w / frame[0]
+    sh = cv2.GaussianBlur(sh, (0, 0), px * 0.4) * edge_fade((h, w), 1, 1, w, h, min(5, frame[1] / 8) * px)
+    under = np.dstack([np.full((h, w, 3), np.array(SHIP_SHADOW_RGB, np.float32) / 255, np.float32), sh * SHIP_SHADOW])
+    im = over(obj, under)
+    im[:, :, :3] *= im[:, :, 3:4]
+    small = cv2.resize(im, (frame[0] * scale, frame[1] * scale), interpolation=cv2.INTER_AREA)
+    small[:, :, :3] /= np.maximum(small[:, :, 3:4], 1e-6)
+    return small
+
+
+def save_webp(im, name):
+    from PIL import Image
+    out = np.clip(bleed(im) * 255 + 0.5, 0, 255).astype(np.uint8)
+    Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGRA2RGBA)).save(os.path.join(DEST, name + ".webp"), quality=92, method=6, exact=True)
+
+
 def ships():
-    made = {}
-    for colour in sorted(set(ALBUMS)):
-        base = os.path.join(OUT, "ships", "ships_%s" % colour)
-        if os.path.exists(base + ".png") or os.path.exists(base + ".json"):
-            made[colour] = compose(os.path.join("ships", "ships_" + colour), line=0)
+    f = FRAME * SHIP_SCALE
     for album, colour in enumerate(ALBUMS):
-        if colour in made:
-            save(made[colour], "ships_%d" % album)
-            print("ships_%d" % album, colour)
+        sheet = np.zeros((len(HULLS) * f, HEADINGS * f, 4), np.float32)
+        for row, hull in enumerate(HULLS):
+            for k in range(HEADINGS):
+                sheet[row * f:(row + 1) * f, k * f:(k + 1) * f] = laid(("%s_%s_%02d" % (hull, colour, k), "%s_shadow_%02d" % (hull, k)))
+        save_webp(sheet, "ships_%d" % album)
+        print("ships_%d" % album, colour)
 
 
-# Each render of render_fx.py / render_fort.py / render_life.py: (render, shadow strength, ink line
-# in render pixels, [(game sheet, row)...]) -- a render of several rows is cut into one sheet a row.
-FX = {
-    "fx/sink": (SHADOW, 0, [("sink_%d" % k, k) for k in range(4)]),
-    "fx/wreck": (0.4, 0, [("wreck_%d" % k, k) for k in range(3)]),
-    "fx/ram": (0.22, 0, [("ram", 0)]),
-    "fx/splash": (0.3, 0, [("splash", 0)]),
-    "fx/blast": (0.0, 0, [("blast", 0)]),
-    "fx/puff": (0.0, 0, [("puff", 0)]),
-    "fx/ball": (0.0, 1.2, [("ball", 0)]),
-    "fx/smoke": (0.0, 0, [("smoke_%d" % k, k) for k in range(6)]),
-    "fx/flag": (0.0, 1.4, [("white_flag", 0)]),
-    "fort/fort": (0.5, 1.4, [("fort", 0)]),
-}
-# The sea life (render_life.py): the ink only round the creatures, which are solid, not round the
-# foam and spray (at most three quarters opaque) or what shows faded under the surface.
-LIFE = {"life/fun_%d" % k: (0.3, 1.6, [("fun_%d" % k, 0)]) for k in range(11)}
-LIFE_SOLID = 0.9
+def sinking():
+    """The sinking films and the wrecks (sink_view.py)."""
+    for name, frame, films, frames in (("sink", (FRAME, FRAME), 4, 10), ("wreck", (73, 38), 3, 5)):
+        for k in range(films):
+            save_webp(np.hstack([laid("%s_%d_%d" % (name, k, f), frame) for f in range(frames)]), "%s_%d" % (name, k))
+            print("%s_%d" % (name, k))
 
 
-def fx(names=None, table=None, solid_at=0.5):
-    for render, (shadow, line, rows) in (table or FX).items():
-        if names and render.split("/")[-1] not in names:
-            continue
-        if not (os.path.exists(os.path.join(OUT, render + ".png")) or os.path.exists(os.path.join(OUT, render + ".json"))):
-            continue
-        im = compose(render, shadow=shadow, line=line, solid_at=solid_at)
-        if render == "fx/smoke":
-            # A puff reaching a frame's edge would be cut off straight there.
-            im[:, :, 3] *= edge_fade(im.shape[:2], 4, 6, 120, 120, 6)
-        meta_rows = len({r for _, r in rows}) if len(rows) > 1 else 1
-        ch = im.shape[0] // max(meta_rows, max(r for _, r in rows) + 1)
-        for name, r in rows:
-            save(im[r * ch:(r + 1) * ch], name)
-            print(name)
+def fort():
+    """The port's fort (fort_view.py): 8 sizes by 6 damages, the last size one frame only."""
+    w, h = 92 * 4, 67 * 4
+    sheet = np.zeros((8 * h, 6 * w, 4), np.float32)
+    for row in range(8):
+        for col in range(1 if row == 7 else 6):
+            sheet[row * h:(row + 1) * h, col * w:(col + 1) * w] = laid(("fort_%d_%d" % (row, col), "fort_shadow_%d_%d" % (row, col)), (92, 67), 4)
+    save_webp(sheet, "fort")
+    print("fort")
+
+
+# The sea life (life_view.py): the films' frames and how many of them; film 5, the rings on the water, is effects.py's.
+LIFE = {0: (36, 17, 15), 1: (36, 17, 15), 2: (76, 49, 18), 3: (76, 49, 18), 4: (79, 79, 10), 6: (58, 42, 8), 7: (79, 33, 22), 8: (79, 33, 22), 9: (56, 38, 16), 10: (56, 38, 16)}
+
+
+def life(films):
+    for k in films:
+        w, h, frames = LIFE[k]
+        save(np.hstack([laid("fun_%d_%d" % (k, f), (w, h), 4) for f in range(frames)]), "fun_%d" % k)
+        print("fun_%d" % k)
 
 
 def flat_on_sea(im, sea=(150, 100, 45)):
@@ -209,10 +169,10 @@ def compare(names=None, zoom=2, wrap=3000):
     one's scale (the original enlarged without smoothing), zoom times the original's size (four for
     the small sea life); a long strip is cut into rows of whole frames at most `wrap` wide."""
     os.makedirs(SHOTS, exist_ok=True)
-    names = names or [n for n in MINE if os.path.exists(os.path.join(DEST, n + ".png"))]
+    names = names or [n for n in MINE if any(os.path.exists(os.path.join(DEST, n + e)) for e in (".png", ".webp"))]
     for name in names:
         orig = load(os.path.join(ORIG, name + ".png"))
-        new = load(os.path.join(DEST, name + ".png"))
+        new = load(os.path.join(DEST, name + (".png" if os.path.exists(os.path.join(DEST, name + ".png")) else ".webp")))
         h, w = orig.shape[:2]
         z = 4 if name.startswith("fun_") and h < 60 else zoom
         H, W = int(h * z), int(w * z)
@@ -239,13 +199,11 @@ if __name__ == "__main__":
             compare()
         elif what.startswith("compare:"):
             compare(what[8:].split(","))
-        elif what == "fx":
-            fx()
-        elif what.startswith("fx:"):
-            fx(what[3:].split(","))
+        elif what == "sink":
+            sinking()
         elif what == "fort":
-            fx(["fort"])
+            fort()
         elif what == "life":
-            fx(None, LIFE, LIFE_SOLID)
+            life(LIFE)
         elif what.startswith("life:"):
-            fx(["fun_%s" % k for k in what[5:].split(",")], LIFE, LIFE_SOLID)
+            life([int(k) for k in what[5:].split(",")])

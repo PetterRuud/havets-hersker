@@ -1,8 +1,9 @@
-"""Shared Blender helpers for the battle's sprites (assets/battle/ny/x4/): one scene per sheet, every
+"""Shared Blender helpers of the low-poly renders of 2026-12 (render_ships.py, render_fort.py, and the kontor's, the
+boards' and the films' that import it; the battle's own sprites are ships_view.py's now): one scene per sheet, every
 frame built side by side under one orthographic camera, so a whole sheet is one render.
 
 The camera looks north (+y) and down by ELEV degrees, as the original's sprites are seen (52, the
-best fit of the hulls' outlines to the original's frames, fit_ships.py): heading 3 points up the
+best fit of the hulls' outlines to the original's frames): heading 3 points up the
 screen and the headings turn clockwise, 15 degrees a step. The sun stands high behind and to the
 right (SUN_BEARING clockwise from the line of sight, SUN_HEIGHT up), so shadows fall down and a little
 left as the original's do, short enough to stay in a frame; the water is a shadow catcher, so a

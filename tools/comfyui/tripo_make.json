@@ -22,22 +22,6 @@
 			"glb": "goods/textiles_pair.glb",
 			"prompt": "Two pieces of plain 18th century clothing hung flat side by side like on a shop wall, close together and overlapping a little: on the left and higher a light blue long-sleeved linen shirt with a round neck, its sleeves hanging down, on the right and lower a pair of tan brown trousers with the legs a little apart. Thick simple cloth, nobody wearing them, about as wide as tall together."
 		},
-		"dolphin": {
-			"glb": "battle/ships/models/dolphin.glb",
-			"prompt": "A single bottlenose dolphin seen exactly from its right side, its body stretched out straight and level, dark grey-brown back, paler grey-tan belly, a curved dorsal fin, flippers, horizontal tail flukes, mouth closed, no water."
-		},
-		"shark": {
-			"glb": "battle/ships/models/shark.glb",
-			"prompt": "A single great shark seen exactly from its right side, its body stretched out straight and level, dark slate grey back, light grey belly, a tall swept-back triangular dorsal fin, pectoral fins held out, upright tail fin, mouth closed, no water."
-		},
-		"fish": {
-			"glb": "battle/ships/models/fish.glb",
-			"prompt": "A single chunky tuna-like sea fish seen exactly from its right side, its body straight and level, dark navy blue back, silver white belly, bright yellow tail fin and yellow small fins, mouth closed, no water."
-		},
-		"kraken": {
-			"glb": "battle/ships/models/kraken_head.glb",
-			"prompt": "The head of a sea monster kraken like a giant octopus, seen from the front and a little above: a big bulbous leathery mantle leaning back, heavy angry brows, two glowing red eyes low on the front, the thick roots of eight arms spreading from under it cut off short, very dark purple black skin, no long arms, no water."
-		},
 		"fort_1": {
 			"glb": "map_markers/models/fort_1.glb",
 			"from": [

@@ -318,7 +318,12 @@ LOFTED = {
 
 
 def loft(parts, spec):
-    aft, fore, beam = spec["aft"], spec["fore"], spec["beam"]
+    """spec: LOFTED's, and what a hull may have of its own: tuck, the share of its length over which the stern is
+    rounded; full, how bluff the bow is; stern, how much it narrows aft; tumble, how much narrower the rail is than
+    the belly under it; rake, how far the bow leans out; knee, how far the head reaches ahead of it (0: none)."""
+    aft, fore, beam, tuck = spec["aft"], spec["fore"], spec["beam"], spec.get("tuck", 0.0)
+    bluff, narrow, tumble = spec.get("full", 2.6), spec.get("stern", 0.62), spec.get("tumble", 0.0)
+    lean, reach = spec.get("rake", 0.75), spec.get("knee", 0.62)
     mid, up_aft, up_fore = spec["rail"]
     rail = lambda k: mid + up_aft * max(0.0, 1 - k * 1.7) ** 2 + up_fore * max(0.0, (k - 0.45) / 0.55) ** 2  # noqa: E731
 
@@ -327,10 +332,15 @@ def loft(parts, spec):
         wide = 0.80 + 0.2 * math.sin(math.pi * min(1.0, max(0.0, (share + 0.55) / 1.05)) * 0.5) - 0.11 * max(0.0, share - 0.45) ** 1.3 * 1.8
         if share < 0:
             wide *= 1 - 0.5 * share ** 2
-        full = 2.6 + 0.6 * max(0.0, share)
+        if tumble:
+            up = max(0.0, min(1.0, (share - 0.4) / 0.5))
+            wide *= 1 - tumble * up * up * (3 - 2 * up)
+        full = bluff + 0.6 * max(0.0, share)
         bow = (1.0 - max(0.0, (k - 0.6) / 0.4) ** full)
-        stern = 1.0 - (0.62 - 0.3 * max(0.0, min(1.0, share))) * max(0.0, (0.36 - k) / 0.36) ** 2
-        rake = 0.75 * max(0.0, share + 0.3) ** 1.6 * max(0.0, (k - 0.7) / 0.3) ** 2 - 0.36 * max(0.0, share) * max(0.0, (0.14 - k) / 0.14)
+        stern = 1.0 - (narrow - 0.3 * max(0.0, min(1.0, share))) * max(0.0, (0.36 - k) / 0.36) ** 2
+        rake = lean * max(0.0, share + 0.3) ** 1.6 * max(0.0, (k - 0.7) / 0.3) ** 2 - 0.36 * max(0.0, share) * max(0.0, (0.14 - k) / 0.14)
+        if k < tuck:                       # a stern rounded as it is seen from above
+            stern *= 0.45 + 0.55 * math.sqrt(1 - ((tuck - k) / tuck) ** 2)
         return Vector((aft + (fore - aft) * k + rake, max(0.02, beam * wide * bow * stern), z))
     steps, rows = 70, 26
     for s in (1, -1):
@@ -375,11 +385,13 @@ def loft(parts, spec):
         p = skin(i / n, 0.8 * rail(i / n))
         deck += [(p.x, p.y * 0.98, p.z), (p.x, -p.y * 0.98, p.z)]
     parts.add("deck", deck, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)])
+    if not reach:
+        return skin, rail
     # The head: a knee under the bowsprit with two rails on each side.
     bow = skin(1, rail(1))
-    out = Vector((bow.x + 0.62, 0, rail(1) + 0.02))
+    out = Vector((bow.x + reach, 0, rail(1) + 0.02))
     for y in (-0.03, 0.03):
-        parts.add("spar", [(bow.x - 0.5, y, 0.1), (bow.x - 0.12, y, 0.55), (bow.x + 0.3, y, rail(1) - 0.35), tuple(out + Vector((0, y, 0.1))),
+        parts.add("spar", [(bow.x - 0.5, y, 0.1), (bow.x - 0.12, y, 0.55), (bow.x + 0.48 * reach, y, rail(1) - 0.35), tuple(out + Vector((0, y, 0.1))),
                            (bow.x - 0.05, y, rail(1) - 0.12)], [(0, 1, 2, 3, 4)])
     for s in (1, -1):
         for low in (0.05, 0.3):

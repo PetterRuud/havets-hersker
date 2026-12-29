@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var hd := Style.use_hd
 
 	# The importer's file, read without the GPU: a lossy .jpg and a lossless .png with alpha.
-	for file: String in [VIEW, "res://assets/battle/ny/x4/ships_0.png"]:
+	for file: String in [VIEW, "res://assets/battle/ny/x4/ram.png"]:
 		var texture := load(file) as Texture2D
 		var image := Style.imported_image(file)
 		if image == null:
@@ -54,7 +54,7 @@ func _initialize() -> void:
 		var twin := Style.art("res://assets/battle/ships_%d.png" % (album % 5))
 		if not sheet is CanvasTexture or sheet.get_size() != Vector2(1896, 395):
 			failed.append("ny album %d is %s %s" % [album, sheet.get_class() if sheet != null else "null", sheet.get_size() if sheet != null else Vector2.ZERO])
-		elif ((sheet as CanvasTexture).diffuse_texture as Texture2D).get_image().get_size() != Vector2i(3792, 790):
+		elif ((sheet as CanvasTexture).diffuse_texture as Texture2D).get_image().get_size() != Vector2i(5688, 1185):
 			failed.append("ny album %d does not hold the redrawn sheet" % album)
 		elif sheet != twin:
 			failed.append("ny album %d has a texture of its own" % album)

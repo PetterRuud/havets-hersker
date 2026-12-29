@@ -1,12 +1,15 @@
-"""The battle's ship sheets (BSHIPSA0..B4, assets/battle/ships_N.png): the harbor's five Tripo hulls
+"""The battle's low-poly ship sheets of 2026-12-11. The game's are ships_view.py's since 2026-12-29; this is kept
+because the ship page's films (tools/comfyui/films_ny/ships.py) take its sails and wood (brace, recolour, HULL_WOOD).
+
+BSHIPSA0..B4, assets/battle/ships_N.png: the harbor's five Tripo hulls
 (assets/models/ships/tripo/) seen from the original's slant at its 24 headings, their sails in the
 album's colour, a ring of foam at the waterline and a soft shadow on the water.
 
 A sheet is 24 frames of 79 x 79 across (heading 0 to 23, heading 3 bow up, clockwise 15 degrees a
 step) and five rows (Balance.YARD_HULLS: brig, corvette, frigate, fluyt, galleon); the album is the
 nation (England red, France blue, Spain yellow, Portugal green, the pirates black; albums 5 to 9 are
-0 to 4 again). Each hull's size and where its middle stands in the frame come from fit.json (made by
-fit_ships.py against the original's frames).
+0 to 4 again). Each hull's size and where its middle stands in the frame come from fit.json (measured
+against the original's frames).
 
     Blender -b -P render_ships.py -- OUT_DIR [colours=red,blue,yellow,green,black] [scale=2]
         [samples=48] [elev=DEG] [noshadow] [hulls=brig,...] [bare]

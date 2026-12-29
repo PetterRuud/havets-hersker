@@ -117,13 +117,14 @@ Blender. Where each is used:
 | --- | --- |
 | `goods/slaves_figure`, `metal_heap`, `textiles_pair` | the goods icons ("The goods icons") |
 | `goods/x_*` (7) | the second goods set |
-| `battle/ships/models/dolphin`, `shark`, `fish`, `kraken_head` | the battle's sea life |
 | `map_markers/models/fort_1`, `2`, `4`, `5`, `house_a`..`c`, `church` | `town_models.py`: the boards' view, the kontor's fort button, the book's harbor |
 | `book_ny/models/captain` | the book's first page |
 | `menu_ny/models/captain` | the credits |
 | `icons/small/models/handshake` | the treaty board's cooperation symbol |
 | `news_ny/models/sailor` | the small news board's films |
 | `first_help/models/parrot` | the first help's board |
+
+Four more, the battle's dolphin, shark, fish and kraken's head, were used until 2026-12-29 and are in git at `e04c0e6f`.
 
 ## The town's factories through the Tripo Studio MCP (2026-12-08)
 
@@ -841,19 +842,16 @@ it) is not redrawn. The tools, the reading, the checks and the per-picture tunin
 `tools/comfyui/battle/seas/README.md`; the comparison sheets (original | new) are `.shots/battle_ny/seas/sheet_*.jpg`,
 the grid overlays `grid_NN.jpg`, and `.shots/check_sea_water.gd` takes shots and films in the game.
 
-## The battle's ships and effects (2026-12-11)
+## The battle's ships and effects (2026-12-29)
 
-The battle's sprite sheets redrawn as low-poly Blender renders in the originals' frame grids, each
-`assets/battle/ny/x4/<name>.png`, drawn by `Style.art` in the original's place at its size:
-`ships_0`..`9` (the harbor's five Tripo hulls at the 24 headings, the album the nation's sail colour,
-2x), the effects (`sink_0`..`3`, `wreck_0`..`2`, `ram`, `splash`, `blast`, `puff`, `ball`,
-`smoke_0`..`5`, `white_flag`), the fort (`fort`: a palisade, a stone castle growing, the pale
-fortress, the town given up; six damages each, 4x) and the sea life (`fun_0`..`10`: dolphin, shark,
-the kraken taking a ship, rings, the kraken's arms, whale, fish; 4x). The sea life's bodies are Tripo
-models (`tools/comfyui/battle/ships/models/`; the dolphin, shark, fish and the kraken's head since
-2026-12-24), everything else is built in code. The tools, the fits to the originals and the commands
-are in `tools/comfyui/battle/ships/README.md`; the comparison sheets (original | new) are
-`.shots/battle_ny/ships/<name>.png` and the in-game shots `game-*-ny.png` beside `game-*-classic.png`
+The battle's sprite sheets, rendered in the look of the harbor and the battle's seas and after the originals' own frames, each
+in `assets/battle/ny/x4/` under the original's name and in its frame grid, which `Style.art` draws in the original's place at
+its size: the five hulls at 24 headings in the nations' five sail colours (`ships_0`..`4`), the sinking films and the wrecks
+(`sink_0`..`3`, `wreck_0`..`2`), the fort in eight sizes and six stages of damage (`fort`), the shots, the smoke and the white
+flag, and the sea life (`fun_0`..`10`). Camera, light, hulls, masts, walls, breaches and paths were measured on the originals;
+everything is built in code, with no Tripo model. They took the place of the low-poly sheets of 2026-12-11 and their models
+(in git at `e04c0e6f`). The tools, what was measured and the commands are in `tools/comfyui/battle/ships/README.md`; the
+comparison sheets (original | new) are `.shots/battle_ny/ships/<name>.png` and the in-game shots `game-*-ny.png` there
 (`.shots/check_battle_ships_ny.gd`).
 
 ## The chart's markers (2026-12-11)
@@ -927,8 +925,7 @@ foam and the livelier sea. No model or painting was made again.
   variants beside each other (`.shots/ship_line/`, `.shots/check_ship_line.gd`). The harbor's (which had
   had the line since 2026-11-14) have a ring of foam at the waterline in its place (`FOAM_SHADER`,
   `_foam_ring` in `harbor_scene.gd`: round the outline of what the hull has at the water). The
-  battle's have their foam from the render; the ships, the sinking films and the wrecks are laid out
-  with `line` 0 in `battle/ships/sheets.py`.
+  battle's have their foam from the render, and nothing in the battle has a line.
 
 ## The charts (2026-12-28)
 

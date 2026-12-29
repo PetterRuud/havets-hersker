@@ -14,7 +14,7 @@ const PICTURES := {
 	"board": "res://assets/map/ny/x4/finance_panel.png",
 	"picture": "res://assets/menu/ny/x4/board.png",
 	"chart": "res://assets/map/ny/x4/mission_panel.png",
-	"sprite": "res://assets/battle/ny/x4/ships_0.png",
+	"sprite": "res://assets/battle/ny/x4/ships_0.webp",
 	"icon": "res://assets/ui/ny/x4/goods.png",
 }
 const LONGEST := 1600

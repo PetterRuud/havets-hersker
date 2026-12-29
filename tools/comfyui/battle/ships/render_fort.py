@@ -1,4 +1,7 @@
-"""The port's fort in a port battle (BFORTX, assets/battle/fort.png): 8 rows of 6 frames of 92 x 67,
+"""The battle's low-poly fort of 2026-12-11. The game's is fort_view.py's since 2026-12-29; this is kept because the
+boards' drawings (tools/comfyui/boards_art/art_render.py) borrow its builders and stone.
+
+The port's fort in a port battle (BFORTX, assets/battle/fort.png): 8 rows of 6 frames of 92 x 67,
 built in code from faceted pieces and lit as the ships are (kit.py), but seen from lower down
 (ELEV): the original's fort shows its walls tall, its plan turned so the front wall runs down to the
 right (TURN), and it fills its frame from the left edge, growing to the right with its size.
@@ -13,13 +16,12 @@ to 5): roofs holed, walls breached into rubble, tower tops broken, then the roof
 out, the stone blackened. Each breakable piece has its own threshold, so the damage only ever grows
 along a row.
 
-Each row is scaled and moved so its outline fills the original's (fort_fit.json, written by
-fit_fort.py from a quick render made with `fit`).
+Each row is scaled and moved so its outline fills the original's (fort_fit.json, measured
+from a quick render made with `fit`).
 
     Blender -b -P render_fort.py -- OUT_DIR [samples=N] [fit]
-    PYTHON -I fit_fort.py OUT_DIR/fort_fit.png      # after a `fit` render
 
-writes OUT_DIR/fort.png and its shadow and interleaved twins; sheets.py lays them into fort.png.
+writes OUT_DIR/fort.png and its shadow and interleaved twins.
 """
 import json
 import math

@@ -15,24 +15,19 @@ kontor and transfer".
 | `assets/transfer/ny/x4/tships.png`, `tships_lit.png` | TSHIPS, 12 of 50 x 40 | `kontor_render.py` (the `ship_*`, `wreck_*` masters), `kontor_sheets.py` |
 | `assets/kontor/ny/x4/tcomms.png`, `tcomms_lit.png` | TCOMMS, 5 of 24 x 24 | `kontor_render.py` (`t_*`), `kontor_sheets.py` |
 | `assets/harbor/ny/x4/hcomms.png`, `hcomms_lit.png` | HCOMMS, 5 of 24 x 24 | `kontor_render.py` (`h_*`), `kontor_sheets.py` |
-| `assets/harbor/ny/x4/fort1_damage.png` .. `fort7_damage.png` | HFORT1-7 chunk 0, 6 of 101 x 67 | `fort_render.py`, `kontor_sheets.py` |
+| `assets/harbor/ny/x4/fort1_damage.png` .. `fort7_damage.png` | HFORT1-7 chunk 0, 6 of 101 x 67 | the built harbor's forts, `../harbor_ny/make_harbor.py forts` (until 2026-12-29 `fort_render.py`, `kontor_sheets.py fort`) |
 
 ## Files
 
 - `top_render.py` (Blender): the pictures behind the boards, written to `tops/` at 3414 x 960, the
   board's 1280 x 960 in the middle and 32:9 in all (kept in git: `dialogs_ny.py` reads the middle through
   `backdrop` in `dialogs_ny.json`, `wings.py` the sides).
-  - The kontor's coast is `COAST`, traced by hand from the original picture in its pixels (a colour
-    mask missed the dark shallows). The land above it is low-poly ground (Delaunay, the coast among its
-    edges) in the harbor picture's grass, with a beach `BEACH` pixels wide, brown and wet at the water
-    as the original's (a pale one took the orange labels that lie on it), and conifers where the
-    original's forest stands (`forest`, thinned by `clearing`), none on the fort's place (`FORT`). The
-    camera is orthographic, looking down by `ELEV` (52); the ground is laid out stretched along the
-    line of sight by 1 / sin(ELEV), so every point at sea level shows at its pixel of the original.
-  - The transfer's seas: rows of points outward from a perspective camera (9 up, 42 degrees down, no
-    horizon), the spacing growing with distance, lifted at random and by a swell; `WEATHER` has each
-    one's colour, waves, white caps (a fleck in a crest's highest corner), sky and sun. The sun is out
-    to the left so the sea does not mirror it into a white glare.
+  - `kontor`: `tools/blender/harbor_view.py`'s land, trees, water and light with this bay's own numbers put
+    in the place of the harbor's (the camera's height, the horizon's row, `COAST` and `LAND` in the
+    original's pixels, `shallows`, the sky that the water mirrors), and its own woods. From 0 to 640 the
+    coast is the original's, traced by hand; beside it, ours. No trees on the fort's place.
+  - `tback01` to `03`: a plane of water (`flat_sea`), the horizon 75 pixels over the picture. `swell` is the
+    height of a wind sea from `open_sea.waves`, laid on the plane as its bumps; `own` its colour.
 - `wings.py`: cuts the sides after `dialogs_ny.py` has laid the boards, and carries the paper's shadow
   at the board's edge out over the first pixels, so no line shows at the join.
 - `build_kontor.py`: the buttons' subjects built in code in the original's pixels (the sinking ship, the
@@ -57,7 +52,7 @@ kontor and transfer".
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
 
-    $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03] [samples=64]
+    $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03]
     $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR kontor tback01 tback02 tback03
     $PY tools/comfyui/kontor_ny/wings.py [kontor] [tback01] [tback02] [tback03]
     $PY tools/comfyui/kontor_ny/kontor_sheets.py [render [ID ...]] [fort]

@@ -1079,21 +1079,21 @@ layout, frame order and rows at four times its pixels, which `Style.art` draws i
 place; no code changed and no Tripo model was made (no credits). The tools are in
 `tools/comfyui/kontor_ny/` (its README has the details):
 
-- The painted tops. `top_render.py` (Blender) renders the coast and the sea behind the boards in the
-  user's harbor picture's look (teal sea in flat facets, a pale sand beach, grass in two greens, dark
-  low-poly conifers) into `kontor_ny/tops/` at twice the original's size. The kontor's coast is traced
-  by hand from the original's picture and kept where it was, so the seller's flags and the fort stand
-  on the land at the left, a sand spit runs out under the fort, and the ships, the status and the
-  toolbar lie on the water: the ground is laid out stretched by 1 / sin(elevation) under an
-  orthographic camera, so every point at sea level shows at its pixel of the original while land and
-  trees stand up from it. The transfer's three seas (TBACK01, 02 at wind 14 and over, 03 under 2;
-  `Market.refresh_transfer`) are open water under a perspective camera with no horizon, as the
-  originals: blue, grey with white flecks under an overcast sky, and pale and smooth.
-  `ui/dialogs_ny.py` takes them through a new `backdrop` key in `dialogs_ny.json` (the kontor and
+- The painted tops, `top_render.py` (Blender) into `kontor_ny/tops/`, at twice the original's size. Since
+  2026-12-29 they are in the look of the harbor and the town views and after the original's own (low-poly
+  before): the kontor's bay is made of `tools/blender/harbor_view.py`'s land, trees, water and light, with a
+  coast of its own traced on the original's (`COAST`, `LAND`, in its pixels) and a camera higher up, so the
+  seller's flags and the fort stand on the sand at the left, a spit runs out under the fort, the dark woods
+  stand behind and the ships, the status and the toolbar lie on the water. Its water is the original's
+  green, which the harbor's is not quite. The transfer's three seas (TBACK01 the flat calm, 02 at wind 14 and
+  over, 03 the breeze; `Market.transfer_sea`) are one plane of water seen from above with no horizon: light
+  blue with the pale sky in it in patches, brown-grey under white flecks, turquoise with small ripples. The
+  ripples are a wave spectrum's own (`swell`), the patches and flecks noise in the water's colour (`own`);
+  the colours were measured against the originals'.
+  `ui/dialogs_ny.py` takes them through the `backdrop` key in `dialogs_ny.json` (the kontor and
   tback01..03; the picture laid as the board's base instead of the original's painted one) and lays
-  the paper, banner and planks over them as before. Rebuilding every board left the 29 others and the
-  plank byte-identical. The kontor's old picture had the seller column's flags baked in; the new one
-  has none, the live flags stand on the land.
+  the paper, banner and planks over them. The kontor's original picture has the seller column's flags baked
+  in; ours has none, the live flags stand on the land.
 - The sides and the beach (issue #92, 2026-12-27). In a wide window the two boards had the dark blurred
   strips beside them. `top_render.py` now renders the coast and the seas 32:9 wide, the boards lie on the
   middle, and `wings.py` cuts what is beside them into `assets/dialogs/ny/wide/` and
@@ -1130,7 +1130,7 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
 
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
-    $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03]   # ~1 min each
+    $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03]   # the kontor ~2 min, a sea ~15 s
     $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR kontor tback01 tback02 tback03
     $PY tools/comfyui/kontor_ny/wings.py                                                             # what lies beside the boards
     $PY tools/comfyui/kontor_ny/kontor_sheets.py render    # the masters (~20 s), the sheets

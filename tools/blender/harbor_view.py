@@ -976,14 +976,14 @@ def hull(kind):
 # FUN_000ceda0's places. How high each stands, in the original's 44 x 77 (GSHIPS).
 ASTERN = {"galleon": (75, 75, -10), "corvette": (68, 78, -10), "brig": (56, 76, -10), "frigate": (71, 78, -10), "fluyt": (66, 76, -10)}
 ASTERN_AT = (150, 420)
-WHITE = (252, 251, 247)      # the sails of GSHIPS and HFLEETS, whiter than the hulls' for sale
+CANVAS = (252, 251, 247)     # the sails of GSHIPS and HFLEETS, whiter than the hulls' for sale
 
 
 def astern(kind):
     tall, yaw, brace = ASTERN[kind]
     high = TRUCK[kind][2] * 1.04
     at = under(*ASTERN_AT)
-    return [ship("fleet/" + kind, kind, *ASTERN_AT, tall / high * 8.8 * 1.05, yaw, brace, 20 + len(kind), 1.5, 1.05, 0.4, worn=0.35, sails=WHITE)]
+    return [ship("fleet/" + kind, kind, *ASTERN_AT, tall / high * 8.8 * 1.05, yaw, brace, 20 + len(kind), 1.5, 1.05, 0.4, worn=0.35, sails=CANVAS)]
 
 
 # A fleet far out: three small ships in HFLEETS' five groupings, each about its picture's middle: how far right and
@@ -998,7 +998,7 @@ FAR_AT = [(14, 203), (49, 203), (83, 203), (32, 229), (67, 229)]
 
 def far_fleet(i):
     x, y = FAR_AT[i]
-    return [ship("far/%d/%d" % (i, k), kind, x + 12 + dx, y + 12 + dy, long, yaw, brace, 40 + 3 * i + k, 1.7, 0.5, 0.2, light=0.6, worn=0.15, sails=WHITE) for k, (dx, dy, kind, long, yaw, brace) in enumerate(FAR[i])]
+    return [ship("far/%d/%d" % (i, k), kind, x + 12 + dx, y + 12 + dy, long, yaw, brace, 40 + 3 * i + k, 1.7, 0.5, 0.2, light=0.6, worn=0.15, sails=CANVAS) for k, (dx, dy, kind, long, yaw, brace) in enumerate(FAR[i])]
 
 
 # --- The air -------------------------------------------------------------------------------------------
@@ -1022,9 +1022,10 @@ def sky_of(name, round_low, round_high, strength):
     return n, x, y, done
 
 
-def cirrus():
-    """The original's fair sky: deep blue, long torn veils drawn across it from the upper left."""
-    n, x, y, done = sky_of("cirrus", S.lin(120, 146, 178), S.lin(52, 86, 158), 0.95)
+def cirrus(low=(120, 146, 178), high=(52, 86, 158)):
+    """The original's fair sky: deep blue, long torn veils drawn across it from the upper left. The water mirrors
+    low to high."""
+    n, x, y, done = sky_of("cirrus", S.lin(*low), S.lin(*high), 0.95)
     x = n.math("MULTIPLY", x, 1.3333)
     # Along the veils and across them; they fan out from low on the right.
     lean = n.math("ADD", y, n.math("MULTIPLY", x, 0.27))
@@ -1109,14 +1110,19 @@ def light(weather):
         M.sun(222, 40, 3.7, (255, 236, 208))
 
 
-def water(cam, weather, wakes=()):
+def shallows(X, Y):
+    """How far out the sand shows through the water."""
+    return np.interp(column(X, Y), [0, 60, 130, 260, 420, 640, 900, 1200], [24, 56, 50, 26, 44, 62, 52, 40])
+
+
+def water(cam, weather, wakes=(), beyond=1.2):
     def shoal(X, Y):
         d = -inland(X, Y)
-        reach = np.interp(column(X, Y), [0, 60, 130, 260, 420, 640, 900, 1200], [24, 56, 50, 26, 44, 62, 52, 40]) * (0.75 + 0.7 * (M.rumple(X, Y, 60, 12) + 0.4 * M.rumple(X, Y, 14, 13)))
+        reach = shallows(X, Y) * (0.75 + 0.7 * (M.rumple(X, Y, 60, 12) + 0.4 * M.rumple(X, Y, 14, 13)))
         return np.clip(1.15 - d / np.maximum(reach, 6), 0, 1) ** 0.8 * 0.9
     wide = M.W / 640
-    return O.sea(cam, wakes, deep=(24, 50, 44), body=(54, 88, 74), crest=(118, 170, 158), haze=HAZE.get(weather, HAZE["a"]), haze_from=9, haze_reach=60, haze_most=0.35, foot=48, wide=1.2, rows=900,
-                 cols=int(1400 * wide), rough=0.24, ripple=0.55, tiles=[O.Tile(70.0, 4.6, 70, 0.075, 1), O.Tile(27.0, 1.7, 100, 0.036, 2)], shoal=(shoal, (114, 92, 66)))
+    return O.sea(cam, wakes, deep=(24, 50, 44), body=(54, 88, 74), crest=(118, 170, 158), haze=HAZE.get(weather, HAZE["a"]), haze_from=9, haze_reach=60, haze_most=0.35, foot=48, wide=beyond, rows=900,
+                 cols=int(1400 * wide * beyond / 1.2), rough=0.24, ripple=0.55, tiles=[O.Tile(70.0, 4.6, 70, 0.075, 1), O.Tile(27.0, 1.7, 100, 0.036, 2)], shoal=(shoal, (114, 92, 66)))
 
 
 def air(weather):

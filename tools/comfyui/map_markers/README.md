@@ -44,8 +44,7 @@ darkens it (`STORM`, and `FleetView.STORM_NY` for what is drawn over it, which m
 and second towns changed places: the original's first is drawn larger than its second, and here a town that
 grows never shrinks.
 
-Until 2026-12-29 the view was painted by Tripo's banana_pro in the painted harbor's low-poly look: `view_paint.py`
-with its answers in `paint/`, and `../fort_sizes.py` for the forts. Nothing uses them now.
+Until 2026-12-29 the view was painted by Tripo's banana_pro in the painted harbor's low-poly look; that is in git at `54134df8`.
 
 ## Commands
 

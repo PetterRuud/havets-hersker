@@ -89,15 +89,15 @@ buttons, the boards and the chart's markers are rendered from them.
 ## The painted harbor (2026-11-20 to 2026-12-29, replaced)
 
 Until 2026-12-29 the harbor of "Grafikk: ny" was one low-poly picture, the owner's own
-(`refs/harbor_user.png`), with its pier ships painted out (`refs/harbor_bare.png`) and the forts, the
+(`refs/harbor_user.png`), with its pier ships painted out and the forts, the
 yard, the storm and the wide window's wings painted over it by Tripo's banana_pro. "The harbor built in
 3D" below has taken its place. The game's files of it, the tools and how each was made are in git at `4fc4dd18`
 (this file, `assets/harbor/ny/`, and the storm's, the wings' and the shore's scripts here and
 `harbor_scene.py` in `tools/blender/`, with their pictures in `refs/`).
 
-The picture on the fleet and port cards was painted after it until the same day (`map_markers/view_paint.py`, its
-answers in `map_markers/paint/`), with its forts from the large answers in `refs/fort_sizes/` through `fort_sizes.py`
-(issue #66, 705 credits), lined up on `refs/harbor_bare_with_seam.png`. Nothing uses these now ("The chart's markers").
+The picture on the fleet and port cards was painted after it until the same day, with its forts at seven sizes
+(issue #66, 705 credits); its scripts and the painter's answers are in git at `54134df8` (`map_markers/view_paint.py`,
+`map_markers/paint/`, `fort_sizes.py`, `refs/fort_sizes/`).
 
 ## The models of December 24 (issue #31, 2026-12-24)
 

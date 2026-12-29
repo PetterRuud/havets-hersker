@@ -10,7 +10,7 @@ rendered in Blender:
     Blender -b -P render_view.py -- OUT_DIR MODE [samples=N]
 
 make_view_sheets.py lays the renders into the sheets. The coast, towns, forts and spyglass views behind
-them were rendered here too until issue #71; view_paint.py makes them now.
+them were rendered here too until issue #71; make_view.py makes them now.
 """
 import json
 import math

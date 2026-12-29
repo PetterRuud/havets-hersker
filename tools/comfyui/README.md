@@ -95,10 +95,9 @@ yard, the storm and the wide window's wings painted over it by Tripo's banana_pr
 (this file, `assets/harbor/ny/`, and the storm's, the wings' and the shore's scripts here and
 `harbor_scene.py` in `tools/blender/`, with their pictures in `refs/`).
 
-Two things are still made from it: the picture on the fleet and port cards (`map_markers/view_paint.py`,
-"The chart's markers"), whose painter was shown `refs/harbor_bare.png`, and that picture's forts, from the
-large answers in `refs/fort_sizes/` through `fort_sizes.py`, lined up on `refs/harbor_bare_with_seam.png` (issue #66: the seven sizes, 705 credits in all;
-its `patches` and `sheet` made the harbor's own).
+The picture on the fleet and port cards was painted after it until the same day (`map_markers/view_paint.py`, its
+answers in `map_markers/paint/`), with its forts from the large answers in `refs/fort_sizes/` through `fort_sizes.py`
+(issue #66, 705 credits), lined up on `refs/harbor_bare_with_seam.png`. Nothing uses these now ("The chart's markers").
 
 ## The models of December 24 (issue #31, 2026-12-24)
 
@@ -870,23 +869,24 @@ has the commands).
   or, for the fleets, the original's pale blue halo. The route's bead (`route_dots.png`, eight
   headings, displaced as the original's dot) and end ring (`route_ring.png`, three growing frames in
   the original's three yellows). `chart.gd` fetches these again when "Grafikk" is switched mid-game (`_icons_look`).
-- **On the boards** (`FleetView`): the coast, the towns, the forts and the spyglass are painted in the
-  painted harbor's look since 2026-12-25 (issue #71, `map_markers/view_paint.py`, by Tripo's banana_pro
-  from the original's own strips; the answers are kept in `map_markers/paint/`). The panorama
-  (`pans.jpg`) is two pictures, the open sea and the coast, each fair and in a storm; the storm changes
-  the sky and the sea alone, as in the original, so its land is the fair day's laid back over it, and
-  the calm is the fair day with a third of the water's contrast (0.8 of it at sea). The fair sea was a
-  flat blue until 2026-12-28; `breeze` lays the light of the storm painting's facets on it, in the fair
-  day's own colours and with the storm's foam painted out, half as much off the coast. The town at its
-  seven sizes (`harbors.png`) was built into the coast by the painter, lined up again on what it left alone and cut out where it differs; its cells are the
-  window's whole land (175 x 64 at pan x 351, y 0), not PHARBS' 125 x 53, so `FleetView` asks
-  `Style.redrawn` where to draw them. The fort (`forts.png`) is the painted harbor's own seven sizes and
-  six stages (`fort_sizes.py`) in PFORTS' boxes. The spyglass (`sights.jpg`) is painted after PSIGHT's seven,
-  in two steps: all in its place (`sights_drawn`), then in the harbor's facets (`sights`). Rendered, as before: the five hulls broadside with
-  their square sails braced (`view_ships.png`, `view_ships_lit.png`, `view_far_ships.png`; below, "The
-  ships without a line") and the red
-  wind rose with its pale blade (`view_rose.png`, frame 1 north as the original's), its slanting points nearly as long as
-  the straight ones.
+- **On the boards** (`FleetView`): the coast, the towns and the forts are rendered since 2026-12-29 in the look of
+  the harbor and the town views (issue #13; `tools/blender/coast_view.py`, cut into the sheets by
+  `map_markers/make_view.py`), in place of the painted ones of 2026-12-25. No credits went into it.
+  - The land is `harbor_view.py`'s with PPANS' numbers put in its terms: the camera 15 up, the horizon at row 24, the
+    waterline, the height by column and distance, the far hills' line. Trees and houses are planted by where they are
+    seen (`ground_under`), as large in the picture as the original's.
+  - The panorama (`pans.jpg`) has what PPANS has: one land, two waters (the calm's is the fair day's) and three skies.
+    The storm's land is the fair day's, darker (`STORM`), and `FleetView` draws the town and the fort in it as dark
+    (`STORM_NY`).
+  - The town's seven sizes (`harbors.png`) are the coast rendered with it, cut out as the harbor's parts are; the cells
+    are the window's whole land (175 x 72 at pan x 351, y 0), as the woods change with the town.
+  - The forts (`forts.png`) are the harbor's own, seven sizes in six states, brought over, turned to be seen from the
+    same side, stretched, their towers at each stage as high as PFORTS' and the wall away from the sun as dark (`fort` in `coast_view.py`). Their cells are 64 x 46 at (360, 9), with room for the shadow.
+  - The spyglass (`sights.jpg`) shows the town views: PSIGHT's seven are MBACK's ground 0 of the seven sets, 0.22 as
+    large, so ours are ours, cut alike.
+  - Rendered as before: the five hulls broadside with their square sails braced (`view_ships.png`,
+    `view_ships_lit.png`, `view_far_ships.png`; below, "The ships without a line") and the red wind rose with its pale
+    blade (`view_rose.png`, frame 1 north as the original's), its slanting points nearly as long as the straight ones.
 - **Left alone**: `assets/ui/ships.png` (no code draws it; the chart's fleets are PICONS) and
   `assets/ui/compass.png` (the same picture as `view_rose.png`; `Chart` fetches it but never draws it).
 

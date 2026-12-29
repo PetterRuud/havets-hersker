@@ -353,7 +353,8 @@ The view (`FUN_000a0370` picks the scene `0x1d63dc`, `FUN_000a3a90` paints):
 - PHARBS (`0x22c968`) frame clamp((+0x139 + 1) >> 1, 1, 7) − 1 at pan x 0x18a, y 5. PFORTS (`0x22c78c`) at 0x170, 0xf, by size and by damage below 20, 35, 50, 65, 80. The album runs six damage steps to a size, so the frame is size × 6 + damage; the sheet in the remake holds seven a row. Reading it as size across and damage down gave London's stone fort as a damaged wooden one (found by the user).
 - PROSE (`0x22d66c`) at +0x97, +0x50 for a fleet at sea: frame clamp(direction, 0, 7) + 1.
 - `FUN_000a4210`: PSHIPS (`0x22cefc`) chunk 2, lit 3, frame by hull, at +4 + 26 × (i % 5), +0x38 + 3 × (i % 2) for the first five; +0x10, +0x46 + 2 × (i % 2) for the rest. Each is a `Flottentransfer` widget (`0xa2440`).
-- For a foreign harbor no own fleet stands at, PSIGHT by town kind (+0x15d) through the spyglass (`0xa3b98`).
+- For a foreign harbor no own fleet stands at, PSIGHT by town kind (+0x15d) through the spyglass (`0xa3b98`). Its seven are ground 0 of the town's seven sets (MBACK), as ESCRC01..07 are: 0.22 of its size, MBACK's (313, 229) in the glass's middle at (87.5, 50.5), radius 48 (matched 2026-12-29).
+- PPANS has one land, the same to the pixel in all three weathers but for its edges, two waters (the calm's is the fair day's) and three skies (compared 2026-12-29).
 
 The remake (src/view/map/fleet_view.gd, `World.near_coast`, tests/chart_route.gd; `assets/map/pans.png`, `view_ships.png`, `view_rose.png`). Differences:
 - The harbor frame uses `town_level` (`Balance.harbor_stage`), which is +0x139: `FUN_0012c5d0`.. steps it up and down by the population (`FUN_000d1330` at `0x12c668`, `0x12c6c3`, held to 15).

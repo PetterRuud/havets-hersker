@@ -451,6 +451,9 @@ STONE_TOWERS = {  # the corner, the radius, the height
     7: (("a", 2.4, 18.5), ("e", 1.8, 20.0), ("b", 2.3, 17.5), ("c", 2.2, 24.0), ("d", 2.6, 25.5), ("f", 2.4, 25.0))}
 
 
+CROWNED = {1: "b", 2: "b", 3: "b"}  # fort 7's corners that still have their crowns at each stage of damage
+
+
 def stone_fort(size, hurt=0, building=False):
     white = size == 7
     stuff = Q.stone((216, 214, 214), (1.7, 0.8), 0.07, "m_fort_white", 1.6) if white else Q.stone((168, 168, 176), (1.5, 0.7), 0.05, "m_fort", 1.2)
@@ -467,7 +470,7 @@ def stone_fort(size, hurt=0, building=False):
     for k, (name, r, h) in enumerate(STONE_TOWERS[size]):
         p = at[name]
         share = (1, 0.93, 0.84, 0.74, 0.56, 0.43)[hurt] * (1 if not hurt else rnd.uniform(0.86, 1.08))
-        if not hurt or (hurt < 4 and white and name == "b"):
+        if not hurt or (white and name in CROWNED.get(hurt, "")):
             if white:
                 M.round_tower((p.x, p.y, z), r, h - 2.4, stuff, 0, crown=1.6)
                 gold_crown(p, r, z + h - 2.4)
@@ -576,17 +579,20 @@ def log_tower(t, p, half, z, h, hurt, seed, turn=0.3):
         t.box("old", at(0, 0, h - 2.2), (2 * w, 2 * w, 0.4), turn)
 
 
+WOOD_TOWERS = {1: (15.5,), 2: (17.6, 17.2)}     # how high: the front corner's, the right's
+
+
 def wood_fort(size, hurt=0, building=False):
     t = M.Timber()
     z = top(under(235, 226, 3)) - 0.8
     rnd = random.Random(size + 40)
     if size == 1:
         front, left, right = under(234, 227.5, 2.6), under(207, 223, 2.8), under(254, 222.5, 2.8)
-        towers, h = [(front, 2.1, 15.5)], 8.2
+        towers, h = [(front, 2.1, WOOD_TOWERS[1][0])], 8.2
         house = (away(221, 284, z + 1.2), 0.75, 8.6, (44, 42, 42))
     else:
         front, left, right = under(236, 228.5, 2.6), under(210, 224.5, 2.8), under(268, 220, 3.0)
-        towers, h = [(front, 1.9, 17.6), (right, 1.8, 17.2)], 8.6
+        towers, h = [(front, 1.9, WOOD_TOWERS[2][0]), (right, 1.8, WOOD_TOWERS[2][1])], 8.6
         house = (away(251, 284, z + 2.4), math.pi / 2, 7.0, (118, 44, 30))
     behind = left + right - front + Vector((0, 4, 0))
     if not (building and size == 1):

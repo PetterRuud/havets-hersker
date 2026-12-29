@@ -34,9 +34,14 @@ var _on_fort := false
 const PANS := [0, 200, 265, 351]
 const HARBOR_AT := Vector2(394, 5)
 const HARBOR := Vector2(125, 53)
-## The painted towns ("Grafikk: ny", view_paint.py) take more of the hill than PHARBS' cell holds, so
-## theirs is the window's whole land at the harbor's pan. The town widget below stays the original's.
-const HARBOR_NY := Rect2(351, 0, 175, 64)
+## The towns and forts of "Grafikk: ny" (tools/comfyui/map_markers/make_view.py) bring the woods and the
+## shadows that change with them, so their cells are larger than PHARBS' and PFORTS': the town's is the
+## window's whole land at the harbor's pan. The widgets below stay the original's.
+const HARBOR_NY := Rect2(351, 0, 175, 72)
+const FORT_NY := Rect2(360, 9, 64, 46)
+## How light the land lies in the storm there (make_view.py's STORM, in its picture already); the
+## original's is as light as on a fair day.
+const STORM_NY := Color(0.70, 0.71, 0.76)
 # 1.3 0xf62e4..0xf631d (1.0 0xa4807): the town widget 0x1ce290, 115 x 34 at the view + (0x37, 5),
 # which is picture (406, 5) at the harbor's pan.
 const TOWN_AT := Vector2(406, 5)
@@ -72,6 +77,9 @@ var _ship_lit: Texture2D = Style.art("res://assets/map/view_ships_lit.png")
 var _far_art: Texture2D = Style.art("res://assets/map/view_far_ships.png")
 ## Where on the panorama the towns of the sheet now in use are drawn.
 var harbor_place := Rect2(HARBOR_AT, HARBOR)
+## The same for the forts, and the colour the storm gives both.
+var fort_place := Rect2(FORT_AT, FORT)
+var storm_light := Color.WHITE
 ## The second object's ships, when it is a fleet (0x1d63d4): hull by slot, or -1.
 var far_ships: Array = []
 ## The cells of the ship sheets now in use, about the original's.
@@ -103,6 +111,8 @@ func _fetch_art() -> void:
 	_pans = Style.art("res://assets/map/pans.png")
 	_harbors = Style.art("res://assets/map/harbors.png")
 	harbor_place = HARBOR_NY if Style.redrawn("res://assets/map/harbors.png") else Rect2(HARBOR_AT, HARBOR)
+	fort_place = FORT_NY if Style.redrawn("res://assets/map/forts.png") else Rect2(FORT_AT, FORT)
+	storm_light = STORM_NY if Style.redrawn("res://assets/map/pans.png") else Color.WHITE
 	_sights = Style.art("res://assets/map/sights.png")
 	_forts = Style.art("res://assets/map/forts.png")
 	_ship_art = Style.art("res://assets/map/view_ships.png")
@@ -352,14 +362,16 @@ func _draw() -> void:
 		return
 	var pan := float(PANS[scene])
 	draw_texture_rect_region(_pans, Rect2(Vector2.ZERO, SIZE), Rect2(Vector2(pan, weather * SIZE.y), SIZE))
+	var land_light := storm_light if weather == 1 else Color.WHITE
 	if harbor_frame >= 0:
 		# Either sheet reports PHARBS' own size, so its cells are HARBOR's.
 		var place := Rect2(harbor_place.position - Vector2(pan, 0), harbor_place.size)
-		draw_texture_rect_region(_harbors, place, Rect2(Vector2(harbor_frame * HARBOR.x, 0), HARBOR))
+		draw_texture_rect_region(_harbors, place, Rect2(Vector2(harbor_frame * HARBOR.x, 0), HARBOR), land_light)
 	if fort_frame.x >= 0:
 		# PFORTS runs six damage steps to a size, and the sheet holds seven frames a row.
 		var frame := fort_frame.x * 6 + fort_frame.y
-		draw_texture_rect_region(_forts, Rect2(FORT_AT - Vector2(pan, 0), FORT), Rect2(Vector2(frame % 7 * FORT.x, frame / 7 * FORT.y), FORT))
+		var stands := Rect2(fort_place.position - Vector2(pan, 0), fort_place.size)
+		draw_texture_rect_region(_forts, stands, Rect2(Vector2(frame % 7 * FORT.x, frame / 7 * FORT.y), FORT), land_light)
 	# Either look's ship sheets report the original's size too, so their cells are SHIP's and FAR_SHIP's.
 	for slot in far_ships.size():
 		if int(far_ships[slot]) >= 0:

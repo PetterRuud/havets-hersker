@@ -1,6 +1,6 @@
 """The ships and the wind rose of the fleet and port boards' view (FleetView) for Grafikk: ny, laid into the
 originals' order at four times their pixels in assets/map/ny/x4/. The coast, the towns, the forts and the
-spyglass are view_paint.py's since issue #71.
+spyglass are make_view.py's.
 
     view_ships.png      PSHIPS chunk 2, the five hulls broadside, bows right
     view_ships_lit.png  chunk 3, the same lit (the ship under the mouse)

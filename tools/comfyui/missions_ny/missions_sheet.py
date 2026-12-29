@@ -1,5 +1,5 @@
 """The mission letter's pictures for Grafikk: ny laid into their sheet: the painted ones (missions_paint.py) and
-missions_render.py's renders (render/mission_<n>.png), 960 x 576 each, in GMPICS' order, seven to a row, as
+missions_scenes.py's renders (render/mission_<n>.png), 960 x 576 each, in GMPICS' order, seven to a row, as
 assets/map/ny/x4/mission_pictures.jpg (6720 x 1728, four times the original's 1680 x 432; a picture
 throughout, so a JPEG, as the battle box's events.jpg). Style.art finds it beside the original
 (assets/map/mission_pictures.png) and draws it at the original's size, so the board's
@@ -7,7 +7,8 @@ Style.sheet_region(..., 7) regions of 240 x 144 land on the same pictures.
 
     PYTHON -I tools/comfyui/missions_ny/missions_sheet.py [render [N ...]]
 
-render first renders the pictures that are not painted (all, or the numbers given) in one Blender run. Writes
+render first renders the pictures that are not painted (all, or the numbers given) in one Blender run, about six
+minutes for the ten; they come at twice the size and are taken down here. Writes
 .shots/missions_ny/compare.jpg: each original (at twice its size) above the new one, seven to a row.
 
 PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
@@ -37,10 +38,8 @@ X = 4
 
 def render(numbers):
     t = time.time()
-    # The treasure room (12) hangs picture 3 as one of its paintings.
     os.makedirs(RENDER, exist_ok=True)
-    cv2.imwrite(os.path.join(RENDER, "mission_3.png"), missions_paint.picture("3"))
-    subprocess.run([BLENDER, "-b", "-P", os.path.join(HERE, "missions_render.py"), "--", RENDER] + list(numbers), check=True,
+    subprocess.run([BLENDER, "-b", "-P", os.path.join(HERE, "missions_scenes.py"), "--", RENDER] + list(numbers), check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print("rendered in %.0f s" % (time.time() - t))
 

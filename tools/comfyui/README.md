@@ -1679,39 +1679,37 @@ into `.shots/boards_art/game/`; `.shots/check_battle_ny.gd` (run once per look) 
 and the AUSWERTUNG, copied there as `battle_*`; `.shots/boards_art_game_sheet.py` pairs them
 (`<name>-pair.jpg`, `game_sheet.jpg`).
 
-## The mission pictures (2026-12-12)
+## The mission pictures (2026-12-12, 2026-12-29)
 
 The mission letter's 21 pictures (GMPICS, `assets/map/mission_pictures.png`, 240 x 144 each, seven to
-a row) drawn again as low-poly scenes for Grafikk: ny, each after the original's subject and
-composition, and made the way the battle box's eleven were (README "The battle's boards"), with that
-box's scene kit (`events_render.py`: sky, sun, sea, clouds, smoke, walls, rubble, barrels, crates), so
-the two sets read as one. The sheet is `assets/map/ny/x4/mission_pictures.jpg` (6720 x 1728, four
-times the original, a JPEG as `events.jpg`); `Style.art` finds it beside the original and draws it at
-1680 x 432, so `mission_board.gd`'s `Style.sheet_region(..., 7)` regions land on the same pictures and
-nothing in `src/` changed. Eleven of them, those with people and fire, were painted on 2026-12-27
-(below); the ten others are the scenes built then, without Tripo credits: the hulls are the harbor's
-`assets/models/ships/tripo/`, the props the object icons' and chart sides' Tripo models (scroll,
-inkwell, treasure, chest, helmet and swords, the ambassador as a marble bust), the town the town
-views' buildings (`tools/blender/town_buildings.py`). The pictures by keyword (`mission_board.gd` `PICTURES`):
+a row) drawn again for Grafikk: ny, each after the original's subject and composition. The sheet is
+`assets/map/ny/x4/mission_pictures.jpg` (6720 x 1728, four times the original, a JPEG as `events.jpg`);
+`Style.art` finds it beside the original and draws it at 1680 x 432, so `mission_board.gd`'s
+`Style.sheet_region(..., 7)` regions land on the same pictures and nothing in `src/` changed.
+
+All were low-poly scenes first (2026-12-12). The eleven with people and fire were painted on 2026-12-27
+(below) and still have that look. The ten others were rendered anew on 2026-12-29 in the look the owner
+chose for the town views ("rendered"): the original's things at the original's places, in worn wood, stone,
+canvas and paper, under a sky of real clouds, without credits. The pictures by keyword (`mission_board.gd` `PICTURES`):
 
 | # | Keyword | The new picture |
 |---|---|---|
-| 1 | ware | Goods on deck by day: barrels round the mast, crates either side, the rail and the shrouds against the sea, the stern house on the right, the cargo in the sails' shade |
-| 2 | eskort | Five Tripo hulls in a line under a deep blue sky full of cloud, the third nearest |
+| 1 | ware | Goods on deck in the sails' shade: casks and marked crates round the mast, the shrouds' shadow on the sunlit planks, the rail against the sky, the stern house with its windows on the right |
+| 2 | eskort | Five ships under full sail on open sea, two brigs, a frigate nearest, a corvette and a brig bow on, under the cumulus sky |
 | 3 | kapern | **Painted.** A two-master burning on the left under black smoke, a ship bow on in the middle with fire at its side, a great one broadside on the right, its row of gun ports firing, splinters between them |
-| 4 | flotte | A galleon close on the left in shade, another close on the right showing its stern quarter, three ships far off between them |
-| 5 | hafen | Five ships sailing away into a harbour town seen from above: red roofs crowding the hill, a castle of halls and towers |
+| 4 | flotte | A galleon close on the left, her sails half in shade, another close on the right with her two rows of guns, three ships far off between them |
+| 5 | hafen | Five ships sailing in on a town seen from above: red roofs to the horizon, a castle on the shore, a quay on posts, a sandy beach |
 | 6 | pirat | **Painted.** A wanted poster close on the right, its top rolled and nailed, the pirate drawn on it like an engraving over lines nobody can read; a small copy on a board at the left edge, a ship's stern above it, a ship under sail beyond the rail |
 | 7 | mann | **Painted.** The captain on the quay: a wide black hat, a grey-green coat with golden epaulettes, one hand on his hip, the other on a rapier that stands on its point |
 | 8 | frau | **Painted.** The lady: blond curls, a blue necklace, a golden-brown gown under a light blue satin overskirt with dark ruffles, white gloves, a pleated fan |
 | 9 | gruppe | **Painted.** Two musketeers in green, a man in a blue shirt and a young one behind them, a sailor in a striped shirt leaning on the chest |
-| 10 | dokument | The Tripo scroll with its red seal across a red table, the inkwell and quill, rolled papers, an old chart (the world's chart, `assets/maps/world01.png`, as brown ink on paper) |
-| 11 | geld | Silver and gold coins strewn and stacked on the table, the Tripo treasure chest open on the right, rolled papers |
-| 12 | schatz | A dark treasure room: paintings in gilt frames (pictures 3 and 16 hung as canvases), the marble bust on its column, a shield, the helmet and swords, chests, scrolls, a ship model, a carpet |
-| 13 | schiff | The Tripo brig under full sail, three quarters on, bow to the lower left |
+| 10 | dokument | A sealed scroll across a red table, a blue inkwell with its quill, rolled maps behind, a torn chart in its shadow (a coastline made by noise) |
+| 11 | geld | Silver and gold coins strewn and stacked on the table, an open iron-bound strongbox full of them, rolled maps |
+| 12 | schatz | A dark treasure room: a black figure before a moon and a man with a shield on a bridge, both in gilt frames, a marble bust on a column, a bronze shield, a helmet, chests, scrolls, a ship model, a chart |
+| 13 | schiff | A brig under full sail, three quarters on, bow to the lower left |
 | 14 | werft | **Painted.** The bare hull on the slip, its sails furled on the yards, a row of posts with shores along it, casks and crates on the piers |
-| 15 | ausbau | Round towers and curtain walls going up on a dark hill, timber scaffolds round them, a gate, a stormy sky |
-| 16 | gebaeude | Three-storey houses in yellow, green and rose under red roofs on grass, smoking chimneys, a round tower with a scaffold behind |
+| 15 | ausbau | A grey fort going up on a dark bare hill: two round towers, a gate, the curtain wall, six scaffolds, one fallen in a heap, torn storm cloud |
+| 16 | gebaeude | Three tall houses, yellow, green and rose, with wings, arched windows and low red roofs on rough grass, two chimneys smoking, the fort and its scaffolds far off between them |
 | 17 | ausruestung | **Painted.** Soldiers in green in a row behind four ship's guns, casks in the lower left, the ship's sails dull violet |
 | 18 | moral | **Painted.** Black against a red evening: the mast, its top and the yard, the hanged man, the big man from behind with his arm thrown up, others with a sword, a halberd, a spear and a sickle |
 | 19 | brandwerft | **Painted.** Picture 14 on fire: flames along the deck and on both piers, grey-blue smoke before the sky |
@@ -1730,10 +1728,16 @@ The tools are in `tools/comfyui/missions_ny/` (it has a `.gdignore`; `render/` i
   second put men in their place. 19 is 14 sent back to be set on fire. 21 was painted twice (issue #93): its walls and yard
   are the second's, the splintered beams, the tower and the gallery the first's (`mission_21_first.jpg`), laid
   over it. 225 credits for fifteen pictures.
-- `missions_render.py` (Blender) renders the ten others as `render/mission_<n>.png` at 960 x 576, 48
-  samples, about 10 s each; its kit also serves the news films and the battle box. Picture 12 hangs
-  pictures 3 and 16 from `render/`, so a run that includes 12 renders it last. `MISSIONS_SAMPLES` and
+- `missions_scenes.py` (Blender, on the GPU) renders the ten others as `render/mission_<n>.png` at 1920 x 1152,
+  72 samples, 20 to 60 s each. A thing's place is given as the point of the original's picture it stands on
+  (`view`, `spot`, `tall`). Its parts are in `tools/blender/`: `open_sea.py` (a wind sea made from a wave
+  spectrum, wakes, the sky behind it), `sail_ships.py` (brig, corvette and frigate built in code, the galleon and
+  the fluyt on Tripo's textured hulls from `films_ny/models/`, all rigged and set in code), `picture_surfaces.py` (stone,
+  planks, parchment, metal, land) and the town views' `town_buildings.py` and `town_surfaces.py`. `MISSIONS_SAMPLES` and
   `MISSIONS_SCALE` give a quick look.
+- `sky.py` (Blender) rendered `sky_day.jpg`, the clouds behind 1, 2, 4, 5, 13 and 16: volumes, about seven minutes.
+- `missions_render.py` is the first, low-poly kit, kept for what `missions_sent.py` shows the painter, the news
+  films and the battle box (whose events 4 and 5 are its `scene_2` and `scene_5`).
 - `people.py` builds the figures in code (faceted limbs, a coat or a gown swept round the body, a pose
   given by the hands' and elbows' places), for `missions_sent.py` and the news films; `people` in
   `missions_render.py` renders a line-up of them.
@@ -1744,11 +1748,11 @@ The tools are in `tools/comfyui/missions_ny/` (it has a `.gdignore`; `render/` i
       PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
       $BLENDER -b -P tools/comfyui/missions_ny/missions_sent.py -- 7 quay       # what the painter is shown
       $PY tools/comfyui/missions_ny/missions_paint.py paint 7                   # 15 credits, if paint/ lacks it
-      $PY tools/comfyui/missions_ny/missions_sheet.py render          # the ten, the sheet, the comparison
+      $PY tools/comfyui/missions_ny/missions_sheet.py render          # the ten (six minutes), the sheet, the comparison
       $PY tools/comfyui/missions_ny/missions_sheet.py render 12 13    # two again, then the sheet
       $PY tools/comfyui/missions_ny/missions_sheet.py                 # the sheet from what there is
 
-What still differs: 21's stones are cut squarer than the original's rough ones; 17 has ten soldiers for the original's eight, the first before his gun and not behind it; in 3
+What still differs: the eleven painted ones are flat and faceted beside the ten rendered ones (issue #13); 21's stones are cut squarer than the original's rough ones; 17 has ten soldiers for the original's eight, the first before his gun and not behind it; in 3
 the gun ports burn rather than flash.
 
 `.shots/check_missions_ny.gd` opens the letter in the running game in both looks

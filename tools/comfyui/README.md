@@ -761,6 +761,11 @@ a port, the defender's choice) into `.shots/battle_ny/boards/`; `.shots/battle_n
 side by side with the corner panel, the symbols and the box's eleven pictures in
 `.shots/battle_ny/boards/sheet.png`.
 
+### The route's dot (2026-12-29)
+
+`route_dot.png` (BBIBX chunk 10, 5 x 5), the dots of a chosen ship's route with "Kurs i slag: prikker" on the
+Innstillinger board: a round bead in the original's blue, 20 x 20, by `tools/comfyui/battle/boards/route_dot.py`.
+
 ### The box's pictures, painted (issue #89, 2026-12-27)
 
 The eleven scenes built in code had stick figures for people and cones for fire. Tripo's
@@ -1723,6 +1728,17 @@ pixels; between them the thread is broken up finer, white and thicker in the ste
 branches, with a violet glow. `StormBolts` shows them as it shows the original's: 20 a second, at the same places.
 
     PYTHON -I tools/comfyui/bolts_ny/make_bolts.py      # both sheets, and .shots/bolts/: the original over the new
+
+## The birds (2026-12-29)
+
+The birds over the harbor and over the boards' view in fair weather (1.3's `0xcdb10`, up to seven dark pixels each) are
+gulls in Grafikk: ny, from one sheet drawn in code by `tools/comfyui/birds_ny/make_gull.py`: `assets/ui/ny/gull.png`,
+768 x 48, eight steps of a wing beat from the original's one form (wings up) to its other (wings down), twelve times the
+original's pixel. `PixelBirds` steps its birds as before and lays the gull on them: it glides over the quarter second in
+which the original's jumps a pixel, and grows and shrinks as the pixels are more or fewer. The sheet is drawn at an eighth
+of its size and less, so its `.import` has mipmaps on.
+
+    PYTHON -I tools/comfyui/birds_ny/make_gull.py       # the sheet, and .shots/birds/gull.png: enlarged on a sky
 
 ## The town's pennant (2026-12-12)
 

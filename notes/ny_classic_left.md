@@ -234,7 +234,7 @@ These 18 files can be left out of any redraw:
 - `ships/red`, `blue`, `yellow`, `green`, `pirates`, `portraits.png` (`Style.ship_sheet` and
   `Style.ship_portrait` have no callers);
 - `ui/compass.png` (`Chart._rose` is fetched but never drawn);
-- `battle/route_dot.png`;
+- `battle/route_dot.png` (it is, with "Kurs i slag: prikker": redrawn 2026-12-29);
 - `transfer/gauge0..3.png` (the gauges are drawn in code);
 - `info/marks.png`, `info/slider.png`;
 - `dialogs/deck.png`, `dialogs/fort.png`, `dialogs/prod.png`.

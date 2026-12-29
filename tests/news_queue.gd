@@ -247,6 +247,24 @@ func _initialize() -> void:
 	_check(PixelBirds.pixels(0, 0).is_empty(), "folded wings drew something")
 	_check(PixelBirds.pixels(7, 1) == PixelBirds.pixels(1, 1) and PixelBirds.pixels(5, 0) == PixelBirds.pixels(3, 0), "wing states 7 and 5 are not 1's and 3's")
 	_check(PixelBirds.pixels(4, 1).size() == 7 and PixelBirds.pixels(2, 0) == [Vector2i(2, 0), Vector2i(3, 1), Vector2i(4, 0)], "the wing patterns are not 0xcdb10's")
+	# "Grafikk: ny" draws a gull that glides after the same bird, as wide as its pixels are.
+	var bird := birds.make(FLEET_VIEW.LOOKOUT_BIRDS[0])
+	for _frame in 4000:
+		bird["clock"] = float(bird["clock"]) + 0.05
+		if float(bird["clock"]) > PixelBirds.STEP:
+			bird["clock"] = 0.0
+			birds.step(bird)
+		PixelBirds.glide(bird, 0.05)
+		var off := Vector2(bird["seen"]) - Vector2(int(bird["x"]), int(bird["y"]))
+		if maxf(absf(off.x), absf(off.y)) > 1.01 or absf(float(bird["span"]) - PixelBirds.SPANS[int(bird["wings"])]) > 2.01:
+			failed.append("the gull is not with its bird: %s" % str(bird))
+			break
+	for wings in range(1, 8):
+		var wide := 0
+		for pixel: Vector2i in PixelBirds.pixels(wings, 0):
+			wide = maxi(wide, absi(pixel.x - 3) * 2 + 1)
+		_check(PixelBirds.SPANS[wings] == float(wide), "the gull is %s wide at wing state %d, its pixels %d" % [PixelBirds.SPANS[wings], wings, wide])
+	_check(PixelBirds.beat({"clock": PixelBirds.STEP, "flip": 0}) == 0 and PixelBirds.beat({"clock": PixelBirds.STEP, "flip": 1}) == PixelBirds.GULL_FRAMES - 1, "a step does not end in the form of its flip")
 	birds.free()
 	var view: Control = FLEET_VIEW.new()
 	view.show_port(world, world.ports[0])

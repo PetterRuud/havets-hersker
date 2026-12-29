@@ -421,7 +421,7 @@ func _build_harbor(fort_picture: int, has_yard: bool, letter: String, port: Dict
 	_bolts.size = PICTURE_SIZE
 	_bolts.setup(Style.art("res://assets/harbor/bolts.png"), HARBOR_BOLT, 11, HARBOR_BOLTS)
 	_fit.add_child(_bolts)
-	# 0xc72e1..0xc73b7: no storm, seven birds. Both looks draw the same pixels, as the lookout's.
+	# 0xc72e1..0xc73b7: no storm, seven birds (PixelBirds).
 	var visit := str(port.get("id", ""))
 	if _birds == null or not is_instance_valid(_birds) or _birds_port != visit:
 		if _birds != null and is_instance_valid(_birds):

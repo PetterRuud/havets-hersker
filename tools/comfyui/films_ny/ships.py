@@ -39,7 +39,7 @@ The ships have been made for these scenes since 2026-12-27 (issue #90); before, 
 small Tripo hulls. The galleon's and the fluyt's hulls are Tripo's, made to be seen from astern
 (models/, tripo_make.py stern_galleon and stern_fluyt); the brig's, the corvette's and the frigate's are
 lofted here (lofted). All five are rigged here (rig.py), their masts, yards and sails where the
-original's stand. The news films of a new ship and of a pirate fight use them too (news_ny/news_render.py);
+original's stand. The low-poly news films used them too (news_ny/news_render.py);
 ship() still gives a harbor hull, for that tool's storm. Every motion is periodic over the film, so its last
 frame is its first (the ring frame) and the loop has no jump.
 """

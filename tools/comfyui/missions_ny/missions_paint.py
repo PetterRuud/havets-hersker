@@ -1,6 +1,6 @@
 """The mission letter's pictures with people and fire as they were painted for Grafikk: ny (GMPICS; issue #89, 2026-12-27).
-The letter has missions_scenes.py's renders since 2026-12-29; kept for the fires that the news films (news_ny/fires.py) and
-scene_paint.py's FIRE take from paint/. How it is done is in tools/comfyui/scene_paint.py.
+The letter has missions_scenes.py's renders since 2026-12-29; kept for the fire that scene_paint.py's
+FIRE cuts from paint/. How it is done is in tools/comfyui/scene_paint.py.
 
     Blender -b -P tools/comfyui/missions_ny/missions_sent.py -- [NAME ...]       # what the painter is shown (free)
     PYTHON -I tools/comfyui/missions_ny/missions_paint.py paint NAME ...         # the ones missing in paint/ (15 credits each)

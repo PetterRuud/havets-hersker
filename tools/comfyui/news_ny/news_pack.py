@@ -1,4 +1,4 @@
-"""Packs the news films of Grafikk: ny (news_render.py's, telescope.py's and sailor_films.py's frames) into
+"""Packs the news films of Grafikk: ny (news_films.py's, telescope.py's and sailor_films.py's frames) into
 assets_hd/video/ny/<film>.hdfilm, the layout FilmStrip reads (films_ny/pack.py's): "HDMV", the frame
 count, the rate and the original's width and height (read from assets/video/<film>.pack), the offsets,
 then WebP frames three times the original's size. ESCRB06 is ESCRB03's frames, as the original's two

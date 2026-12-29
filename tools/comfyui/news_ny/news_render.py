@@ -1,5 +1,7 @@
-"""The news boards' films for Grafikk: ny (NewsBox, the large board's 240 x 144 ESCR A, B and C films):
-low-poly scenes after each original's subject, composition, light and motion, rendered frame by frame
+"""The first news films of Grafikk: ny, until 2026-12-29; news_films.py makes them now. This one stays for its kit, that
+events_sent.py, missions_sent.py and papers_sent.py lay their scenes out with (pic_at, pic_ground).
+
+The large board's 240 x 144 films ESCRA and ESCRB (NewsBox) as low-poly scenes after each original's subject, composition, light and motion, rendered frame by frame
 in Blender. The telescope films ESCRC01..07 are not rendered here: telescope.py pans them over the
 town views' renders, as the originals pan over MBACK. Nor is ESCRA04, which fires.py makes out of a painting;
 fires.py also makes the fires that stand in ESCRA05 and ESCRA07 (its sprites, to be there first).

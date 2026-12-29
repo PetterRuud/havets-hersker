@@ -55,6 +55,34 @@ def sky(picture, cam, horizon=0.0, scale=1.0, shift=0.0, tone=(1.0, 1.0, 1.0), h
     n.t.links.new(mix.outputs[0], n.t.nodes["World Output"].inputs["Surface"])
 
 
+def drawn(cam, blue=((64, 108, 200), (30, 54, 140)), veil=(168, 190, 240), low=(120, 146, 178), high=(52, 86, 158), light=0.95, lean=0.27, much=1.0, haze=(140, 168, 226), haze_most=0.55, haze_height=0.12, seed=0.0,
+          reach=(0.49, 0.69), aspect=0.6, fine=24.0, grain=0.42):
+    """The originals' fair sky: deep blue, long torn veils drawn across it, lean how they slope; it stands still in the
+    picture, however the camera goes. blue is its colour by the horizon and high up, fine and grain how torn the veils
+    are; low and high as in sky()."""
+    n = S.Net.__new__(S.Net)
+    bpy.context.scene.world = n.m = bpy.data.worlds.new("drawn")
+    n.m.use_nodes = True
+    n.t = n.m.node_tree
+    co = n.node("TexCoord")
+    x, y = n.node("SeparateXYZ", co.outputs["Window"]).outputs[:2]
+    row = horizon_row(cam, aspect)
+    x, up = n.math("DIVIDE", x, 0.75), n.math("SUBTRACT", y, row)
+    slope = n.math("ADD", y, n.math("MULTIPLY", x, lean))
+    at = lambda sx, sy, q: n.node("CombineXYZ", n.math("MULTIPLY", x, sx), n.math("MULTIPLY", slope, sy), q + seed).outputs[0]  # noqa: E731
+    warp = n.math("SUBTRACT", n.noise(at(1.4, 2.2, 4.0), 1.0, 4, 0.55), 0.5)
+    band = n.noise(n.node("CombineXYZ", n.math("MULTIPLY", x, 1.15), n.math("ADD", n.math("MULTIPLY", slope, 5.2), n.math("MULTIPLY", warp, 1.1)), 1.7 + seed).outputs[0], 1.0, 4, 0.55)
+    torn = n.noise(n.node("CombineXYZ", n.math("MULTIPLY", x, 3.4), n.math("ADD", n.math("MULTIPLY", slope, fine), n.math("MULTIPLY", warp, 4.5)), 8.0 + seed).outputs[0], 1.0, 6, 0.66)
+    v = n.math("ADD", n.math("MULTIPLY", band, 0.66), n.math("MULTIPLY", torn, grain))
+    c = n.mix(n.span(up, 0.0, 0.6, 0.0, 1.0), S.lin(*blue[0]), S.lin(*blue[1]))
+    c = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", n.math("POWER", n.span(v, *reach, 0.0, 1.0), 1.1), n.span(n.noise(at(1.3, 2.6, 21.0), 1.0, 3, 0.5), 0.36, 0.6, 0.12, 1.0)), much), c, S.lin(*veil))
+    c = n.mix(n.math("MULTIPLY", n.math("EXPONENT", n.math("MULTIPLY", n.math("MAXIMUM", up, 0.0), -1.0 / haze_height)), haze_most), c, S.lin(*haze))
+    z = n.node("SeparateXYZ", co.outputs["Generated"]).outputs[2]
+    round_ = n.node("Background", n.mix(n.span(z, 0.0, 0.7, 0.0, 1.0), S.lin(*low), S.lin(*high)), light)
+    mix = n.node("MixShader", n.node("LightPath").outputs["Is Camera Ray"], round_.outputs[0], n.node("Background", c, 1.0).outputs[0])
+    n.t.links.new(mix.outputs[0], n.t.nodes["World Output"].inputs["Surface"])
+
+
 # --- The sea -------------------------------------------------------------------------------------------
 
 def waves(size, n, wind, wind_way, height, seed, shortest=0.0):
@@ -77,8 +105,21 @@ def waves(size, n, wind, wind_way, height, seed, shortest=0.0):
 
 class Tile:
     def __init__(self, size, wind, way, height, seed, n=512, chop=0.9):
-        self.size, self.n = size, n
-        f, kx, ky, kk = waves(size, n, wind, way, height, seed)
+        self.size, self.n, self.way, self.height, self.chop = size, n, way, height, chop
+        self.spectrum = waves(size, n, wind, way, height, seed)
+        self._levels(self.spectrum[0])
+
+    def at_time(self, t, metre=1.0):
+        """The same sea t seconds on, its waves running down the wind; metre is how many units one is."""
+        f, kx, ky, kk = self.spectrum
+        along = (kx * np.cos(np.radians(self.way)) + ky * np.sin(np.radians(self.way))) / kk
+        f = f * np.where(along > 0, 1.0, 0.25)
+        f = f * (self.height / np.fft.ifft2(f).real.std())
+        self._levels(f * np.exp(-1j * np.sqrt(9.81 * metre * kk) * t))
+
+    def _levels(self, f):
+        size, n, chop = self.size, self.n, self.chop
+        _, kx, ky, kk = self.spectrum
         texel = size / n
         self.levels = []
         for s in (0, 1, 2, 4, 8, 16, 32, 64):
@@ -124,14 +165,9 @@ def wake(at, yaw, length=9.0, beam=2.4, churn=1.0, trail=1.0):
     return f
 
 
-def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232), tiles=None, foot=70.0, wide=1.15, rows=900, cols=1500,
-        haze_from=22.0, haze_reach=150.0, haze_most=0.8, caps=0.0, rough=0.14, ripple=0.8, crest=(150, 190, 235), foam_grain=1.0, swell=1.0, shoal=None):
-    """The water from under the camera to the horizon. Its rows lie evenly in the picture, foot degrees down
-    to none; wide is how much more than the picture's width it takes. shoal, a function of the sea's points from 0
-    to 1 and a colour, is where the bottom shows through."""
-    sc = bpy.context.scene
+def lay(cam, wakes, tiles, foot, wide, rows, cols, caps, shoal):
+    """The water's points in the camera's perspective: where they are, how white, how high, over what shoal."""
     cx, cy, cz = cam.location
-    tiles = tiles or [Tile(46.0 * swell, 3.2 * swell, 80, 0.075 * swell, 1), Tile(19.3 * swell, 1.1 * swell, 100, 0.036 * swell, 2)]
     down = np.radians(np.concatenate([np.linspace(foot, 1.2, rows - 160), np.geomspace(1.2, 0.02, 161)[1:]]))
     dist = cz / np.tan(down)
     step = np.abs(np.gradient(dist))
@@ -151,7 +187,38 @@ def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232
         foam = np.maximum(foam, caps * np.clip((fine / 0.07 - 1.9) / 0.8, 0, 1))
     z = d[..., 0] + 0.02 * np.clip(foam, 0, 1)
     v = np.stack([x + d[..., 1], y + d[..., 2], z], -1).reshape(-1, 3).astype(np.float32)
-    r, c = x.shape
+    marks = {"foam": foam, "lift": d[..., 0]}
+    if shoal:
+        marks["shoal"] = shoal[0](x, y)
+    return v, marks, x.shape
+
+
+def roll(o, cam, t, wakes=(), metre=1.0):
+    """The sea o as it is t seconds on, laid out again from where the camera is now."""
+    tiles, foot, wide, rows, cols, caps, shoal = LAID[o.name]
+    for tile in tiles:
+        tile.at_time(t, metre)
+    v, marks, _ = lay(cam, wakes, tiles, foot, wide, rows, cols, caps, shoal)
+    o.data.vertices.foreach_set("co", v.ravel())
+    for key, value in marks.items():
+        o.data.attributes[key].data.foreach_set("value", value.ravel().astype(np.float32))
+    o.data.update()
+    o.active_material.node_tree.nodes["eye"].inputs[1].default_value = tuple(cam.location)
+
+
+LAID = {}
+
+
+def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232), tiles=None, foot=70.0, wide=1.15, rows=900, cols=1500,
+        haze_from=22.0, haze_reach=150.0, haze_most=0.8, caps=0.0, rough=0.14, ripple=0.8, crest=(150, 190, 235), foam_grain=1.0, swell=1.0, shoal=None, steady=False):
+    """The water from under the camera to the horizon. Its rows lie evenly in the picture, foot degrees down
+    to none; wide is how much more than the picture's width it takes. shoal, a function of the sea's points from 0
+    to 1 and a colour, is where the bottom shows through. steady is for a film whose camera moves
+    over the water (roll moves the water itself)."""
+    sc = bpy.context.scene
+    cz = cam.location.z
+    tiles = tiles or [Tile(46.0 * swell, 3.2 * swell, 80, 0.075 * swell, 1), Tile(19.3 * swell, 1.1 * swell, 100, 0.036 * swell, 2)]
+    v, marks, (r, c) = lay(cam, wakes, tiles, foot, wide, rows, cols, caps, shoal)
     i = np.arange((r - 1) * c).reshape(r - 1, c)[:, :-1].ravel()
     f = np.stack([i, i + 1, i + c + 1, i + c], -1).astype(np.int32)
     me = bpy.data.meshes.new("sea")
@@ -162,13 +229,12 @@ def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232
     me.polygons.add(len(f))
     me.polygons.foreach_set("loop_start", np.arange(0, f.size, 4, dtype=np.int32))
     me.update(calc_edges=True)
-    me.attributes.new("foam", "FLOAT", "POINT").data.foreach_set("value", foam.ravel().astype(np.float32))
-    me.attributes.new("lift", "FLOAT", "POINT").data.foreach_set("value", (d[..., 0]).ravel().astype(np.float32))
-    if shoal:
-        me.attributes.new("shoal", "FLOAT", "POINT").data.foreach_set("value", shoal[0](x, y).ravel().astype(np.float32))
+    for key, value in marks.items():
+        me.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", value.ravel().astype(np.float32))
     me.shade_smooth()
     o = bpy.data.objects.new("sea", me)
     sc.collection.objects.link(o)
+    LAID[o.name] = tiles, foot, wide, rows, cols, caps, shoal
     n = S.Net("m_open_sea", rough, 0.5)
     pos = n.where()
     n.b.inputs["IOR"].default_value = 1.33
@@ -181,9 +247,13 @@ def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232
     if shoal:
         colour = n.mix(n.node("Attribute", attribute_name="shoal").outputs["Fac"], colour, n.times(S.lin(*shoal[1]), n.span(n.noise(pos, 0.35, 5, 0.65), 0.32, 0.68, 0.7, 1.25)))
     # Streaks as fine far off as near: laid out by the way one looks and by the distance's logarithm.
-    px, py, _ = n.node("SeparateXYZ", n.node("VectorMath", pos, tuple(cam.location), operation="SUBTRACT").outputs[0]).outputs[:3]
+    px, py, _ = n.node("SeparateXYZ", n.node("VectorMath", pos, tuple(cam.location), operation="SUBTRACT", name="eye").outputs[0]).outputs[:3]
     seen = n.node("CombineXYZ", n.math("DIVIDE", px, far), n.math("LOGARITHM", far, math.e), 0.0).outputs[0]
     streak = n.noise(seen, 1.0, 5, 0.66, (9.0, 26.0, 1.0))
+    if steady:
+        # For one who moves: streaks that lie on the water, less of them far off.
+        lying = n.math("ADD", n.math("MULTIPLY", n.noise(pos, 0.9, 5, 0.66, (0.35, 1.3, 1.0)), 0.55), n.math("MULTIPLY", n.noise(pos, 0.16, 5, 0.6, (0.35, 1.6, 1.0)), 0.45))
+        streak = n.math("ADD", 0.5, n.math("MULTIPLY", n.math("SUBTRACT", lying, 0.5), n.span(far, 8.0 * cz, 60.0 * cz, 1.25, 0.6)))
     colour = n.times(colour, n.span(streak, 0.34, 0.66, 0.5, 1.5))
     colour = n.mix(n.span(streak, 0.56, 0.72, 0.0, 0.42), colour, S.lin(*crest))
     # The light in the crests.

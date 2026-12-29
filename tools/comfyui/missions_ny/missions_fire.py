@@ -12,6 +12,7 @@ Fire and smoke are real volumes: flame() a tongue of light, plume() smoke that t
 import math
 import os
 import random
+from concurrent.futures import ThreadPoolExecutor
 
 import bpy
 import numpy as np
@@ -30,6 +31,7 @@ W, H = M.W, M.H
 
 GRIDS = os.path.join(M.HERE, "render", "grids")
 WRITTEN = [0]
+LIVE, LIGHTS = [], []      # what stands burning in the scene, for burn(): the news films move it
 
 
 def noise(p, seed, octaves=5, rough=0.55):
@@ -60,29 +62,52 @@ def ease(v, a, b):
     return k * k * (3 - 2 * k)
 
 
-def _volume(name, at, step, low, shape, value, material):
-    """A grid of numbers standing at `at`: value(points) at its cells, `step` apart from `low` on."""
+def _grid(name, step, low, shape, value, t=0.0):
+    """value(points, seconds) at the cells of a grid, `step` apart from `low` on, as a file."""
     import openvdb
     x, y, z = (low[i] + step * np.arange(shape[i]) for i in range(3))
     p = np.stack(np.meshgrid(x, y, z, indexing="ij"), -1).reshape(-1, 3).astype(np.float32)
-    v = value(p).reshape(shape).astype(np.float32)
+    v = value(p, t).reshape(shape).astype(np.float32)
     v[v < 0.004] = 0
     grid = openvdb.FloatGrid()
     grid.copyFromArray(v)
     grid.name = "density"
     grid.transform = openvdb.createLinearTransform(voxelSize=step)
-    os.makedirs(GRIDS, exist_ok=True)
-    # A name of its own in every scene: Blender keeps what it has once read from a path.
-    WRITTEN[0] += 1
-    f = os.path.join(GRIDS, "%s_%d.vdb" % (name, WRITTEN[0]))
+    f = os.path.join(GRIDS, name)
     openvdb.write(f, grids=[grid])
+    return f
+
+
+def _name(kind):
+    # A name of its own every time: Blender keeps what it has once read from a path.
+    WRITTEN[0] += 1
+    return "%s_%d_%d.vdb" % (kind, os.getpid(), WRITTEN[0])
+
+
+def _volume(name, at, step, low, shape, value, material):
+    """A grid of numbers standing at `at`."""
+    os.makedirs(GRIDS, exist_ok=True)
     d = bpy.data.volumes.new(name)
-    d.filepath = f
+    d.filepath = _grid(_name(name), step, low, shape, value)
     d.materials.append(material)
     o = bpy.data.objects.new(name, d)
     bpy.context.scene.collection.objects.link(o)
     o.location = Vector(at) + Vector(low)
+    LIVE.append((d, name, step, low, shape, value))
     return o
+
+
+def burn(t, flicker=0.3):
+    """Every fire and smoke of the scene as it is t seconds on, its lights wavering with it."""
+    old = [q[0].filepath for q in LIVE]
+    with ThreadPoolExecutor(6) as pool:
+        files = list(pool.map(lambda q: _grid(*q, t), [(_name(name), step, low, shape, value) for _, name, step, low, shape, value in LIVE]))
+    for q, f in zip(LIVE, files):
+        q[0].filepath = f
+    for k, (d, energy) in enumerate(LIGHTS):
+        d.energy = energy * (1 + 2 * flicker * float(noise(np.array([[t * 2.6, k * 3.3, 0.5]]), 7, 3)[0] - 0.5))
+    for f in old:
+        os.remove(f)
 
 
 def _shader(name, make):
@@ -97,15 +122,21 @@ def _shader(name, make):
     return m
 
 
-def flame(at, r=0.4, high=1.4, seed=0, lean=(0.15, 0.0), heat=1.0, wide=1.0, colour=(1.0, 0.30, 0.045)):
+def flame(at, r=0.4, high=1.4, seed=0, lean=(0.15, 0.0), heat=1.0, wide=1.0, colour=(1.0, 0.30, 0.045), fine=20):
     """A fire standing at `at`: tongues that break up as they rise, white-yellow where they are deep and red at
-    the rim. wide draws its foot out along x."""
+    the rim. wide draws its foot out along x; fine is how many cells its half breadth has."""
     m = _shader("m_flame_%d_%d" % (int(r * 100), int(heat * 100)), lambda n, d: n.node("Emission", colour, n.math("MULTIPLY", d, 10.0 * heat / r)).outputs[0])
 
-    def value(p):
-        k = np.maximum(p[:, 2] / high, 0)
+    up = 1.4 * math.sqrt(high)
+
+    def value(cells, t):
+        k = np.maximum(cells[:, 2] / high, 0)
         way = k ** 1.3
-        own = p / r + np.array((seed * 7.31, seed * 3.77, seed * 5.13)) % 29
+        # Only the cells it can reach.
+        near = np.hypot((cells[:, 0] - way * lean[0]) / wide, cells[:, 1] - way * lean[1]) < 1.5 * r * (1 - 0.72 * np.minimum(k, 1)) + 0.95 * (0.15 + 1.9 * k) * r
+        out = np.zeros(len(cells), np.float32)
+        p, k, way = cells[near], k[near], way[near]
+        own = p / r + np.array((seed * 7.31, seed * 3.77, seed * 5.13)) % 29 - np.array((0, 0, up * t / r))
         slow = own * np.array((0.8, 0.8, 0.42))
         amp = (0.15 + 1.9 * k) * r
         u = (p[:, 0] - way * lean[0] + (noise(slow, seed, 3) - 0.5) * 2.4 * amp) / wide
@@ -115,32 +146,37 @@ def flame(at, r=0.4, high=1.4, seed=0, lean=(0.15, 0.0), heat=1.0, wide=1.0, col
         warp = np.stack([noise(slow * 2.0, seed + 9, 2), noise(slow * 2.0, seed + 19, 2), 0 * k], -1) * 1.4
         lick = 1 - np.abs(2 * noise((own + warp) * np.array((1.9, 1.9, 0.62)), seed + 3, 5) - 1) * 2.6
         q = 0.95 * body + (lick - 0.62) * (0.35 + 1.25 * np.minimum(k, 1)) - 0.62 * k ** 1.5
-        return ease(q, 0.02, 0.9) ** 1.35 * ease(k, 0, 0.05) * (1 - ease(k, 0.86, 1.0))
+        out[near] = ease(q, 0.02, 0.9) ** 1.35 * ease(k, 0, 0.05) * (1 - ease(k, 0.86, 1.0))
+        return out
     e = r * max(1, wide) * 1.35 + 0.35 * r
     low = (min(0, lean[0]) - e, min(0, lean[1]) - 1.5 * r, 0)
-    step = r / 20
+    step = r / fine
     shape = tuple(int(v / step) + 1 for v in (abs(lean[0]) + 2 * e, abs(lean[1]) + 3 * r, high))
     return _volume("flame", at, step, low, shape, value, m)
 
 
-def plume(at, r0, r1, high, lean=(1.0, 0.0), seed=0, colour=(70, 70, 78), thick=1.0, bend=1.3, ragged=1.0, fade=0.35, fine=26):
+def plume(at, r0, r1, high, lean=(1.0, 0.0), seed=0, colour=(70, 70, 78), thick=1.0, bend=1.3, ragged=1.0, fade=0.35, fine=26, up=1.3, glow=0.0):
     """Smoke from r0 wide at `at` to r1 at its top, lean the way its top has gone. fade is the share of the
-    height at the top over which it thins away; fine how many cells its half breadth has."""
+    height at the top over which it thins away; fine how many cells its half breadth has; up how fast it rises; glow
+    the daylight that a cloud this thin has all through it, which a render of few bounces leaves out."""
     def make(n, d):
         p = n.t.nodes.new("ShaderNodeVolumePrincipled")
         p.inputs["Color"].default_value = (*S.lin(*colour), 1)
         p.inputs["Density Attribute"].default_value = ""
         p.inputs["Anisotropy"].default_value = 0.2
         n.put(p.inputs["Density"], n.math("MULTIPLY", d, 4.5 * thick / r1))
+        if glow:
+            p.inputs["Emission Color"].default_value = (*S.lin(*colour), 1)
+            n.put(p.inputs["Emission Strength"], n.math("MULTIPLY", d, 4.5 * thick / r1 * glow))
         return p.outputs[0]
-    m = _shader("m_plume_%02x%02x%02x_%d_%d" % (*colour, int(r1 * 100), int(thick * 100)), make)
+    m = _shader("m_plume_%02x%02x%02x_%d_%d_%d" % (*colour, int(r1 * 100), int(thick * 100), int(glow * 100)), make)
 
-    def value(p):
+    def value(p, t):
         k = np.clip(p[:, 2] / high, 0, 1)
         way = k ** bend
         wide = r0 + (r1 - r0) * k ** 0.8
         u, v = p[:, 0] - way * lean[0], p[:, 1] - way * lean[1]
-        own = p / (0.5 * (r0 + r1)) + np.array((seed * 5.3, seed * 9.1, seed * 2.9)) % 31
+        own = p / (0.5 * (r0 + r1)) + np.array((seed * 5.3, seed * 9.1, seed * 2.9)) % 31 - np.array((lean[0] / high, lean[1] / high, 1.0)) * (up * t / (0.5 * (r0 + r1)))
         warp = np.stack([noise(own * 0.9, seed + q, 3) - 0.5 for q in (1, 2, 3)], -1) * 1.5
         # Billows: noise folded at its middle, so that the smoke swells in round heads.
         puff = np.abs(2 * noise((own + warp) * 1.25, seed + 4, 5, 0.5) - 1)
@@ -162,6 +198,7 @@ def firelight(at, energy, size=0.6, colour=(255, 150, 60)):
     bpy.context.scene.collection.objects.link(o)
     o.location = at
     o.visible_glossy = False
+    LIGHTS.append((d, energy))
     return o
 
 

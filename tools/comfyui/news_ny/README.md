@@ -1,16 +1,17 @@
 # The news films of Grafikk: ny
 
-Low-poly films for "Grafikk: ny" in place of the large news board's 26 films (`NewsBox`, the
+Films for "Grafikk: ny" in place of the large news board's 26 (`NewsBox`, the
 240 × 144 film at +31, +67): ESCRA01..10 with ESCRA06A..E, ESCRB01..04 and 06, and ESCRC01..07; and
 of the small board's 19, ESCRD01..15, 17 and 19..21 (120 × 80), one sailor ("The sailor", below).
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on.
-The large board's have no Tripo model of their own: the hulls, the treasure chest, the flag design, the town views and the
-town's buildings were in the repo, and the rest is built in Blender code with the overhaul's kits.
+The large board's are rendered in the look of the mission letter's pictures and the town views (issue 13,
+2026-12-29; until then they were low-poly scenes). They are made of the same kits, and of what the repo had:
+no new Tripo model went into them.
 
 Each film keeps its original's frame count, rate and size in its header (read from
 `assets/video/<film>.pack`), so its sound and the board's layout stay right. The frames are rendered
 at three times the original's size, 720 × 432, which reads at the board's 240 × 144 on any window up
-to three times the game's 640 × 480 and keeps a render near two seconds a frame. The news boards play
+to three times the game's 640 × 480. The news boards play
 a film once and hold its last frame (`NewsBox`, `FilmStrip.last_frame`). Where the original ends on
 Smacker's ring frame (ESCRA03, ESCRA06B, ESCRC01..07, `FilmStrip.RING_FILMS`), ny's film has no ring
 frame (`NY_RING_FILMS` leaves the news films out): its last frame goes on with the film and is the
@@ -23,40 +24,34 @@ one the board holds, so ny's film runs one frame (a tenth of a second) longer be
     cd <repo>
 
     $P tools/comfyui/films_ny/flag_textures.py tools/comfyui/films_ny/out/flags/tex   # ESCRA08's flag
-    $P tools/comfyui/news_ny/fires.py sprites                                         # ~2 min, the fires ESCRA05 and 07 stand up
-    $P tools/comfyui/news_ny/fires.py escra04                                         # ~4 min
-    $B -b -P tools/comfyui/news_ny/news_render.py -- tools/comfyui/news_ny/out/news   # ~60-75 min
+    $B -b -P tools/comfyui/news_ny/news_films.py -- tools/comfyui/news_ny/out/news    # ~3 h; ESCRA04 and 05 are half of it
     $P tools/comfyui/news_ny/telescope.py                                             # ~10 s
     $P tools/comfyui/news_ny/news_pack.py [pack] [compare] [films=escra01,...]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 
-`news_render.py` takes `films=escra01,...`, `frames=0,40` (only those), `every=N` (every Nth and the
-last, for a quick look), `samples=N` (16) and `scale=N` (3). On 2026-12-12 the 1,724 rendered frames
-took 75 minutes of wall clock in two to four Blender processes sharing the GPU (about two seconds a
-frame for one process alone; the alley, the fort's dust and the rain are the slowest). `out/` is
-regenerable and not kept.
+`news_films.py` takes `films=escra01,...`, `frames=0,40` (only those), `every=N` (every Nth and the
+last, for a quick look), `part=1/2` (every second frame, for two processes), `missing=1` (only the frames
+that are not there yet, after a stop), `samples=N` (40) and `scale=N` (3). `scale=1 samples=8` shows a frame in
+a second or two. One Blender takes about 5 GB, half of it the GPU's, so do not run two on a machine with 16. `out/` is regenerable and not kept; the grids of the fire and the
+smoke are written to `missions_ny/render/grids/`, as the mission pictures' are.
 
 ## The files
 
-- `fires.py` makes the fires (issue #93, 2026-12-27). `CUTS` are three flames the painter made, cut out of the mission letter's
-  pictures 19 and 20 (`missions_ny/paint/`); `licking` bends one for a moment in time by waves that run up through it, draws its tongues
-  long and short and tears off their tips; `FIRES` puts three together. `sprites` writes 139 pictures of each to `out/fires/`.
-  `escra04` makes that film out of the painting of picture 20: the painted fires taken out, moving ones put in, the further one
-  behind the fence's black beams, sparks and smoke rising, the ground's glow wavering, the camera going slowly nearer.
-- `news_render.py` renders the 18 scenes, each built once and moved frame by frame (`FILMS` maps a
-  film to its frame count and builder; `Dyn` rebuilds what changes shape every frame: figures that
-  move their arms, rain, smoke, a cloth). Places are given in the original's 240 × 144
-  picture where it matters (`pic_at`, `pic_ground`, `pic_units`), so a thing stands where the
-  original's does. It uses:
-  - the battle box's kit (`battle/boards/events_render.py`: sky, sun, sea, clouds, walls, rubble,
-    barrels, crates, `mesh_object` for the town's buildings);
-  - the mission letter's (`missions_ny/missions_render.py`: the steep skies, `blue_day`, `streaks`,
-    rails, plank floors, barrels lying, the cannon, scaffolds, towers; `missions_ny/people.py`: the figures, black for silhouettes);
-  - the ship films' (`films_ny/ships.py`: the ship page's five ships, `place`, and the harbor's hulls for ESCRB02's storm;
-    `films_ny/scene_kit.py`: the faceted sea, clouds that carry their own light, glows;
-    `films_ny/round_flags.py`: the pirate flag's cloth and texture);
-  - `tools/blender/town_buildings.py` (the harbour town, the fort's houses) and the object icons'
-    Tripo treasure (`icons/things/treasure.glb`).
+- `news_films.py` puts the scenes together and renders; `film_kit.py` is what they share: from a place in the original's
+  picture to a place in the scene (`seen`, `lying`), what changes its shape from frame to frame (`Moving`), keyed paths
+  (`path`), the ship's sway (`shake`) and the render. Where the original's camera moves, ours was fitted to points followed
+  through its frames.
+- `films_ashore.py`: ESCRA01..05, 07 and ESCRB04. `films_afloat.py`: ESCRA06A..E, 08, 09, 10, ESCRB02 and 03.
+  `films_treasure.py`: ESCRB01.
+- They are built with the mission letter's kits (`missions_ny/missions_scenes.py`, `missions_fire.py` with its volumes of
+  fire and smoke, `missions_quay.py`, `picture_surfaces.py`) and those in `tools/blender/`: `open_sea.py` (its waves roll
+  on with `Tile.at_time`), `sail_ships.py`, `town_buildings.py`, and `bodies.py`, which grows people, skeletons and the
+  dead in their shrouds from code: limbs melted together in a grid of distances and skinned, posed by where their hands
+  and feet are. ESCRA04 and 02 are the letter's pictures 20 and 21 (`scene_20`, `scene_21`) set moving, as in the original.
+  The pirate flag's design is `films_ny/flag_textures.py`'s.
+- `news_render.py` and `fires.py` made the low-poly films and their painted fires until 2026-12-29. No film uses them now.
+  `news_render.py` stays because the scenes the painter was shown build on it (`pic_at`, `pic_ground`:
+  `battle/boards/events_sent.py`, `missions_ny/missions_sent.py`, `papers_ny/papers_sent.py`).
 - `telescope.py` makes ESCRC01..07 from the town views (below).
 - `news_pack.py` packs the frames (WebP, quality 86; ESCRB06 is ESCRB03's frames, as the original's
   two are one file) and writes the comparison sheets.
@@ -65,20 +60,20 @@ regenerable and not kept.
 
 | Film | News | Original | Ny |
 | --- | --- | --- | --- |
-| ESCRA01 (181) | shipbuilding advances | a yard: a ship's pale frame among dark scaffold poles, a log pile on the left, men carrying timber; the camera trucks right | the same: two frames of pale ribs on their stocks (`hull_frame`), dark poles and braces, the log pile, timbers and crates, two men carrying a beam, one waving; the camera trucks right |
-| ESCRA02 (61) | an attack by natives | the fort breaking in dust: walls, a round tower, timbers falling, rubble, a man down by a cart wheel, a helmeted defender | stone walls and the tower, the hoarding's beams falling (`falling`), rubble heaps, the bent coping stone, the man down, the defender with a red plume, dust rolling (`dust`); the camera sinks in |
-| ESCRA03 (72) | an epidemic | a town alley at night, windows boarded with a red cross, the dead in shrouds, a man carrying one to a cart; the camera turns from the near wall down the alley | the same, the houses as blocks with roofs and windows, a lit door; the original ends on its first picture (ring frame), this one holds on the alley |
-| ESCRA04 (83) | a warehouse burnt; sites lost for money | burnt works at dusk: a broken wall, an X-braced fence, a lattice tower, fires, embers | the mission letter's painted picture 20, which is the same scene, its fires moving (`fires.py escra04`) |
-| ESCRA05 (139) | sites destroyed or ruined | fenced yards from above at night, fires blazing; the camera flies round | twenty-two fenced yards with timber frames (`compound`), timbers strewn about, seven painted fires (`Fire`) on heaps of charred beams, the camera circling in |
-| ESCRA06A..E (76, 66, 76, 76, 76) | a new ship: brig, corvette, frigate, fluyt, galleon | the new ship off a quay by day, a moored ship's stern gallery on the left, barrels, men, the town on its hill; a slow zoom to the right. B: from low under cumulus, the ship tall | the same with the ship page's own ship of each kind (`new_ship`), the moored galleon's sails furled, the harbour town (`harbour_town`), the zoom measured from the original (1.45 times about (176, 80); B 1.2 about (186, 80)) |
-| ESCRA07 (61) | a revolt; crew deserting | rebels black against a red sunset, a tower with a flag and a fire at its corner, weapons shaken, the big man in front raising his fist | the same (`mob`), the clouds lit from below; the big man raises his fist from 2.9 s |
-| ESCRA08 (181) | a pirate captain hired | the pirate flag at the masthead, the round top with the lookout, stays, a sail; the camera rises up the mast | the flags agent's pirate design (SANIM5's) waving on the round flags' cloth, the top with its rail and the lookout, the ship rolling, the camera rising |
-| ESCRA09 (181, 14.085 a second) | a pirate fight | from our deck by a gun, two ships come on bow first, a pirate's black sails close on the right; the camera runs out over the bow until they pass | the same with two brigs and a black-sailed galleon on a dark sea |
-| ESCRA10 (121) | a pirate destroyed | the empty deck: banded masts, rail, barrel, boat, ratlines, a dead man hanging head down in the rigging, the wheel turning by itself | the same; the wheel is the command icons' wheel (`build.wheel`) standing up |
-| ESCRB01 (76) | a treasure found | an open chest of gold and pearls, a skeleton sitting by it, a skull by a pit, glints | the Tripo treasure, a skeleton built of bones (`skeleton`), the skull and pit, spilt coins, glints flashing (`sparkle`) |
-| ESCRB02 (76) | a ship lost in a storm | ships at night in rain, lightning, a ship's sails lit orange, flotsam on a sea green in the flashes | three hulls rolling, rain streaks, lightning bolts and flashes at the original's frames, a lantern on the left ship's sails, barrels and crates bobbing |
-| ESCRB03 = ESCRB06 (61) | the crew starved or lost; the cargo plundered | the dark hold: ribs arching overhead, a hanging lantern, a coffin with a cross, crates, a sack, ropes | the same; the lantern swings and the camera sways with the ship |
-| ESCRB04 (61) | mutiny | the mob of ESCRA07 on deck under the mast's top, ratlines, a yard, the captain hanged from it | the same mob (`mob`) under the mast, top, ratlines and yard, the hanged man turning |
+| ESCRA01 (181) | shipbuilding advances | a yard: a ship's pale frame among dark scaffold poles, a log pile on the left, men carrying timber; the camera trucks right | the same: a pale hull in frame, keel, ribs and ribbands (`ship_frame`), behind dark poles and braces, a second one further off, the pile of barked logs on the left, squared timber across the foreground, cases on the right that come in, men carrying a beam and one waving; the camera trucks right |
+| ESCRA02 (61) | an attack by natives | the fort breaking in dust: walls, a round tower, timbers falling, rubble, a man down by a cart wheel, a helmeted defender | the letter's picture 21 in dust, its walls carried on to both sides, for the camera turns from the round tower to the broken wall: the defender in his armour and plumed helmet and the one in blue who falls before him, one in white on the wall's stump with a sword, one down by the gun's wheel who gets his sword up, natives with spear and club in the court, the high tower and the gallery in the haze |
+| ESCRA03 (72) | an epidemic | a town alley at night, windows boarded with a red cross, the dead in shrouds, a man carrying one to a cart; the camera turns from the near wall down the alley | the same by moonlight: the boarded door with its cross, the camera turning into the lane; the low house, the plastered wall with its gallery, the tall stone house, the shed, wet round stones; the dead in their shrouds (`shroud`), the man who brings one over his shoulder and lays him on the cart |
+| ESCRA04 (83) | a warehouse burnt; sites lost for money | burnt works at dusk: a broken wall, an X-braced fence, a lattice tower, fires, embers | the letter's picture 20, which is the same scene, its fires burning (`burn`), the smoke going, the camera going slowly nearer |
+| ESCRA05 (139) | sites destroyed or ruined | fenced yards from above at night, fires blazing; the camera flies round | the same: fenced yards with what is left of their houses, timbers strewn about, woods round it all, seventeen fires, four of the places blown flat by the wind, the camera's way as the original's |
+| ESCRA06A..E (76, 66, 76, 76, 76) | a new ship: brig, corvette, frigate, fluyt, galleon | the new ship off a quay by day, a moored ship's stern gallery on the left, barrels, men, the town on its hill; a slow zoom to the right. B: from low under cumulus, the ship tall | the same with a ship of each kind out of `sail_ships.py` (`arrival`), her side painted as the original's (`SIDES`, `browned`), the moored ship's carved stern gallery with its gilt beasts and scrolls (`moored`), the quay's stones, jetty and barrels, the town over the water; the camera's way measured from the original |
+| ESCRA07 (61) | a revolt; crew deserting | rebels black against a red sunset, a tower with a flag and a fire at its corner, weapons shaken, the big man in front raising his fist | the same: the mob in black (`mob`), every head, fist and weapon on a path read off the original's frames; the cloud bank whose rims the sun still has (`dusk`), the tower with its flag and torches |
+| ESCRA08 (181) | a pirate captain hired | the pirate flag at the masthead, the round top with the lookout, stays, a sail; the camera rises up the mast | the same: the pirate design waving (`waving`), the round top with its two galleries and the lookout, the shrouds, an old tanned sail in its cloths, the yards; the camera climbs round the mast |
+| ESCRA09 (181, 14.085 a second) | a pirate fight | from our deck by a gun, two ships come on bow first, a pirate's black sails close on the right; the camera runs out over the bow until they pass | the same: our small ship's bow with a gun's barrel and two cases on deck, two ships coming on, the one with black sails passing close on the right, on a grey sea |
+| ESCRA10 (121) | a pirate destroyed | the empty deck: banded masts, rail, barrel, boat, ratlines, a dead man hanging head down in the rigging, the wheel turning by itself | the same: the mast built of staves with its wooldings, yards with their lashings and hanging ropes, the boats and the spars across them, the lantern, the dead man over the yard and the one head down in the rigging, the broken wheel turning |
+| ESCRB01 (76) | a treasure found | an open chest of gold and pearls, a skeleton sitting by it, a skull by a pit, glints | the same: the sunken chest full of gold with its lid thrown back, a rolled chart, pearls, the one who still sits by it with his chin in his hand (`skeleton`), another's skull and bones on a black rag, a cup, a wreck down the shore; glints run over the gold where the original has them; the camera's way worked out from the chest's corners |
+| ESCRB02 (76) | a ship lost in a storm | ships at night in rain, lightning, a ship's sails lit orange, flotsam on a sea green in the flashes | the same: the near ship with her sails lit by our lanterns, the left one with fire under hers, the far one, seen only in the flashes; clouds lit from behind, the bolts and flashes at the original's frames and in its places, rain, casks, cases and broken timber adrift |
+| ESCRB03 = ESCRB06 (61) | the crew starved or lost; the cargo plundered | the dark hold: ribs arching overhead, a hanging lantern, a coffin with a cross, crates, a sack, ropes | the same: the ribs, the coffin with its crucifix, casks, cases and sacks, two lanterns and ropes that swing with the ship; the camera's way worked out from the coffin's corners |
+| ESCRB04 (61) | mutiny | the mob of ESCRA07 on deck under the mast's top, ratlines, a yard, the captain hanged from it | the mob of ESCRA07 under the mast, the letter's picture 18 (`gallows`) set moving: top, ratlines, yard and the hanged man turning |
 | ESCRC01..07 (51) | a harbour sighted, by the town's kind | the town's land through a spyglass (below) | the town views' render of the same land |
 
 ### The telescope films
@@ -95,16 +90,9 @@ where the originals differ a little in tone.
 
 ## Differences and open points
 
-- The scenes are the original's subjects, compositions and motions in the overhaul's low-poly look,
-  not traced: the people are the mission letter's faceted figures, the
-  smoke and dust see-through faceted lumps, the clouds faceted. The originals' painted textures
-  (stone, wood grain, mottled smoke) are flat colours here.
-- ESCRA02's fort is a wall face more than the original's crowded ruin seen from inside; ESCRA03's
-  houses are blocks with roofs; ESCRA05's fires stand up where two of the original's are blown flat.
-- ESCRA06's moored ship is the ship page's galleon with its sails furled, its stern painted in bands and
-  not carved as the original's.
-- ESCRA09's ships are two brigs and a black-sailed galleon; the original's are three of one full-rigged
-  kind.
+- The people are built in code and plainer near by than the original's painted ones; most of the films keep them in the
+  dark, in dust or far off, as the original does.
+- ESCRB02's far ship and ESCRA09's three are of `sail_ships.py`'s kinds, not the original's one full-rigged kind.
 - The sailor's skin and eyes are flat colours where the original's are painted; his cabin's carving is
   plain boards and beams; his hands are the model's, broader than the original's.
 

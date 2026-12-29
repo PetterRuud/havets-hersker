@@ -526,7 +526,7 @@ Seven subjects come from Tripo Studio through its MCP server as the goods did: t
 Nexus v2 (`Nexus-v2.0-20260801`, textured, the default 5000-face quads), exported as GLB and saved in
 `icons/commands/models/` (`icons/commands/` has a `.gdignore`): the globe, the sextant and the kontor
 (neither used by these icons since 2026-12-28), the captain, the tricorne, the sailor (GCOMMS 0 until
-2026-12-28; the news films use it still) and the scroll. `icons/commands/icons.json` keeps each prompt
+2026-12-28) and the scroll. `icons/commands/icons.json` keeps each prompt
 and Studio model id. None was redone. Seven textured generations and seven exports; the MCP reports no
 credits, so the cost is an estimate: 20 to 40 credits a generation, 140 to 280 in all, plus the exports.
 The captain's texture has purple patches where his face is; a part's `recolor` moves that hue to skin at
@@ -721,7 +721,7 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
 
 - `events_sent.py` (Blender) and `events_paint.py`: the box's eleven pictures (BEREIGX), painted since
   2026-12-27 (below, "The box's pictures, painted"). `events_render.py` is the scene kit they were
-  first built with; the mission letter, the news films, the book and the boards' drawings share it.
+  first built with; the mission letter's first scenes, the book and the boards' drawings share it.
 
 - `battle_sheets.py` (OpenCV; `render` first renders the masters) lays the masters into `menu.png`
   (BMENUX, the plain row over the lit, outlined and lit as the command icons are), `result_ships.png`
@@ -1383,8 +1383,6 @@ hulls had nothing to show there. 80 credits: two reference pictures (`banana2`, 
   on flat walls, so the painted triangles and stripes of the galleon's stern came out torn. The slim model
   is laid out anew and the full one's colours are baked onto it; 2 MB each.
 - The other three ships of the page cost nothing: `lofted()` in `films_ny/ships.py` builds their hulls.
-- The news films of a new ship (ESCRA06A..E) show the same five ships, with the galleon moored on the left, and
-  the pirate fight (ESCRA09) two brigs and the galleon in black.
 
 ## The small icons and pointers (2026-12-12)
 
@@ -1633,14 +1631,16 @@ The tools are in `tools/comfyui/missions_ny/` (it has a `.gdignore`; `render/` i
   again; the crowd of 18 is the same figures in black, its leader, the swordsman and the raised arms built in code (`flesh`). The pirate on the bill is the icons' (`icons/things/pirate.glb`),
   rendered in grey and drawn in lines (`likeness`, `engraved`).
 - `sky.py` (Blender) rendered `sky_day.jpg`, the clouds behind every picture under a day sky, and the red evening of 18: volumes, about seven minutes.
-- `missions_render.py` is the first, low-poly kit, kept for what `missions_sent.py` shows the painter, the news
-  films and the battle box (whose events 4 and 5 are its `scene_2` and `scene_5`).
+- `missions_render.py` is the first, low-poly kit, kept for what `missions_sent.py` shows the painter and for the
+  battle box (whose events 4 and 5 are its `scene_2` and `scene_5`).
 - `people.py` builds the figures in code (faceted limbs, a coat or a gown swept round the body, a pose
-  given by the hands' and elbows' places), for `missions_sent.py` and the news films; `people` in
+  given by the hands' and elbows' places), for `missions_sent.py`; `people` in
   `missions_render.py` renders a line-up of them.
 - `missions_sent.py` and `missions_paint.py` are the painted eleven of 2026-12-27: what the painter was shown, the
-  words, the answers in `paint/` and their mending. The letter no longer shows them. They are kept for the fires
-  that are cut from `paint/`: the news films' (`news_ny/fires.py`) and `scene_paint.py`'s `FIRE`.
+  words, the answers in `paint/` and their mending. The letter no longer shows them. They are kept for the fire
+  that `scene_paint.py`'s `FIRE` cuts from `paint/`.
+- The scenes of 18, 20 and 21, the evening sky, the fires and the smoke also stand in the news films, where they move
+  (`burn` lays a scene's fire and smoke out again for a moment in time).
 - `missions_sheet.py` (OpenCV; `render` first renders) lays the 21 into the sheet and writes
   `.shots/missions_ny/compare.jpg` (each original at 2x above the new one).
 
@@ -1659,7 +1659,7 @@ in 20 are lighter than the original's.
 (`ingame-*.png`); `tests/mission_pictures_ny.gd` checks the sheet's size and regions, that every
 picture is drawn and none is the original's, and that classic keeps the original sheet.
 
-## The news films (2026-12-12)
+## The news films (2026-12-12, rendered anew 2026-12-29)
 
 The large news board's films (`NewsBox`, 240 × 144 at +31, +67) are ny's own in "Grafikk: ny":
 ESCRA01..10 with ESCRA06A..E, ESCRB01..04 and 06, and ESCRC01..07, 26 films. `FilmStrip.path_for`
@@ -1673,20 +1673,13 @@ tools, the commands and a table of every film are in `tools/comfyui/news_ny/READ
 - They are played once and hold their last frame. Ny's have no ring frame: where the original ends
   on one (ESCRA03, ESCRA06B, ESCRC01..07), ny's last frame goes on with the film and is the one the
   board holds (`FilmStrip.NY_RING_FILMS` leaves them out).
-- `fires.py` (OpenCV) makes the fires (issue #93, 2026-12-27), which were faceted cones: the painter's flames, cut out of
-  the mission letter's pictures 19 and 20, bent by waves that run up through them, their tips torn off. It writes them as
-  sprites, which `news_render.py` stands up in its scenes (ESCRA05, and ESCRA07's fire at the tower), and it makes ESCRA04 whole: the
-  original's film and the letter's picture 20 are one scene, so ny's film is that painting with its fires moving, sparks,
-  smoke, a wavering glow, and the camera going slowly nearer.
-- `news_render.py` (Blender) renders 18 scenes after the originals' subjects, compositions, light and
-  motion, built with the battle box's and the mission letter's kits (people, rails,
-  scaffolds, skies), the ship films' Tripo hulls, sea and clouds, the round flags'
-  cloth with the pirate design, the town's buildings and the object icons' Tripo treasure. The
-  shipyard, the fort breaking, the plague alley at night, the burning yards
-  from above, the new ship at the quay (one scene with each of the five hulls; ESCRA06B from low
-  under cumulus), the rebels and the mutineers black against the sunset, the pirate flag at the
-  masthead, the pirate fight, the beaten pirate's deck with its wheel turning, the treasure with its
-  skeleton, the storm at night with lightning and flotsam, and the dark hold with its lantern.
+- `news_films.py` (Blender) renders the 18 scenes of ESCRA and ESCRB after the originals' subjects, compositions, light and
+  motion, in the look of the mission pictures and the town views (issue #13): with their kits, a sea whose waves roll, ships
+  rigged in code, fire and smoke as volumes, and people, skeletons and shrouds grown in code (`tools/blender/bodies.py`).
+  Where an original's camera moves, ours goes its way, fitted to points followed through its frames; heads, fists and weapons
+  of the mob, the lightning and the glints of the gold are at the original's frames. It costs no Tripo credits.
+- `news_render.py` and `fires.py` made the low-poly films and their painted fires until then. No film uses them; the kit in
+  `news_render.py` still serves the scenes the painter was shown (`events_sent.py`, `missions_sent.py`, `papers_sent.py`).
 - `telescope.py` (OpenCV) makes ESCRC01..07, the harbour seen through a spyglass. The originals pan
   the town's own MBACK picture behind a moving circle (measured: the land at 0.305 of its size
   moving 5.29 MBACK pixels a frame, the circle 130 across moving 1.96 a frame); ny's pans the town

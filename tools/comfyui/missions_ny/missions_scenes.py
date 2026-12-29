@@ -446,9 +446,9 @@ def tree_pool(kinds=LEAFY):
     return out
 
 
-def storm(cam, brown=0.0, dim=1.0):
+def storm(cam, brown=0.0, dim=1.0, light=0.5, shades=((40, 41, 48), (88, 89, 96), (182, 179, 180))):
     """Picture 15's sky: grey cloud drawn out sideways by the wind, lighter low down; brown stains it in
-    drifts, dim takes it down."""
+    drifts, dim takes it down; light is what it gives the ground, shades the cloud's dark, middle and light."""
     sc = bpy.context.scene
     n = S.Net.__new__(S.Net)
     sc.world = n.m = bpy.data.worlds.new("storm")
@@ -462,12 +462,12 @@ def storm(cam, brown=0.0, dim=1.0):
     bands, wisps, bulk = n.noise(bend, 1.0, 7, 0.62), n.noise(at(2.6, 34.0, 1.0), 1.0, 5, 0.65), n.noise(at(1.7, 3.0, 9.0), 1.0, 4, 0.55)
     v = n.math("ADD", n.math("ADD", n.math("MULTIPLY", bands, 0.6), n.math("MULTIPLY", wisps, 0.22)), n.math("MULTIPLY", bulk, 0.42))
     v = n.math("ADD", v, n.span(y, 0.2, 1.0, 0.07, -0.05))
-    c = n.mix(n.span(v, 0.5, 0.62, 0.0, 1.0), S.lin(40, 41, 48), S.lin(88, 89, 96))
-    c = n.mix(n.span(v, 0.6, 0.74, 0.0, 1.0), c, S.lin(182, 179, 180))
+    c = n.mix(n.span(v, 0.5, 0.62, 0.0, 1.0), S.lin(*shades[0]), S.lin(*shades[1]))
+    c = n.mix(n.span(v, 0.6, 0.74, 0.0, 1.0), c, S.lin(*shades[2]))
     if brown:
         c = n.mix(n.span(n.noise(at(2.2, 5.0, 21.0), 1.0, 4, 0.6), 0.48, 0.66, 0.0, brown), c, S.lin(74, 50, 46))
     seen = n.node("Background", c, dim)
-    round_ = n.node("Background", S.lin(124, 124, 130), 0.5)
+    round_ = n.node("Background", S.lin(124, 124, 130), light)
     mix = n.node("MixShader", n.node("LightPath").outputs["Is Camera Ray"], round_.outputs[0], seen.outputs[0])
     n.t.links.new(mix.outputs[0], n.t.nodes["World Output"].inputs["Surface"])
 

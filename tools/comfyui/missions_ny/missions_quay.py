@@ -527,14 +527,20 @@ def flesh(limbs, material, fine=0.018, rounds=9, cloth=0.03):
     return o
 
 
-def scene_18():
+def evening():
+    """The mutiny's sky, that the news films' rebels stand before too: the camera, a point of the picture d away, the
+    black of what stands against it and of its wood."""
     cam = M.view((0, 0, 1.4), 35, 0.9)
     O.sky(M.SKY, cam, M.SKY_HORIZON, 0.5, 0.17, tone=(0.72, 0.15, 0.05), haze=(226, 82, 10), haze_height=0.3, haze_most=0.85, dark=0.42, light=0.5, low=(200, 80, 30), high=(40, 20, 26))
     # The sun low behind them: it only touches their edges.
     M.sun(-28, 9, 3.2, (255, 120, 50), 2)
     M.sun(40, 12, 2.2, (255, 96, 40), 2)
     at = lambda px, py, d: Vector(cam.location) + M.ray(cam, px / W, py / H).normalized() * (d / M.ray(cam, px / W, py / H).normalized().y)  # noqa: E731
-    black, wood = Q.simple((20, 13, 12), 0.9, 0.15, "m_shape", 0.4), Q.wood((46, 28, 20), "m_shape_wood", "z", vary=0.5)
+    return cam, at, Q.simple((20, 13, 12), 0.9, 0.15, "m_shape", 0.4), Q.wood((46, 28, 20), "m_shape_wood", "z", vary=0.5)
+
+
+def gallows(at, black, wood):
+    """The mast with its top and shrouds, the yard slung aslant and the rope from it."""
     r = V.Rig(18)
     # The mast in its bands, the timbers of its cap, the crow's nest behind it.
     foot, top = at(266, 640, 9.0), at(312, -60, 9.0)
@@ -563,9 +569,16 @@ def scene_18():
         r.rope(at(ax, ay, d), at(bx, by, d), w)
     r.shrouds([at(px, py, 8.6) for px, py in ((-60, 500), (-10, 520), (40, 545), (90, 565), (140, 585))], at(278, 108, 8.9), 22, 0.017)
     r.shrouds([at(px, py, 9.6) for px, py in ((168, 560), (190, 565), (212, 570))], at(286, 130, 9.4), 26, 0.014)
-    # The hanged man.
-    r.rope(at(606, 50, 8.2), at(604, 104, 8.2), 0.02)
     r.done({"spar": wood, "rope": black}, Matrix.Identity(4), {})
+
+
+def scene_18():
+    cam, at, black, wood = evening()
+    gallows(at, black, wood)
+    # The hanged man.
+    r = V.Rig(19)
+    r.rope(at(606, 50, 8.2), at(604, 104, 8.2), 0.02)
+    r.done({"rope": black}, Matrix.Identity(4), {})
     hanged = figure("sailor", 1.62, (0, 0, 0), 118)
     d = 8.1
     q = at(600, 98, d)

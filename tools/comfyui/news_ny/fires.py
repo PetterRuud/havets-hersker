@@ -1,4 +1,4 @@
-"""The fires of the news films of Grafikk: ny (issue #93). The painter's flames, cut out of two of the mission letter's
+"""The fires of the first news films of Grafikk: ny (issue #93); news_films.py's, since 2026-12-29, are volumes. The painter's flames, cut out of two of the mission letter's
 paintings (missions_ny/paint/), are bent by waves that run up through them, so that they lick and tear as fire does.
 
     PYTHON -I tools/comfyui/news_ny/fires.py sprites          # out/fires/<fire>/NNN.png, which news_render.py sets up in its scenes

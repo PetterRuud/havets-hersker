@@ -30,7 +30,7 @@ spread widened (CONTRAST, or the page's own in PAGE_TONE), faded out towards the
 through a soft, cloudy border, the shadows warmer (blue taken down more than red), as sepia. Where a picture lies
 the paper has none of the book's facets, only its slow light and its grain (even()).
 
-Four pages are not renders but paintings (the captain, the galleon, the fleet and the fort: papers_ny/paint/, made by
+Two pages are not renders but paintings (the captain and the galleon: papers_ny/paint/, made by
 papers_ny/papers_paint.py), washed in the same way.
 
 It also writes .shots/book_ny/sheets_compare.png (each piece sheet, the original at 4x over the new)
@@ -79,10 +79,10 @@ MARKS = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2]
 PAGE_TONE = {
     0: dict(fade=26, paint="captain"),
     1: dict(fade=26, paint="galleon", box=(28, 24, 344, 344)),
-    2: dict(fade=26, paint="fleet"),
+    2: dict(fade=26, contrast=1.5),
     3: dict(fade=26, contrast=1.5),
     4: dict(fade=34, contrast=1.7),
-    5: dict(fade=26, paint="fort"),
+    5: dict(fade=26, contrast=1.5),
     6: dict(fade=26, contrast=3.0),
 }
 

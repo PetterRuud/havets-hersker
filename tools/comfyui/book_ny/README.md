@@ -1,6 +1,6 @@
 # The book in Grafikk: ny (2026-12-11)
 
-The information book's own pictures drawn again (four of the page pictures painted, 2026-12-27; the other three rendered
+The information book's own pictures drawn again (two of the page pictures painted, 2026-12-27; the other five rendered
 after the originals, 2026-12-29), in the originals' layouts and frame orders, into `assets/info/ny/x4/`. `Style.art` draws each in the original's place at the
 original's size, so no text, click area or frame moved. Its paper and planks were redrawn earlier
 (`ny/x4/infoview.jpg`, `tools/comfyui/ui/dialogs_ny.py`).
@@ -25,9 +25,9 @@ line and a 2 px shadow, because they are tiny.
 ## The page pictures
 
 All seven were low-poly renders at first, from whatever Tripo model came nearest: a bust with flat hair, a galleon
-seen from ahead, a fluyt with bare poles. The captain, the galleon, the fleet and the fort are painted since 2026-12-27, by the way `tools/comfyui/scene_paint.py` describes, from our own rough scenes
-(`tools/comfyui/papers_ny/papers_sent.py`), each made after the original's subject and places. The harbor, the treasure and the yard are rendered since 2026-12-29 (`book_pages.py`) with the mission letter's
-and the news films' kits, in the look those have.
+seen from ahead, a fluyt with bare poles. The captain and the galleon are painted since 2026-12-27, by the way `tools/comfyui/scene_paint.py` describes, from our own rough scenes
+(`tools/comfyui/papers_ny/papers_sent.py`), each made after the original's subject and places. The other five are rendered since 2026-12-29 (`book_pages.py`) with the mission letter's
+and the news films' kits, in the look those have; the fleet and the fort were painted (2026-12-27) until then.
 
 Each scene follows the original's subject and composition:
 
@@ -35,10 +35,10 @@ Each scene follows the original's subject and composition:
 |---|---|---|
 | 0 | A long-haired captain's portrait | Painted (`papers_ny/paint/captain.jpg`): a bareheaded man of forty, his long hair blown out to both sides, a small earring, a coat with a high collar, half his face in shadow |
 | 1 | A galleon from behind, sailing away to the left, a hill behind on the right | Painted (`galleon.jpg`): the high, carved stern close to us, the long side with its gun ports running away to the left, a wooded hill behind |
-| 2 | A fleet: a two-master close on the right, dark sails and white jibs, four more going away to the upper left | Painted (`fleet.jpg`): the same five, on a faceted, glittering sea |
+| 2 | A fleet: a two-master close on the right, dark sails and white jibs, four more going away to the upper left | The same five at the same places, seen from a masthead: the brig close to us on the right, her bow to the lower right, her square sails dark against the light and three pale jibs, the four others smaller and paler to the horizon, a rolling sea with the light on it |
 | 3 | A harbor: a jetty on piles, ships moored, a three-master | The same places: the three-master moored on the right, her bow to us and her courses hung out to dry, two ships lying in the middle, the landing stage on tall piles in the left foreground with the walk along the bank, a house and trees, light on the water |
 | 4 | The treasure: an open chest with pearls and coins from above | The chest close to, slanting across the page as the original's: the string of pearls hung over the hinge, two rings of pearls and a dark necklace on heaps of coins and nuggets |
-| 5 | The fort: a castle with steep roofs and a tall round keep | Painted (`fort.jpg`): the pale house under its steep hip roof, the lower buildings before it, the dark round tower with a jutting top, bushes on the slope |
+| 5 | The fort: a castle with steep roofs and a tall round keep | The castle laid from the page's own points: the pale house under its steep hipped roof with its dormers, chimneys and two corner turrets, the long low house and the lean-to before it on rough walls with slits, the dark wing, the round keep with its jutting top lit from the left, the stair turret at its foot, bushes before the walls and a wooded slope on the right |
 | 6 | The yard: a bare hull on the slip among piles | The mission letter's bare hull (`missions_fire.py`, picture 14) from the original's place, worked out from its masts, keel and bowsprit: the bow to the right, props under the bilge, a row of posts behind, the planked wall ahead, the furled sails |
 
 Each page is the new book's paper under the page, cut from `ny/x4/infoview.jpg` at 220, 86, so the

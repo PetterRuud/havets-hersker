@@ -1,4 +1,4 @@
-"""Three of the information book's seven page pictures (INFOVIEW chunk 0, 400 x 370 each) for Grafikk: ny, rendered
+"""Five of the information book's seven page pictures (INFOVIEW chunk 0, 400 x 370 each) for Grafikk: ny, rendered
 in Blender after the originals: the same things at the same places, in the look the mission letter's pictures and the
 news films have, and with their kits (tools/comfyui/missions_ny/, tools/comfyui/news_ny/films_treasure.py's pearls).
 
@@ -7,15 +7,20 @@ news films have, and with their kits (tools/comfyui/missions_ny/, tools/comfyui/
 writes OUTDIR/page_<n>.png at 1200 x 1110, three times the original (make_book.py render runs this, and make_book.py washes
 them into the book's paper). MISSIONS_SAMPLES (96) and MISSIONS_SCALE (1.2) give a quick look: 24 and 0.8.
 
+    page_2  the fleet: a two-master close to us on the right, her square sails dark against the light and her jibs pale,
+            four more going away behind her to the upper left, seen from a masthead over a glittering sea
     page_3  the harbor: a three-master moored on the right with a sail hung out to dry, two ships lying in the middle, a
             landing stage on tall piles in the left foreground, a house and trees behind it, light on the water
     page_4  the treasure: close over an open chest that lies slanting across the page, a string of pearls hung over its
             hinge, pearls and a dark necklace on heaps of gold
+    page_5  the fort: a castle on a wooded slope, the great house under its steep hipped roof with corner turrets and
+            dormers, the long low house and the lean-to before it on rough foot walls, the round keep behind
     page_6  the yard: the bare ship of the mission letter's picture 14 seen from her other bow, between two rows of posts,
             a planked wall ahead of her
 
 Places are given in the original page drawn 1000 wide (1000 x 925). The cameras of the yard and the chest were worked out
-from the originals' own lines: the masts, the keel and the bowsprit; the chest's rim.
+from the originals' own lines: the masts, the keel and the bowsprit; the chest's rim. The fort's walls and roofs are laid
+from the page's own points onto upright planes that stand behind each other, so they lie where the original's do.
 """
 import math
 import os
@@ -39,6 +44,85 @@ from films_treasure import beads, ring  # noqa: E402
 
 W, H = M.W, M.H = 1000, 925
 ASPECT = H / W
+
+
+# --- The fleet -------------------------------------------------------------------------------------------
+
+def running(jibs=None):
+    """A brig before the wind, four square sails to a mast, her masts and yards where the original's are; jibs are the
+    corners of her fore and aft sails (head, tack, clew) and how full they stand."""
+    def rig(r, brace):
+        r.square_mast((2.12, 0, 0.6), (2.12, 0, 9.05), (4.0, 7.5), ((3.86, 1.42, 1.75, 1.5), (5.95, 1.52), (7.35, 1.28), (8.28, 0.84)), brace, 1.12, 1.0, belly=0.26)
+        r.square_mast((-1.5, 0, 0.6), (-1.85, 0, 9.4), (4.2, 7.7), ((4.08, 1.4, 2.2, 1.45), (6.15, 1.42), (7.6, 1.16), (8.48, 0.72)), brace, 1.14, 1.0, belly=0.26)
+        r.tube("spar", [(3.7, 0, 1.25), (5.5, 0, 1.7), (7.0, 0, 2.05)], [0.1, 0.065, 0.03], 9)
+        for a, c in (((2.12, 0, 8.6), (6.9, 0, 2.05)), ((2.12, 0, 6.4), (6.1, 0, 1.85)), ((2.12, 0, 4.0), (4.6, 0, 1.5)), ((-1.84, 0, 9.0), (2.1, 0, 6.6)), ((-1.78, 0, 7.4), (2.1, 0, 4.1))):
+            r.rope(a, c, 0.011 * r.thin)
+        for head, tack, clew, full in jibs or ():
+            r.fore_and_aft(head, tack, clew, full)
+    return rig
+
+
+def page_2():
+    eye = 7.6
+    cam = M.view((0, 0, eye), 32.6, 0.359)
+    O.sky(M.SKY, cam, M.SKY_HORIZON, 0.62, 0.12, tone=(1.0, 1.0, 1.0), haze=(244, 244, 242), haze_height=1.2, haze_most=0.96, light=0.95, low=(255, 254, 250), high=(74, 88, 108), aspect=ASPECT)
+    M.sun(22, 25, 4.2, (255, 244, 222), 5.0)
+    on = lambda px, d: Vector(((px - 500) / 906 * d, d, 0.0))  # noqa: E731
+    dark = V.canvas((74, 64, 54), 0.04, 0.8)
+    pale = V.canvas((250, 246, 236), 0.62, 0.35)
+    V.timber("m_hull_brig", [(share, tuple(int(v * 0.34) for v in c)) for share, c in V.LOFTED["brig"]["bands"]])
+    # The first of them: her square sails against the light, the jibs with the light through them.
+    at, yaw, brace = Vector((3.54, 20.74, 0)), -61.9, 3
+    V.ship("brig", at, yaw, brace, worn=0.8, seed=21, cloth=dark, rig=running())
+    lay = Matrix.Translation(at) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    here = lay.inverted()
+
+    def off(px, py, y=0.0):
+        """What lies behind the page's point y off her middle plane, in her own frame."""
+        a, d = here @ Vector(cam.location), here.to_3x3() @ M.ray(cam, px / W, py / H)
+        return a + d * ((y - a.y) / d.y)
+    # The original's fore and aft sails, corner by corner.
+    jibs = ((off(755, 398), off(897, 655), off(778, 640, -0.5), (0.1, -0.5, 0)), (off(722, 426), off(803, 656), off(756, 628, -0.45), (0.1, -0.35, 0)),
+            (off(612, 350), off(664, 470), off(634, 515, -0.3), (0.1, -0.25, 0)), (off(609, 408), off(655, 540), off(629, 556, -0.3), (0.1, -0.2, 0)))
+    r = V.Rig(8)
+    for sail in jibs:
+        r.fore_and_aft(*sail)
+    skin, rail = V.loft(V.Rig(1), V.LOFTED["brig"])
+    for s in (1, -1):
+        r.tube("rail", [(p.x, p.y * s, p.z + 0.04) for p in (skin(k / 40, rail(k / 40)) for k in range(41))], 0.045, 6)
+    # On her deck: the boat amidships, hatches, casks, a capstan, guns and her people.
+    deck = 0.8 * rail(0.5)
+    ribs = [[(x, 0.34 * math.sqrt(max(0.0, 1 - (x / 1.05) ** 2)) * math.cos(a), 0.3 - 0.26 * math.sin(a) * math.sqrt(max(0.0, 1 - (x / 1.05) ** 2))) for a in np.linspace(0, math.pi, 9)] for x in np.linspace(-1.05, 1.05, 15)]
+    r.add("rail", [Vector(p) + Vector((0.2, 0.05, deck + 0.02)) for row in ribs for p in row], [(9 * i + j, 9 * i + j + 1, 9 * i + j + 10, 9 * i + j + 9) for i in range(14) for j in range(8)])
+    for x, y, a, b, c in ((3.0, 0, 0.6, 0.5, 0.12), (-0.6, 0, 0.7, 0.55, 0.12), (-2.4, 0, 0.7, 0.55, 0.3), (-3.3, 0, 0.45, 0.5, 0.22)):
+        r.box("wood", (x, y, deck + c / 2), (a, b, c))
+    rnd = random.Random(17)
+    for x, y in ((1.2, -0.62), (1.42, -0.5), (1.3, 0.6), (-1.75, -0.7), (-1.95, 0.62), (2.55, -0.45)):
+        r.tube("wood", [(x, y, deck), (x, y, deck + 0.13), (x, y, deck + 0.28)], [0.09, 0.115, 0.09], 10)
+    r.tube("wood", [(-2.9, 0, deck), (-2.9, 0, deck + 0.3)], [0.16, 0.11], 12)
+    for k in range(6):
+        for s in (1, -1):
+            r.tube("dark", [(-2.6 + 0.85 * k, s * 0.55, deck + 0.13), (-2.6 + 0.85 * k, s * 0.95, deck + 0.15)], [0.065, 0.045], 8)
+    for x, y in ((-3.7, 0.1), (-3.55, -0.35), (-2.1, -0.55), (-0.2, 0.62), (0.7, -0.6), (0.9, 0.5), (2.2, -0.55), (2.4, 0.3), (3.3, -0.3), (3.55, 0.2)):
+        tall = rnd.uniform(0.54, 0.6)
+        r.tube("coat", [(x, y, deck), (x, y, deck + tall * 0.48), (x, y, deck + tall * 0.5), (x, y, deck + tall * 0.8), (x, y, deck + tall * 0.86)], [0.06, 0.065, 0.075, 0.095, 0.04], 8)
+        r.tube("face", [(x, y, deck + tall * 0.84), (x, y, deck + tall * 0.92), (x, y, deck + tall)], [0.03, 0.05, 0.02], 8)
+    r.done({"cloth": pale, "rail": Q.wood((206, 176, 130), "m_book_gunwale", "x", vary=0.2), "wood": Q.wood((150, 120, 86), "m_book_gear", "x"), "dark": Q.simple((26, 24, 24), 0.6, name="m_book_guns"),
+            "coat": Q.simple((92, 78, 70), 0.9, name="m_book_coats"), "face": Q.simple((206, 164, 134), 0.8, name="m_book_faces")}, lay, {"cloth": "cloth"})
+    wakes = [O.wake(at, yaw, 8.6, 2.4, 0.55, 0.5)]
+    # The four that follow on her course.
+    for k, (px, far, scale) in enumerate(((488, 60, 1.12), (232, 42.5, 1.03), (307, 86, 1.12), (378, 138, 1.42))):
+        q = on(px, far)
+        V.ship("brig", q, yaw, brace, seed=30 + k, cloth=pale, scale=scale, thin=1.0 + 0.4 * k, rig=running(jibs))
+        wakes.append(O.wake(q, yaw, 8.6 * scale, 2.4 * scale, 0.5, 0.5))
+    O.sea(cam, wakes, rows=1100, cols=1700, body=(142, 150, 158), deep=(92, 100, 110), haze=(232, 234, 236), haze_from=7, haze_reach=32, haze_most=0.9, crest=(176, 184, 192), rough=0.12, ripple=0.12, foot=46,
+          tiles=[O.Tile(52.0, 6.4, 80, 0.13, 1), O.Tile(21.0, 3.0, 100, 0.03, 2)])
+    for m in bpy.data.materials:
+        if m.name.startswith(("m_spar", "m_rope", "m_canvas")):
+            Q.hazed(m, (244, 244, 242), 32, 200, 0.85)
+        elif m.name.startswith(("m_hull", "m_deck", "m_dark", "m_gilt", "m_panel", "m_lid")):
+            Q.hazed(m, (238, 238, 236), 60, 260, 0.6)
+    return cam
 
 
 # --- The harbor ------------------------------------------------------------------------------------------
@@ -289,6 +373,300 @@ def page_4():
     return cam
 
 
+# --- The fort --------------------------------------------------------------------------------------------
+
+def page_5():
+    eye, level = 20.0, 385 / H
+    cam = M.view((0, 0, eye), 36 * 1.2, level)
+    O.sky(M.SKY, cam, M.SKY_HORIZON, 0.7, 0.05, tone=(0.5, 0.5, 0.5), haze=(178, 178, 176), haze_height=0.15, haze_most=0.9, light=0.3, low=(236, 238, 240), high=(170, 186, 208), aspect=ASPECT)
+    M.sun(254, 34, 5.6, (255, 244, 224), 0.8)
+    turn = math.radians(27)
+    along, back = Vector((math.cos(turn), -math.sin(turn), 0)), Vector((math.sin(turn), math.cos(turn), 0))
+    corner = Vector(((432 - 500) / 1200 * 62, 62, 0))      # the great house's right front corner
+
+    def at(px, py, off=0.0):
+        """What the page shows at a point, on the upright plane that lies off units behind the great house's front."""
+        a, d = Vector(cam.location), M.ray(cam, px / W, py / H)
+        return a + d * (((corner + back * off - a).dot(back)) / d.dot(back))
+
+    def deep(px, py, off):
+        """The same on the plane through the great house's right side, off units to the right of it."""
+        a, d = Vector(cam.location), M.ray(cam, px / W, py / H)
+        return a + d * (((corner + along * off - a).dot(along)) / d.dot(along))
+    down = lambda p, z: Vector((p.x, p.y, z))  # noqa: E731
+
+    def face(points, material, name="wall"):
+        """A flat piece with its stones or slates laid level."""
+        points = [Vector(p) for p in points]
+        n = (points[1] - points[0]).cross(points[-1] - points[0]).normalized()
+        level_ = Vector((-n.y, n.x, 0)).normalized() if abs(n.z) < 0.98 else Vector((1, 0, 0))
+        up = n.cross(level_)
+        return M.put(points, [tuple(range(len(points)))], material, name, points={"side": [((q - points[0]).dot(level_), (q - points[0]).dot(up), 0) for q in points]})
+    lime = Q.simple((236, 228, 212), 0.95, 0.02, "m_book_lime", 0.16, 0.45, 0.25)
+    shade = Q.simple((84, 77, 70), 0.95, 0.02, "m_book_shade", 0.2, 0.45, 0.25)       # the walls the page has nearly black
+    slate = Q.stone((255, 252, 246), (0.4, 0.23), 0.018, "m_book_slate", 0.3)
+    cones = Q.stone((74, 70, 70), (0.4, 0.24), 0.03, "m_book_cones", 0.3)
+    next(n for n in slate.node_tree.nodes if n.type == "TEX_BRICK").inputs["Color2"].default_value = (0.8, 0.8, 0.81, 1)
+    rough = Q.stone((250, 238, 218), (0.52, 0.24), 0.02, "m_book_rough", 3.0)
+    keep = [Q.stone([a + (b - a) * k / 7 for a, b in ((300, 62), (286, 57), (264, 53))], (0.62, 0.31), 0.02, "m_book_keep%d" % k, 1.6) for k in range(8)]
+    dark, frame = Q.simple((30, 28, 28), 0.5, name="m_book_pane"), Q.simple((214, 206, 192), 0.9, name="m_book_frame", vary=0.1)
+    eaves = Q.wood((66, 54, 46), "m_book_eaves", "x")
+
+    def block(front_left, front_right, foot, far):
+        """The four walls under two eave points, far units deep; they stand on foot."""
+        a, b = front_left, front_right
+        c, d = b + back * far, a + back * far
+        for p, q in ((a, b), (b, c), (c, d), (d, a)):
+            face((down(p, foot), down(q, foot), q, p), shade if p is b else lime)
+        return a, b, c, d
+
+    def window(px, py, wide, high, off, cross=True, out=0.03):
+        c = at(px, py, off - out)
+        k = (c - Vector(cam.location)).length / 1200
+        w, h = wide * k / math.cos(turn), high * k
+        e = along * (w / 2)
+        for o, m, grow in ((0.0, frame, 0.09), (0.02, dark, 0.0)):
+            g = along * grow
+            q = c - back * o
+            M.put([q - e - g - Vector((0, 0, h / 2 + grow)), q + e + g - Vector((0, 0, h / 2 + grow)), q + e + g + Vector((0, 0, h / 2 + grow)), q - e - g + Vector((0, 0, h / 2 + grow))], [(0, 1, 2, 3)], m, "window")
+        if cross:
+            q = c - back * 0.05
+            M.bar(q - Vector((0, 0, h / 2)), q + Vector((0, 0, h / 2)), 0.07, frame)
+            M.bar(q - e, q + e, 0.06, frame)
+
+    # The great house: its front from the eave down, the high hipped roof with its dormers and chimneys.
+    a, b = at(243, 516), at(432, 528)
+    b.z = a.z = (a.z + b.z) / 2
+    a, b, c, d = block(a, b, 2.0, 10.5)
+    over = 0.35
+    ea, eb, ec, ed = a - along * over - back * over, b + along * over - back * over, c + along * over + back * over, d - along * over + back * over
+    r0, r1 = at(352, 379, 5.2), at(420, 379, 5.2)
+    r1.z = r0.z
+    face((ea, eb, r1, r0), slate, "roof")
+    face((eb, ec, r1), cones, "roof")
+    face((ec, ed, r0, r1), slate, "roof")
+    face((ed, ea, r0), slate, "roof")
+    for p, q in ((ea, eb), (eb, ec), (ed, ea)):
+        M.bar(p - Vector((0, 0, 0.16)), q - Vector((0, 0, 0.16)), 0.3, eaves)
+    M.bar(r0, r1, 0.18, cones)
+    for px, py, w, h in ((272, 547, 17, 24), (342, 552, 17, 24), (272, 607, 17, 26), (343, 611, 16, 26), (341, 676, 15, 24)):
+        window(px, py, w, h, 0.0)
+    for px, y0, y1 in ((369, 536, 584), (247, 526, 640)):
+        M.bar(at(px, y0, -0.12), at(px, y1, -0.12), 0.16, eaves)
+    slope = (r0 - ea).cross(eb - ea).normalized()
+    slope = slope if slope.z > 0 else -slope
+
+    def on_roof(px, py):
+        o, k = Vector(cam.location), M.ray(cam, px / W, py / H)
+        return o + k * ((ea - o).dot(slope) / k.dot(slope))
+
+    def dormer(px, py, wide, high, gable, pane):
+        """A dormer whose sill is at (px, py) on the front of the roof."""
+        s = on_roof(px, py) - back * 0.12
+        e, h, g = along * (wide / 2), Vector((0, 0, high)), Vector((0, 0, gable))
+        run = high / math.tan(math.acos(slope.z)) + 0.2
+        peak = (high + gable) / math.tan(math.acos(slope.z)) + 0.2
+        face((s - e, s + e, s + e + h, s + g + h, s - e + h), lime, "dormer")
+        for q in (-1, 1):
+            face((s + e * q, s + e * q + h, s + e * q + h + back * run), shade if q > 0 else lime, "cheek")
+            face((s + e * q * 1.25 + h - back * 0.15 - g * 0.25, s + h + g - back * 0.15, s + h + g + back * peak, s + e * q * 1.25 + h + back * run - g * 0.25), cones if q > 0 else slate, "roof")
+        q = s - back * 0.03 + Vector((0, 0, high * 0.52))
+        w = along * (wide * pane / 2)
+        t = Vector((0, 0, high * 0.36))
+        M.put([q - w - t, q + w - t, q + w + t, q - w + t], [(0, 1, 2, 3)], dark, "window")
+    dormer(350, 501, 1.7, 1.8, 1.4, 0.55)
+    dormer(332, 447, 0.95, 0.42, 0.5, 0.75)
+    dormer(404, 449, 0.95, 0.42, 0.5, 0.75)
+
+    def stack(px, y0, y1, wide, off):
+        p, q = at(px, y1, off), at(px, y0, off)
+        M.box(((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2), (wide, wide * 0.8, q.z - p.z), lime, -turn)
+        M.box((q.x, q.y, q.z), (wide * 1.25, wide * 1.05, 0.22), lime, -turn)
+    stack(336, 372, 420, 0.95, 4.0)
+    stack(446, 372, 440, 0.75, 9.0)
+    stack(457, 368, 440, 0.75, 9.0)
+    stack(278, 428, 480, 0.6, 0.9)
+
+    def lathe(p, rings, materials, n=48, name="round"):
+        """A round thing about p by its radius and height, its material by the way each side looks (0 the light's)."""
+        verts, side = [], []
+        for r, z in rings:
+            for k in range(n + 1):
+                q = math.tau * k / n
+                verts.append((p.x + r * math.cos(q), p.y + r * math.sin(q), z))
+                side.append((q * max(rings[0][0], rings[-1][0]), z, 0))
+        for m, (lo, hi) in materials:
+            use = [k for k in range(n) if lo <= abs((math.tau * (k + 0.5) / n - math.radians(198) + math.pi) % math.tau - math.pi) < hi]
+            M.put(verts, [(j * (n + 1) + k, j * (n + 1) + k + 1, (j + 1) * (n + 1) + k + 1, (j + 1) * (n + 1) + k) for j in range(len(rings) - 1) for k in use], m, name, points={"side": side})
+    everywhere = (0, 9)
+
+    def turret(px, tip, brim, foot, r, off, eave=1.35, lit=0.95):
+        p, q, z = at(px, brim, off), at(px, tip, off), at(px, foot, off).z
+        lathe(p, ((r * 0.35, z - 1.2), (r, z), (r, p.z + 0.1)), ((lime, (0, lit)), (shade, (lit, 9))), 28)
+        lathe(p, ((r * eave, p.z - 0.05), (r * 0.62, p.z + (q.z - p.z) * 0.42), (0.03, q.z)), ((slate, (0, lit * 0.8)), (cones, (lit * 0.8, 9))), 28, "cone")
+        M.bar(q - Vector((0, 0, 0.2)), q + Vector((0, 0, 0.7)), 0.05, eaves)
+    turret(270, 347, 441, 600, 1.0, 3.2)
+    turret(445, 409, 479, 552, 1.08, 0.3, 1.2, 0.5)
+    # The little spire on its ridge.
+    p = at(384, 381, 5.2)
+    for k in range(4):
+        q0, q1 = (Vector((math.cos(math.radians(45 + 90 * i) - turn), math.sin(math.radians(45 + 90 * i) - turn), 0)) * 0.95 for i in (k, k + 1))
+        face((p + q0 - Vector((0, 0, 0.3)), p + q1 - Vector((0, 0, 0.3)), at(384, 340, 5.2)), cones, "spire")
+    # The wing behind it, running back to the keep: only the side away from the sun is seen.
+    w0, w1 = deep(486, 456, 1.2), deep(604, 458, 1.2)
+    w1.z = w0.z
+    low0, low1 = w0 + along * 3.0 - Vector((0, 0, 4.6)), w1 + along * 3.0 - Vector((0, 0, 4.6))
+    face((low0, low1, w1, w0), cones, "roof")
+    face((down(low0, 0), down(low1, 0), low1, low0), shade)
+    face((down(w0 - along * 4, 0), down(low0, 0), low0, w0, w0 - along * 4 - Vector((0, 0, 4.6))), shade)
+    for px, py in ((503, 470), (517, 470)):
+        q = deep(px, py, 1.9)
+        M.put([q + along * 0.05 - back * 0.45 - Vector((0, 0, 0.35)), q + along * 0.05 + back * 0.45 - Vector((0, 0, 0.35)), q + back * 0.45 + Vector((0, 0, 0.3)), q - back * 0.45 + Vector((0, 0, 0.3))], [(0, 1, 2, 3)], frame, "light")
+
+    # The long low house before it, on its rough foot.
+    off = -7.0
+    a, b = at(352, 600, off), at(535, 622, off)
+    a.z = b.z = (a.z + b.z) / 2
+    foot = (at(352, 700, off).z + at(535, 722, off).z) / 2
+    a, b, c, d = block(a, b, foot, 5.6)
+    ea, eb, ec, ed = a - along * 0.3 - back * 0.3, b + along * 0.3 - back * 0.3, c + along * 0.3, d - along * 0.3
+    r0, r1 = at(432, 553, off + 4.2), at(543, 556, off + 4.2)
+    r0.z = r1.z = (r0.z + r1.z) / 2
+    for poly in ((ea, eb, r1, r0), (eb, ec, r1), (ed, ea, r0), (ec, ed, r0, r1)):
+        face(poly, cones if poly[0] is eb else slate, "roof")
+    M.bar(ea - Vector((0, 0, 0.1)), eb - Vector((0, 0, 0.1)), 0.22, eaves)
+    M.bar(eb - Vector((0, 0, 0.1)), ec - Vector((0, 0, 0.1)), 0.22, eaves)
+    for px, py in ((382, 618), (416, 623), (462, 629), (498, 633)):
+        window(px, py, 6, 14, off, False)
+    for px, py in ((371, 662), (394, 665), (417, 669), (440, 672), (463, 675), (487, 678), (511, 681)):
+        window(px, py, 7, 19, off, False)
+
+    def footing(px0, px1, y0, y1, off, thick, batter=0.0, lean=0.8):
+        """A rough wall under a building, its top along the page's line, its foot lost in the bushes."""
+        p, q = at(px0, y0, off), at(px1, y1, off)
+        z = (p.z + q.z) / 2
+        g = back * lean
+        face((down(p, -6) - g, down(q, -6) - g, down(q, z), down(p, z)), rough)
+        face((down(q, -6) - g, down(q + back * thick, -6), down(q + back * thick, z), down(q, z)), shade)
+        return z
+    footing(350, 538, 699, 723, off - 0.25, 7)
+    for px, y0, y1 in ((371, 738, 772), (400, 742, 776), (506, 760, 794), (452, 750, 784)):
+        window(px, (y0 + y1) / 2, 5, y1 - y0, off - 0.75, False)
+    # The lean-to on the right: a pale roof over a dark gallery.
+    off = -3.4
+    ea, eb = at(520, 666, off), at(693, 685, off)
+    ea.z = eb.z = (ea.z + eb.z) / 2
+    r0, r1 = at(560, 601, off + 5.2), at(738, 610, off + 5.2)
+    r0.z = r1.z = (r0.z + r1.z) / 2
+    face((ea, eb, r1, r0), slate, "roof")
+    M.bar(ea - Vector((0, 0, 0.12)), eb - Vector((0, 0, 0.12)), 0.24, eaves)
+    floor = at(620, 703, off + 0.4).z
+    inner = off + 1.4
+    p, q = at(530, 690, inner), at(688, 690, inner)
+    face((down(p, floor - 1), down(q, floor - 1), down(q, ea.z + 0.8), down(p, ea.z + 0.8)), Q.simple((120, 106, 92), 0.95, name="m_book_gallery"))
+    p, q = at(606, 690, off + 0.35), at(688, 690, off + 0.35)
+    face((down(p, floor), down(q, floor), down(q, ea.z), down(p, ea.z)), lime)
+    face((down(q, floor), down(q + back * 5, floor), down(q + back * 5, r1.z), down(q, ea.z)), shade)
+    for px in (548, 566, 586):
+        t = at(px, 690, off + 0.3)
+        M.bar(down(t, floor), down(t, ea.z), 0.2, eaves)
+    footing(520, 652, 696, 706, off, 6, lean=0.7)
+    footing(640, 690, 752, 756, off - 1.2, 4, lean=1.6)
+    for px, y0, y1 in ((585, 766, 800), (628, 770, 804)):
+        window(px, (y0 + y1) / 2, 5, y1 - y0, off - 0.5, False)
+    # The open turret at the left end, the sky in its gallery.
+    off = 1.0
+    a, b = at(196, 618, off), at(243, 618, off)
+    a.z = b.z = (a.z + b.z) / 2
+    a, b, c, d = block(a, b, -6.0, 3.2)
+    z = at(220, 588, off).z
+    for p in (a, b, c, d, a.lerp(b, 0.5)):
+        M.bar(p, down(p, z), 0.24, eaves)
+    ea, eb, ec, ed = (down(p, z) + s for p, s in ((a, -along * 0.55 - back * 0.4), (b, along * 0.2 - back * 0.4), (c, along * 0.2 + back * 0.4), (d, -along * 0.55 + back * 0.4)))
+    tip0, tip1 = down(b, z + 1.45) + back * 1.2, down(b, z + 1.45) + back * 2.2
+    for poly in ((ea, eb, tip0), (ec, ed, tip1), (ed, ea, tip0, tip1)):
+        face(poly, cones, "roof")
+    for px in (210, 229):
+        window(px, 692, 7, 11, off, False)
+
+    # The keep, and the stair turret at its foot.
+    d = 80.0
+    k = d / 1200
+    p = Vector(((684 - 500) * k, d, 0))
+    high = lambda y: eye - (y - 385) * k  # noqa: E731
+    r = 79 * k
+    parts = [(keep[0], (0.0, 0.5))] + [(keep[1 + n], (0.5 + n * 0.09, 0.59 + n * 0.09)) for n in range(6)] + [(keep[7], (1.04, 9))]
+    lathe(p, ((r * 1.03, 0), (r, high(500)), (r * 0.985, high(320)), (r * 1.2, high(300)), (r * 1.2, high(243))), parts, 140, "keep")
+    lathe(p, ((r * 1.2, high(243)), (r * 0.95, high(243)), (r * 0.95, high(262)), (0.01, high(262))), ((keep[7], everywhere),), 48, "keep")
+    for c in range(22):
+        q0 = math.tau * (c + 0.5) / 22
+        far = abs((q0 - math.radians(198) + math.pi) % math.tau - math.pi)
+        q = Vector((math.cos(q0), math.sin(q0), 0))
+        o = M.box((p.x + q.x * r * 1.09, p.y + q.y * r * 1.09, high(241.5)), (r * 0.2, r * 0.26, 0.55), next(m for m, (lo, hi) in parts if lo <= far < hi), q0)
+        o.data.attributes.new("side", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.array([(v.co.x + v.co.y, v.co.z, 0) for v in o.data.vertices], np.float32).ravel())
+    for px, py in ((700, 330), (672, 420), (706, 500)):
+        q = math.asin((px - 684) / 79)
+        M.box((p.x + r * math.sin(q), p.y - r * math.cos(q) - 0.02, high(py)), (0.3, 0.2, 1.1), dark, q)
+    # The low wing at its foot, in its shadow, and the stair turret in the sun before that.
+    k = 74 / 1200
+    for x0, x1, y0 in ((632, 704, 487), (700, 762, 497)):
+        z = eye - (y0 - 385) * k
+        face((((x0 - 500) * k, 74, 0), ((x1 - 500) * k, 74, 0), ((x1 - 500) * k, 74, z), ((x0 - 500) * k, 74, z)), keep[6])
+        face((((x0 - 500) * k, 74, z), ((x1 - 500) * k, 74, z), ((x1 - 500) * k, 80, z), ((x0 - 500) * k, 80, z)), keep[4])
+    k = 60 / 1200
+    q = Vector(((614 - 500) * k, 60, 0))
+    high2 = lambda y: eye - (y - 385) * k  # noqa: E731
+    sides = [(keep[0], (0.0, 0.85))] + [(keep[1 + n], (0.85 + n * 0.09, 0.94 + n * 0.09)) for n in range(4)] + [(keep[5], (1.21, 9))]
+    lathe(q, ((15.5 * k, 0), (15.5 * k, high2(526)), (22 * k, high2(512)), (22 * k, high2(498))), sides, 60, "stair")
+    lathe(q, ((23 * k, high2(498)), (0.01, high2(486))), ((slate, everywhere),), 40, "stair")
+    M.box((q.x + 4 * k, q.y - 15.6 * k, high2(560)), (0.24, 0.3, 2.6), dark)
+
+    # The rock it stands on, falling to us and to the right, and what grows there.
+    base = corner - back * 7.6
+    ground = lambda X, Y: 0.6 - 0.5 * np.clip(-((X - base.x) * back.x + (Y - base.y) * back.y), 0, None) - 0.5 * np.clip((X - base.x) * along.x + (Y - base.y) * along.y - 16, 0, None) - 0.42 * np.clip(-((X - base.x) * along.x + (Y - base.y) * along.y) - 9, 0, None) + 0.7 * M.rumple(X, Y, 5, 8)  # noqa: E731
+    M.terrain(-60, 70, 30, 120, 0.7, ground, Q.land((96, 92, 66), (158, 148, 108), (196, 180, 144), 0.8, 0.8, name="m_book_rock", patches=0.7))
+    rnd = random.Random(55)
+    trees = M.tree_pool(M.LEAFY[:1])
+    pale = M.tree_pool((("broadleaf", (0.5, 0.6, 1.5, 0.8, (1.0, 1.0, 0.95))),))
+    top = lambda x, y: float(ground(np.array([[x]]), np.array([[y]]))[0, 0])  # noqa: E731
+
+    def bush(px, y0, y1, off, wide=1.1):
+        """One bush between two heights on the page."""
+        p, q = at(px, y1, off), at(px, y0, off)
+        tall = q.z - p.z
+        M.again(rnd.choice(trees), (q.x, q.y, p.z - tall * 0.22), rnd.uniform(0, 6.3), (tall * wide * 1.22,) * 2 + (tall * 1.22,))
+
+    def grow(px, off, tall, sink=0.25):
+        t = at(px, 500, off)
+        M.again(rnd.choice(pale), (t.x, t.y, top(t.x, t.y) - tall * sink), rnd.uniform(0, 6.3), (tall * rnd.uniform(0.95, 1.35),) * 2 + (tall,))
+    for k in range(620):
+        px = rnd.uniform(70, 720)
+        off = -8.4 - 13 * rnd.random() ** 1.2
+        grow(px, off if px < 540 else off + 3.0, rnd.uniform(0.7, 1.7))
+    # The dark one that climbs the great house's corner, and the two before the foot walls.
+    for px, y0, y1, off, wide in ((284, 632, 700, -1.6, 1.0), (298, 668, 730, -2.0, 1.0), (276, 690, 760, -2.4, 0.95), (268, 735, 806, -5.0, 1.15), (296, 748, 806, -5.6, 1.0), (452, 730, 818, -9.4, 0.95), (432, 772, 822, -9.8, 1.1), (474, 768, 820, -9.6, 1.0)):
+        bush(px, y0, y1, off, wide)
+    for px, y0, y1 in ((205, 706, 738), (182, 716, 760), (150, 716, 768), (118, 722, 776), (92, 716, 770), (222, 742, 790)):
+        bush(px, y0, y1, -1.4, 1.3)
+    p, q = at(250, 632, -0.9), at(250, 760, -0.9)
+    M.box((p.x, p.y, (p.z + q.z) / 2), (0.75, 0.9, p.z - q.z), lime, -turn)
+    p = Vector(((579 - 500) * 78 / 1200, 78, eye - (500 - 385) * 78 / 1200))
+    M.again(trees[0], p, 1.0, (4.2, 4.2, 4.0))
+    face((down(at(105, 700, 0.4), -6), down(at(243, 700, 0.4), -6), at(243, 716, 0.4), at(105, 716, 0.4)), rough)
+    # The wooded slope on the right, dark by the walls and paler away from them.
+    for k in range(620):
+        off = rnd.uniform(-9, 30)
+        px = rnd.uniform(692, 1040)
+        t = at(px, 500, off)
+        z = 7.5 - 0.42 * max(0.0, (t.x - 11.5)) - 0.33 * max(0.0, 12 - off) + rnd.uniform(-0.6, 0.6)
+        tall = rnd.uniform(2.4, 4.4)
+        M.again(trees[0] if px < 800 + rnd.gauss(0, 30) and off < 8 + rnd.gauss(0, 3) else pale[0], (t.x, t.y, z - 0.6), rnd.uniform(0, 6.3), (tall * 1.2, tall * 1.2, tall))
+    for m in bpy.data.materials:
+        if m.name.startswith(("tree", "m_book_rock")):
+            Q.hazed(m, (190, 190, 186), 64, 60, 0.75)
+    return cam
+
+
 # --- The yard --------------------------------------------------------------------------------------------
 
 def page_6():
@@ -386,7 +764,7 @@ def page_6():
     return cam
 
 
-PAGES = {"page_3": page_3, "page_4": page_4, "page_6": page_6}
+PAGES = {"page_2": page_2, "page_3": page_3, "page_4": page_4, "page_5": page_5, "page_6": page_6}
 
 
 if __name__ == "__main__":

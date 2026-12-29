@@ -1,6 +1,7 @@
 """The drawings washed into the papers of Grafikk: ny, painted anew (issue #93): the book's captain, galleon, fleet and fort
 (topics.jpg), the battle's paper (intro.jpg and results.jpg), the hall of fame's cabin (hall.jpg) and the pirate behind the
 credits (credits.jpg). How it is done is in tools/comfyui/scene_paint.py.
+The fleet and the fort are rendered since 2026-12-29 (book_ny/book_pages.py): nothing uses their paintings any more.
 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]     # what the painter is shown (free)
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...       # the ones missing in paint/ (15 credits each)

@@ -809,7 +809,8 @@ What the words taught:
 
 The faded drawings washed into the papers went the same way where the scene built in code was poorest:
 the book's captain, galleon, fleet and fort, the battle paper's ships, the hall of fame's cabin and the
-pirate behind the credits. Seven pictures, 105 credits, in `tools/comfyui/papers_ny/`.
+pirate behind the credits. Seven pictures, 105 credits, in `tools/comfyui/papers_ny/`. The book's fleet and fort
+are rendered since 2026-12-29 ("The book" below), and nothing uses their paintings any more.
 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...
@@ -956,15 +957,17 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
     - the small scroll and the ten rings (`slider.png`, `marks.png`), which the game does not draw.
   - The quill is the chart sides' Tripo inkwell without its tray, the quill leant to the upper left
     and blackened as the original's.
-- `book_pages.py` (Blender) renders three of the seven page pictures (since 2026-12-29, in place of low-poly
-  scenes), after the originals and from where they are seen, with the mission pictures' and the news films' kits:
+- `book_pages.py` (Blender) renders five of the seven page pictures (since 2026-12-29, in place of low-poly
+  scenes and two paintings), after the originals and from where they are seen, with the mission pictures' and the news films' kits:
   the harbor with the three-master moored on the right and the landing stage on the left; the open chest
-  slanting across the page; the bare ship of the mission letter's picture 14 among the yard's posts.
-  The captain, the galleon, the fleet and the fort are painted since 2026-12-27 ("The papers' drawings,
+  slanting across the page; the bare ship of the mission letter's picture 14 among the yard's posts; the fleet
+  with the brig close to us on the right and four ships behind her; the castle with its round keep, its walls and
+  roofs laid from the original page's own points.
+  The captain and the galleon are painted since 2026-12-27 ("The papers' drawings,
   painted" above).
 
       Blender -b -P tools/comfyui/book_ny/book_render.py -- tools/comfyui/book_ny/render [ID ...]
-      Blender -b -P tools/comfyui/book_ny/book_pages.py -- tools/comfyui/book_ny/render [page_3 page_4 page_6]
+      Blender -b -P tools/comfyui/book_ny/book_pages.py -- tools/comfyui/book_ny/render [page_2 page_3 page_4 page_5 page_6]
 
 - `make_book.py` (OpenCV) lays the masters into the sheets.
   - The pieces get the command icons' line and shadow, and the lit slider their lit treatment.

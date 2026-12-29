@@ -1322,33 +1322,22 @@ end. The other pictures in the pages are shots of the game ("The help's pictures
 ## The films (2026-12-12)
 
 "Grafikk: ny" has its own films in place of four groups of the original's. The tools are in
-`tools/comfyui/films_ny/` (its README has the commands and the details). Two hulls were made for them
-through Tripo on 2026-12-27 ("The two sterns" below); the globe, the flag designs and the town's
-buildings were in the repo, and the rest is built in Blender code. `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on, and a
+`tools/comfyui/films_ny/` (its README has the commands and the details). The globe is the command icons' Tripo model, and the
+rest is built in Blender code. `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on, and a
 film is opened as it starts, so a mid-game switch of "Grafikk" shows the right one. Each keeps its
 original's frame count, rate and size, read from the original's files (`notes/ghidra/screens.md`, the
 scene films), with larger frames:
 
 - **The ship page** (`brigg`, `korvette`, `fregatte`, `fleute`, `galeone`; 81, 81, 61, 81 and 101
-  frames at 10 a second, shown 640 × 480, rendered 1280 × 960). Five still scenes after the
-  original's five, each with its own camera, light and motion, the camera holding still as theirs
-  do (since 2026-12-12; turntables of the hulls on one daylit sea before). `brigg`: the brig nearly
-  bow on in pack ice under a pale lavender sky, the leads of blue water lying where the
-  original's first frame has them, its skyline of grey mountains and its icy rocks traced from the
-  same frame. `korvette`: the corvette broadside at night, green and blue, dim sails against faceted dark clouds,
-  the full moon behind its rigging at the upper right, a faintly glowing, shimmering teal sea. `fregatte`: the frigate broadside and close at a stormy dusk, its stern cut by the
-  left edge, a lantern lighting its mizzen orange, two ships of its fleet beyond by a dark coast; its
-  broadside fires from frame 10, flashes from the middle ports outwards and faceted smoke along the
-  gun deck thinning away by frame 45. `fleute`: the fluyt at night in harbor from low on the quay by
-  its high gilt stern, sails furled, the lateen sail in swags overhead,
-  crates, barrels, a lamp post and flickering torches, the galleon moored ahead and the dark town
-  (`tools/blender/town_buildings.py`) with lit windows behind. `galeone`: the galleon from low at
-  the water three quarters from astern, its stern castle painted in bands, heaving and rolling on a teal swell, the sun behind its
-  glowing sails with a ringed glare, cliffs at both sides and gulls circling. The ships have been
-  made for the films since 2026-12-27; before, they were the battle sheets' small hulls. Every
-  motion is periodic, so the last frame is the first, as the original's ring frame is, and
-  `ShipSheet` loops the film from frame 1 after it as the original does (flags 0x409; since
-  2026-12-12, in both looks).
+  frames at 10 a second, shown 640 × 480, rendered 1280 × 960). Since 2026-12-29 the originals' own five scenes, built
+  and rendered in the look of the harbor and the battle (`ship_films.py`, `ship_kit.py`), in place of the low-poly scenes of
+  2026-12-12 (in git at 8f52b90e). The eye of each was worked out from the original's picture, so masts, sails, windows, rocks and crates stand
+  where they are seen there, and how each ship rolls, trims and heaves was read off the original's frames. `brigg`: the
+  brig nearly bow on in the ice. `korvette`: the corvette by night, the full moon behind her sails. `fregatte`: the frigate at
+  dusk, firing her broadside. `fleute`: the fluyt at the quay by night, from under her stern. `galeone`: the galleon from
+  low on the water, the sun behind her sails. Every motion is after the film's length as it was at its start, so the
+  last frame is the first, as the original's ring frame is, and `ShipSheet` loops the film from frame 1 after it as the
+  original does (flags 0x409; since 2026-12-12, in both looks).
 - **The Chronik's globe** (`globe`, 33 frames at 10, 96 × 96). The command icons' Tripo globe has its
   ball turned once round while the rings and stand stay, with a clear background at 4x, as tall in
   its frame as the original's.
@@ -1378,16 +1367,16 @@ switched: `.shots/films_ny/game_sheet.jpg` (`.shots/check_films_ny.gd`,
 ### The two sterns (issue #90, 2026-12-27)
 
 Two of the ship page's films look at a ship from astern, the galleon and the fluyt, and the harbor's small
-hulls had nothing to show there. 80 credits: two reference pictures (`banana2`, 10 each, words only,
+hulls had nothing to show there. The films have hulls of their own in code since 2026-12-29; the two models are still what
+`tools/blender/sail_ships.py` (`stern_hull`) puts in the harbor's and the missions' pictures. 80 credits: two reference pictures (`banana2`, 10 each, words only,
 `refs/stern_galleon.png` and `stern_fluyt.png`) and two models from them (H3.1, 30 each).
 
 - The words ask for the bare hull, "with no masts, no sails, no ropes", seen from behind the corner that the
   film shows. A hull alone comes out clean and whole, also on the side the picture does not show; ropes and
-  spars would have been lumps, and `films_ny/rig.py` makes them better.
+  spars would have been lumps, and code makes them better.
 - `slim_glb.py` got `bake=1` for them. Bringing 1.5 million faces down to 60,000 drags the picture along
   on flat walls, so the painted triangles and stripes of the galleon's stern came out torn. The slim model
   is laid out anew and the full one's colours are baked onto it; 2 MB each.
-- The other three ships of the page cost nothing: `lofted()` in `films_ny/ships.py` builds their hulls.
 
 ## The small icons and pointers (2026-12-12)
 

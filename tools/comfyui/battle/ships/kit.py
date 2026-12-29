@@ -1,5 +1,5 @@
-"""Shared Blender helpers of the low-poly renders of 2026-12 (render_ships.py, render_fort.py, and the kontor's, the
-boards' and the films' that import it; the battle's own sprites are ships_view.py's now): one scene per sheet, every
+"""Shared Blender helpers of the low-poly renders of 2026-12 (render_fort.py, and the kontor's, the boards', the chart
+border's and the program's icon's that import it; the battle's own sprites are ships_view.py's now): one scene per sheet, every
 frame built side by side under one orthographic camera, so a whole sheet is one render.
 
 The camera looks north (+y) and down by ELEV degrees, as the original's sprites are seen (52, the

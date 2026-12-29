@@ -1,5 +1,5 @@
-"""Shared Blender pieces for the films of Grafikk: ny (ships.py, round_flags.py): the render settings,
-the battle seas' light, a sky, a faceted sea that waves, low-poly clouds and far islands.
+"""Shared Blender pieces for the low-poly films of Grafikk: ny (globe.py, round_flags.py, fire.py, news_ny/sailor_films.py): the render
+settings, a light, a sky, a faceted sea that waves and low-poly clouds. The ship page's films have ship_kit.py.
 
 The light is the low-poly battle seas' (tools/comfyui/battle/seas/build.py at 83d0f657): Cycles, the Standard view, a warm
 sun (1.0, 0.95, 0.86) of energy 3.6 with a 2 degree disc, and the sky's fill (0.72, 0.8, 0.92) at
@@ -250,36 +250,6 @@ def cloud(at, size, rnd, mat, puffs=7, flat=0.55):
     return parts
 
 
-def island(at, width, height, rnd, mat, depth=None):
-    """A far island: a jagged ridge of faceted hills."""
-    depth = depth or width * 0.35
-    bm = bmesh.new()
-    n = max(6, int(width / max(height, 1e-3) * 3))
-    ridge = []
-    for i in range(n + 1):
-        x = (i / n - 0.5) * width
-        edge = 1.0 - abs(i / n - 0.5) * 2.0
-        h = height * (edge ** 0.6) * rnd.uniform(0.55, 1.0) if 0 < i < n else 0.0
-        ridge.append((x, h))
-    front = [bm.verts.new((x, -depth * 0.5, -0.5)) for x, _ in ridge]
-    top = [bm.verts.new((x + rnd.uniform(-0.1, 0.1) * width / n, rnd.uniform(-0.2, 0.2) * depth, h)) for x, h in ridge]
-    back = [bm.verts.new((x, depth * 0.5, -0.5)) for x, _ in ridge]
-    for i in range(n):
-        bm.faces.new((front[i], front[i + 1], top[i + 1], top[i]))
-        bm.faces.new((top[i], top[i + 1], back[i + 1], back[i]))
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    me = bpy.data.meshes.new("island")
-    bm.to_mesh(me)
-    bm.free()
-    obj = bpy.data.objects.new("island", me)
-    bpy.context.scene.collection.objects.link(obj)
-    me.materials.append(mat)
-    for p in me.polygons:
-        p.use_smooth = False
-    obj.location = Vector(at)
-    return obj
-
-
 def cylinder(name, p0, p1, r0, r1, mat, verts=8):
     """A tapered low-poly spar from p0 to p1."""
     p0, p1 = Vector(p0), Vector(p1)
@@ -305,88 +275,6 @@ def render(path):
     bpy.ops.render.render(write_still=True)
 
 
-# ---------------------------------------------------------------- the ship films' scenes (ships.py)
-
-# The picture the scenes are laid out in: the ship page's 640 x 480 at 2x, as the original's frames
-# are measured (pixels from the top left).
-PIC_W, PIC_H = 1280, 960
-
-
-def ray(cam, px, py):
-    """The ray through the point (px, py) of the 1280 x 960 picture: the camera's place and the
-    direction, for a camera made by camera() (sensor fitted to the width)."""
-    d = cam.data
-    k = d.sensor_width / d.lens / PIC_W
-    local = Vector(((px - PIC_W / 2.0) * k, (PIC_H / 2.0 - py) * k, -1.0))
-    world = cam.rotation_euler.to_matrix() @ local
-    return Vector(cam.location), world.normalized()
-
-
-def on_plane(cam, px, py, z=0.0):
-    """The point at height z that shows at (px, py) of the picture (None above the horizon)."""
-    o, d = ray(cam, px, py)
-    if abs(d.z) < 1e-9 or (z - o.z) / d.z <= 0:
-        return None
-    return o + d * ((z - o.z) / d.z)
-
-
-def at_depth(cam, px, py, depth):
-    """The point that shows at (px, py), depth units in front of the camera (along its axis)."""
-    o, d = ray(cam, px, py)
-    ahead = cam.rotation_euler.to_matrix() @ Vector((0.0, 0.0, -1.0))
-    return o + d * (depth / d.dot(ahead))
-
-
-def units(cam, point, px):
-    """How many units px pixels of the picture span at point's depth."""
-    ahead = cam.rotation_euler.to_matrix() @ Vector((0.0, 0.0, -1.0))
-    depth = (Vector(point) - Vector(cam.location)).dot(ahead)
-    return px * depth * cam.data.sensor_width / cam.data.lens / PIC_W
-
-
-def vc_material(name, attr="Color", rough=0.85, spec=0.2, emit=0.0, haze=None, near=60.0, far=900.0):
-    """A flat material coloured by a corner colour attribute; emit makes it glow in its own colour,
-    haze (an sRGB colour) fades it into that with distance, as hazed() does."""
-    if haze is not None:
-        return hazed(name, None, haze=haze, near=near, far=far, rough=rough, spec=spec, attr=attr, emit=emit)
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    node = nt.nodes.new("ShaderNodeVertexColor")
-    node.layer_name = attr
-    nt.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = rough
-    bsdf.inputs["Specular IOR Level"].default_value = spec
-    if emit:
-        nt.links.new(node.outputs["Color"], bsdf.inputs["Emission Color"])
-        bsdf.inputs["Emission Strength"].default_value = emit
-    return mat
-
-
-def glow(name, rgb, strength=1.0, alpha=1.0):
-    """Light of its own that ignores the scene's: a flame, a lit window, the moon."""
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    for n in list(nt.nodes):
-        nt.nodes.remove(n)
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = srgb(*rgb)
-    em.inputs["Strength"].default_value = strength
-    if alpha < 1.0:
-        mix = nt.nodes.new("ShaderNodeMixShader")
-        clear = nt.nodes.new("ShaderNodeBsdfTransparent")
-        mix.inputs["Fac"].default_value = alpha
-        nt.links.new(clear.outputs[0], mix.inputs[1])
-        nt.links.new(em.outputs[0], mix.inputs[2])
-        nt.links.new(mix.outputs[0], out.inputs["Surface"])
-    else:
-        nt.links.new(em.outputs[0], out.inputs["Surface"])
-    return mat
-
-
 def vc_mesh(name, verts, faces, colours, mat):
     """A flat-shaded mesh with one sRGB colour per face (the "Color" corner attribute)."""
     me = bpy.data.meshes.new(name)
@@ -408,75 +296,6 @@ def shade(c, k):
     return tuple(max(0.0, min(255.0, v * k)) for v in c)
 
 
-def rock(name, at, size, rnd, mat, colour, snow=None, squash=(1.0, 0.8, 0.7), subdiv=1, jitter=0.28,
-         snow_above=0.45, sink=0.15, flat_top=None, turn=None):
-    """A faceted lump standing on z 0 at `at`: an icosphere pushed about, its bottom cut flat (sunk a
-    little), each face its own shade of colour; faces looking up more than snow_above carry snow.
-    flat_top (0..1 of its height) shears its top off flat, for a tabular block."""
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
-    sx, sy, sz = squash
-    for v in bm.verts:
-        k = 1.0 + rnd.uniform(-jitter, jitter)
-        v.co = Vector((v.co.x * k * sx, v.co.y * k * sy, max(-sink, v.co.z * k * sz + sz * 0.35)))
-        if flat_top is not None:
-            v.co.z = min(v.co.z, sz * flat_top)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
-    bm.normal_update()
-    verts = [Vector(v.co) * size for v in bm.verts]
-    faces = [[v.index for v in f.verts] for f in bm.faces]
-    cols = []
-    for f in bm.faces:
-        up = f.normal.z
-        if snow is not None and up > snow_above:
-            cols.append(shade(snow, rnd.uniform(0.94, 1.02)))
-        else:
-            cols.append(shade(colour, rnd.uniform(0.78, 1.15)))
-    bm.free()
-    obj = vc_mesh(name, verts, faces, cols, mat)
-    obj.location = Vector(at)
-    obj.rotation_euler = (0, 0, rnd.uniform(0, math.tau) if turn is None else turn)
-    return obj
-
-
-def ridge(name, cam, skyline, depth, mat, colour, rnd, snow=None, snow_line=0.75, jitter=0.12, foot_z=0.0):
-    """A far range of faceted mountains whose skyline is skyline ((px, py) points of the picture,
-    left to right), depth units ahead of the camera: every point of the skyline lies on its own ray
-    (so the outline is the picture's whatever its depth), at depths jittered by `jitter` of depth,
-    with a row of shoulders under it and the foot on z foot_z. Faces looking up near the top carry
-    snow."""
-    tops = [at_depth(cam, px, py, depth * (1.0 + rnd.uniform(-jitter, jitter))) for px, py in skyline]
-    verts, faces, cols = [], [], []
-    for p in tops:
-        verts.append(p)
-    n = len(tops)
-    # Shoulders: half way down, pushed back or forward; feet on the plain.
-    for i, p in enumerate(tops):
-        h = p.z - foot_z
-        q = Vector((p.x + rnd.uniform(-0.3, 0.3) * h, p.y + rnd.uniform(-0.6, 0.4) * h, foot_z + h * rnd.uniform(0.35, 0.6)))
-        verts.append(q)
-    for i, p in enumerate(tops):
-        h = p.z - foot_z
-        verts.append(Vector((p.x + rnd.uniform(-0.2, 0.2) * h, p.y - h * 0.9, foot_z - 0.5)))
-    top_z = max(p.z for p in tops)
-    for i in range(n - 1):
-        a, b = i, i + 1
-        sa, sb = n + i, n + i + 1
-        fa, fb = 2 * n + i, 2 * n + i + 1
-        for f in ((a, b, sb), (a, sb, sa), (sa, sb, fb), (sa, fb, fa)):
-            faces.append(f)
-    bm_cols = []
-    for f in faces:
-        zc = sum(verts[k].z for k in f) / 3.0
-        a, b, c = (verts[k] for k in f)
-        nz = abs((b - a).cross(c - a).normalized().z)
-        if snow is not None and zc > foot_z + (top_z - foot_z) * snow_line * rnd.uniform(0.8, 1.1) and nz > 0.25:
-            bm_cols.append(shade(snow, rnd.uniform(0.92, 1.03)))
-        else:
-            bm_cols.append(shade(colour, rnd.uniform(0.85, 1.12)))
-    return vc_mesh(name, verts, faces, bm_cols, mat)
-
-
 def glow_vc(name, strength=1.0, attr="Color"):
     """Light of its own in each face's corner colour (the moon's faces, flames, windows)."""
     mat = bpy.data.materials.new(name)
@@ -492,41 +311,6 @@ def glow_vc(name, strength=1.0, attr="Color"):
     nt.links.new(col.outputs["Color"], em.inputs["Color"])
     nt.links.new(em.outputs[0], out.inputs["Surface"])
     return mat
-
-
-def fading(name, rgb, rough=1.0, emit=0.0, emit_rgb=None):
-    """A flat material whose opacity is the object's "alpha" property (smoke that thins away)."""
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = srgb(*rgb)
-    bsdf.inputs["Roughness"].default_value = rough
-    bsdf.inputs["Specular IOR Level"].default_value = 0.0
-    if emit:
-        bsdf.inputs["Emission Color"].default_value = srgb(*(emit_rgb or rgb))
-        bsdf.inputs["Emission Strength"].default_value = emit
-    attr = nt.nodes.new("ShaderNodeAttribute")
-    attr.attribute_name = "alpha"
-    attr.attribute_type = "OBJECT"
-    nt.links.new(attr.outputs["Fac"], bsdf.inputs["Alpha"])
-    return mat
-
-
-def ball(name, at, radius, rnd, mat, colours, subdiv=2, jitter=0.0):
-    """A faceted ball whose faces take colours from `colours` (a function of the face's centre on
-    the unit ball), for the moon and the sun's disc."""
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
-    for v in bm.verts:
-        v.co *= 1.0 + rnd.uniform(-jitter, jitter)
-    verts = [Vector(v.co) * radius for v in bm.verts]
-    faces = [[v.index for v in f.verts] for f in bm.faces]
-    cols = [colours(f.calc_center_median()) for f in bm.faces]
-    bm.free()
-    obj = vc_mesh(name, verts, faces, cols, mat)
-    obj.location = Vector(at)
-    return obj
 
 
 def cloud_vc(at, size, rnd, base, light, mat, puffs=7, flat=0.5, lit=0.6, spread=0.35):

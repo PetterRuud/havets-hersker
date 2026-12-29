@@ -104,18 +104,22 @@ def waves(size, n, wind, wind_way, height, seed, shortest=0.0):
 
 
 class Tile:
-    def __init__(self, size, wind, way, height, seed, n=512, chop=0.9):
+    def __init__(self, size, wind, way, height, seed, n=512, chop=0.9, shortest=0.0):
         self.size, self.n, self.way, self.height, self.chop = size, n, way, height, chop
-        self.spectrum = waves(size, n, wind, way, height, seed)
+        self.spectrum = waves(size, n, wind, way, height, seed, shortest)
         self._levels(self.spectrum[0])
 
-    def at_time(self, t, metre=1.0):
-        """The same sea t seconds on, its waves running down the wind; metre is how many units one is."""
+    def at_time(self, t, metre=1.0, loop=None):
+        """The same sea t seconds on, its waves running down the wind; metre is how many units one is. With loop every
+        wave goes a whole number of times in that many seconds, so the sea is then as it was."""
         f, kx, ky, kk = self.spectrum
         along = (kx * np.cos(np.radians(self.way)) + ky * np.sin(np.radians(self.way))) / kk
         f = f * np.where(along > 0, 1.0, 0.25)
         f = f * (self.height / np.fft.ifft2(f).real.std())
-        self._levels(f * np.exp(-1j * np.sqrt(9.81 * metre * kk) * t))
+        pace = np.sqrt(9.81 * metre * kk)
+        if loop:
+            pace = np.round(pace * loop / (2 * np.pi)) * 2 * np.pi / loop
+        self._levels(f * np.exp(-1j * pace * t))
 
     def _levels(self, f):
         size, n, chop = self.size, self.n, self.chop
@@ -193,11 +197,11 @@ def lay(cam, wakes, tiles, foot, wide, rows, cols, caps, shoal):
     return v, marks, x.shape
 
 
-def roll(o, cam, t, wakes=(), metre=1.0):
+def roll(o, cam, t, wakes=(), metre=1.0, loop=None):
     """The sea o as it is t seconds on, laid out again from where the camera is now."""
     tiles, foot, wide, rows, cols, caps, shoal = LAID[o.name]
     for tile in tiles:
-        tile.at_time(t, metre)
+        tile.at_time(t, metre, loop)
     v, marks, _ = lay(cam, wakes, tiles, foot, wide, rows, cols, caps, shoal)
     o.data.vertices.foreach_set("co", v.ravel())
     for key, value in marks.items():

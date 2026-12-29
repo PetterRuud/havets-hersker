@@ -502,7 +502,7 @@ def gaff_and_head(r, mast, peak, end, truck, sprit, fore, brace):
 
 
 def galleon(r, brace):
-    """The rig of the ship page's galleon (films_ny/ships.py galleon_rig), its square sails set."""
+    """The rig of a galleon with four masts, its square sails set."""
     for foot, truck, thick, top, tiers in (((1.75, 0, 1.0), (1.45, 0, 9.0), 0.14, 5.1, ((4.9, 2.2, 2.05, 2.4), (7.95, 1.45))),
                                            ((-0.7, 0, 1.0), (-1.05, 0, 10.0), 0.16, 5.6, ((5.4, 2.55, 2.2, 2.75), (8.75, 1.65)))):
         r.square_mast(foot, truck, (top, top + 3.3), tiers, brace, 1.25, 1.8, thick, 0.4, basket=True)

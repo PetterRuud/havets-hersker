@@ -1,5 +1,5 @@
 """Shared Blender helpers for the chart's markers (copied from tools/blender/goods_icon.py and
-tools/comfyui/battle/ships/render_ships.py and kit.py, which stay as they are): the scene, colours, a
+tools/comfyui/battle/ships/kit.py, which stays as it is): the scene, colours, a
 glTF imported as one object, faceted builders, and one master rendered on a clear background under an
 orthographic camera.
 """

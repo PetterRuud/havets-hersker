@@ -1,16 +1,17 @@
 # The films of Grafikk: ny
 
-Low-poly films for "Grafikk: ny" in place of four groups of the original's films. The classic look
-keeps the original's films, and so does ny for the end films (`extro*`) and the small news board's
-ESCRD films; the large board's news films are `../news_ny/`'s.
+Films for "Grafikk: ny" in place of four groups of the original's films. The ship page's five are rendered after the
+originals in the look of the harbor and the battle (2026-12-29); the globe, the flags and the fire are the low-poly ones of
+2026-12-12. The classic look keeps the original's films, and so does ny for the end films (`extro*`); the news boards' films
+are `../news_ny/`'s.
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
-starts, so one started after a switch of "Grafikk" is the new look's. Tripo made two hulls for them on
-2026-12-27 (issue #90, `models/`); the globe, the flag designs and the town's buildings were already in
-the repo, and the rest is built in code.
+starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe, a Tripo
+model of the command icons'. `models/` has the two hulls that Tripo made on 2026-12-27 for the ship page's earlier films
+(issue #90); `tools/blender/sail_ships.py` (`stern_hull`) still puts them in other pictures.
 
 | Film | Where | Original (frames, rate, size) | New |
 | --- | --- | --- | --- |
-| `brigg`, `korvette`, `fregatte`, `fleute`, `galeone` | the ship page (the buy box's "i", `ShipSheet`) | 81, 81, 61, 81, 101 at 10/s, 640 × 240 shown 640 × 480 | five still scenes after the originals' (pack ice, a moonlit night, a broadside at dusk, a harbor at night, a swell by day), 1280 × 960 |
+| `brigg`, `korvette`, `fregatte`, `fleute`, `galeone` | the ship page (the buy box's "i", `ShipSheet`) | 81, 81, 61, 81, 101 at 10/s, 640 × 240 shown 640 × 480 | the originals' five scenes built and rendered again (pack ice, a moonlit night, a broadside at dusk, a harbor at night, a swell by day), 1280 × 960 |
 | `globe` | the Chronik, CPANEL + (45, 57) | 33 at 10/s, 96 × 96, black clear | the Tripo globe's ball turned once round, 384 × 384 with alpha |
 | `sanim1`..`12` | the round screen, (241, 39) on SBACK | 10 (+ ring frame on 1..5) at 10/s, 204 × 252 (6..12: 204 × 240) | the nation's cloth flag waving at the main mast's head, 408 × 504 |
 | `manim1` | a burning lot in the town | 77 at 14.08/s, 68 × 56, black clear | low-poly flames, smoke and embers, 272 × 224 with alpha |
@@ -26,7 +27,7 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
     P="$HOME/Developer/ComfyUI/.venv/bin/python -I"
     cd <repo>
 
-    $B -b -P tools/comfyui/films_ny/ships.py -- tools/comfyui/films_ny/out/ships        # ~40 min alone
+    $B -b -P tools/comfyui/films_ny/ship_films.py -- tools/comfyui/films_ny/out/ship_films     # ~70 min alone
     $B -b -P tools/comfyui/films_ny/globe.py -- tools/comfyui/films_ny/out/globe        # ~2 min
     $P tools/comfyui/films_ny/flag_textures.py tools/comfyui/films_ny/out/flags/tex
     $B -b -P tools/comfyui/films_ny/round_flags.py -- tools/comfyui/films_ny/out/flags \
@@ -35,69 +36,35 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
     $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [compare]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 
-Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `ships.py` also takes
-`films=brigg,...`. `round_flags.py preview=N` renders the whole screen with film N's first frame.
+Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `ship_films.py` also takes
+`films=brigg,...`, `missing=1` (only the frames that are not there), `part=1/2` and `scale=N`. `round_flags.py preview=N` renders the whole screen with film N's first frame.
 `out/` is regenerable and not kept.
 
 ## The files
 
-- `scene_kit.py` holds the shared Blender pieces:
-  - the battle seas' light: a warm sun of 3.6 with a 2-degree disc, the sky's fill (0.72, 0.8, 0.92)
-    at 0.55, and the Standard view;
-  - a sky gradient that only the camera sees;
-  - a faceted sea, a Delaunay triangulation of jittered rings that waves;
-  - a haze that fades distant things into the horizon's colour;
-  - low-poly clouds, far islands and tapered spars;
-  - for the ship films: where a point of the 1280 × 960 picture lies in the scene (`ray`, `on_plane`,
-    `at_depth`, `units`), so a rock, a crate or a cloud is put where the original's stands; faceted
-    rocks with snow on their upward faces (`rock`); a far range whose skyline is a traced line of the
-    picture, every point on its own ray (`ridge`); clouds whose faces carry their own light and shade
-    for dusk and night skies (`cloud_vc`); glowing materials (`glow`, `glow_vc`), smoke that thins
-    (`fading`) and a faceted ball (`ball`, the moon and the sun's disc). `Sea` also takes `spec` and
-    `emit` (the night seas glow faintly in their own teal).
-- `ships.py` renders the ship films, each its own still scene after the original's: the camera holds
-  still, the ship barely moves, and every motion is periodic over the film, so the last frame is the
-  first, as the ring frame is, and the page's loop has no jump.
-  - The ships were the harbor's small Tripo hulls until 2026-12-27 and did not bear being seen close.
-    Now the galleon's and the fluyt's hulls are Tripo's, made to be seen from astern
-    (`models/galleon.glb`, `fluyt.glb`; `tripo_make.py`'s `stern_galleon` and `stern_fluyt`), without
-    masts, since what Tripo makes of ropes and spars is lumps. The brig's, the corvette's and the
-    frigate's are lofted here (`lofted`: strips of colour from the keel up, ports with guns, a quarter
-    gallery, a gilt head). `rig.py` has the masts, tops, yards, ropes, sails and furled sails for all
-    five (`galleon_rig`, `fluyt_rig`, `square_rig`), set where the original's stand: a point of its
-    picture was read back into the ship's own frame through the scene's camera.
-  - `brigg`: the brig nearly bow on in pack ice by day, four square sails on each of its two masts,
-    under a pale lavender sky with thin streaks of cloud, the
-    sun low behind its sails. The ice is faceted in the picture's own space, and a facet is water
-    where the original's first frame is blue (`original_picture`, read from
-    `assets/video/brigg.pack`), so its leads lie where the original's do. Grey mountains along the
-    horizon follow the original's skyline, read column by column; the dark rocks and icy crags stand
-    where the original's do (`BRIGG_ROCKS`). It rolls half a degree.
-  - `korvette`: the corvette broadside at night, its bow to the right, green sides under a dark blue
-    strake as the original's, its sails dim against a sky of faceted dark clouds. The full moon, radius 108, stands
-    at (790, 205), 40 pixels right of the original's, and lights the scene from behind the ship (its light kept out of reflections,
-    so the sea has no hard glint). The faceted teal sea glows faintly. The ship rolls a degree and
-    the sea's facets shimmer as they move.
-  - `fregatte`: the frigate broadside and close under a stormy dusk ceiling, its bow to the right and
-    its stern cut by the picture's left edge, a lantern on the quarterdeck lighting its mizzen orange;
-    the corvette and the brig of its fleet lie beyond on the right by a dark low coast. It fires a
-    broadside from frame 10: each gun port flashes for two frames, from the middle outwards, and four faceted puffs of
-    smoke roll out along the gun deck and thin away over 26 frames, gone by frame 45.
-  - `fleute`: the fluyt at night in harbor, the camera low on the quay by its stern quarter (set in
-    the ship's own frame, `FLEUTE_CAM`), looking up at its high plum-brown stern with gilt mouldings.
-    Its square sails are furled under their yards, and the lateen yard's sail hangs in swags across the
-    top left (`swags`). A lamp post with its lantern, torches (`Flame`, flickering in
-    whole cycles of the film) and crates, barrels and a gangplank stand on the quay; the galleon lies
-    moored ahead, and tall houses, halls and a church of
-    `tools/blender/town_buildings.py` stand dark across the harbor, a third of their windows lit
-    (`town_mesh`).
-  - `galeone`: the galleon by day, seen from low at the water three quarters from astern, as the
-    original's: its painted stern castle at the right, the bow away to the left. The camera was solved
-    from seven points of the original's hull. It heaves and rolls three
-    and a half degrees on a teal swell (the sea's rings start at the camera, so the near facets are
-    small, and the near swell hides the hull's foot), the sun stands behind its sails with a glare
-    of faint rings (`halo`), and its sails glow through (`sail_glow`). Rocky cliffs follow the
-    original's skyline at both sides, and four gulls circle, beating their wings (`Gull`).
+- `ship_films.py` renders the ship page's five films, and `ship_kit.py` has what they share. Each film is the original's own
+  scene: the same ship from the same side, in the same light, with what stands round her where it stands there.
+  - **The eye.** Where the original's camera stood was worked out from its picture (the horizon, the ship's masts, the water's
+    edge), so a place in the picture is a place in the scene (`Eye.far`, `Eye.lie`), and masts, yards, sails, windows, crates
+    and rocks are given by where they are seen, in 1280 x 960. The hulls are `tools/blender/sail_ships.py`'s where they fit,
+    and `Castled` for the galleon and the fluyt, whose steps and painted sides are read from the picture.
+  - **The motion.** A few places of each ship were followed through the original's frames and solved for her roll, trim and
+    heave, in whole swings over the film (`tide`), so the ship rides here as she does there. The galleon's seven gulls fly the
+    rings that the original's were solved to fly. The sea, the smoke, the flames and the clouds are also after the film's
+    length as they were at its start: the last frame is the first again, as the ring frame is, and the page's loop has no jump.
+    `ship_films.py` leaves that last frame out and `pack.py` puts it back.
+  - `brigg`: the brig in the ice by day, nearly bow on, the leads and the floes in the ice and the mountains along the
+    outlines of the original's.
+  - `korvette`: the corvette by night, her green and blue side to us, the full moon behind her sails.
+  - `fregatte`: the frigate at dusk, close, her stern cut by the picture's edge, two ships of her fleet beyond. She fires her
+    broadside at the original's frames, and her smoke is gone by the end.
+  - `fleute`: the fluyt at the quay by night, from under her stern: the carved ropes, the three windows, the gilt panels, the
+    lantern, the torches, the swags of the near yard's sail, the crates, the pick on the gangway, and the town on its hill.
+  - `galeone`: the galleon from low on the water, the sun behind her sails, her painted castle, the cliffs and the gulls.
+  - Different from the originals on purpose: the pictures are sharp where the originals have the marks of a film pressed
+    small, and the fluyt's town is a town of houses where the original's is a smear of them.
+- `scene_kit.py` holds what the low-poly films share (and the small news board's, `../news_ny/sailor_films.py`): a light, the
+  render settings, a sky only the camera sees, a faceted sea that waves, a haze, clouds and spars.
 - `globe.py` renders the globe.
   - The command icons' Tripo globe (`icons/commands/models/globe.glb`) is split: the faces within
     0.302 of the ball's middle (0, 0, 0.65) turn, and the rings, the pin and the stand stay.
@@ -136,7 +103,7 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
     embers over its last 16 frames, when the remake played it once (2026-12-12).
 - `pack.py` turns the renders into the HDMV films (WebP frames, alpha where the original's black is
   clear).
-  - The original's frame count, rate and size are read from `assets/video/<film>.pack`.
+  - The original's frame count, rate and size are read from `assets/video/<film>.pack`. A ship film's last frame is its first.
   - It writes the round screen's backdrop, `assets/map/ny/x4/round_back.jpg` (1280 × 960, the
     half-scale JPEG `Style.art` takes).
   - It checks that every flag frame's edge is the backdrop's own pixels (the mean difference is

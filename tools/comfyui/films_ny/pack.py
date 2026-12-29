@@ -1,4 +1,4 @@
-"""Packs the renders of ships.py, globe.py, round_flags.py and fire.py into the films of Grafikk: ny,
+"""Packs the renders of ship_films.py, globe.py, round_flags.py and fire.py into the films of Grafikk: ny,
 in the layout FilmStrip reads (tools/convert_video.py): "HDMV", the frame count, the rate, the
 original's width and height, the offsets, then the frames, here WebP (with alpha where the original
 is drawn over a picture with black clear). The frames are larger than the original's; FilmStrip's
@@ -81,9 +81,11 @@ def frames_of(folder):
     return sorted(glob.glob(os.path.join(folder, "[0-9][0-9][0-9].png")))
 
 
-def pack_folder(film, folder, quality, crop=None, alpha=False, count=None):
+def pack_folder(film, folder, quality, crop=None, alpha=False, count=None, ring=False):
+    """The frames of a folder as a film; ring puts the first one after the last, as the original's ring frame is."""
     fps, width, height, old = original(film)
     files = frames_of(folder)
+    files += files[:1] if ring else []
     want = count if count is not None else len(old)
     assert len(files) == want, "%s: %d frames, want %d" % (film, len(files), want)
     blobs = []
@@ -98,7 +100,7 @@ def pack_folder(film, folder, quality, crop=None, alpha=False, count=None):
 
 def ships():
     for film in SHIP_FILMS:
-        pack_folder(film, os.path.join(OUT, "ships", film), QUALITY["ships"])
+        pack_folder(film, os.path.join(OUT, "ship_films", film), QUALITY["ships"], ring=True)
 
 
 def globe():

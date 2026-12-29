@@ -10,7 +10,6 @@ scene is menu_ny/credits_render.py's. PAPERS_SCALE and PAPERS_SAMPLES are for a 
 """
 import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -79,68 +78,6 @@ def galleon():
     v.ship("galleon", 182, 312, 285, 132)
     p = v.at(330, 296, 40)
     E.grid(60, 30, 3, lambda x, y, r: max(0.0, 9 - 0.018 * (x * x + 2 * y * y)) + r.uniform(0, 0.6), col("6a5a40", 0.9), at=(p.x + 14, p.y + 40, -1.6), seed=12)
-
-
-def fleet():
-    """The fleets' page: seen from a masthead, one ship close at the right, its bow to the lower right, the others behind it in
-    a long line to the upper left."""
-    E.sky("fff8e8", "d8ccb4", 1.0)
-    E.sun(150, 26, 3.6)
-    E.sea("7a6a50", amp=0.4, step=2.4)
-    v = View(PAGE, (0, 0, 9.0), (0, 30, 4.2), 32)
-    for kind, px, py, length in (("frigate", 276, 256, 178), ("frigate", 196, 182, 88), ("galleon", 96, 200, 100), ("corvette", 122, 162, 52),
-                                 ("fluyt", 151, 147, 34)):
-        v.ship(kind, px, py, length, -38)
-
-
-def fort():
-    """The forts' page: on a wooded hill a tall house under a steep roof, lower buildings before it, and one great round tower,
-    dark against the sky, at the right."""
-    E.sky("f0e8d8", "c4b8a0", 0.9)
-    E.sun(-50, 34, 3.8)
-    stone, roof, dark = col("d8ccb4", 0.9), col("8a7a62", 0.9), col("4a3e30", 0.9)
-    v = View(PAGE, (0, 0, 3.0), (0, 40, 11.0), 32)
-
-    def block(x0, x1, y0, y1, depth, deep, material, pitched=0.0):
-        a, b = v.at(x0, y1, depth), v.at(x1, y0, depth)
-        w, h = b.x - a.x, b.z - a.z
-        B.box((w, deep, h), at=((a.x + b.x) / 2, depth + deep / 2, (a.z + b.z) / 2), material=material)
-        if pitched:
-            top = v.at(x0, pitched, depth).z
-            B.slab([(-w / 2 - 0.3, 0), (w / 2 + 0.3, 0), (w / 2 - w * 0.22, top - b.z), (-w / 2 + w * 0.22, top - b.z)], deep, material=roof,
-                   at=((a.x + b.x) / 2, depth + deep, b.z), rot=(90, 0, 0))
-        return a, b
-
-    block(100, 172, 208, 300, 42, 8, stone, 146)
-    block(172, 236, 214, 290, 46, 6, dark, 184)
-    block(140, 214, 238, 312, 37, 4, stone, 222)
-    block(216, 288, 256, 316, 38, 5, stone, 240)
-    block(76, 102, 236, 300, 43, 6, stone, 228)
-    for px, depth in ((108, 41), (155, 41), (172, 42)):
-        p, q = v.at(px, 200, depth), v.at(px, 158, depth)
-        B.cyl(0.7, q.z - p.z, at=(p.x, depth, (p.z + q.z) / 2), material=stone, segs=8)
-        B.cyl(0.9, 2.6, at=(p.x, depth, q.z + 1.3), material=roof, segs=8, r2=0.0)
-    p, q = v.at(273, 300, 46), v.at(273, 104, 46)
-    r = (v.at(307, 200, 46).x - v.at(239, 200, 46).x) / 2
-    B.cyl(r, q.z - p.z, at=(p.x, 46, (p.z + q.z) / 2), material=dark, segs=16)
-    B.cyl(r * 1.13, 3.0, at=(p.x, 46, q.z + 1.5), material=dark, segs=16)
-    rnd = random.Random(5)
-    earth, leaf, leaf2 = col("7a6a4e", 0.9), col("5a5038", 0.9), col("463e2c", 0.9)
-    near, far = v.at(200, 400, 14).z, v.at(200, 314, 37).z
-
-    def hill(x, y):
-        k = min(1.0, max(0.0, (y - 14) / 23))
-        return near + (far - near) * k - 0.012 * x * x * (1 if x < 0 else 0.35)
-
-    E.grid(140, 80, 2.5, lambda x, y, r: hill(x, y + 40) + r.uniform(0, 0.5), earth, at=(0, 40, 0), seed=51)
-    for k in range(90):
-        y = rnd.uniform(22, 36)
-        x = rnd.uniform(-0.42, 0.5) * y
-        B.ico(rnd.uniform(0.5, 1.3), at=(x, y, hill(x, y) + 0.5), material=leaf if k % 2 else leaf2, subdiv=1)
-    for k in range(24):
-        y = rnd.uniform(38, 48)
-        x = rnd.uniform(14, 24)
-        B.ico(rnd.uniform(1.4, 2.6), at=(x, y, hill(x, y) + 1.5), material=leaf if k % 2 else leaf2, subdiv=1)
 
 
 def battle():
@@ -240,7 +177,7 @@ def cabin():
     B.box((0.03, 0.68, 0.88), at=(-3.32, 0.9, 1.75), material=dark)
 
 
-SENT = {"captain": (captain, PAGE), "galleon": (galleon, PAGE), "fleet": (fleet, PAGE), "fort": (fort, PAGE), "battle": (battle, BOARD), "cabin": (cabin, BOARD)}
+SENT = {"captain": (captain, PAGE), "galleon": (galleon, PAGE), "battle": (battle, BOARD), "cabin": (cabin, BOARD)}
 K = float(os.environ.get("PAPERS_SCALE", 1.0))
 SAMPLES = int(os.environ.get("PAPERS_SAMPLES", 32))
 

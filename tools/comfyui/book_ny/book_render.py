@@ -25,7 +25,7 @@ inkwell.glb) without its tray, the quill leant further over to the upper left an
 original's black feather, seen from the front 30 degrees up; make_book.py fits it into the original's
 box.
 
-The page pictures are book_pages.py's (3, 4 and 6) and the painter's (0, 1, 2 and 5: tools/comfyui/papers_ny).
+The page pictures are book_pages.py's (2 to 6) and the painter's (0 and 1: tools/comfyui/papers_ny).
 models/captain.glb is the bust the painter was shown for the first. page_camera and underbody are here for
 menu_ny/credits_render.py and missions_ny/missions_sent.py.
 """

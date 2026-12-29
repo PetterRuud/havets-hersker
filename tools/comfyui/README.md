@@ -810,7 +810,7 @@ What the words taught:
 The faded drawings washed into the papers went the same way where the scene built in code was poorest:
 the book's captain, galleon, fleet and fort, the battle paper's ships, the hall of fame's cabin and the
 pirate behind the credits. Seven pictures, 105 credits, in `tools/comfyui/papers_ny/`. The book's fleet and fort
-are rendered since 2026-12-29 ("The book" below), and nothing uses their paintings any more.
+are rendered since 2026-12-29 ("The book" below), and their paintings are gone (in git at 98b74d91).
 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...

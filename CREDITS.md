@@ -20,7 +20,7 @@
 [Tripo](https://www.tripo3d.ai), also an AI, made these for the new look, from pictures of our own or after the original's subjects:
 
 - the models of the ships, buildings, goods, animals and people that the scenes are rendered from
-- paintings: the forts, coasts and views on the map's cards, the drawings behind the menus, and the pictures of the missions and after a battle
+- paintings: the drawings behind the menus, two of the information book's pictures, and the pictures after a battle
 
 ## The English translation
 

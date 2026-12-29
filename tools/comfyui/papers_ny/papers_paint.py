@@ -1,7 +1,7 @@
-"""The drawings washed into the papers of Grafikk: ny, painted anew (issue #93): the book's captain, galleon, fleet and fort
+"""The drawings washed into the papers of Grafikk: ny, painted anew (issue #93): the book's captain and galleon
 (topics.jpg), the battle's paper (intro.jpg and results.jpg), the hall of fame's cabin (hall.jpg) and the pirate behind the
-credits (credits.jpg). How it is done is in tools/comfyui/scene_paint.py.
-The fleet and the fort are rendered since 2026-12-29 (book_ny/book_pages.py): nothing uses their paintings any more.
+credits (credits.jpg). How it is done is in tools/comfyui/scene_paint.py. The book's fleet and fort were painted too,
+until they were rendered on 2026-12-29 (book_ny/book_pages.py); those are in git at 98b74d91.
 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]     # what the painter is shown (free)
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...       # the ones missing in paint/ (15 credits each)
@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
 import scene_paint  # noqa: E402
-from scene_paint import ROUGH, SHIPS, STYLE  # noqa: E402
+from scene_paint import ROUGH, STYLE  # noqa: E402
 
 PAINT = HERE / "paint"
 SENT = HERE / "render"
@@ -43,18 +43,6 @@ PICTURES = {
         "transom with two rows of windows, a gallery and three lanterns, the rudder below it. From there its long side runs away to the left, with two rows of open gun ports and guns run out, to the bow and the bowsprit, small in the "
         "distance. Three tall masts with round fighting tops, big square sails full of wind on the first two, set in rows one over the other, a slanting yard with a furled sail on the last one, many shrouds and "
         "stays. Behind it at the right a dark, wooded hill comes down to the water. A narrow strip of dark, calm water below, fading out into bare paper at the bottom. The ship stands at the same place and is as large as now."
-    ) + SEPIA},
-    "fleet": {"aspect": "1:1", "prompt": ROUGH + (
-        "a fleet of five ships sailing in a long line, seen from the masthead of another ship. Close to us at the right the first ship, a two-master with a long, low, dark hull, its bow and long bowsprit to the lower right, "
-        "its square sails dark against the light, three rows on each mast, and its big triangular jibs and staysails shining white. The other four follow it, one behind the other, further and further away to the upper left, the last one tiny on the horizon, "
-        "paler and paler in the haze, with white sails. They stand at the same places and are as large as now. The sun stands low behind them: the sky over the horizon glows pale, and the wide, "
-        "dark sea is covered with bright, glittering waves. The sea fades out into bare paper at the bottom and at the sides. "
-    ) + SHIPS + SEPIA},
-    "fort": {"aspect": "1:1", "prompt": ROUGH + (
-        "an old castle on a hill, seen from below. On the left a tall, pale stone house under a high, steep, tiled hip roof with dormers and thin, pointed corner turrets, sunlit; lower stone buildings with "
-        "rows of small windows and tiled roofs in front of it; between them and the tower a wing in shadow. On the right one huge, plain, round tower of dark stone, twice as high, with a jutting, "
-        "battlemented top, almost black against the pale sky, its left edge catching the light. The buildings stand on a rough stone foot wall, and in front of it grow big, leafy bushes and small trees; at the right a dark, wooded slope "
-        "falls away. All buildings stand at the same places and are as large as now. The hill fades out into bare paper at the bottom. No people."
     ) + SEPIA},
     "battle": {"aspect": "4:3", "prompt": ROUGH + (
         "the sea after a great battle. On the right, close, a great ship of the line under full sail comes slowly past, its bow with the bowsprit to the left; it towers up to near the top edge, three masts with four rows of big, dark, shot-torn sails, "

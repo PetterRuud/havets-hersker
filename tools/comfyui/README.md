@@ -92,15 +92,13 @@ buttons, the boards and the chart's markers are rendered from them.
 Until 2026-12-29 the harbor of "Grafikk: ny" was one low-poly picture, the owner's own
 (`refs/harbor_user.png`), with its pier ships painted out (`refs/harbor_bare.png`) and the forts, the
 yard, the storm and the wide window's wings painted over it by Tripo's banana_pro. "The harbor built in
-3D" below has taken its place. The game's files of it and how each was made are in git at `4fc4dd18`
-(this file and `assets/harbor/ny/`). `storm_picture.py`, `storm_compose.py`, `mend_shore.py`,
-`even_wings.py`, `extend_picture.py`, `fix_wing_seams.py`, `paint_patch.py` and `painted/` made them, and
-so did `harbor_scene.py`, `build_models.py`, `ship_preview.py` and `strip_ships.py` in `tools/blender/`;
-nothing runs these any more.
+3D" below has taken its place. The game's files of it, the tools and how each was made are in git at `4fc4dd18`
+(this file, `assets/harbor/ny/`, and the storm's, the wings' and the shore's scripts here and
+`harbor_scene.py` in `tools/blender/`, with their pictures in `refs/`).
 
 Two things are still made from it: the picture on the fleet and port cards (`map_markers/view_paint.py`,
 "The chart's markers"), whose painter was shown `refs/harbor_bare.png`, and that picture's forts, from the
-large answers in `refs/fort_sizes/` through `fort_sizes.py` (issue #66: the seven sizes, 705 credits in all;
+large answers in `refs/fort_sizes/` through `fort_sizes.py`, lined up on `refs/harbor_bare_with_seam.png` (issue #66: the seven sizes, 705 credits in all;
 its `patches` and `sheet` made the harbor's own).
 
 ## The models of December 24 (issue #31, 2026-12-24)

@@ -25,7 +25,8 @@ picture's pixels and then averaged down, colour-matched on the ground round the 
 picture where it differs from it (inside the box FORT), so the rest, the storm's sky too, stays its own.
 A patch (assets/harbor/ny/fort/N/STATE.png, Harbor.fort_patch) is the whole picture's size, clear but where
 it differs from the harbor's; its _lit twin is a quarter brighter with a thin warm line round the fort, as
-painted/make_b.py makes the kontor's and the yard's.
+the kontor's and the yard's had. The harbor is another since 2026-12-29 (harbor_ny/): the forts are used by
+map_markers/view_paint.py, for the picture on the cards, and patches and sheet have no picture to lie on.
 PYTHON is ~/Developer/ComfyUI/.venv (opencv-python-headless).
 """
 import os
@@ -147,8 +148,8 @@ RUBBLE = {1: "splintered, charred timber", 2: "splintered, charred timber", 7: "
 
 
 def picture(name: str) -> np.ndarray:
-    """The harbor picture as it was when the forts were painted over it (its shore was mended afterwards,
-    mend_shore.py): the answers line up on that one. patches lays them on the mended one."""
+    """The harbor picture as it was when the forts were painted over it (its shore was mended afterwards):
+    the answers line up on that one."""
     return cv2.imread({"stage0": os.path.join(HERE, "refs", "harbor_bare_with_seam.png")}[name])
 
 

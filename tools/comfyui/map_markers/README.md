@@ -23,8 +23,8 @@ crumble to half their height by the last. `town_house` and `building` give the t
 | `pans.jpg` | the view's panorama in three weathers (fair, storm, calm) | `coast_view.py`, `make_view.py` |
 | `harbors.png` | the town on the pan's hill at its seven sizes, in cells of 175 x 72 | same |
 | `forts.png` | the harbor's forts at seven sizes and six damages, in cells of 64 x 46 | same |
-| `view_ships.png`, `view_ships_lit.png`, `view_far_ships.png` | the five hulls broadside, the same ships as the kontor's and the AUSWERTUNG's (`../battle/boards/icons.json`), afloat with no line round them, in cells of 44 x 28 and 27 x 17 | `render_view.py ships`, `make_view_sheets.py` |
-| `view_rose.png` | the red eight-point star and the wind's pale blade | `render_view.py rose` |
+| `view_ships.png`, `view_ships_lit.png`, `view_far_ships.png` | the five hulls broadside, the same ships as the kontor's and the AUSWERTUNG's, afloat with no line round them, in cells of 44 x 28 and 27 x 17 | `../small_ships/` |
+| `view_rose.png` | the red eight-point star and the wind's pale blade | `render_view.py`, `make_view_sheets.py` |
 | `sights.jpg` | a foreign port through the spyglass by town kind | `make_view.py`, from the town views |
 
 The markers are fitted into the box each original frame's picture fills (so they stand where the
@@ -34,8 +34,7 @@ lifts the colours and adds the overhaul's thin warm line or, for the fleets, the
 halo.
 
 No ship has a line round it since 2026-12-28 (`../README.md`, "The ships without a line"): the
-fleets here, the view's ships (`make_view_sheets.py`), the kontor's (`../kontor_ny/`) and the battle's
-result (`../battle/boards/`).
+fleets here, and the view's, the kontor's and the battle's result (`../small_ships/`).
 
 The view's scene is `tools/blender/coast_view.py`: PPANS' own 526 x 105 seen by one camera, the waterline and
 the hills traced on it, trees and houses planted by where they are seen. `make_view.py` runs it into
@@ -55,9 +54,7 @@ Until 2026-12-29 the view was painted by Tripo's banana_pro in the painted harbo
     $PY make_sheets.py render            # markers: masters (~15 s) and the four sheets
     caffeinate -i $PY make_view.py render       # the view: coast, towns and forts in Blender (half an hour; or the ones named)
     $PY make_view.py sheets              # its sheets, and the spyglass's from the town views (or the ones named)
-    $PY make_view_sheets.py render       # the view's ships and rose: renders and their four sheets
-    $BLENDER -b -P render_view.py -- out/view rose          # one mode again (ships, rose)
-    $PY make_view_sheets.py              # the sheets from the renders there are
+    $PY make_view_sheets.py render       # the wind rose: its renders and its sheet
 
 Run one Blender at a time. The two render scripts write original | new comparisons to `.shots/map_markers/`.
 In-game: run `Godot --headless --path . --import`, then `.shots/check_map_markers.gd` (the chart in

@@ -9,10 +9,6 @@ render first renders the masters (all, or the ids given) in one Blender run. The
 - menu.png (BMENUX, 17 symbols, the plain row over the lit one): each symbol is fitted into the box
   the original frame's picture fills, outlined as the command icons are (the dark line), with the lit
   row drawn as theirs (tools/comfyui/icons/commands/make_sheets.py: lighter, the warm line inside).
-- result_ships.png (GSHIPS for the AUSWERTUNG): the hulls under sail, as long as the original's and
-  as tall as the frame allows, the bare hulls in their partner's crop and place, no shadow and no dark
-  line (the owner's wish, 2026-12-28), a lit one in a soft warm glow; their grey canvas lifted to white
-  as GSHIPS' sails (white_sails).
 - events.jpg (BEREIGX): its eleven pictures side by side, painted (events_paint.py).
 - rose.png, cpu.png, truce.png, speed.png, swords.png, frame.png, mark.png: the master is the whole
   frame, rendered on its pixels (eight to a pixel, taken down to four), so the animation keeps its
@@ -105,24 +101,11 @@ def compose(rgb, a, size, at, lit, line_w=cmd.LINE_W, shadow=True, parts=()):
     return np.clip(np.dstack([out_c, out_a]) * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
-def white_sails(rgb):
-    """The Tripo hulls' grey canvas made white, as GSHIPS' sails are: the pale, nearly colourless
-    parts (the sails; the hulls' wood is brown, their trim saturated) lifted towards white."""
-    high = rgb.max(axis=2)
-    low = rgb.min(axis=2)
-    sat = (high - low) / np.maximum(high, 1e-4)
-    canvas = np.clip((0.2 - sat) / 0.08, 0, 1) * np.clip((high - 0.3) / 0.15, 0, 1)
-    return np.clip(rgb + (1 - rgb) * (0.35 * canvas)[..., None], 0, 1)
-
-
-def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=None, ship=False, line_w=cmd.LINE_W):
-    """The master fitted into the box the original frame's picture fills. With a partner (a bare hull's
-    hull under sail), the master takes the partner's crop, scale and place instead, so the two match
-    (they are rendered in one framing)."""
+def fitted(icon_id, orig_frame, lit, shadow=True, line_w=cmd.LINE_W):
+    """The master fitted into the box the original frame's picture fills."""
     img = master(icon_id)
-    lead = master(partner) if partner else img
-    box = cmd.picture_box(partner_frame if partner else orig_frame)
-    if img is None or lead is None or box is None:
+    box = cmd.picture_box(orig_frame)
+    if img is None or box is None:
         return None
     fh, fw = orig_frame.shape[:2]
     x0, y0, x1, y1 = [v * X for v in box]
@@ -130,15 +113,11 @@ def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=No
     step = cmd.STEP if shadow else 0
     iw, ih = x1 - x0 - 2 * pad - step, y1 - y0 - 2 * pad - step
     stretch = icon_id.startswith("tri_")
-    ys, xs = np.nonzero(lead[:, :, 3] > 8)
+    ys, xs = np.nonzero(img[:, :, 3] > 8)
     crop = (ys.min(), ys.max() + 1, xs.min(), xs.max() + 1)
     mh, mw = crop[1] - crop[0], crop[3] - crop[2]
     if stretch:
         nw, nh = iw, ih
-    elif ship:
-        # As long as the original's, as tall as the frame allows, standing where the original's keel is.
-        s = min((x1 - x0) / mw, (fh * X - 2 * pad) / mh)
-        nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
     else:
         s = min(iw / mw, ih / mh)
         nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
@@ -150,13 +129,8 @@ def fitted(icon_id, orig_frame, lit, shadow=True, partner=None, partner_frame=No
     grey = rgb @ np.float32([0.114, 0.587, 0.299])
     rgb = np.clip(grey[:, :, None] + (rgb - grey[:, :, None]) * cmd.SATURATION, 0, 1)
     rgb = np.clip(rgb * gain(icon_id), 0, 1)
-    if ship and icon_id.startswith("ship_"):
-        rgb = white_sails(rgb)
     at = (x0 + pad + (iw - nw) // 2, y0 + pad + (ih - nh) // 2)
-    if ship:
-        at = (int(np.clip(at[0], 0, fw * X - nw)), int(np.clip(y1 - pad - nh, 0, fh * X - nh)))
-    parts = [] if ship or partner or stretch else [(np.clip(c * gain(icon_id), 0, 1), pa)
-                                                   for c, pa in (cmd.fit(own, iw, ih, of=img) for own in cmd.layers(icon_id, master))]
+    parts = [] if stretch else [(np.clip(c * gain(icon_id), 0, 1), pa) for c, pa in (cmd.fit(own, iw, ih, of=img) for own in cmd.layers(icon_id, master))]
     return compose(rgb, a, (fw * X, fh * X), at, lit, line_w, shadow, parts)
 
 
@@ -199,19 +173,10 @@ def make_sheet(sheet):
     orig = cmd.to_bgra(cv2.imread(os.path.join(ROOT, "assets/battle", sheet["file"]), cv2.IMREAD_UNCHANGED))
     new = np.zeros((orig.shape[0] * X, orig.shape[1] * X, 4), np.uint8)
     if "fit" in sheet:
-        ids = [e if isinstance(e, str) else e[0] for e in sheet["fit"]]
         for row in range(sheet.get("rows", 1)):
-            # A ship's lit frame takes the plain one's place (picture_box misses the lit wreck's brightest pieces).
-            by = 0 if sheet.get("ship_fit") else row
-            for i, entry in enumerate(sheet["fit"]):
-                fr = orig[by * fh:(by + 1) * fh, i * fw:(i + 1) * fw]
-                partner, partner_frame = None, None
-                if not isinstance(entry, str):
-                    partner = entry[1]
-                    k = ids.index(partner)
-                    partner_frame = orig[by * fh:(by + 1) * fh, k * fw:(k + 1) * fw]
-                f = fitted(ids[i], fr, row in sheet.get("lit_rows", []), sheet.get("shadow", True), partner, partner_frame,
-                           sheet.get("ship_fit", False) and ids[i].startswith("ship_"), sheet.get("line", cmd.LINE_W))
+            for i, icon_id in enumerate(sheet["fit"]):
+                fr = orig[row * fh:(row + 1) * fh, i * fw:(i + 1) * fw]
+                f = fitted(icon_id, fr, row in sheet.get("lit_rows", []), sheet.get("shadow", True), sheet.get("line", cmd.LINE_W))
                 if f is not None:
                     new[row * fh * X:(row + 1) * fh * X, i * fw * X:(i + 1) * fw * X] = f
     else:

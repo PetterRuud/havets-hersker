@@ -12,7 +12,7 @@ kontor and transfer".
 | `tops/kontor.jpg` → `assets/dialogs/ny/x4/kontor.jpg` | the painted harbor of `assets/dialogs/kontor.png` | `top_render.py`, then `ui/dialogs_ny.py` |
 | `tops/tback01..03.jpg` → `assets/transfer/ny/x4/tback01..03.jpg` | the painted seas of `assets/transfer/tback01..03.png` | `top_render.py`, then `ui/dialogs_ny.py` |
 | `assets/dialogs/ny/wide/kontor_left.jpg`, `_right.jpg`; `assets/transfer/ny/wide/tback01..03_left.jpg`, `_right.jpg` | none: the original has no wide window | the same renders' sides, `wings.py` |
-| `assets/transfer/ny/x4/tships.png`, `tships_lit.png` | TSHIPS, 12 of 50 x 40 | `kontor_render.py` (the `ship_*`, `wreck_*` masters), `kontor_sheets.py` |
+| `assets/transfer/ny/x4/tships.png`, `tships_lit.png` | TSHIPS, 12 of 50 x 40 | `../small_ships/` |
 | `assets/kontor/ny/x4/tcomms.png`, `tcomms_lit.png` | TCOMMS, 5 of 24 x 24 | `kontor_render.py` (`t_*`), `kontor_sheets.py` |
 | `assets/harbor/ny/x4/hcomms.png`, `hcomms_lit.png` | HCOMMS, 5 of 24 x 24 | `kontor_render.py` (`h_*`), `kontor_sheets.py` |
 | `assets/harbor/ny/x4/fort1_damage.png` .. `fort7_damage.png` | HFORT1-7 chunk 0, 6 of 101 x 67 | the built harbor's forts, `../harbor_ny/make_harbor.py forts` (until 2026-12-29 `fort_render.py`, `kontor_sheets.py fort`) |
@@ -33,15 +33,14 @@ kontor and transfer".
 - `build_kontor.py`: the buttons' subjects built in code in the original's pixels (the sinking ship, the
   stacks of gold, the low fort with its two towers, the torch, the hammer and saw, the mortar and trowel), added to the command icons'
   builders, of which `build_front.py` has the ships of the buttons and their arrows.
-- `icons.json`: the masters, each a list of parts as in `icons/commands/icons.json` (a Tripo hull,
-  `icons/things/cannon.glb`, or a builder), with its view; a part's `layer` as there.
+- `icons.json`: the masters, each a list of parts as in `icons/commands/icons.json` (`icons/things/cannon.glb`
+  or a builder), with its view; a part's `layer` as there.
 - `kontor_render.py` (Blender): renders `icons.json` into `render/` with
-  `tools/comfyui/icons/commands/icon_render.py`, the battle boards' builders (`ship_model`, `wreck`)
+  `tools/comfyui/icons/commands/icon_render.py`, the battle boards' builders
   and `build_kontor.py` added to its `build`.
 - `fort_render.py` (Blender): the seven forts at six damages, `tools/comfyui/map_markers/town_models.py`'s
   Tripo models (2026-12-24; the battle's code-built ones before) on `kit.Sheet`, into `render/fort/`.
-- `kontor_sheets.py`: lays the sheets from the masters (the ships with `battle/boards/battle_sheets.py`'s
-  fit, foam at the hull (`foamed`) and no line round them, the buttons with
+- `kontor_sheets.py`: lays the sheets from the masters (the buttons with
   `icons/commands/make_sheets.py`'s fit and outline, the forts with a thinner dark line over their own
   shadow) and writes `.shots/kontor_ny/icons_compare.png`.
 

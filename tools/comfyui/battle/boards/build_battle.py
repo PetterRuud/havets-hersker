@@ -9,7 +9,6 @@ frame's middle, as the wheel is, so every frame of a sheet keeps one scale and c
 """
 import math
 import os
-import random
 import sys
 
 import bmesh
@@ -468,38 +467,19 @@ def mark(frame=0):
     return [torus(R - 0.45, 0.55, at=(0, 0, 0.8), material=MB("mark"), segs=max(8, int(R * 4)), rsegs=4, name="mark")]
 
 
-# --- The AUSWERTUNG's ships (GSHIPS in result_ships.png) ------------------------------------------
+# --- The Tripo hulls ------------------------------------------------------------------------------------
 
-def ship_model(path, bare=False, size=2.0, keep_bounds=True, tall=1.0, wood=None, trim=None, strakes=(), sails=(), dress=False):
+def ship_model(path, bare=False, size=2.0, keep_bounds=True):
     """A Tripo hull (assets/models/ships/tripo/, vertex coloured), centred on the ground and scaled so its
-    length is size. bare strips the sails (the faces whose colour is near white), as GSHIPS' odd frames show
-    the hull with its masts alone. A two-vertex mesh without faces keeps the whole ship's bounds, so the bare
-    hull is framed as the one under sail.
-
-    With wood (value, saturation, hue in degrees) it is as GSHIPS and TSHIPS draw the ships, from the side:
-    the square sails, edge on as the model comes, are braced to show, and the hull is pulled to the
-    original's brown. Then also trim, a colour for the pale parts of the hull; strakes, bands round it, each
-    strake()'s numbers and a colour; sails, square_sail()'s numbers, in place of the model's own (the fluyt's
-    have holes); tall, the height times what it was; and dress, what the original's
-    galleon has over the model (galleon_dress)."""
+    length is size. bare strips the sails (the faces whose colour is near white). A two-vertex mesh without faces
+    keeps the whole ship's bounds, so the bare hull is framed as the one under sail."""
     o = K.import_joined(os.path.join(ROOT, path))
-    if wood:
-        K.brace(o, BRACE, K.HULL_TOP)
-        K.paint(o, (wood[0], wood[1], wood[2] / 360), trim and B.lin(trim), B.lin("f2f2f0"))
     pts = [v.co for v in o.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
     hi = Vector([max(p[i] for p in pts) for i in range(3)])
-    o.data.transform(Matrix.Diagonal((1, 1, tall, 1)) @ Matrix.Scale(size / max(hi - lo), 4) @
-                     Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))))
+    o.data.transform(Matrix.Scale(size / max(hi - lo), 4) @ Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))))
     objs = [o]
-    for band in strakes:
-        objs += strake(o, *band[:5], F.P(band[5], 0.5), 0.004)
-    if sails:
-        strip_sails(o, lambda c: c.z > 0.45 and c.x > min(q[0] for q in sails) - 0.3)
-        objs += [] if bare else [square_sail(*q) for q in sails]
-    if dress:
-        objs += galleon_dress(o, bare)
-    pts = [v.co for q in objs for v in q.data.vertices]
+    pts = [v.co for v in o.data.vertices]
     lo, hi = [Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max)]
     if bare:
         strip_sails(o)
@@ -512,89 +492,8 @@ def ship_model(path, bare=False, size=2.0, keep_bounds=True, tall=1.0, wood=None
     return objs
 
 
-BRACE = 50          # as the boards' view braces them (map_markers/render_view.py)
-
-
-def strake(o, x0, x1, z0, z1, half, material, off=0.008, n=12):
-    """A band along both sides of the hull o, following it, 2 * half high, its middle from z0 aft to z1."""
-    out = []
-    for side in (-1, 1):
-        verts = []
-        for i in range(n + 1):
-            x, z = x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n
-            for dz in (half, -half):
-                hit = o.ray_cast((x, 2 * side, z + dz), (0, -side, 0))
-                y = hit[1].y if hit[0] and abs(hit[1].y) > 0.03 else 0.03 * side
-                verts.append((x, y + off * side, z + dz))
-        faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]
-        out.append(F.mesh(verts, faces, [material], lambda i, c: 0, "strake"))
-    return out
-
-
-def galleon_dress(o, bare):
-    """What the original's galleon has and the model has not: a third sail on the main and the fore mast
-    over a lower rig, a fourth mast aft, three gilt bands round the high stern and two rows of gun ports.
-    The hull is two units long with its bow to +x."""
-    for v in o.data.vertices:
-        if v.co.z > 0.5:
-            v.co.z = 0.5 + (v.co.z - 0.5) * 0.74
-    if not bare:
-        # Scraps of the lateen sail the texture left brown.
-        colours = o.data.color_attributes["Color"].data
-        for poly in o.data.polygons:
-            xs = [o.data.vertices[i].co.x for i in poly.vertices]
-            if -0.84 < poly.center.x < -0.64 and 0.5 < poly.center.z < 0.78 and abs(poly.normal.y) > 0.6 and max(xs) - min(xs) > 0.035 and \
-                    abs(poly.normal.z) < 0.5 and not is_spar(poly, o.data):
-                for i in poly.loop_indices:
-                    colours[i].color = (0.85, 0.85, 0.84, 1.0)
-    wood, dark, gold = F.P("7c4c24", 0.7), F.P("14100c", 0.9), F.P("c8a050", 0.5)
-    out = strake(o, -0.985, -0.80, 0.445, 0.435, 0.014, gold) + strake(o, -0.985, -0.42, 0.375, 0.325, 0.014, gold) + \
-        strake(o, -0.955, -0.38, 0.30, 0.26, 0.013, gold) + strake(o, -0.86, 0.50, 0.165, 0.175, 0.012, F.P("9a5c28", 0.6))
-    for z, x0, x1, n in ((0.215, -0.80, 0.44, 13), (0.115, -0.78, 0.38, 12)):
-        for i in range(n):
-            x = x0 + (x1 - x0) * i / (n - 1)
-            for side in (-1, 1):
-                hit = o.ray_cast((x, 2 * side, z), (0, -side, 0))
-                if hit[0]:
-                    out.append(box((0.038, 0.02, 0.036), at=(x, hit[1].y, z), material=dark, name="port"))
-    for x, foot, head, half, truck in ((-0.262, 1.205, 1.40, 0.155, 1.49), (0.205, 1.075, 1.24, 0.125, 1.31)):
-        out.append(cyl(0.013, truck - foot + 0.1, at=(x, 0, (truck + foot - 0.1) / 2), material=wood, segs=6, name="mast"))
-        yard = cyl(0.009, 2 * half + 0.05, at=(0, 0, 0), material=wood, segs=6, rot=(90, 0, 0), name="yard")
-        out.append(place(yard, at=(x, 0, head), rot=(0, 0, BRACE)))
-        if not bare:
-            out.append(square_sail(x, foot, head, half))
-    out.append(cyl(0.013, 0.72, at=(-0.93, 0, 0.44 + 0.36), material=wood, segs=6, name="mast"))
-    return out
-
-
-def is_spar(poly, me):
-    """Whether a face is long and thin, a mast's or a yard's."""
-    longest = max((me.vertices[a].co - me.vertices[b].co).length for a in poly.vertices for b in poly.vertices)
-    return poly.area < 0.12 * longest ** 2
-
-
-def square_sail(x, foot, head, half, spread=1.3, n=4):
-    """A square sail before its mast, braced as the model's, 2 * half wide at its head and spread times that at its foot."""
-    verts, faces = [], []
-    turn = Matrix.Rotation(math.radians(BRACE), 3, "Z")
-    for j in range(n + 1):
-        v = j / n
-        w = half * (1 + (spread - 1) * v)
-        for i in range(n + 1):
-            u = i / n
-            belly = 0.32 * half * math.sin(math.pi * (0.1 + 0.8 * u)) * math.sin(math.pi * (0.15 + 0.7 * v))
-            q = turn @ Vector((0.016 + belly, w * (1 - 2 * u), 0))
-            verts.append((x + q.x, q.y, head + (foot - head) * v + 0.02 * v * math.sin(math.pi * u)))
-    for j in range(n):
-        for i in range(n):
-            a = j * (n + 1) + i
-            faces.append((a, a + 1, a + n + 2, a + n + 1))
-    return F.mesh(verts, faces, [F.P("f0f0ee", 0.8)], lambda i, c: 0, "sail")
-
-
-def strip_sails(o, where=lambda centre: True):
-    """Deletes the faces whose corners' colour is light and grey (the sails and their flags), or those of them
-    whose middle is where."""
+def strip_sails(o):
+    """Deletes the faces whose corners' colour is light and grey (the sails and their flags)."""
     me = o.data
     col = me.color_attributes.get("Color")
     if col is None:
@@ -609,78 +508,8 @@ def strip_sails(o, where=lambda centre: True):
         g = sum(c[1] for c in cs) / len(cs)
         b = sum(c[2] for c in cs) / len(cs)
         mx, mn = max(r, g, b), min(r, g, b)
-        if mx > 0.45 and (mx - mn) < 0.12 * max(mx, 1e-3) + 0.03 and where(f.calc_center_median()):
+        if mx > 0.45 and (mx - mn) < 0.12 * max(mx, 1e-3) + 0.03:
             doomed.append(f)
     bmesh.ops.delete(bm, geom=doomed, context="FACES")
     bm.to_mesh(me)
     bm.free()
-
-
-def wreck(seed=0):
-    """GSHIPS 10 and 11, a wreck: planks, a broken mast with a rag of sail, a barrel and a spar,
-    strewn along the water line (seen from the side, as the hulls are)."""
-    import random
-    rnd = random.Random(seed)
-    out = []
-    for k in range(6):
-        x = -0.9 + k * 0.36 + rnd.uniform(-0.08, 0.08)
-        out.append(box((rnd.uniform(0.35, 0.6), 0.12, 0.06), at=(x, rnd.uniform(-0.2, 0.2), 0.03 + rnd.uniform(0, 0.05)),
-                       material=M("wood" if k % 2 else "wood_dark"), bevel=0.01, rot=(rnd.uniform(-20, 20), rnd.uniform(-25, 25), rnd.uniform(-40, 40)), name="plank"))
-    for x, lean, h in ((-0.35 + 0.2 * seed, -28 if seed else 24, 1.15), (0.55 - 0.3 * seed, 35 if seed else -40, 0.75)):
-        out.append(cyl(0.045, h, at=(x, 0, h / 2 - 0.05), material=M("wood"), segs=6, rot=(0, lean, 0), name="mast"))
-        rag = cloth(0.5, 0.4, 1.0, 0.06, MB("cloth_white"), bend=0.15)
-        place(rag, rot=(0, lean, 0))
-        top = Vector((x, 0, h / 2 - 0.05)) + Vector((math.sin(math.radians(lean)), 0, math.cos(math.radians(lean)))) * (h / 2 - 0.05)
-        place(rag, at=(top.x, -0.02, top.z))
-        out.append(rag)
-    out.append(cyl(0.11, 0.24, at=(0.25, 0.1, 0.1), material=M("wood_light"), segs=8, rot=(80, 0, 20), name="barrel"))
-    out.append(cyl(0.035, 1.0, at=(0.1, 0.0, 0.05), material=M("wood_dark"), segs=6, rot=(0, 86, 10), name="spar"))
-    return out
-
-
-def whirlpool():
-    """GSHIPS 22, sunk: a broad whirl of dark and bright blue water with a ragged rim, turning down into its middle, and out
-    of it, leaning to the left, the last of a mast with three torn white sails across it. In the original's pixels."""
-    rng = random.Random(3)
-    blues = [F.P(c, 0.6) for c in ("185498", "264c6c", "2c2470", "3a62b4", "1c4288", "8c9ae0")]
-    rings, segs = 13, 66
-    verts, faces = [], []
-    for k in range(rings + 1):
-        r = 34.0 * (k / rings) ** 0.9
-        for i in range(segs):
-            a = 2 * math.pi * i / segs
-            q = r + (rng.uniform(-2.6, 1.2) if k == rings else rng.uniform(-0.5, 0.5) * (k > 0))
-            verts.append((q * math.cos(a), q * math.sin(a), -6.0 * (1 - k / rings) ** 1.7 + 0.45 * math.sin(3 * a + k * 1.5)))
-    for k in range(rings):
-        for i in range(segs):
-            j = (i + 1) % segs
-            faces.append((k * segs + i, k * segs + j, (k + 1) * segs + j, (k + 1) * segs + i))
-    def pick(i, c):
-        k, a = i // segs, i % segs
-        arm = (a * 3 / segs + k * 0.25) % 1.0             # three arms that wind in towards the middle
-        if arm > 0.90 and k > 2 and rng.random() < 0.55:
-            return 5
-        return 2 if arm < 0.16 else 1 if arm < 0.36 else 0 if arm < 0.62 else 4 if arm < 0.72 else 3 if rng.random() < 0.6 else 0
-    out = [F.mesh(verts, faces, blues, pick, "pool")]
-    foot, top = Vector((-1.0, 0, -3.0)), Vector((-17.0, 0, 13.5))
-    up = (top - foot).normalized()
-    across = Vector((-up.z, 0, up.x))
-    out.append(B.tube([tuple(foot), tuple(top)], 0.85, F.P("6a2c14", 0.6), segs=7, name="mast"))
-    white = [F.P(c, 0.8) for c in ("fafafa", "e2e2e4", "ccccd0")]
-    for t, wide, high in ((0.30, 4.6, 3.6), (0.66, 4.9, 4.0), (0.96, 2.4, 2.0)):
-        c = foot.lerp(top, t)
-        yard = c + up * high * 0.5
-        out.append(B.tube([tuple(yard - across * (wide + 0.5)), tuple(yard + across * (wide + 0.5))], 0.42, F.P("5a2812", 0.6), segs=6, name="yard"))
-        pts, quads, n = [], [], 6
-        for row in range(3):
-            for i in range(n + 1):
-                u = 2 * i / n - 1
-                tear = rng.uniform(0.0, 1.5) if row == 2 else 0
-                p = yard - up * (high * row / 2 - tear) + across * u * wide * (1 - 0.10 * row)
-                pts.append((p.x, -1.0 - 1.3 * math.sin(math.pi * row / 2.4) * (1 - u * u * 0.6), p.z))
-        for row in range(2):
-            for i in range(n):
-                q = row * (n + 1) + i
-                quads.append((q, q + 1, q + n + 2, q + n + 1))
-        out.append(F.mesh(pts, quads, white, lambda i, c: (i * 5 + i // 6) % 3, "sail"))
-    return out

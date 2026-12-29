@@ -1,7 +1,7 @@
-"""Renders the masters of the kontor's and the transfer's ships and buttons (icons.json here) in
+"""Renders the masters of the kontor's and the transfer's buttons (icons.json here) in
 Blender, with the command icons' renderer (tools/comfyui/icons/commands/icon_render.py) and its
-builders, to which the battle boards' (tools/comfyui/battle/boards/build_battle.py: the Tripo hulls,
-the wreck) and this folder's (build_kontor.py) are added first. Nothing in those folders changes.
+builders, to which the battle boards' (tools/comfyui/battle/boards/build_battle.py) and this
+folder's (build_kontor.py) are added first. Nothing in those folders changes.
 
     Blender -b -P tools/comfyui/kontor_ny/kontor_render.py -- OUTDIR [ID ...]
 """

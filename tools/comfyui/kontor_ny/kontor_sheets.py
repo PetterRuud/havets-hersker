@@ -1,8 +1,7 @@
-"""The kontor's and the transfer's ships, buttons and fort made into sheets for Grafikk: ny, each in its
+"""The kontor's and the transfer's buttons and fort made into sheets for Grafikk: ny, each in its
 original's layout, frame order and rows at four times its pixels, in the folder's ny/x4/ where
 Style.art draws it in the original's place:
 
-    assets/transfer/ny/x4/tships.png, tships_lit.png    TSHIPS, 12 frames of 50 x 40
     assets/kontor/ny/x4/tcomms.png, tcomms_lit.png      TCOMMS, 5 frames of 24 x 24
     assets/harbor/ny/x4/hcomms.png, hcomms_lit.png      HCOMMS, 5 frames of 24 x 24
     assets/harbor/ny/x4/fort1_damage.png .. fort7_damage.png   HFORT1-7 chunk 0, 6 frames of 101 x 67
@@ -14,15 +13,9 @@ from the masters kontor_render.py renders (render/<id>.png) and fort_render.py's
 render first renders the icon masters (all, or the ids given) in one Blender run; fort renders the
 forts (about 2 minutes) and lays their sheets, which since 2026-12-29 are the harbor's own forts
 (tools/comfyui/harbor_ny/make_harbor.py forts), so leave it out. Then every sheet is laid from the masters on disk, and
-.shots/kontor_ny/icons_compare.png shows each sheet, the original at 4x over the new one.
+.shots/kontor_ny/icons_compare.png shows each sheet, the original at 4x over the new one. The ships (TSHIPS) are
+tools/comfyui/small_ships/'s.
 
-- TSHIPS (Style.tships_frame): frames 0-4 face right (the transfer's left side; the hulls fluyt,
-  corvette, brig, frigate, galleon, Style.TSHIPS_LEFT), 5-9 the same facing left (its right side and
-  the kontor, TSHIPS_RIGHT), 10 and 11 the wreck at 99 damage (right and left side). Each hull is as
-  long as the original's and stands where its keel does (the AUSWERTUNG's result_ships fit,
-  tools/comfyui/battle/boards/battle_sheets.py), its grey canvas lifted to white, with foam along
-  its waterline and no dark line (the owner's wishes, 2026-12-28), and no shadow (the original has
-  none, on the water). The lit sheet (the marked ship, blinking) is lighter, in a soft warm glow.
 - TCOMMS and HCOMMS: each button fitted into the box the original frame's picture fills, with the
   command icons' dark line and brown shadow (tools/comfyui/icons/commands/make_sheets.py), the lit
   twin as theirs.
@@ -43,25 +36,18 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/icons/commands"))
-sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/battle/boards"))
 import make_sheets as cmd  # noqa: E402
-import battle_sheets as bs  # noqa: E402
 
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 X = cmd.X
 RENDER = os.path.join(HERE, "render")
 SPEC = {i["id"]: i for i in json.load(open(os.path.join(HERE, "icons.json")))["icons"]}
 SHEETS = [
-    {"file": "assets/transfer/tships.png", "lit": "assets/transfer/tships_lit.png", "frame": [50, 40], "ships": True,
-     "frames": ["ship_fluyt_r", "ship_corvette_r", "ship_brig_r", "ship_frigate_r", "ship_galleon_r",
-                "ship_fluyt_l", "ship_corvette_l", "ship_brig_l", "ship_frigate_l", "ship_galleon_l",
-                "wreck_l", "wreck_r"]},
     {"file": "assets/kontor/tcomms.png", "lit": "assets/kontor/tcomms_lit.png", "frame": [24, 24],
      "frames": ["t_swap", "t_sink", "t_left", "t_right", "t_fleet"]},
     {"file": "assets/harbor/hcomms.png", "lit": "assets/harbor/hcomms_lit.png", "frame": [24, 24],
      "frames": ["h_sell", "h_demolish", "h_repair", "h_build", "h_guns"]},
 ]
-FOAM = np.float32([0xf0, 0xf2, 0xe4]) / 255     # the boards' view's (map_markers/make_view_sheets.py)
 FORT_FRAME = (101, 67)
 FORT_LEVELS = 7
 FORT_STAGES = 6
@@ -80,80 +66,6 @@ def render_forts():
 def master(icon_id):
     f = os.path.join(RENDER, icon_id + ".png")
     return cv2.imread(f, cv2.IMREAD_UNCHANGED) if os.path.exists(f) else None
-
-
-def cropped(img):
-    """The master cut to its alpha, premultiplied (float)."""
-    ys, xs = np.nonzero(img[:, :, 3] > 8)
-    m = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32) / 255
-    m[:, :, :3] *= m[:, :, 3:4]
-    return m
-
-
-def colour(m, gain, ship):
-    """Straight colour as the icons take it: a little more saturation, the gain, and for a hull its
-    grey canvas lifted to white."""
-    a = m[:, :, 3]
-    rgb = np.clip(np.where(a[..., None] > 1e-4, m[:, :, :3] / np.maximum(a[..., None], 1e-4), 0), 0, 1)
-    grey = rgb @ np.float32([0.114, 0.587, 0.299])
-    rgb = np.clip(grey[:, :, None] + (rgb - grey[:, :, None]) * cmd.SATURATION, 0, 1)
-    rgb = np.clip(rgb * gain, 0, 1)
-    if ship:
-        rgb = bs.white_sails(rgb)
-    return rgb, a
-
-
-def ship_frame(icon_id, orig_frame, lit):
-    """A hull (or the wreck) as long as the original's and as tall as the frame allows, standing where
-    the original's keel is: the AUSWERTUNG's fit (battle_sheets.fitted), with foam at a hull, no dark
-    line and no shadow."""
-    img = master(icon_id)
-    box = cmd.picture_box(orig_frame)
-    if img is None or box is None:
-        return None
-    fh, fw = orig_frame.shape[:2]
-    x0, y0, x1, y1 = [v * X for v in box]
-    m = cropped(img)
-    mh, mw = m.shape[:2]
-    s = min((x1 - x0) / mw, (fh * X if icon_id.startswith("ship_") else y1 - y0) / mh)
-    nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
-    m = cv2.resize(m, (nw, nh), interpolation=cv2.INTER_AREA)
-    rgb, a = colour(m, SPEC[icon_id].get("gain", 1.0), icon_id.startswith("ship_"))
-    at = (int(np.clip(x0 + (x1 - x0 - nw) // 2, 0, fw * X - nw)), int(np.clip(y1 - nh, 0, fh * X - nh)))
-    frame, plain = [bs.compose(rgb, a, (fw * X, fh * X), at, l, line_w=0, shadow=False) for l in (lit, False)]
-    return foamed(frame, plain, sum(icon_id.encode())) if icon_id.startswith("ship_") else frame
-
-
-def foamed(frame, plain, seed):
-    """The frame with a thin broken line of foam where the hull meets the water. The line follows its lower edge
-    (the plain frame's, as a lit one has a glow round it), from the stern to where the edge leaves the water
-    under the bow."""
-    h, w = frame.shape[:2]
-    solid = plain[:, :, 3] > 200
-    cols = np.nonzero(solid.any(0))[0]
-    low = np.array([np.nonzero(solid[:, c])[0].max() for c in cols], np.float32)
-    middle = len(low) // 4
-    keel = middle + int(np.argmax(low[middle:-middle]))     # not the rudder
-    first = last = keel
-    while first > 0 and abs(low[first - 1] - low[first]) < 2.5 and low[first - 1] > low[keel] - 20:
-        first -= 1
-    while last < len(cols) - 1 and abs(low[last + 1] - low[last]) < 2.5 and low[last + 1] > low[keel] - 20:
-        last += 1
-    edge = cv2.GaussianBlur(low[first:last + 1][None], (9, 1), 0)[0]
-    rng = np.random.default_rng(seed)
-    knots = np.arange(-2, len(edge) + 6, 7)
-    ys = np.interp(knots, np.arange(len(edge)), edge)
-    over = [(cols[first] + x, y - 0.8 + rng.uniform(-0.5, 0.5)) for x, y in zip(knots, ys)]
-    thick = np.clip(np.minimum(np.arange(len(over)), np.arange(len(over))[::-1]) / 2.0, 0, 1)
-    under = [(x, y + (1.9 + rng.uniform(0, 1.6)) * k) for (x, y), k in zip(over, thick)]
-    foam = np.zeros((h * 4, w * 4), np.uint8)
-    cv2.fillPoly(foam, [np.int32(np.array(over + under[::-1]) * 4)], 255, cv2.LINE_AA)
-    foam = cv2.resize(foam.astype(np.float32) / 255, (w, h), interpolation=cv2.INTER_AREA) * 0.85
-    a = frame[:, :, 3].astype(np.float32) / 255
-    col = frame[:, :, :3].astype(np.float32) / 255
-    out_a = foam + a * (1 - foam)
-    out = (FOAM * foam[..., None] + col * (a * (1 - foam))[..., None]) / np.maximum(out_a, 1e-4)[..., None]
-    return np.clip(np.dstack([out, out_a]) * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
 def button_frame(icon_id, orig_frame, lit):
@@ -188,7 +100,7 @@ def make_sheet(sheet):
         missing = []
         for i, icon_id in enumerate(sheet["frames"]):
             fr = plain[:, i * fw:(i + 1) * fw]
-            f = (ship_frame if sheet.get("ships") else button_frame)(icon_id, fr, lit)
+            f = button_frame(icon_id, fr, lit)
             if f is None:
                 missing.append(icon_id)
                 continue

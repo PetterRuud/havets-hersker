@@ -1,9 +1,8 @@
 """Shared Blender helpers for the chart's markers (copied from tools/blender/goods_icon.py and
 tools/comfyui/battle/ships/render_ships.py and kit.py, which stay as they are): the scene, colours, a
-glTF imported as one object, the Tripo hulls' sails recoloured, faceted builders, and one master
-rendered on a clear background under an orthographic camera.
+glTF imported as one object, faceted builders, and one master rendered on a clear background under an
+orthographic camera.
 """
-import colorsys
 import math
 import random
 
@@ -18,14 +17,6 @@ def srgb(r, g, b, a=1.0):
         c /= 255.0
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     return (lin(r), lin(g), lin(b), a)
-
-
-def to_srgb(c):
-    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
-
-
-def to_linear(c):
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
 def reset():
@@ -55,19 +46,6 @@ def import_joined(path):
         if o is not obj and o.name in bpy.data.objects:
             bpy.data.objects.remove(o)
     return obj
-
-
-def vertex_colour_material(name="vc", attr="Color", rough=0.85):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    node = nt.nodes.new("ShaderNodeVertexColor")
-    node.layer_name = attr
-    nt.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = rough
-    bsdf.inputs["Specular IOR Level"].default_value = 0.2
-    return mat
 
 
 def flat(name, rgb, rough=0.75, metal=0.0, emit=0.0):
@@ -157,128 +135,6 @@ def join(objs, name):
     obj = bpy.context.view_layer.objects.active
     obj.name = name
     return obj
-
-
-# --- The Tripo hulls' sails, as render_ships.py paints them ----------------------------------------
-
-WOOD_HUE, WOOD_PULL, WOOD_SAT, WOOD_VAL = 0.075, 0.75, 1.7, 0.72
-
-
-def is_sail(c):
-    hi, lo = max(c[:3]), min(c[:3])
-    return hi > 0.55 and (hi - lo) / max(hi, 1e-6) < 0.3
-
-
-def wood(c, tune=(1.0, 1.0, WOOD_HUE)):
-    h, s, v = colorsys.rgb_to_hsv(*(to_srgb(x) for x in c[:3]))
-    dh = ((tune[2] - h + 0.5) % 1.0) - 0.5
-    h = (h + dh * WOOD_PULL) % 1.0
-    s = min(0.8, max(s, 0.18) * WOOD_SAT * tune[1])
-    v = min(1.0, v * WOOD_VAL * tune[0])
-    return tuple(to_linear(x) for x in colorsys.hsv_to_rgb(h, s, v)) + (1.0,)
-
-
-def recolour(obj, rgb, tune=(1.0, 1.0, WOOD_HUE)):
-    """Paints obj's sails (its pale, grey-white faces) in rgb, keeping each face's own light and shade
-    of the texture, and turns the rest towards the original's warm wood."""
-    me = obj.data
-    attr = me.color_attributes["Color"]
-    target = srgb(*rgb)
-    lum = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
-    n = 0
-    for poly in me.polygons:
-        cols = [attr.data[i].color for i in poly.loop_indices]
-        avg = [sum(c[k] for c in cols) / len(cols) for k in range(3)]
-        if is_sail(avg):
-            n += 1
-            k = min(1.1, max(0.85, lum(avg) / 0.8))
-            for i in poly.loop_indices:
-                attr.data[i].color = (target[0] * k, target[1] * k, target[2] * k, 1.0)
-        else:
-            for i in poly.loop_indices:
-                attr.data[i].color = wood(attr.data[i].color, tune)
-    return n
-
-
-# brace() is render_ships.py's, but that the sails set along the ship (the jibs) stay where they are: turned with a
-# mast near them they were torn, and a scrap of the corvette's hung in the air before its bow.
-def brace(obj, degrees, floor=0.0):
-    """Turns the square sails and their yards about each mast by degrees, as a ship braced on a
-    tack: the Tripo hulls carry them square across the deck, so seen from the side they were edge
-    on and the album's colour all but gone. The square sails are the sail faces facing along the
-    ship (x); they are grouped by mast along x, and everything in a group's slab above its lowest
-    sail is turned about the vertical through the mast (the mast itself turns about its own axis).
-    Nothing under floor, a share of the ship's height, is taken for a sail or turned: the corvette's pale
-    trim is under its sails, and its bow was torn open with them."""
-    me = obj.data
-    attr = me.color_attributes["Color"]
-    ground = min(v.co.z for v in me.vertices)
-    floor = ground + floor * (max(v.co.z for v in me.vertices) - ground)
-    square, along = [], set()
-    for poly in me.polygons:
-        if poly.center.z < floor:
-            continue
-        cols = [attr.data[i].color for i in poly.loop_indices]
-        avg = [sum(c[k] for c in cols) / len(cols) for k in range(3)]
-        if is_sail(avg) and abs(poly.normal.x) > 0.6 and poly.area > 1e-4:
-            square.append(poly)
-        elif is_sail(avg) and abs(poly.normal.y) > 0.6:
-            along.add(poly.index)
-    square.sort(key=lambda p: p.center.x)
-    groups, cur = [], []
-    for p in square:
-        if cur and p.center.x - cur[-1].center.x > 0.35:
-            groups.append(cur)
-            cur = []
-        cur.append(p)
-    if cur:
-        groups.append(cur)
-    turn = math.radians(degrees)
-    moved = set()
-    for g in groups:
-        if sum(p.area for p in g) < 0.3:
-            continue
-        x0 = min(p.center.x for p in g) - 0.25
-        x1 = max(p.center.x for p in g) + 0.25
-        z0 = max(floor, min(min(me.vertices[v].co.z for v in p.vertices) for p in g) - 0.15)
-        mx = sorted(p.center.x for p in g)[len(g) // 2]
-        rot = Matrix.Rotation(turn, 3, "Z")
-        for poly in me.polygons:
-            c = poly.center
-            if poly.index in moved or poly.index in along or not (x0 <= c.x <= x1 and c.z >= z0):
-                continue
-            moved.add(poly.index)
-            for v in poly.vertices:
-                co = me.vertices[v].co
-                d = rot @ Vector((co.x - mx, co.y, co.z))
-                me.vertices[v].co = Vector((d.x + mx, d.y, d.z))
-    me.update()
-    print("BRACE", obj.name, len(groups), "masts", len(moved), "faces")
-
-
-HULL_TOP = 0.22     # the share of a ship's height that is hull
-
-
-def paint(obj, tune=(1.0, 1.0, WOOD_HUE), trim=None, canvas=None):
-    """Turns everything but obj's sails towards the original's wood; trim (linear) goes on the pale parts of the hull,
-    which are no sails (the corvette's), and canvas evenly on the sails (the fluyt's have grey squares)."""
-    me = obj.data
-    attr = me.color_attributes["Color"]
-    low, top = [f(v.co.z for v in me.vertices) for f in (min, max)]
-    for poly in me.polygons:
-        cols = [attr.data[i].color for i in poly.loop_indices]
-        if not is_sail([sum(c[k] for c in cols) / len(cols) for k in range(3)]):
-            for i in poly.loop_indices:
-                attr.data[i].color = wood(attr.data[i].color, tune)
-        elif trim and poly.center.z < low + HULL_TOP * (top - low):
-            for i in poly.loop_indices:
-                attr.data[i].color = trim
-        elif canvas:
-            for i in poly.loop_indices:
-                attr.data[i].color = canvas
-        poly.use_smooth = False
-    me.materials.clear()
-    me.materials.append(vertex_colour_material(obj.name + "_vc"))
 
 
 # --- One master --------------------------------------------------------------------------------------

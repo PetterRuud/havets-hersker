@@ -706,16 +706,8 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   corner from 40 degrees up as the original's) and the ship (14, the one of the port's button, GCOMMS 4),
   the white flag (`furled_flag` of the command icons since 2026-12-28), the wind rose (its nine frames), the
   computer switch, the truce flags, the speed bar's 22 steps, the boarding sabres (a slim blade, a dark guard, a
-  brown grip and a grey bow on the inner side), the selection frame, the chart's ring, the five hulls under sail and
-  bare, from the one side and the other, the wreck and the whirlpool (GSHIPS 22, sunk: water turning
-  down into its middle, the last of a mast with three torn sails out of it). The hulls are seen from the side, 5
-  degrees up, as GSHIPS and TSHIPS draw them (until 2026-12-28 from 14 degrees and turned 22, so they read as
-  other ships than the original's). `ship_model` does what that view needs when it is given `wood`: the
-  square sails, edge on as the models come, are braced 50 degrees, the hull is pulled to the original's
-  brown, bands (`strakes`) follow its side, and the fluyt, whose sails have holes in the model, gets new ones
-  (`sails`). `galleon_dress` gives the galleon what the original's has over the Tripo model: third sails, a
-  fourth mast, gilt bands at the stern and two rows of gun ports. Without `wood` it is the plain hull the
-  book, the mission letter and the boards' drawings use.
+  brown grip and a grey bow on the inner side), the selection frame and the chart's ring. `ship_model` is the
+  plain Tripo hull the book's and the boards' drawings use; the AUSWERTUNG's own ships are "The small ships" below.
 
       Blender -b -P tools/comfyui/battle/boards/battle_render.py -- tools/comfyui/battle/boards/render [ID ...]
 
@@ -724,8 +716,7 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   first built with; the mission letter's first scenes, the book and the boards' drawings share it.
 
 - `battle_sheets.py` (OpenCV; `render` first renders the masters) lays the masters into `menu.png`
-  (BMENUX, the plain row over the lit, outlined and lit as the command icons are), `result_ships.png`
-  (GSHIPS: each hull as long as the original's, the bare hull in its partner's crop and place),
+  (BMENUX, the plain row over the lit, outlined and lit as the command icons are),
   `rose.png`, `cpu.png`, `truce.png`, `speed.png`, `swords.png`, `frame.png` and `mark.png` (each
   frame rendered on its own pixels, so an animation keeps its scale and centre, with a see-through
   shadow where the original casts one) and `events.jpg`, and writes
@@ -889,9 +880,9 @@ has the commands).
     same side, stretched, their towers at each stage as high as PFORTS' and the wall away from the sun as dark (`fort` in `coast_view.py`). Their cells are 64 x 46 at (360, 9), with room for the shadow.
   - The spyglass (`sights.jpg`) shows the town views: PSIGHT's seven are MBACK's ground 0 of the seven sets, 0.22 as
     large, so ours are ours, cut alike.
-  - Rendered as before: the five hulls broadside with their square sails braced (`view_ships.png`,
-    `view_ships_lit.png`, `view_far_ships.png`; below, "The ships without a line") and the red wind rose with its pale
-    blade (`view_rose.png`, frame 1 north as the original's), its slanting points nearly as long as the straight ones.
+  - The view's ships (`view_ships.png`, `view_ships_lit.png`, `view_far_ships.png`) are "The small ships" below, and the
+    red wind rose with its pale blade (`view_rose.png`, frame 1 north as the original's) is as before, its slanting points
+    nearly as long as the straight ones.
 - **Left alone**: `assets/ui/ships.png` (no code draws it; the chart's fleets are PICONS) and
   `assets/ui/compass.png` (the same picture as `view_rose.png`; `Chart` fetches it but never draws it).
 
@@ -909,23 +900,37 @@ foam and the livelier sea. No model or painting was made again.
 - The line is off (`line_w` 0 in `map_markers/make_sheets.py`'s `compose`) for the chart's fleets, the
   view's ships near and far, the kontor's and transfer's ships and wrecks, the battle's result and the
   yard list's shadows. A lit ship has a soft warm glow (`glow`) where the thin warm line was.
-- The view's ships lie in the water: `afloat` in `make_view_sheets.py` adds a broken reflection, a thin
-  foam along the waterline, higher at the bow, and a short wake. They need room round the original's
-  box, so the cells are 44 x 28 at (-5, -3) and 27 x 17 at (-3, -2) from it (`FleetView.SHIP_NY`,
-  `FAR_SHIP_NY`); the widgets keep the original's boxes.
-- The kontor's and transfer's ships have a thin foam where the hull meets the water (`foamed` in
-  `kontor_ny/kontor_sheets.py`).
-- `mm_kit.brace` no longer turns the sails that lie along the ship, which tore the corvette's jib, nor
-  anything below `HULL_TOP`: the corvette's pale rail counted as sail and tore her bow. `mm_kit.paint` pulls
-  a hull's wood to a brown and gives the sails one even white.
-- The view's ships are the ones the kontor and the AUSWERTUNG show (`ship_model` of
-  `battle/boards/build_battle.py` with each hull's own arguments in `battle/boards/icons.json`; since the fourth round of
-  2026-12-28, "The command and control icons"), so the galleon has her third sails and fourth mast here too.
+- The view's ships lie in the water, with a broken reflection, a thin foam along the waterline, higher at the bow, and a
+  short wake (`afloat`, now in `small_ships/small_sheets.py`). They need room round the original's box, so the cells are
+  44 x 28 at (-5, -3) and 27 x 17 at (-3, -2) from it (`FleetView.SHIP_NY`, `FAR_SHIP_NY`); the widgets keep the
+  original's boxes.
+- The kontor's and transfer's ships have a thin foam where the hull meets the water (`foam_along` there).
 - The harbor's 3D ships and the sea battle's followed the same day, the owner's choice again from
   variants beside each other (`.shots/ship_line/`, `.shots/check_ship_line.gd`). The harbor's (which had
   had the line since 2026-11-14) have a ring of foam at the waterline in its place (`FOAM_SHADER`,
   `_foam_ring` in `harbor_scene.gd`: round the outline of what the hull has at the water). The
   battle's have their foam from the render, and nothing in the battle has a line.
+
+### The small ships (2026-12-29)
+
+The ships seen from the side, on the AUSWERTUNG and the yard list (GSHIPS chunks 0 and 1, `result_ships.png`), in the kontor
+and the transfer (TSHIPS, `tships.png`, `tships_lit.png`) and in the port and fleet cards' picture (PSHIPS,
+`view_ships.png`, `view_ships_lit.png`, `view_far_ships.png`), built in code in the look of the battle's ships and as the
+original draws them (issue #13). Until then they were the harbor's Tripo hulls of November from the side, faceted, with sails
+twice as broad as the original's and other masts, and the wreck was two flags on a heap of logs.
+
+- `small_ships/small_view.py` (Blender) builds the five hulls with `tools/blender/sail_ships.py`, under sail and bare, the
+  wreck and the whirlpool. Everything in it is given where it stands in GSHIPS' own frame, in its pixels: the bow's and the
+  stern's line, the rail with its steps, the bands and ports, each mast, yard, sail, jib and pennant. The yards are braced
+  35 degrees so that the sails show as narrow as the original's. TSHIPS and PSHIPS are the same drawings smaller in the
+  original too, so they come from the same pictures.
+- `small_ships/small_sheets.py` lays the six sheets; the rules for each are at its head.
+- `small_ships/README.md` has what was measured, and what in the original is a slip that is kept.
+- The yard list's shadows are the outlines of `result_ships.png`, so `boards_art/make_art.py` and `ui/dialogs_ny.py KIT_DIR
+  ships` run after it.
+
+      Blender -b -P tools/comfyui/small_ships/small_view.py -- tools/comfyui/small_ships/render samples=96   # 3 minutes
+      PYTHON -I tools/comfyui/small_ships/small_sheets.py
 
 ## The charts (2026-12-28)
 
@@ -1090,13 +1095,8 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
   beside the original's picture is our own. The beach was pale, and the speed, the fleet's name and the
   date, which lie on it where the original has them, could not be read; it is brown and wet at the water
   now, as the original's shore.
-- The ships, `assets/transfer/ny/x4/tships.png` and `tships_lit.png` (TSHIPS, `Style.tships_frame`):
-  the harbor's five Tripo hulls under sail from the side, as the AUSWERTUNG's (`battle/boards`,
-  `result_ships`; since 2026-12-28, "The battle's boards" above), frames 0-4 facing right (fluyt, corvette, brig, frigate,
-  galleon), 5-9 facing left, 10 and 11 the battle boards' wreck; each as long as the original's and
-  standing where its keel stands, the canvas lifted to white, with foam at the hull and no line (until
-  2026-12-28 the dark one) and no shadow. The lit sheet (the marked ship blinks) is lifted as the
-  command icons' lit frame, with a soft warm glow for its line.
+- The ships, `assets/transfer/ny/x4/tships.png` and `tships_lit.png` (TSHIPS, `Style.tships_frame`), are "The small ships"
+  above.
 - The buttons, `assets/kontor/ny/x4/tcomms.png` (TCOMMS: swap, two ships and the red turning
   arrows; sink, a ship broken in two behind the sea, one sail left on her mast; to the left and to the
   right, a ship under two red arrows; the whole fleet, three ships) and

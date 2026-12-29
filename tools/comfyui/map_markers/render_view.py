@@ -1,54 +1,21 @@
-"""The ships and the wind rose of the fleet and port boards' view (FleetView, FUN_000a3a90) for Grafikk: ny,
-rendered in Blender:
+"""The wind rose of the fleet and port boards' view (FleetView, FUN_000a3a90) for Grafikk: ny, rendered in Blender:
+PROSE (view_rose.png), a faceted red eight-point star, plain and with the wind's pale blade at each of the eight
+headings (frame 1 north, clockwise).
 
-    ships         the five ships from the side for PSHIPS chunk 2 (view_ships.png, bows right) and
-                  chunk 0 (view_far_ships.png, bows left): the ones the kontor and the battle's end
-                  show (../battle/boards/icons.json, ship_model), in a clear day's light.
-    rose          PROSE (view_rose.png): a faceted red eight-point star, plain and with the wind's
-                  pale blade at each of the eight headings (frame 1 north, clockwise).
+    Blender -b -P render_view.py -- OUT_DIR [samples=N]
 
-    Blender -b -P render_view.py -- OUT_DIR MODE [samples=N]
-
-make_view_sheets.py lays the renders into the sheets. The coast, towns, forts and spyglass views behind
-them were rendered here too until issue #71; make_view.py makes them now.
+make_view_sheets.py lays the renders into the sheet. The coast, towns, forts and spyglass views behind it were rendered
+here too until issue #71 (make_view.py makes them now), and the view's ships until 2026-12-29 (../small_ships/).
 """
-import json
 import math
 import os
 import sys
 
-import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mm_kit as K  # noqa: E402
-
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-BOARDS = os.path.join(ROOT, "tools/comfyui/battle/boards")
-sys.path[1:1] = [BOARDS, os.path.join(ROOT, "tools/comfyui/icons/commands")]
-import build_battle as BB  # noqa: E402
-
-
-def ships(out, samples):
-    hulls = ["brig", "corvette", "frigate", "fluyt", "galleon"]
-    icons = {i["id"]: i for i in json.load(open(os.path.join(BOARDS, "icons.json")))["icons"]}
-    for far in (False, True):
-        for kind in hulls:
-            K.reset()
-            K.scene(size=384, samples=samples, sky=0.7)
-            objs = BB.ship_model(keep_bounds=False, **icons["ship_" + kind]["parts"][0]["args"])
-            # Bow (+x) to the right for the near ships, to the left for the far.
-            for o in objs:
-                o.data.transform(Matrix.Rotation(math.pi if far else 0.0, 4, "Z"))
-            K.sun(bearing=-120, height=38, energy=4.2)
-            K.camera(objs, elev=5.0, fill=0.96)
-            # The sea's surface hides the hull below the waterline, as the battle's cut plane does.
-            bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
-            cut = bpy.context.active_object
-            cut.is_holdout = True
-            K.render(os.path.join(out, "%s_%s.png" % ("far" if far else "near", kind)))
-            print("SHIP", far, kind)
 
 
 def rose(out, samples):
@@ -94,9 +61,9 @@ def star_point(bearing, r, w, h, lit, shade, z=0.0):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     out = os.path.abspath(argv[0])
-    opts = dict(a.split("=", 1) for a in argv[2:])
+    opts = dict(a.split("=", 1) for a in argv[1:])
     os.makedirs(out, exist_ok=True)
-    {"ships": ships, "rose": rose}[argv[1]](out, int(opts.get("samples", 64)))
+    rose(out, int(opts.get("samples", 64)))
 
 
 if __name__ == "__main__":

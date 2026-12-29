@@ -26,8 +26,9 @@ TAU = math.tau
 
 # --- Materials ---------------------------------------------------------------------------------------
 
-def canvas(colour, light=0.22, worn=1.0):
-    """Sailcloth: strips sewn side by side, streaked from head to foot by weather, a little light let through.
+def canvas(colour, light=0.22, worn=1.0, grey=0.0):
+    """Sailcloth: strips sewn side by side, streaked from head to foot by weather, a little light let through,
+    darker by the share grey towards a mainsail's foot.
     "cloth" on the mesh is (across, down from the head, the sail's own number), in units."""
     n = S.Net("m_canvas_%02x%02x%02x_%d" % (*colour, int(light * 100)), 0.95, 0.05)
     x, down, own = n.node("SeparateXYZ", n.colour_of("cloth")).outputs[:3]
@@ -40,6 +41,8 @@ def canvas(colour, light=0.22, worn=1.0):
     c = n.times(c, n.span(seam, 0.44, 0.49, 1.0, 0.8))
     # Darker where it gathers at the head.
     c = n.times(c, n.span(down, 0.0, 0.35, 0.72, 1.0))
+    if grey:
+        c = n.times(c, n.span(down, 0.4, 2.2, 1.0, 1.0 - grey))
     n.bump(n.math("ADD", streak, n.math("MULTIPLY", broad, 2.0)), 0.7, 0.1)
     n.done(c)
     t = n.t
@@ -320,15 +323,20 @@ LOFTED = {
 def loft(parts, spec):
     """spec: LOFTED's, and what a hull may have of its own: tuck, the share of its length over which the stern is
     rounded; full, how bluff the bow is; stern, how much it narrows aft; tumble, how much narrower the rail is than
-    the belly under it; rake, how far the bow leans out; knee, how far the head reaches ahead of it (0: none)."""
+    the belly under it; rake, how far the bow leans out; knee, how far the head reaches ahead of it (0: none); top, the
+    rail's own height over the share of its length, where it steps up and down over the sheer that rail gives; stem and
+    counter, how far the bow and the stern stand out over the water at a height; lantern, False for none."""
     aft, fore, beam, tuck = spec["aft"], spec["fore"], spec["beam"], spec.get("tuck", 0.0)
     bluff, narrow, tumble = spec.get("full", 2.6), spec.get("stern", 0.62), spec.get("tumble", 0.0)
     lean, reach = spec.get("rake", 0.75), spec.get("knee", 0.62)
     mid, up_aft, up_fore = spec["rail"]
-    rail = lambda k: mid + up_aft * max(0.0, 1 - k * 1.7) ** 2 + up_fore * max(0.0, (k - 0.45) / 0.55) ** 2  # noqa: E731
+    sheer = lambda k: mid + up_aft * max(0.0, 1 - k * 1.7) ** 2 + up_fore * max(0.0, (k - 0.45) / 0.55) ** 2  # noqa: E731
+
+    rail = spec.get("top", sheer)
+    stem, counter = spec.get("stem"), spec.get("counter")
 
     def skin(k, z):
-        share = z / rail(k)
+        share = z / sheer(k)
         wide = 0.80 + 0.2 * math.sin(math.pi * min(1.0, max(0.0, (share + 0.55) / 1.05)) * 0.5) - 0.11 * max(0.0, share - 0.45) ** 1.3 * 1.8
         if share < 0:
             wide *= 1 - 0.5 * share ** 2
@@ -338,7 +346,8 @@ def loft(parts, spec):
         full = bluff + 0.6 * max(0.0, share)
         bow = (1.0 - max(0.0, (k - 0.6) / 0.4) ** full)
         stern = 1.0 - (narrow - 0.3 * max(0.0, min(1.0, share))) * max(0.0, (0.36 - k) / 0.36) ** 2
-        rake = lean * max(0.0, share + 0.3) ** 1.6 * max(0.0, (k - 0.7) / 0.3) ** 2 - 0.36 * max(0.0, share) * max(0.0, (0.14 - k) / 0.14)
+        out = stem(z) if stem else lean * max(0.0, share + 0.3) ** 1.6
+        rake = out * max(0.0, (k - 0.7) / 0.3) ** 2 - (counter(z) if counter else 0.36 * max(0.0, share)) * max(0.0, (0.14 - k) / 0.14)
         if k < tuck:                       # a stern rounded as it is seen from above
             stern *= 0.45 + 0.55 * math.sqrt(1 - ((tuck - k) / tuck) ** 2)
         return Vector((aft + (fore - aft) * k + rake, max(0.02, beam * wide * bow * stern), z))
@@ -351,16 +360,17 @@ def loft(parts, spec):
                 share = -0.6 + 1.6 * j / rows
                 p = skin(k, share * rail(k))
                 verts.append((p.x, p.y * s, p.z))
-                extra.append((p.x + 9 * s, p.z, share))
+                extra.append((p.x + 9 * s, p.z, p.z / sheer(k)))
         n = rows + 1
         parts.add("hull", verts, [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(steps) for j in range(rows)], extra)
         for share, r in ((1.0, 0.045), (0.78, 0.03), (0.5, 0.035)):
-            parts.tube("spar", [(p.x, p.y * s, p.z) for p in (skin(i / 40, share * rail(i / 40)) for i in range(41))], r, 6)
+            line = rail if share == 1.0 else sheer
+            parts.tube("spar", [(p.x, p.y * s, p.z) for p in (skin(i / 40, share * line(i / 40)) for i in range(41))], r, 6)
         first, step, count, share = spec["ports"]
         for i in range(count):
             k = (first + step * i - aft) / (fore - aft)
-            p = skin(k, share * rail(k))
-            q = skin(k + 0.02, share * rail(k))
+            p = skin(k, share * sheer(k))
+            q = skin(k + 0.02, share * sheer(k))
             turn = math.atan2(s * (q.y - p.y), q.x - p.x)
             parts.box("dark", (p.x, s * p.y, p.z), (0.2, 0.06, 0.17), turn)
             parts.box("lid", (p.x, s * (p.y + 0.07), p.z + 0.13), (0.23, 0.16, 0.03), turn)
@@ -376,8 +386,9 @@ def loft(parts, spec):
         p = skin(0, high * 0.66)
         parts.box("pane", (p.x - 0.03, p.y * 0.36 * (i - 2), high * 0.66), (0.06, p.y * 0.25, high * 0.2))
     top = skin(0, high)
-    parts.tube("gilt", [(top.x - 0.12, 0, high), (top.x - 0.12, 0, high + 0.2)], 0.02, 6)
-    parts.tube("gilt", [(top.x - 0.12, 0, high + 0.18), (top.x - 0.12, 0, high + 0.24), (top.x - 0.12, 0, high + 0.4), (top.x - 0.12, 0, high + 0.46)], [0.05, 0.08, 0.08, 0.02], 8)
+    if spec.get("lantern", True):
+        parts.tube("gilt", [(top.x - 0.12, 0, high), (top.x - 0.12, 0, high + 0.2)], 0.02, 6)
+        parts.tube("gilt", [(top.x - 0.12, 0, high + 0.18), (top.x - 0.12, 0, high + 0.24), (top.x - 0.12, 0, high + 0.4), (top.x - 0.12, 0, high + 0.46)], [0.05, 0.08, 0.08, 0.02], 8)
     # The deck, inside the rail.
     n = 40
     deck = []

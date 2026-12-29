@@ -1,285 +1,139 @@
-"""The fire over a burning lot for Grafikk: ny (film MANIM1, Plots.play_fire): low-poly flames, smoke
-and embers over a factory's footprint, seen at the town views' slant, on a clear background, in the
-original's 77 frames at its 14.08 a second (MANIM1.SMK, 68 x 56). The original's town plays it round
-for as long as the town is shown (FUN_00080090's widget flags 0x835, bit 1), so every motion here is
-periodic in the 77 frames and frame 76 runs into frame 0: the fire burns as the original's does,
-high, a lull a third of the way in, high again, a shorter lull near the end. (The first cut sank to
-embers at the end, as the remake then played it once.)
+"""The fire over a burning lot for Grafikk: ny (film MANIM1, Plots.play_fire), after the original's: one tall flame and five
+small ones round it, on a clear background, in its 77 frames at its 14.08 a second (MANIM1.SMK, 68 x 56).
 
-    Blender -b -P tools/comfyui/films_ny/fire.py -- OUT_DIR [frames=0,30] [scale=4] [samples=32]
+    Blender -b -P tools/comfyui/films_ny/fire.py -- OUT_DIR [frames=0,30] [scale=4] [samples=48]
 
-writes OUT_DIR/NNN.png (68 x 56 times scale, RGBA). The footprint is the view factories' (two units
-across, tools/blender/factory_sprite.py and Plots.view_factory), its middle at the frame's bottom
-middle less FOOT pixels, so Plots.play_fire stands the film's foot on the burnt factory's ground.
-The flames are flat-shaded emissive facets (a yellow core, orange, red tips), the smoke faceted
-blobs in the seas' light with the flames' glow under them.
+writes OUT_DIR/NNN.png (68 x 56 times scale, RGBA). The original is one filmed flame laid six times over a building, and
+where each of them stands (FIRES), how high and how strong it burns from frame to frame (HIGH, STRONG) are read from its
+frames. The flames are the mission letter's burning volumes (../missions_ny/missions_fire.py). They stand on a lot seen at the
+town views' slant, whose middle is FOOT pixels over the frame's lower edge (Plots.FIRE_FOOT, FIRE_UNITS).
+
+The original's town plays it round for as long as the town is shown (FUN_00080090's widget flags 0x835, bit 1), so the last
+JOIN frames pass over into the fire as it was before the first, and frame 76 runs into frame 0.
 """
 import math
 import os
-import random
 import sys
 
-import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import scene_kit as sk  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "missions_ny"))
+import missions_fire as F  # noqa: E402
+import missions_scenes as M  # noqa: E402
+import town_surfaces as S  # noqa: E402
 
-FRAMES = 77
-FPS = 100000.0 / 7100.0
+FRAMES, FPS, JOIN = 77, 100000.0 / 7100.0, 14
 W, H = 68, 56
-# The view factories' slant, between their 16 and 21 degree renders.
-SLANT = 18.0
-# How many units the frame is across, and how far up from its bottom the footprint's middle stands.
-ACROSS = 2.9
-FOOT = 6.0
-CORE = (255, 236, 150)
-FLAME = (255, 150, 36)
-TIP = (214, 62, 22)
-SMOKE = (96, 90, 84)
+SLANT = 18.0        # the view factories' slant, between their 16 and 21 degree renders
+ACROSS = 2.9        # how many of the views' units the frame is across
+FOOT = 6.0          # how far up from its bottom the lot's middle stands
+UNIT = ACROSS / W
+# The flames: the foot's place in the frame, how wide it is there, and how high the flame is beside the tall one's. They stand
+# as the original's do, but for the two on the roofs, which are (20, 32) and (48, 27) there: ny's burnt works are lower.
+# The tall one is two that burn into each other, as broad half way up as at the foot.
+FIRES = [(32.0, 51.6, 12.0, 0.98), (38.0, 52.0, 12.0, 1.0), (20.8, 34.6, 7.0, 0.5), (17.6, 44.6, 7.0, 0.48), (26.6, 39.2, 8.0, 0.6), (47.6, 34.4, 7.2, 0.52), (50.8, 46.0, 7.2, 0.5)]
+# The tall flame's height in the frame's pixels, and how bright it is of the brightest, at every fourth frame; round.
+HIGH = [29, 26, 31, 32, 26, 23, 19, 21, 24, 27, 27, 28, 32, 37, 35, 24, 23, 28, 34, 33]
+STRONG = [0.8, 0.82, 0.98, 0.72, 0.36, 0.3, 0.34, 0.42, 0.52, 0.62, 0.6, 0.6, 0.62, 0.6, 0.5, 0.44, 0.42, 0.56, 0.64, 0.74]
 
 
-def opts_from(argv):
-    return dict(a.split("=", 1) for a in argv if "=" in a)
+def course(knots, f):
+    """A round course read off at frame f, smoothly between its knots."""
+    at = (f % FRAMES) / FRAMES * len(knots)
+    i, t = int(at), at - int(at)
+    a, b, c, d = (knots[(i + k) % len(knots)] for k in (-1, 0, 1, 2))
+    return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
 
 
-def envelope(f):
-    """How high the fire stands at frame f (0..1), round in the 77 frames as MANIM1's: high, a lull
-    about frame 22, high again, a shorter lull about frame 65, high at the turn."""
-    t = (f % FRAMES) / FRAMES
+def light(k, share):
+    """Lets the flame that F.flame has just made burn after the course: its height and its glow at each moment, and its end
+    passing over into its beginning."""
+    d, name, step, low, shape, still = F.LIVE[-1]
+    most = max(HIGH) * share * UNIT
 
-    def dip(centre, width, depth):
-        d = min(abs(t - centre), 1.0 - abs(t - centre))
-        return depth * math.exp(-(d / width) ** 2)
-    return 1.0 - dip(0.29, 0.1, 0.38) - dip(0.85, 0.07, 0.25)
-
-
-def turn(f, rate):
-    """An angle that runs at about rate radians a second and comes round a whole number of times
-    in the film, so frame FRAMES is frame 0 again."""
-    cycles = max(1, round(rate * FRAMES / FPS / math.tau))
-    return math.tau * cycles * (f % FRAMES) / FRAMES
-
-
-def emission(name):
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    for n in list(nt.nodes):
-        nt.nodes.remove(n)
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    col = nt.nodes.new("ShaderNodeVertexColor")
-    col.layer_name = "Color"
-    em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 1.6
-    nt.links.new(col.outputs["Color"], em.inputs["Color"])
-    nt.links.new(em.outputs[0], out.inputs["Surface"])
-    return m
+    def value(p, t):
+        f = t * FPS
+        tall = course(HIGH, f) * share * UNIT / most
+        glow = 0.25 + 0.75 * course(STRONG, f)
+        q = p.copy()
+        q[:, 2] /= tall
+        q[:, :2] /= 0.72 + 0.28 * glow
+        out = still(q, t)
+        late = (f % FRAMES) - (FRAMES - JOIN)
+        if late > 0:
+            s = late / JOIN
+            s = s * s * (3 - 2 * s)
+            out = np.sqrt((1 - s) * out ** 2 + s * still(q, t - FRAMES / FPS) ** 2)
+        return out * glow
+    F.LIVE[-1] = (d, name, step, low, shape, value)
 
 
-def smoke_material():
-    m = bpy.data.materials.new("smoke")
-    m.use_nodes = True
-    nt = m.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    bsdf.inputs["Roughness"].default_value = 1.0
-    bsdf.inputs["Specular IOR Level"].default_value = 0.0
-    col = nt.nodes.new("ShaderNodeVertexColor")
-    col.layer_name = "Color"
-    nt.links.new(col.outputs["Color"], bsdf.inputs["Base Color"])
-    attr = nt.nodes.new("ShaderNodeAttribute")
-    attr.attribute_name = "alpha"
-    attr.attribute_type = "OBJECT"
-    nt.links.new(attr.outputs["Fac"], bsdf.inputs["Alpha"])
-    return m
+def shown(v):
+    """Linear light as the screen shows it."""
+    v = np.clip(v, 0, 1)
+    return np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055)
 
 
-def mix(a, b, t):
-    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
-
-
-def flame_colour(h):
-    """The colour of a facet at h (0 its foot, 1 its tip)."""
-    return mix(CORE, FLAME, min(1.0, h / 0.45)) if h < 0.45 else mix(FLAME, TIP, min(1.0, (h - 0.45) / 0.55))
-
-
-class Tongue:
-    """One flame: a five-sided spire whose rings sway and flicker, rebuilt every frame."""
-
-    def __init__(self, rnd, at, height, radius, mat):
-        self.at, self.height, self.radius = at, height, radius
-        self.phase = rnd.uniform(0, math.tau)
-        self.speed = rnd.uniform(0.7, 1.3)
-        self.rnd = rnd
-        self.sides = 5
-        self.rings = 4
-        me = bpy.data.meshes.new("flame")
-        self.obj = bpy.data.objects.new("flame", me)
-        bpy.context.scene.collection.objects.link(self.obj)
-        me.materials.append(mat)
-        self.obj.visible_shadow = False
-
-    def build(self, f, power):
-        rnd = random.Random(hash((self.phase, f)))
-        flick = 0.62 + 0.38 * math.sin(self.phase + turn(f, 9.0 * self.speed)) * math.sin(self.phase * 1.7 + turn(f, 5.3))
-        h = self.height * power * (0.75 + 0.35 * flick) * (0.9 + 0.2 * rnd.random())
-        bm = bmesh.new()
-        rings = []
-        for k in range(self.rings):
-            s = k / self.rings
-            r = self.radius * (1.0 - s) ** 0.8 * (0.85 + 0.3 * rnd.random()) * min(1.0, 0.4 + power)
-            sway = Vector((0.12 * s * s * math.sin(self.phase + turn(f, 6.0) + s * 2.0) + 0.08 * s * s,
-                           0.08 * s * s * math.cos(self.phase * 0.7 + turn(f, 5.0)), 0))
-            c = self.at + sway + Vector((0, 0, h * s))
-            rot = self.phase + k * 0.6
-            rings.append([bm.verts.new(c + Vector((r * math.cos(rot + a * math.tau / self.sides),
-                                                   r * math.sin(rot + a * math.tau / self.sides), 0)))
-                          for a in range(self.sides)])
-        tip = bm.verts.new(self.at + Vector((0.1 + 0.1 * math.sin(self.phase + turn(f, 7.0)), 0.0, h)))
-        faces = []
-        for k in range(self.rings - 1):
-            for a in range(self.sides):
-                b = (a + 1) % self.sides
-                faces.append((bm.faces.new((rings[k][a], rings[k][b], rings[k + 1][b], rings[k + 1][a])), (k + 0.5) / self.rings))
-        for a in range(self.sides):
-            b = (a + 1) % self.sides
-            faces.append((bm.faces.new((rings[-1][a], rings[-1][b], tip)), 0.95))
-        bmesh.ops.triangulate(bm, faces=[x[0] for x in faces])
-        me = self.obj.data
-        bm.to_mesh(me)
-        bm.free()
-        if "Color" not in me.color_attributes:
-            me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
-        col = me.color_attributes["Color"]
-        for poly in me.polygons:
-            poly.use_smooth = False
-            hz = (poly.center.z - self.at.z) / max(h, 1e-3)
-            c = sk.srgb(*flame_colour(max(0.0, min(1.0, hz + rnd.uniform(-0.08, 0.08)))))
-            for li in poly.loop_indices:
-                col.data[li].color = c
-        me.update()
-
-
-def puff_mesh(rnd, name, mat):
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
-    for v in bm.verts:
-        v.co *= 1.0 + rnd.uniform(-0.18, 0.18)
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    col = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
-    for poly in me.polygons:
-        poly.use_smooth = False
-        k = rnd.uniform(0.85, 1.15)
-        for li in poly.loop_indices:
-            col.data[li].color = sk.srgb(*(min(255, c * k) for c in SMOKE))
-    me.materials.append(mat)
-    obj = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.visible_shadow = False
-    return obj
+def clear(path, out):
+    """A flame has no body, so Blender gives it no cover: here it covers as much as it shines."""
+    im = bpy.data.images.load(path)
+    w, h = im.size
+    px = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(px)
+    bpy.data.images.remove(im)
+    rgb = shown(px.reshape(-1, 4)[:, :3])
+    peak = rgb.max(1)
+    cover = np.clip(1 - (1 - peak) ** 1.35, 0, 1)
+    cover[cover < 0.02] = 0
+    to = bpy.data.images.new("out", w, h, alpha=True)
+    to.alpha_mode = "STRAIGHT"
+    to.pixels.foreach_set(np.concatenate([np.clip(rgb / np.maximum(cover, 1e-3)[:, None], 0, 1), cover[:, None]], 1).astype(np.float32).ravel())
+    to.filepath_raw, to.file_format = out, "PNG"
+    to.save()
+    bpy.data.images.remove(to)
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
-    out_dir = os.path.abspath(argv[0])
-    opts = opts_from(argv[1:])
+    out, opts = os.path.abspath(argv[0]), dict(a.split("=", 1) for a in argv[1:] if "=" in a)
     scale = int(opts.get("scale", 4))
-    samples = int(opts.get("samples", 32))
     only = [int(f) for f in opts["frames"].split(",")] if "frames" in opts else None
-    sk.reset()
-    sc = sk.setup_render(W * scale, H * scale, samples, transparent=True)
-    world = bpy.data.worlds.new("sky")
-    world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (*sk.FILL, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = sk.FILL_STRENGTH
-    sc.world = world
-    sk.sun((-0.6, -0.5, 0.62))
-    # The camera: orthographic, looking north and down by SLANT, the footprint's middle FOOT pixels up.
+    M.reset()
+    sc = bpy.context.scene
+    # The eye looks north and down by SLANT, from far enough that nothing narrows; the lot's middle is FOOT pixels up.
     e = math.radians(SLANT)
-    look = Vector((0, math.cos(e), -math.sin(e)))
-    up = Vector((0, math.sin(e), math.cos(e)))
-    cam_data = bpy.data.cameras.new("cam")
-    cam_data.type = "ORTHO"
-    cam_data.ortho_scale = ACROSS
-    cam = bpy.data.objects.new("cam", cam_data)
+    look, up = Vector((0, math.cos(e), -math.sin(e))), Vector((0, math.sin(e), math.cos(e)))
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type, cam.data.ortho_scale = "ORTHO", ACROSS
+    cam.location, cam.rotation_euler = up * ((H / 2 - FOOT) * UNIT) - look * 20, look.to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(cam)
-    units = ACROSS / W
-    mid = up * ((H / 2.0 - FOOT) * units)
-    cam.location = mid - look * 20
-    cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam
-    # The flames' glow on the smoke and on each other.
-    glow = bpy.data.lights.new("glow", "POINT")
-    glow.color = (1.0, 0.55, 0.2)
-    glow_obj = bpy.data.objects.new("glow", glow)
-    sc.collection.objects.link(glow_obj)
-    glow_obj.location = (0, 0, 0.5)
-    rnd = random.Random(1997)
-    fmat = emission("flame")
-    tongues = []
-    # Big tongues over the middle, small ones at the footprint's edge (an ellipse 2 x 1.2).
-    for k in range(18):
-        a = rnd.uniform(0, math.tau)
-        r = math.sqrt(rnd.random())
-        at = Vector((0.85 * r * math.cos(a), 0.5 * r * math.sin(a), 0.0))
-        big = 1.0 - 0.55 * r
-        tongues.append(Tongue(rnd, at, rnd.uniform(0.8, 1.3) * big * 1.75, rnd.uniform(0.14, 0.24) * (0.6 + big * 0.5), fmat))
-    smat = smoke_material()
-    # How high a puff's top may stand (at its depth, y 0.3) and still be in the frame: the frame's top
-    # is H - FOOT pixels over the footprint's middle along the camera's up.
-    top_z = ((H - FOOT) * units - 0.3 * math.sin(e)) / math.cos(e)
-    # Puffs: born in turn, rising and drifting right with the wind, growing, thinning out, and gone
-    # before they reach the frame's top edge (which cut them off at first).
-    puffs = []
-    for k in range(26):
-        p = puff_mesh(rnd, "puff%d" % k, smat)
-        puffs.append((p, k * FRAMES / 26.0 - 12.0, rnd.uniform(-0.45, 0.45), rnd.uniform(0.13, 0.2)))
-    emat = emission("ember")
-    embers = []
-    for k in range(14):
-        me = bpy.data.meshes.new("ember")
-        s = 0.024
-        me.from_pydata([(0, 0, s), (s, 0, -s), (-s, s, -s), (-s, -s, -s)], [], [(0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)])
-        col = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
-        for li in range(len(me.loops)):
-            col.data[li].color = sk.srgb(255, 190, 70)
-        me.materials.append(emat)
-        ob = bpy.data.objects.new("ember", me)
-        sc.collection.objects.link(ob)
-        embers.append((ob, rnd.uniform(0, FRAMES), rnd.uniform(-0.8, 0.8), rnd.uniform(0.6, 1.1), rnd.uniform(0, math.tau)))
-    os.makedirs(out_dir, exist_ok=True)
+    for k, (x, y, wide, share) in enumerate(FIRES):
+        F.flame(((x - W / 2) * UNIT, -0.02 * k, (H - FOOT - y) * UNIT / math.cos(e)), wide * UNIT * 0.63, 1.12 * max(HIGH) * share * UNIT / math.cos(e), seed=3 + 4 * k, lean=(0.05 * share, 0.0), heat=1.0, fine=22 if k < 2 else 12)
+        light(k, share)
+    sc.render.engine = "CYCLES"
+    S.render_on_gpu(sc)
+    sc.cycles.samples, sc.cycles.use_denoising = int(opts.get("samples", 48)), True
+    sc.render.film_transparent = True
+    sc.render.resolution_x, sc.render.resolution_y = W * scale, H * scale
+    sc.view_settings.view_transform = "Standard"
+    sc.render.image_settings.file_format, sc.render.image_settings.color_mode, sc.render.image_settings.color_depth = "OPEN_EXR", "RGBA", "16"
+    os.makedirs(out, exist_ok=True)
+    raw = os.path.join(out, "raw.exr")
     for f in range(FRAMES):
         if only is not None and f not in only:
             continue
-        power = envelope(f)
-        for tg in tongues:
-            tg.build(f, power)
-        glow.energy = 60.0 * power
-        for p, born, x0, size in puffs:
-            age = ((f - born) % FRAMES) / 22.0
-            if age < 0.0 or age > 1.0:
-                p.hide_render = True
-                continue
-            p.hide_render = False
-            # Thicker while the fire is high; the last puffs rise after it has gone down.
-            p.location = Vector((x0 * 0.6 + age * 0.55, 0.3, 1.15 + age * 0.75))
-            sz = size * (0.7 + 1.0 * age) * (0.6 + 0.4 * envelope(int(born) % FRAMES))
-            p.scale = (sz * 1.2, sz, sz)
-            p.rotation_euler = (age * 1.3, age * 0.7, born)
-            room = min(1.0, max(0.0, (top_z - 0.06 - (p.location.z + sz * 1.2)) / 0.3))
-            p["alpha"] = 0.8 * min(1.0, age * 4.0) * (1.0 - age) ** 1.5 * room
-            p.hide_render = room <= 0.0
-        for ob, born, x0, speed, ph in embers:
-            # Three rises a film, so the embers come round with it.
-            age = ((f - born) % (FRAMES / 3.0)) / (FRAMES / 3.0)
-            ob.location = Vector((x0 + age * 0.3 + 0.08 * math.sin(ph + age * 9), -0.2, 0.5 + age * 1.6 * speed))
-            ob.rotation_euler = (age * 7 + ph, age * 5, ph)
-            ob.hide_render = power < 0.15 or (age > 0.85)
-        sk.render(os.path.join(out_dir, "%03d.png" % f))
+        F.burn(f / FPS)
+        sc.render.filepath = raw
+        bpy.ops.render.render(write_still=True)
+        clear(raw, os.path.join(out, "%03d.png" % f))
+        print("RENDERED", f, flush=True)
+    os.remove(raw)
+    for q in F.LIVE:
+        os.remove(q[0].filepath)
 
 
 if __name__ == "__main__":

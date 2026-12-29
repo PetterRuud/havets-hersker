@@ -1,8 +1,8 @@
 # The films of Grafikk: ny
 
-Films for "Grafikk: ny" in place of four groups of the original's films. The ship page's five and the round screen's twelve
-flags are rendered after the originals in the look of the harbor and the battle (2026-12-29); the globe
-(the command icons' Tripo model turned round) and the low-poly fire are of 2026-12-12. The classic look keeps the original's films, and so
+Films for "Grafikk: ny" in place of four groups of the original's films. The ship page's five, the round screen's twelve
+flags and the town's fire are rendered after the originals in the look of the harbor and the battle (2026-12-29); the globe
+is still that of 2026-12-12, the command icons' Tripo model turned round. The classic look keeps the original's films, and so
 does ny for the end films (`extro*`); the news boards' films are `../news_ny/`'s.
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
 starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe.
@@ -14,7 +14,7 @@ starts, so one started after a switch of "Grafikk" is the new look's. Everything
 | `brigg`, `korvette`, `fregatte`, `fleute`, `galeone` | the ship page (the buy box's "i", `ShipSheet`) | 81, 81, 61, 81, 101 at 10/s, 640 × 240 shown 640 × 480 | the originals' five scenes built and rendered again (pack ice, a moonlit night, a broadside at dusk, a harbor at night, a swell by day), 1280 × 960 |
 | `globe` | the Chronik, CPANEL + (45, 57) | 33 at 10/s, 96 × 96, black clear | the Tripo globe's ball turned once round, 384 × 384 with alpha |
 | `sanim1`..`12` | the round screen, (241, 39) on SBACK | 10 (+ ring frame on 1..5) at 10/s, 204 × 252 (6..12: 204 × 240) | the original's twelve flags on the original's cloth, over its masts and clouds built and rendered again, 408 × 504 |
-| `manim1` | a burning lot in the town | 77 at 14.08/s, 68 × 56, black clear | low-poly flames, smoke and embers, 272 × 224 with alpha |
+| `manim1` | a burning lot in the town | 77 at 14.08/s, 68 × 56, black clear | the original's tall flame and five small ones in burning volumes, 272 × 224 with alpha |
 
 Each new film keeps its original's frame count, rate and size in its header, and its frames are
 larger. The flags are the exception: all twelve are ten frames, the wave's period, with no ring frame,
@@ -34,7 +34,7 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
     $B -b -P tools/comfyui/films_ny/round_flags.py -- tools/comfyui/films_ny/out/flags \
         tools/comfyui/films_ny/out/flags/sky.png tools/comfyui/films_ny/out/flags/tex \
         back flags=1,2,3,4,5,6,7,8,9,10,11,12       # ~10 min
-    $B -b -P tools/comfyui/films_ny/fire.py -- tools/comfyui/films_ny/out/fire          # ~3 min
+    $B -b -P tools/comfyui/films_ny/fire.py -- tools/comfyui/films_ny/out/fire          # ~5 min
     $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [compare]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 
@@ -65,7 +65,7 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
   - `galeone`: the galleon from low on the water, the sun behind her sails, her painted castle, the cliffs and the gulls.
   - Different from the originals on purpose: the pictures are sharp where the originals have the marks of a film pressed
     small, and the fluyt's town is a town of houses where the original's is a smear of them.
-- `scene_kit.py` holds what the low-poly films share (globe.py, fire.py and the small news board's, `../news_ny/sailor_films.py`): a light, the
+- `scene_kit.py` holds what the low-poly films share (globe.py and the small news board's, `../news_ny/sailor_films.py`): a light, the
   render settings, a sky only the camera sees, a faceted sea that waves, a haze, clouds and spars.
 - `globe.py` renders the globe.
   - The command icons' Tripo globe (`icons/commands/models/globe.glb`) is split: the faces within
@@ -100,18 +100,17 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
 - `flag_textures.py` writes the shared flags' flat designs (`../flags/designs.py`) by film. The news film with the pirate's
   flag uses it still (`../news_ny/`); the round screen did until 2026-12-29.
 - `fire.py` renders the fire.
-  - It burns in a footprint the size of the view factories (two units across, seen at 18 degrees).
-    Its middle stands at (34, 50) of the 68 × 56 frame, and the frame is 2.9 units across;
-    `Plots.FIRE_FOOT` and `FIRE_UNITS` must match these.
-  - The flames are 18 five-sided spires. They are flat-shaded emissive facets, coloured by height:
-    a yellow core, orange, red tips. They sway and flicker every frame.
-  - Smoke puffs rise and drift right, and fade out before the frame's top edge (they were cut off
-    there at first, 2026-12-12); embers rise.
-  - The fire follows MANIM1's course: high, a lull a third of the way in, high again, a shorter
-    lull near the end. Every motion (the envelope, the flames' flicker and sway, the puffs, the
-    embers) is periodic in the 77 frames, so frame 76 runs into frame 0: the original's town plays
-    the film round for as long as the town is shown (widget flags 0x835). The first cut sank to
-    embers over its last 16 frames, when the remake played it once (2026-12-12).
+  - MANIM1 is one filmed flame laid six times over a building: a tall one at its foot and five small ones round it. Where
+    each stands (`FIRES`), and how high and how bright the flame is through the film (`HIGH`, `STRONG`: high, a lull a
+    fourth of the way in, slowly up again, a spurt, a shorter lull), were read from its frames.
+  - The flames are the mission letter's burning volumes (`../missions_ny/missions_fire.py`, `flame` and `burn`), each with
+    its own tongues. The two that burn on the roof stand lower than the original's, since ny's burnt works are lower; so all
+    six stand on both works' sprites at all four slants.
+  - A flame has no body, so `clear` gives each pixel as much cover as it shines.
+  - The lot's middle stands at (34, 50) of the 68 × 56 frame, seen at 18 degrees, and the frame is 2.9 units across (the works
+    are two); `Plots.FIRE_FOOT` and `FIRE_UNITS` must match these.
+  - The original's town plays the film round for as long as the town is shown (widget flags 0x835), so the last 14 frames
+    pass over into the fire as it was before the first, and frame 76 runs into frame 0.
 - `pack.py` turns the renders into the HDMV films (WebP frames, alpha where the original's black is
   clear).
   - The original's frame count, rate and size are read from `assets/video/<film>.pack`. A ship film's last frame is its first.

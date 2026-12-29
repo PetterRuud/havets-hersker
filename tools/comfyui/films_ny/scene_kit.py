@@ -1,4 +1,4 @@
-"""Shared Blender pieces for the low-poly films of Grafikk: ny (globe.py, round_flags.py, fire.py, news_ny/sailor_films.py): the render
+"""Shared Blender pieces for the low-poly films of Grafikk: ny (globe.py, news_ny/sailor_films.py): the render
 settings, a light, a sky, a faceted sea that waves and low-poly clouds. The ship page's films have ship_kit.py.
 
 The light is the low-poly battle seas' (tools/comfyui/battle/seas/build.py at 83d0f657): Cycles, the Standard view, a warm

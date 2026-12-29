@@ -1352,14 +1352,12 @@ scene films), with larger frames:
   (`round_flags.py`; the low-poly scene of 2026-12-12 is in git at `0dc74b94`). The films are cut from the same scene
   as the backdrop (`assets/map/ny/x4/round_back.jpg`), so their edge is the backdrop's own pixels. `RoundFlags` fetches its
   backdrop again as it opens.
-- **The town's fire** (`manim1`, 77 frames at 14.08, 68 × 56). Low-poly flames (flat emissive
-  spires, a yellow core to red tips), smoke (gone before the frame's top edge) and embers burn over a
-  factory's footprint at the town views' slant. The fire follows the original's course, high, a lull
-  a third of the way in, high again, a shorter lull near the end, and is round in its 77 frames, as
-  the original's town plays it round for as long as the town is shown (widget flags 0x835; the first
-  cut sank to embers at the end, when the remake played it once). Over a rendered view `Plots.play_fire` stands it on the burnt factory's own
-  ground point at the sprite's scale (`Plots.view_fire`), hidden behind what stands nearer, as the
-  factory is.
+- **The town's fire** (`manim1`, 77 frames at 14.08, 68 × 56). Since 2026-12-29 the original's six flames, a tall one and
+  five small ones, in the burning volumes of the mission pictures, as high and as bright from frame to frame as the
+  original's (`fire.py`), in place of the low-poly spires, smoke and embers of 2026-12-12. It is round in its 77 frames, as
+  the original's town plays it round for as long as the town is shown (widget flags 0x835). Over a rendered view
+  `Plots.play_fire` stands it on the burnt factory's own ground point at the sprite's scale (`Plots.view_fire`), hidden
+  behind what stands nearer, as the factory is.
 
 The end films (`extro*`) stay the original's; the news boards' 45 are "The news films" below. `ChronicleBoard` starts the
 globe's film again after a switch. `tests/films_ny.gd` checks the films against the originals, the

@@ -613,7 +613,7 @@ func _view_hide(town: int, rect: Rect2, near: float) -> ShaderMaterial:
 
 ## FUN_00081dd0 through FUN_00080090: MANIM1 over a burning site, going round as long as the town
 ## is shown (widget flags 0x835, bit 1; 1.3 pushes them at 0x1132d8; read 2026-12-12). Over a
-## rendered view the film is ny's low-poly fire and stands on the burnt factory as the view draws it
+## rendered view the film is ny's own fire and stands on the burnt factory as the view draws it
 ## (view_fire).
 func play_fire(index: int, scene: Array) -> void:
 	var port := _world.port_by_id(_port_id)

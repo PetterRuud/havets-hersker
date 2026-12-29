@@ -1698,6 +1698,22 @@ tools, the commands and a table of every film are in `tools/comfyui/news_ny/READ
 `tests/films_ny.gd` checks the 45 against the originals (count, rate, size), that they end on a real
 last frame, that a news board in ny holds it, and that the classic look keeps the original's.
 
+## The shipyard's workers (2026-12-29)
+
+The two workers that stand in a row on the yard list's planks (HICONS, `assets/harbor/workers.png`, 11 x 22 each) for
+Grafikk: ny, in `tools/comfyui/workers_ny/`. No Tripo model:
+
+- `workers_render.py` (Blender) grows them with the news films' clay (`tools/blender/bodies.py`), each part at its place
+  in the original's own pixels: the master in a blue jacket, white trousers and a three-cornered hat, and the
+  workman, who counts for two, with a grey cap, long dark hair, a grey-brown jacket and brown trousers. Both have the red
+  belt with its gold buckle and black boots.
+- `make_workers.py` lays them into `assets/harbor/ny/x4/workers.png`, their soles on the row's bar as the original's,
+  with a thin dark line, which the original has too: the brown one would be lost on the brown plank without it.
+
+      PYTHON -I tools/comfyui/workers_ny/make_workers.py render
+
+The help's picture of the yard list (`werft`) shows them: `tools/help_shots.gd -- LANGUAGE only=werft`.
+
 ## The town's pennant (2026-12-12)
 
 The pennant the town puts on each free lot once a build button is pressed, and over a ruin (frame 60

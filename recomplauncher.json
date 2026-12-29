@@ -93,5 +93,6 @@
   "exit_codes": {
     "0": "ok",
     "20": "Havets Hersker needs your copy of the game again. Choose it on the game's page."
-  }
+  },
+  "system": { "linux": { "glibc": "2.34" }, "macos": { "version": "11" } }
 }

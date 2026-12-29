@@ -1,7 +1,8 @@
-"""The mission letter's ten pictures without people or fire (GMPICS, assets/map/mission_pictures.png) for
-Grafikk: ny, each rendered in Blender after the original's own picture: the same things at the same places, in worn
-wood, stone, canvas and paper under the same light. In the look the town views have ("rendered", the owner's
-pick), where the first ten (2026-12-12) were low-poly. The other eleven are painted (missions_paint.py).
+"""The mission letter's 21 pictures (GMPICS, assets/map/mission_pictures.png) for Grafikk: ny, each rendered in
+Blender after the original's own picture: the same things at the same places, in worn wood, stone, canvas and paper
+under the same light, in the look the town views have ("rendered", the owner's pick). Here are the ten without people
+or fire and what all share; what burns and the yard are missions_fire.py's (3, 14, 19, 20, 21), the people on the quay,
+the wanted bill and the mutiny missions_quay.py's (6, 7, 8, 9, 17, 18). Both are run from here.
 
     Blender -b -P tools/comfyui/missions_ny/missions_scenes.py -- OUTDIR [N ...]
 
@@ -445,8 +446,9 @@ def tree_pool(kinds=LEAFY):
     return out
 
 
-def storm(cam):
-    """Picture 15's sky: grey cloud drawn out sideways by the wind, lighter low down."""
+def storm(cam, brown=0.0, dim=1.0):
+    """Picture 15's sky: grey cloud drawn out sideways by the wind, lighter low down; brown stains it in
+    drifts, dim takes it down."""
     sc = bpy.context.scene
     n = S.Net.__new__(S.Net)
     sc.world = n.m = bpy.data.worlds.new("storm")
@@ -462,7 +464,9 @@ def storm(cam):
     v = n.math("ADD", v, n.span(y, 0.2, 1.0, 0.07, -0.05))
     c = n.mix(n.span(v, 0.5, 0.62, 0.0, 1.0), S.lin(40, 41, 48), S.lin(88, 89, 96))
     c = n.mix(n.span(v, 0.6, 0.74, 0.0, 1.0), c, S.lin(182, 179, 180))
-    seen = n.node("Background", c, 1.0)
+    if brown:
+        c = n.mix(n.span(n.noise(at(2.2, 5.0, 21.0), 1.0, 4, 0.6), 0.48, 0.66, 0.0, brown), c, S.lin(74, 50, 46))
+    seen = n.node("Background", c, dim)
     round_ = n.node("Background", S.lin(124, 124, 130), 0.5)
     mix = n.node("MixShader", n.node("LightPath").outputs["Is Camera Ray"], round_.outputs[0], seen.outputs[0])
     n.t.links.new(mix.outputs[0], n.t.nodes["World Output"].inputs["Surface"])
@@ -1480,6 +1484,9 @@ def helmet(at, r, yaw):
 SCENES = {1: scene_1, 12: scene_12, 10: scene_10, 11: scene_11, 2: scene_2, 4: scene_4, 5: scene_5, 13: scene_13, 15: scene_15, 16: scene_16}
 
 if __name__ == "__main__":
+    import missions_fire
+    import missions_quay
+    SCENES.update({**missions_fire.SCENES, **missions_quay.SCENES})
     argv = sys.argv[sys.argv.index("--") + 1:]
     os.makedirs(argv[0], exist_ok=True)
     for name in argv[1:] or [str(k) for k in sorted(SCENES)]:

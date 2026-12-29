@@ -768,8 +768,8 @@ side by side with the corner panel, the symbols and the box's eleven pictures in
 The eleven scenes built in code had stick figures for people and cones for fire. Tripo's
 `banana_pro` painted them anew through the signed-in `tripo` command line tool, 15 credits a picture,
 165 in all: nine pictures, as BEREIGX has the same one for 4 and 10 and for 7 and 9, and two of them
-twice. The mission letter's eleven with people and fire followed the same way ("The mission pictures"
-below).
+twice. The mission letter's eleven with people and fire followed the same way, until they were rendered
+in 3D ("The mission pictures" below).
 
     Blender -b -P tools/comfyui/battle/boards/events_sent.py -- [N ...]
     PYTHON -I tools/comfyui/battle/boards/events_paint.py paint N ...
@@ -1584,73 +1584,76 @@ a row) drawn again for Grafikk: ny, each after the original's subject and compos
 `Style.art` finds it beside the original and draws it at 1680 x 432, so `mission_board.gd`'s
 `Style.sheet_region(..., 7)` regions land on the same pictures and nothing in `src/` changed.
 
-All were low-poly scenes first (2026-12-12). The eleven with people and fire were painted on 2026-12-27
-(below) and still have that look. The ten others were rendered anew on 2026-12-29 in the look the owner
-chose for the town views ("rendered"): the original's things at the original's places, in worn wood, stone,
-canvas and paper, under a sky of real clouds, without credits. The pictures by keyword (`mission_board.gd` `PICTURES`):
+All were low-poly scenes first (2026-12-12); the eleven with people and fire were painted on 2026-12-27
+(issue #89). All 21 were rendered anew on 2026-12-29 in the look the owner chose for the town views
+("rendered", issue #13): the original's things at the original's places, in worn wood, stone, canvas and
+paper, under a sky of real clouds. The pictures by keyword (`mission_board.gd` `PICTURES`):
 
 | # | Keyword | The new picture |
 |---|---|---|
 | 1 | ware | Goods on deck in the sails' shade: casks and marked crates round the mast, the shrouds' shadow on the sunlit planks, the rail against the sky, the stern house with its windows on the right |
 | 2 | eskort | Five ships under full sail on open sea, two brigs, a frigate nearest, a corvette and a brig bow on, under the cumulus sky |
-| 3 | kapern | **Painted.** A two-master burning on the left under black smoke, a ship bow on in the middle with fire at its side, a great one broadside on the right, its row of gun ports firing, splinters between them |
+| 3 | kapern | A two-master burning on the left, her sails in tatters under black smoke; a great ship bow on in the middle, hit, fire on her deck and splinters flying from her side; a third broadside on the right, two white pennants, her row of gun ports firing |
 | 4 | flotte | A galleon close on the left, her sails half in shade, another close on the right with her two rows of guns, three ships far off between them |
 | 5 | hafen | Five ships sailing in on a town seen from above: red roofs to the horizon, a castle on the shore, a quay on posts, a sandy beach |
-| 6 | pirat | **Painted.** A wanted poster close on the right, its top rolled and nailed, the pirate drawn on it like an engraving over lines nobody can read; a small copy on a board at the left edge, a ship's stern above it, a ship under sail beyond the rail |
-| 7 | mann | **Painted.** The captain on the quay: a wide black hat, a grey-green coat with golden epaulettes, one hand on his hip, the other on a rapier that stands on its point |
-| 8 | frau | **Painted.** The lady: blond curls, a blue necklace, a golden-brown gown under a light blue satin overskirt with dark ruffles, white gloves, a pleated fan |
-| 9 | gruppe | **Painted.** Two musketeers in green, a man in a blue shirt and a young one behind them, a sailor in a striped shirt leaning on the chest |
+| 6 | pirat | The wanted bill close on the right, its top rolled and nailed, the pirate on it drawn in lines like an engraving over writing nobody can read; a small copy on a board at the left edge, a ship's stern above it, a ship under sail beyond the rail, a cask |
+| 7 | mann | The captain on the quay: a wide black hat, a grey-green coat with golden epaulettes, blue breeches, one hand on his hip, the other on a rapier that stands on its point |
+| 8 | frau | The lady: blond curls, a blue necklace, a golden-brown gown under a light blue satin overskirt with dark ruffles, long white gloves, a brown pleated fan |
+| 9 | gruppe | Two musketeers in green, a man in a blue shirt and a young one behind them, a sailor in a striped shirt with his arms crossed by the casks |
 | 10 | dokument | A sealed scroll across a red table, a blue inkwell with its quill, rolled maps behind, a torn chart in its shadow (a coastline made by noise) |
 | 11 | geld | Silver and gold coins strewn and stacked on the table, an open iron-bound strongbox full of them, rolled maps |
 | 12 | schatz | A dark treasure room: a black figure before a moon and a man with a shield on a bridge, both in gilt frames, a marble bust on a column, a bronze shield, a helmet, chests, scrolls, a ship model, a chart |
 | 13 | schiff | A brig under full sail, three quarters on, bow to the lower left |
-| 14 | werft | **Painted.** The bare hull on the slip, its sails furled on the yards, a row of posts with shores along it, casks and crates on the piers |
+| 14 | werft | The bare hull on the slip, its sails furled on the yards, a row of posts with shores along it, casks and crates on the piers |
 | 15 | ausbau | A grey fort going up on a dark bare hill: two round towers, a gate, the curtain wall, six scaffolds, one fallen in a heap, torn storm cloud |
 | 16 | gebaeude | Three tall houses, yellow, green and rose, with wings, arched windows and low red roofs on rough grass, two chimneys smoking, the fort and its scaffolds far off between them |
-| 17 | ausruestung | **Painted.** Soldiers in green in a row behind four ship's guns, casks in the lower left, the ship's sails dull violet |
-| 18 | moral | **Painted.** Black against a red evening: the mast, its top and the yard, the hanged man, the big man from behind with his arm thrown up, others with a sword, a halberd, a spear and a sickle |
-| 19 | brandwerft | **Painted.** Picture 14 on fire: flames along the deck and on both piers, grey-blue smoke before the sky |
-| 20 | brandprod | **Painted.** A burnt works at dusk: a charred wall and a high fire on the left, timber frames with cross braces, a lattice tower, a black house, beams on the ground, long violet-grey clouds |
-| 21 | brandfestung | **Painted.** The fort's yard through its broken wall: beams across the wall on the left, a snapped stone beam on the right, a round tower with a gallery, the shell of a burnt house, fallen timbers with a fire, rubble |
+| 17 | ausruestung | Eight soldiers in green in a row behind four ship's guns, two lying casks on the left, the ship's sails dull violet |
+| 18 | moral | Black against a red evening: the mast, its top and the yard, the hanged man, the big man from behind with his arm thrown up, others with a sword, a halberd, a spear and a sickle |
+| 19 | brandwerft | Picture 14 on fire: flames along the deck and on both piers, grey smoke before the sky |
+| 20 | brandprod | A burnt works at dusk: a charred wall and a high fire on the left, timber frames with cross braces, a lattice tower, beams on the ground, long violet-grey clouds |
+| 21 | brandfestung | The fort's yard through its broken wall: beams across the wall on the left, a snapped stone beam on the right, a round tower with a gallery, the shell of a burnt house, fallen timbers with a fire, two spills of rubble |
 
 The tools are in `tools/comfyui/missions_ny/` (it has a `.gdignore`; `render/` is git-ignored):
 
-- `missions_sent.py` (Blender) renders what the painter is shown for the eleven, at 3:2, each thing at
-  its place in the original's 240 x 144 picture. 18 is a frame of the news film ESCRB04; the film ESCRA04 is
-  made of 20 ("The news films" below).
-- `missions_paint.py` holds the words, keeps the answers in `paint/` and mends them. Pictures 7, 8, 9
-  and 17 share one backdrop, as the original's four do: the empty quay (`mission_quay.jpg`) was painted
-  first and the people put into it. The captain came the wrong way round and was mirrored, the lady was
-  moved to the right (`stood`). 17's first answer kept the block figures (`mission_17_first.jpg`); the
-  second put men in their place. 19 is 14 sent back to be set on fire. 21 was painted twice (issue #93): its walls and yard
-  are the second's, the splintered beams, the tower and the gallery the first's (`mission_21_first.jpg`), laid
-  over it. 225 credits for fifteen pictures.
-- `missions_scenes.py` (Blender, on the GPU) renders the ten others as `render/mission_<n>.png` at 1920 x 1152,
-  72 samples, 20 to 60 s each. A thing's place is given as the point of the original's picture it stands on
-  (`view`, `spot`, `tall`). Its parts are in `tools/blender/`: `open_sea.py` (a wind sea made from a wave
-  spectrum, wakes, the sky behind it), `sail_ships.py` (brig, corvette and frigate built in code, the galleon and
-  the fluyt on Tripo's textured hulls from `films_ny/models/`, all rigged and set in code), `picture_surfaces.py` (stone,
-  planks, parchment, metal, land) and the town views' `town_buildings.py` and `town_surfaces.py`. `MISSIONS_SAMPLES` and
-  `MISSIONS_SCALE` give a quick look.
-- `sky.py` (Blender) rendered `sky_day.jpg`, the clouds behind 1, 2, 4, 5, 13 and 16: volumes, about seven minutes.
+- `missions_scenes.py` (Blender, on the GPU) renders the pictures as `render/mission_<n>.png` at 1920 x 1152,
+  72 samples. It holds the ten without people or fire (20 to 60 s each) and what all share. A thing's place is
+  given as the point of the original's picture it stands on (`view`, `spot`, `tall`). Its parts are in
+  `tools/blender/`: `open_sea.py` (a wind sea made from a wave spectrum, wakes, the sky behind it), `sail_ships.py`
+  (brig, corvette and frigate built in code, the galleon and the fluyt on Tripo's textured hulls from
+  `films_ny/models/`, all rigged and set in code), `picture_surfaces.py` (stone, planks, parchment, metal, land) and the
+  town views' `town_buildings.py` and `town_surfaces.py`. `MISSIONS_SAMPLES` and `MISSIONS_SCALE` give a quick look.
+- `missions_fire.py` has the yard, the sea fight and what burns (3, 14, 19, 20, 21). Fire and smoke are volumes:
+  `flame` a tongue of light, `plume` smoke that the wind takes. Their grids are made with numpy and written as
+  OpenVDB (`render/grids/`), and the material only shows them: the same shapes from noise nodes in the shader
+  took the GPU down (Metal gives up on a too long command). They take one minute (21) to twelve (19). Blender
+  keeps a grid by its path, so each has a name of its own.
+- `missions_quay.py` has the people and the wanted bill (6, 7, 8, 9, 17, 18). 6 to 9 and 17 stand on one quay before one
+  ship, as the original's do (`quay`). The five figures are Tripo's, made from words in the Studio on 2026-12-29
+  (`models/`, taken down by `tools/blender/slim_glb.py`): the captain, the lady, a musketeer, a sailor and a man in
+  blue; their clothes are dyed to the original's colours in the material. The young one in 9 is the man in blue
+  again; the crowd of 18 is the same figures in black, its leader, the swordsman and the raised arms built in code (`flesh`). The pirate on the bill is the icons' (`icons/things/pirate.glb`),
+  rendered in grey and drawn in lines (`likeness`, `engraved`).
+- `sky.py` (Blender) rendered `sky_day.jpg`, the clouds behind every picture under a day sky, and the red evening of 18: volumes, about seven minutes.
 - `missions_render.py` is the first, low-poly kit, kept for what `missions_sent.py` shows the painter, the news
   films and the battle box (whose events 4 and 5 are its `scene_2` and `scene_5`).
 - `people.py` builds the figures in code (faceted limbs, a coat or a gown swept round the body, a pose
   given by the hands' and elbows' places), for `missions_sent.py` and the news films; `people` in
   `missions_render.py` renders a line-up of them.
+- `missions_sent.py` and `missions_paint.py` are the painted eleven of 2026-12-27: what the painter was shown, the
+  words, the answers in `paint/` and their mending. The letter no longer shows them. They are kept for the fires
+  that are cut from `paint/`: the news films' (`news_ny/fires.py`) and `scene_paint.py`'s `FIRE`.
 - `missions_sheet.py` (OpenCV; `render` first renders) lays the 21 into the sheet and writes
   `.shots/missions_ny/compare.jpg` (each original at 2x above the new one).
 
       BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
       PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
-      $BLENDER -b -P tools/comfyui/missions_ny/missions_sent.py -- 7 quay       # what the painter is shown
-      $PY tools/comfyui/missions_ny/missions_paint.py paint 7                   # 15 credits, if paint/ lacks it
-      $PY tools/comfyui/missions_ny/missions_sheet.py render          # the ten (six minutes), the sheet, the comparison
+      $PY tools/comfyui/missions_ny/missions_sheet.py render          # all 21 (half an hour), the sheet, the comparison
       $PY tools/comfyui/missions_ny/missions_sheet.py render 12 13    # two again, then the sheet
       $PY tools/comfyui/missions_ny/missions_sheet.py                 # the sheet from what there is
+      $BLENDER -b -P tools/comfyui/missions_ny/missions_scenes.py -- OUTDIR 7   # one picture alone
 
-What still differs: the eleven painted ones are flat and faceted beside the ten rendered ones (issue #13); 21's stones are cut squarer than the original's rough ones; 17 has ten soldiers for the original's eight, the first before his gun and not behind it; in 3
-the gun ports burn rather than flash.
+What still differs: the soldiers in 17 are one man eight times and the musketeers in 9 one man twice; the lady's gown in 8 has short sleeves where the original's leaves her arms bare; the burnt frames
+in 20 are lighter than the original's.
 
 `.shots/check_missions_ny.gd` opens the letter in the running game in both looks
 (`.shots/missions_ny/board-*.png`) and draws all 21 pictures through the board

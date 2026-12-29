@@ -1,4 +1,4 @@
-"""What the painter is shown for the mission letter's pictures with people and fire (missions_paint.py, issue #89): rough
+"""What the painter was shown for the mission letter's pictures with people and fire (missions_paint.py, issue #89): rough
 scenes of our own with everything where the original has it, at 3:2, which the painter can answer in. The picture's own 5:3
 is cut from its middle. Places are given in the original's 240 x 144 picture (news_render's pic_at, pic_ground).
 

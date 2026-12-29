@@ -1,8 +1,8 @@
 """The mission letter's first kit, low-poly like the battle box's (tools/comfyui/battle/boards/events_render.py:
 sky, sun, sea, clouds, smoke, walls, rubble, barrels, crates) and built on it: the steep skies, blue_day,
 foam, flames, plume, plank_floor, barrel_lying, rail, cannon, scaffold, tower, streaks, the poster. The letter's
-own pictures are missions_scenes.py's renders and missions_paint.py's paintings now; this kit still serves what the
-painter is shown for them (missions_sent.py), the news films (news_ny/news_render.py) and the battle box
+own pictures are missions_scenes.py's renders now; this kit still serves what the
+painter was shown for them (missions_sent.py), the news films (news_ny/news_render.py) and the battle box
 (battle/boards/events_sent.py, whose pictures 4 and 5 are scene_2 and scene_5).
 
     Blender -b -P tools/comfyui/missions_ny/missions_render.py -- OUTDIR [people] [2] [5]

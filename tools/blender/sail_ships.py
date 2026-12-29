@@ -528,14 +528,15 @@ def pennant(r, at, length, seed, away):
     r.add("flag", top + low, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)])
 
 
-def ship(kind, at, yaw, brace=15.0, sails=(236, 233, 225), worn=0.9, light=0.22, scale=1.0, heel=0.0, sink=0.0, seed=1, flag=None, val=1.0, sat=1.0, tint=(1.0, 1.0, 1.0), thin=1.0):
+def ship(kind, at, yaw, brace=15.0, sails=(236, 233, 225), worn=0.9, light=0.22, scale=1.0, heel=0.0, sink=0.0, seed=1, flag=None, val=1.0, sat=1.0, tint=(1.0, 1.0, 1.0), thin=1.0, rig=None, cloth=None):
     """A ship under sail at `at`, its bow towards yaw (degrees from +x), its yards braced: over 0 their port
-    ends go forward and the sails look to starboard. Returns its objects."""
+    ends go forward and the sails look to starboard. rig is a function that rigs it otherwise than its kind's
+    own, cloth another material for its sails. Returns its objects."""
     m = Matrix.Translation(Vector(at) - Vector((0, 0, sink))) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(heel), 4, "X") @ \
         Matrix.Scale(scale, 4)
     r = Rig(seed, thin)
     objs = []
-    materials = {"cloth": canvas(sails, light, worn), "spar": plain("m_spar", (104, 70, 44), 0.35, stretch=(1, 1, 0.3)),
+    materials = {"cloth": cloth or canvas(sails, light, worn), "spar": plain("m_spar", (104, 70, 44), 0.35, stretch=(1, 1, 0.3)),
                  "rope": plain("m_rope", (52, 40, 30), 0.2), "dark": plain("m_dark", (14, 11, 10), 0.1), "lid": plain("m_lid", (120, 60, 34), 0.3),
                  "gilt": plain("m_gilt", (170, 126, 60), 0.35, 0.45, 0.5), "panel": plain("m_panel", (96, 56, 34), 0.45), "deck": plain("m_deck", (150, 112, 74), 0.3),
                  "pane": plain("m_pane", (60, 78, 104), 0.3, 0.1, 0.8), "flag": plain("m_flag", (150, 34, 30), 0.2)}
@@ -546,7 +547,7 @@ def ship(kind, at, yaw, brace=15.0, sails=(236, 233, 225), worn=0.9, light=0.22,
         objs = stern_hull(kind, 0.75 if kind == "fluyt" else 0.5, val, sat, tint)
         for o in objs:
             o.data.transform(m)
-    {"brig": brig, "corvette": corvette, "frigate": frigate, "galleon": galleon, "fluyt": fluyt}[kind](r, brace)
+    (rig or {"brig": brig, "corvette": corvette, "frigate": frigate, "galleon": galleon, "fluyt": fluyt}[kind])(r, brace)
     if flag:
         for k, place in enumerate(flag):
             pennant(r, *place, seed + k, 180)

@@ -1,12 +1,13 @@
-"""The mission letter's pictures with people and fire painted anew for Grafikk: ny (mission_pictures.jpg, GMPICS; issue #89).
-How it is done is in tools/comfyui/scene_paint.py.
+"""The mission letter's pictures with people and fire as they were painted for Grafikk: ny (GMPICS; issue #89, 2026-12-27).
+The letter has missions_scenes.py's renders since 2026-12-29; kept for the fires that the news films (news_ny/fires.py) and
+scene_paint.py's FIRE take from paint/. How it is done is in tools/comfyui/scene_paint.py.
 
     Blender -b -P tools/comfyui/missions_ny/missions_sent.py -- [NAME ...]       # what the painter is shown (free)
     PYTHON -I tools/comfyui/missions_ny/missions_paint.py paint NAME ...         # the ones missing in paint/ (15 credits each)
     PYTHON -I tools/comfyui/missions_ny/missions_paint.py compare OUT.jpg [N ...]  # the original beside the new
 
 7, 8, 9 and 17 stand on one quay, as in the original: "quay" is painted first, and their people are put into it. 19 is 14
-set on fire. missions_sheet.py lays them into the sheet. PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
+set on fire. PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
 """
 import sys
 from pathlib import Path

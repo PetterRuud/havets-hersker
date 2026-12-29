@@ -1,6 +1,6 @@
 ## Play for the first time
 
-This is a remake of the strategy game *Havets Hersker* (*Herrscher der Meere*) from 1997, for Windows, macOS and Linux. **You need your own copy of the original**, version 1.3, as a disc, a disc image or a folder: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The German *Herrscher der Meere* will not do. Nothing of the original's is in the download.
+This is a remake of the strategy game *Havets Hersker* (*Herrscher der Meere*) from 1997, for Windows, macOS and Linux. **You need your own copy of the original**, version 1.3, as a disc, a disc image or a folder: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The German *Herrscher der Meere* will not do. The game reads your copy once and changes nothing in it.
 
 1. Download the file for your system below and unpack it: `Windows-x64.zip`, `macOS-universal.zip` (Apple Silicon and Intel) or `Linux-x64.tar.gz`.
 2. Start it and point at your copy. It only asks the first time.

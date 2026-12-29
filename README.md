@@ -19,7 +19,7 @@ Havets Hersker is a strategy game of trade and war at sea that begins around the
 The remake follows the original screen by screen and rule by rule: its rules and its computer opponents are recovered from the original program, not guessed. It has:
 
 - All eleven charts: Østersjøen, the historical world map, and nine more.
-- Two looks, switched while you play: **classic**, the original's pictures made four times as sharp on your own machine, and **new**, drawn anew in low-poly.
+- Two looks, switched while you play: **classic**, the original's pictures made four times as sharp on your own machine, and **new**, every screen drawn again, after the original's.
 - English, and the Norwegian, Swedish, Danish and Finnish your copy has, with their own speech. In English the speech is Norwegian.
 - Play against the computer, or against friends on the same machine in a hot seat. Online play is built on the hot seat but has not yet been tried between two machines.
 - The original's films, music and speech, from your own copy.
@@ -37,7 +37,7 @@ The remake follows the original screen by screen and rule by rule: its rules and
 
 ## Getting started
 
-You need your own copy of the original, version 1.3, in any of its Nordic editions: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The disc from the Swedish box holds all four languages. The German *Herrscher der Meere* will not do. Nothing of the original's is in the repository: the game reads your copy once, on its first start, and changes nothing in it.
+You need your own copy of the original, version 1.3, in any of its Nordic editions: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The disc from the Swedish box holds all four languages. The German *Herrscher der Meere* will not do. The game reads your copy once, on its first start, and changes nothing in it.
 
 1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
 2. Start it and point at your copy, or drop it on the window. Reading it takes some seconds.
@@ -92,7 +92,7 @@ godot --path .
 
 ### Building the game
 
-Project → Export in Godot has presets for macOS, Windows and Linux, which write to `builds/`; they need Godot's export templates for 4.8. Run `tools/fetch-webrtc.sh` first, or the exported game cannot play online by code. An exported game holds nothing of the original's and asks for a copy as above.
+Project → Export in Godot has presets for macOS, Windows and Linux, which write to `builds/`; they need Godot's export templates for 4.8. Run `tools/fetch-webrtc.sh` first, or the exported game cannot play online by code. An exported game asks for a copy as above.
 
 ## The original
 

@@ -25,7 +25,7 @@
 /* One view from the sky down: the title in the sky, the game's own harbor, and below it the open sea, where everything lies on the game's scrolls and planks. */
 @font-face { font-family: "IM Fell English"; src: url(fonts/im_fell_english.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "EB Garamond"; src: url(fonts/eb_garamond.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
-:root { color-scheme: light; --sky: #b0d7de; --sea: #35618f; --deep: #17304f; --foam: #f3e8cf; --gold: #ffc65c; --ink: #38230f; --rust: #7c2a12; --night: #1c3443; --wood: #54321a; }
+:root { color-scheme: light; --sky: #4257a7; --sea: #35618f; --deep: #17304f; --foam: #f3e8cf; --gold: #ffc65c; --ink: #38230f; --rust: #7c2a12; --wood: #54321a; }
 * { box-sizing: border-box; }
 html { background: var(--deep); }
 body { margin: 0; background: linear-gradient(transparent 30%, var(--deep) 96%), url(images/sea.webp) 50% 0 / 1920px, var(--sea); color: var(--foam); font: 500 21px/1.45 "EB Garamond", Garamond, Georgia, serif; }
@@ -40,15 +40,14 @@ h2, h3, .plank b { font-family: "IM Fell English", "EB Garamond", Georgia, serif
 h2 { font-size: 42px; margin-bottom: 16px; }
 h3 { font-size: 26px; margin-bottom: 4px; }
 p, li, dd { text-wrap: pretty; }
-.whole { white-space: nowrap; }
 p + p { margin-top: 12px; }
 .wrap { width: min(1200px, 100% - 56px); margin-inline: auto; }
 
-/* The sky ends behind the harbor, whose water fades into the page's own sea. */
-.top { background: linear-gradient(var(--sky) 60%, transparent 60%); padding-top: 30px; text-align: center; color: var(--night); }
+/* The harbor's own sky fades up into the page's, and its water down into the page's sea. A window so wide that the picture is cut at the top has less sky to fade in: the roofs begin at 900px - 33vw. */
+.top { background: linear-gradient(var(--sky) 60%, transparent 60%); padding-top: 30px; text-align: center; color: var(--foam); }
 .title { width: min(760px, 88vw); margin: 0 auto; }
 .say { position: relative; z-index: 1; margin: 2px auto 0; padding: 0 20px; font-size: 25px; line-height: 1.25; text-wrap: balance; }
-.view img { width: 100%; height: clamp(300px, 41.95vw, 780px); margin-top: -18px; object-fit: cover; object-position: 38% 100%; mask-image: linear-gradient(#000 90%, transparent); }
+.view img { width: 100%; height: clamp(300px, 41.95vw, 900px); margin-top: -18px; object-fit: cover; object-position: 38% 100%; mask-image: linear-gradient(transparent, #000 min(22%, max(40px, 900px - 33vw)), #000 90%, transparent); }
 
 .get { position: relative; margin-top: -34px; text-align: center; }
 .get nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
@@ -130,7 +129,7 @@ footer p { max-width: 46em; margin-inline: auto; text-wrap: balance; }
 <header class="top">
 	<h1><img class="title" src="images/title.webp" width="1200" height="228" alt="Havets Hersker"></h1>
 	<p class="say">The strategy game of 1997 about trade and war at sea, made anew</p>
-	<div class="view"><img src="images/harbor.webp" width="2560" height="1074" fetchpriority="high" alt="A walled town above its harbor, with a fort, a market, and a fleet of five ships at anchor"></div>
+	<div class="view"><img src="images/harbor.webp" width="2560" height="1074" fetchpriority="high" alt="A walled town above its harbor, with a fort, a trading office, and a fleet of five ships at anchor"></div>
 </header>
 
 <div class="get wrap">
@@ -161,7 +160,7 @@ footer p { max-width: 46em; margin-inline: auto; text-wrap: balance; }
 		</div>
 		<div>
 			<h2>Two looks</h2>
-			<p>Classic is the original’s own pictures, which your graphics card makes four times as sharp. New is every screen drawn again in <span class="whole">low-poly</span>.</p>
+			<p>Classic is the original’s own pictures, which your graphics card makes four times as sharp. New is every screen drawn again, after the original’s.</p>
 			<p>You can switch whenever you like, also in the middle of a game.</p>
 		</div>
 	</section>
@@ -185,7 +184,7 @@ footer p { max-width: 46em; margin-inline: auto; text-wrap: balance; }
 		</div></section>
 		<section><div class="scroll">
 			<h2>You need the original</h2>
-			<p>Nothing of the original is in the download. The game reads your own copy once and changes nothing in it.</p>
+			<p>You need your own copy of the original: the game reads it once and changes nothing in it.</p>
 			<p>It has to be version 1.3, in one of its Nordic editions: <i>Havets Hersker</i>, <i>Havets Vargar</i>, <i>Havets Herre</i> or <i>Merien Valtias</i>. The disc will do, an image of it, or a folder with its files. The German <i>Herrscher der Meere</i> will not.</p>
 			<ol class="steps">
 				<li>Download the game for your system and unpack it.</li>

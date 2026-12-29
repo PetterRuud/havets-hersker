@@ -24,6 +24,8 @@ SHIPS = (812, 1592)
 MIDDLE = 60
 # The ships of the battle, closer than the window shows them.
 BATTLE = (620, 25, 1660, 610)
+# The page's sky (--sky in docs/index.html): the mean of the upper sky of the harbor's picture.
+SKY = (66, 87, 167)
 
 
 def save(image, name, quality=82):
@@ -98,9 +100,11 @@ def main():
 
     Image.open(ROOT / "assets/icon.png").convert("RGBA").resize((192, 192), Image.LANCZOS).save(OUT / "icon.png", optimize=True)
 
-    # What others show with a link to the page: as its top, the title in the sky.
-    card = Image.new("RGB", (1200, 630), top.getpixel((1280, 2)))
-    card.paste(top.crop((0, 0, 2560, 960)).resize((1200, 450), Image.LANCZOS), (0, 180))
+    # What others show with a link to the page: as its top, the title in the page's sky, into which the harbor's
+    # own fades.
+    card = Image.new("RGB", (1200, 630), SKY)
+    fade = Image.fromarray(np.tile(np.clip(np.arange(450) / 100.0 * 255, 0, 255).astype(np.uint8)[:, None], (1, 1200)))
+    card.paste(top.crop((0, 0, 2560, 960)).resize((1200, 450), Image.LANCZOS), (0, 180), fade)
     small = name.resize((900, round(900 * name.height / name.width)), Image.LANCZOS)
     card.paste(small, (150, 28), small)
     card.save(OUT / "share.jpg", quality=86, optimize=True, progressive=True)

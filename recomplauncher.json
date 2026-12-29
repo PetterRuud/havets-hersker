@@ -32,7 +32,7 @@
     {
       "id": "graphics",
       "label": "Graphics",
-      "help": "Classic: the original's pictures, made four times as sharp by your graphics card. New: drawn anew in low-poly.",
+      "help": "Classic: the original's pictures, made four times as sharp by your graphics card. New: every screen drawn again, after the original's.",
       "group": "Picture",
       "choices": [
         { "label": "Classic", "set": { "GRAPHICS/scenes": "false" } },

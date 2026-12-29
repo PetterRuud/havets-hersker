@@ -13,12 +13,13 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "news_ny"))
-import sent_kit as N  # noqa: E402  (puts the other kits on the path)
+sys.path[:0] = [os.path.join(HERE, "..", d) for d in ("battle/boards", "films_ny", "book_ny")]
+import events_render as E  # noqa: E402  (puts icons/commands and tools/blender on the path)
 import bpy  # noqa: E402
+import build as B  # noqa: E402
+import scene_kit as sk  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
-E, B, M, TB = N.E, N.B, N.M, N.TB
 col = E.col
 PAGE = (0, -15, 400, 400)       # what is shown, in the original's pixels: x, y, w, h
 BOARD = (0, 0, 640, 480)
@@ -55,6 +56,15 @@ class View:
         """A ship whose waterline's middle shows at (px, py), length_px long were it seen broadside."""
         at = self.ground(px, py)
         return at, E.ship(kind, tuple(at), yaw, scale=self.units(at, length_px) / E.LENGTH[kind], **kw)
+
+
+def tint(objs, k, toward):
+    """A Tripo hull's colours, its vertex colours, mixed towards a colour; k is how much of its own stays."""
+    target = B.lin(toward)[:3]
+    for o in objs:
+        attr = o.data.color_attributes.get("Color") if o.type == "MESH" else None
+        for d in attr.data if attr else ():
+            d.color = (*(c * k + t * (1 - k) for c, t in zip(d.color, target)), d.color[3])
 
 
 def captain():
@@ -96,7 +106,7 @@ def battle():
     m = Matrix.Translation(at + Vector((0, 0, -0.9))) @ Matrix.Rotation(math.radians(30), 4, "Z") @ Matrix.Rotation(math.radians(16), 4, "Y")
     for o in wreck:
         o.data.transform(m)
-    M.tint(wreck, 0.3, "4a3a28")
+    tint(wreck, 0.3, "4a3a28")
     foot = v.ground(362, 380)
     d = foot.y
     B.tube([tuple(v.at(356, 388, d)), tuple(v.at(446, 262, d))], 0.13, dark, segs=6)
@@ -187,6 +197,8 @@ if __name__ == "__main__":
     for name in sys.argv[sys.argv.index("--") + 1:] or list(SENT):
         scene, box = SENT[name]
         E.reset()
-        N.setup(int(1280 * K), int(1280 * K * box[3] / box[2]), SAMPLES)
+        sc = sk.setup_render(int(1280 * K), int(1280 * K * box[3] / box[2]), SAMPLES)
+        sc.cycles.use_denoising = True
+        sc.view_settings.exposure = 0.0
         scene()
-        N.sk.render(os.path.join(out, name + ".png"))
+        sk.render(os.path.join(out, name + ".png"))

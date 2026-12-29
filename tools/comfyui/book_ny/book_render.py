@@ -27,7 +27,7 @@ box.
 
 The page pictures are book_pages.py's (2 to 6) and the painter's (0 and 1: tools/comfyui/papers_ny).
 models/captain.glb is the bust the painter was shown for the first. page_camera and underbody are here for
-menu_ny/credits_render.py and missions_ny/missions_sent.py.
+menu_ny/credits_render.py.
 """
 import math
 import os

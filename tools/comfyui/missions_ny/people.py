@@ -1,6 +1,5 @@
-"""People built in Blender code for the mission pictures (missions_sent.py): the captain, the lady,
-the men on the quay, the soldiers and the mutineers' silhouettes. No Tripo credits for figures, so
-each is put together from faceted pieces in the overhaul's flat-shaded look: tapered limbs, a coat
+"""People built in Blender code, for the two paintings on the wall of the letter's treasure room (missions_scenes.py).
+No Tripo credits for figures, so each is put together from faceted pieces in the overhaul's flat-shaded look: tapered limbs, a coat
 or a gown swept round the body, a head with a nose and eyes, a hat. A pose is the hands' and elbows'
 places; the rest follows.
 

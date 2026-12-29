@@ -49,9 +49,8 @@ smoke are written to `missions_ny/render/grids/`, as the mission pictures' are.
   dead in their shrouds from code: limbs melted together in a grid of distances and skinned, posed by where their hands
   and feet are. ESCRA04 and 02 are the letter's pictures 20 and 21 (`scene_20`, `scene_21`) set moving, as in the original.
   The pirate flag's design is `films_ny/flag_textures.py`'s.
-- `sent_kit.py` is what the scenes the painter was shown are laid out with (`battle/boards/events_sent.py`,
-  `missions_ny/missions_sent.py`, `papers_ny/papers_sent.py`), with four scenes of the first, low-poly films. The rest of
-  those films' scripts (`news_render.py`, `fires.py`) went on 2026-12-29 and are in git at `1e77b103`.
+- The first, low-poly films' scripts went on 2026-12-29 (`news_render.py` and `fires.py` are in git at `1e77b103`,
+  `sent_kit.py` at `0dc74b94`). Four of the frames are also the battle box's pictures (`battle/boards/events_view.py`).
 - `telescope.py` makes ESCRC01..07 from the town views (below).
 - `news_pack.py` packs the frames (WebP, quality 86; ESCRB06 is ESCRB03's frames, as the original's
   two are one file) and writes the comparison sheets.

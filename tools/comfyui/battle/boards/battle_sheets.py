@@ -9,7 +9,7 @@ render first renders the masters (all, or the ids given) in one Blender run. The
 - menu.png (BMENUX, 17 symbols, the plain row over the lit one): each symbol is fitted into the box
   the original frame's picture fills, outlined as the command icons are (the dark line), with the lit
   row drawn as theirs (tools/comfyui/icons/commands/make_sheets.py: lighter, the warm line inside).
-- events.jpg (BEREIGX): its eleven pictures side by side, painted (events_paint.py).
+- events.jpg (BEREIGX): its eleven pictures side by side (events_view.py, whose render makes their scenes).
 - rose.png, cpu.png, truce.png, speed.png, swords.png, frame.png, mark.png: the master is the whole
   frame, rendered on its pixels (eight to a pixel, taken down to four), so the animation keeps its
   scale and centre; outlined, and shadowed where the original casts one.
@@ -33,7 +33,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools/comfyui/icons/commands"))
 sys.path.insert(0, HERE)
 import make_sheets as cmd  # noqa: E402
-import events_paint  # noqa: E402
+import events_view  # noqa: E402
 
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 X = cmd.X
@@ -212,9 +212,9 @@ def compare(made):
 
 
 def events(out_dir):
-    """BEREIGX's eleven pictures (events_paint.py, 960 x 576) side by side as events.jpg, four times the original's
+    """BEREIGX's eleven pictures (events_view.py, 960 x 576) side by side as events.jpg, four times the original's
     240 x 144 each (a picture throughout, so a JPEG)."""
-    row = np.hstack([events_paint.picture(n) for n in range(11)])
+    row = np.hstack([events_view.picture(n) for n in range(11)])
     cv2.imwrite(os.path.join(out_dir, "events.jpg"), row, [cv2.IMWRITE_JPEG_QUALITY, 90])
     print("events.jpg", row.shape[1], "x", row.shape[0])
 

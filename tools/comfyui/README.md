@@ -711,9 +711,9 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
 
       Blender -b -P tools/comfyui/battle/boards/battle_render.py -- tools/comfyui/battle/boards/render [ID ...]
 
-- `events_sent.py` (Blender) and `events_paint.py`: the box's eleven pictures (BEREIGX), painted since
-  2026-12-27 (below, "The box's pictures, painted"). `events_render.py` is the scene kit they were
-  first built with; the mission letter's first scenes, the book and the boards' drawings share it.
+- `events_scenes.py` (Blender) and `events_view.py`: the box's eleven pictures (BEREIGX), rendered since
+  2026-12-29 (below, "The box's pictures"). `events_render.py` is the low-poly scene kit they were first
+  built with; the book, the papers and the boards' drawings still use it.
 
 - `battle_sheets.py` (OpenCV; `render` first renders the masters) lays the masters into `menu.png`
   (BMENUX, the plain row over the lit, outlined and lit as the command icons are),
@@ -758,56 +758,44 @@ side by side with the corner panel, the symbols and the box's eleven pictures in
 `route_dot.png` (BBIBX chunk 10, 5 x 5), the dots of a chosen ship's route with "Kurs i slag: prikker" on the
 Innstillinger board: a round bead in the original's blue, 20 x 20, by `tools/comfyui/battle/boards/route_dot.py`.
 
-### The box's pictures, painted (issue #89, 2026-12-27)
+### The box's pictures (2026-12-29)
 
-The eleven scenes built in code had stick figures for people and cones for fire. Tripo's
-`banana_pro` painted them anew through the signed-in `tripo` command line tool, 15 credits a picture,
-165 in all: nine pictures, as BEREIGX has the same one for 4 and 10 and for 7 and 9, and two of them
-twice. The mission letter's eleven with people and fire followed the same way, until they were rendered
-in 3D ("The mission pictures" below).
+BEREIGX's eleven pictures are nine, as 4 and 10 and 7 and 9 are the same. Laid over every frame of the news films and
+every picture of the mission letter, six of the nine turn out to be scenes from those, taken down to the battle's
+colours: 0 is ESCRA09's first frame, 1 ESCRA07's frame 31, 6 ESCRA10's 61, 7 ESCRA02's 29, 4 the letter's picture 2 and
+5 its picture 5 (0.93 to 0.999 alike). So ny shows its own scenes of 1, 4, 6 and 7 there, rendered at the same frame and
+graded to the box's colours (`PICTURES` in `events_view.py`).
+The others are built in `events_scenes.py`, with the ship page's kit (`films_ny/ship_kit.py`), so that every
+mast, yard, sail, cask and hill stands where the original's is seen:
 
-    Blender -b -P tools/comfyui/battle/boards/events_sent.py -- [N ...]
-    PYTHON -I tools/comfyui/battle/boards/events_paint.py paint N ...
-    PYTHON -I tools/comfyui/battle/boards/events_paint.py compare OUT.jpg
+- 0, the fleet has won: the film's two ships that come on, in golden light, but the great one on the right with her black
+  foresails before the sunlit mainsail, as the original's stands at that frame (`marked`: the stripe of sun, the shade);
+- 2, a draw: the leaden sea from high up, its colours row by row (`toned`), a grey ship on the left, one with four amber
+  jibs on the right, and between them the two mastheads of one that has gone down;
+- 3, both give up: three ships in the smoke by night, their sails lit from below by the fires on deck, with holes
+  where the original's have theirs (`shot`); the smoke is soft cards in banks (`fog`);
+- 8, the fort's booty: the ship under her pile of sails over our rail, the gun, the casks with their hoops of withy,
+  the bitts, the folded cloth, the boards, a chest with a gun's barrel on it, three stays before us, the hulk on the left;
+- 5 is the letter's own scene under the plain blue evening that the box has in place of clouds.
 
-1. `events_sent.py` renders what the painter is shown, at 3:2, a shape it can answer in: a frame of the
-   news film or the mission letter's scene with the same subject, or a rough scene laid out there. It is
-   our own render with everything where the original has it; the original itself is never sent.
-2. `events_paint.py` holds the words for each and keeps the answers in `paint/` as JPEGs. One already
-   there is skipped, so a run costs nothing twice; move a file away to have it anew.
-3. `tools/comfyui/scene_paint.py` is what both sets share: the call, the style's words, and `finished`,
-   which cuts the 5:3 from an answer and mends what was cheaper to mend than to ask for again (its
-   docstring lists the ways). `battle_sheets.py` lays the eleven into `events.jpg`.
+      PYTHON -I tools/comfyui/battle/boards/events_view.py render [N ...]   # ten minutes for all
+      PYTHON -I tools/comfyui/battle/boards/events_view.py compare OUT.jpg
+      PYTHON -I tools/comfyui/battle/boards/battle_sheets.py                # lays them into events.jpg
 
-What the words taught:
-
-- Say that the picture shown is "only a rough block model" and that everything is modelled anew. "As
-  in the picture" keeps its blocks, cones and mannequins.
-- One large figure comes out well from a block figure; several small ones stay dolls. For those, leave
-  the block figures out, say in words where each stands, and show a picture already painted as the
-  pattern of how people are made (the crew, 9, after the captain, 7; the soldiers, 17, after the crew).
-- A painted picture sent back with "keep it exactly" comes back the same to within a few levels, so one
-  background can serve several pictures, and whoever was painted into it can be cut out again, moved
-  and mirrored (`stood`).
-- "Richly modelled" gives photographic wood and rope. Where that happens, ask for the picture's "own
-  look: a simple low-poly 3D render, a few large flat facets", and name what it must not have.
-- `refs/captain_half.png` as a second picture shows how a low-poly person is made; say to take nothing
-  else from it.
-- Leave cone flames out of what is shown if you can; the painter tends to keep them, whatever the words
-  say. A fire it made well can be laid over them (`burning`: the decks in 3, the yard in mission 21).
-- Name the light. The painter lights everything evenly: silhouettes came out brown and the grey draw
-  too bright, and both were darkened afterwards.
-- Prompt and style together may be 1800 characters; a longer one is refused and costs nothing.
-- A rough scene that already looks finished, tidy bricks and square beams, comes back with them. Two
-  answers to scenes seen by one camera lie exactly on each other, so the best of each can be joined
-  (`laid`: the ruined fort, mission 21, has the second's walls and the first's beams, tower and gallery).
+They were low-poly at first, then painted by Tripo's `banana_pro` from 2026-12-27 on, as the mission letter's eleven with people and fire
+were; the scripts and the paintings of both are in git at `0dc74b94`.
 
 ### The papers' drawings, painted (issue #93, 2026-12-27)
 
-The faded drawings washed into the papers went the same way where the scene built in code was poorest:
+The faded drawings washed into the papers were painted where the scene built in code was poorest:
 the book's captain, galleon, fleet and fort, the battle paper's ships, the hall of fame's cabin and the
 pirate behind the credits. Seven pictures, 105 credits, in `tools/comfyui/papers_ny/`. The book's fleet and fort
 are rendered since 2026-12-29 ("The book" below), and their paintings are gone (in git at 98b74d91).
+
+Tripo's `banana_pro` paints through the signed-in `tripo` command line tool, 15 credits a picture
+(`tools/comfyui/scene_paint.py`: the call and the style's words). It is shown a rough scene of our own with everything
+where the original has it; the original itself is never sent. An answer already in `paint/` is skipped, so a run
+costs nothing twice; move a file away to have it anew.
 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...
@@ -820,6 +808,23 @@ are rendered since 2026-12-29 ("The book" below), and their paintings are gone (
 - A painting's bare paper is nearly one light. Matched to the original's quantile by quantile its grain came
   out as spots, so the book's match is smoothed (`SMOOTH`); the battle's and the cabin's are drawn together
   between two depths (`toned`), as the harbour's is.
+
+What the words taught, here and with the box's and the mission letter's pictures that were painted first:
+
+- Say that the picture shown is "only a rough block model" and that everything is modelled anew. "As
+  in the picture" keeps its blocks, cones and mannequins.
+- One large figure comes out well from a block figure; several small ones stay dolls. For those, leave
+  the block figures out, say in words where each stands, and show a picture already painted as the
+  pattern of how people are made.
+- A painted picture sent back with "keep it exactly" comes back the same to within a few levels, so one
+  background can serve several pictures.
+- "Richly modelled" gives photographic wood and rope. Where that happens, ask for the picture's "own
+  look: a simple low-poly 3D render, a few large flat facets", and name what it must not have.
+- Leave cone flames out of what is shown if you can; the painter tends to keep them, whatever the words say.
+- Name the light. The painter lights everything evenly, silhouettes too.
+- Prompt and style together may be 1800 characters; a longer one is refused and costs nothing.
+- A rough scene that already looks finished, tidy bricks and square beams, comes back with them. Two
+  answers to scenes seen by one camera lie exactly on each other, so the best of each can be joined.
 
 ## The battle's seas (2026-12-11, rendered anew 2026-12-29)
 
@@ -1625,14 +1630,10 @@ The tools are in `tools/comfyui/missions_ny/` (it has a `.gdignore`; `render/` i
   again; the crowd of 18 is the same figures in black, its leader, the swordsman and the raised arms built in code (`flesh`). The pirate on the bill is the icons' (`icons/things/pirate.glb`),
   rendered in grey and drawn in lines (`likeness`, `engraved`).
 - `sky.py` (Blender) rendered `sky_day.jpg`, the clouds behind every picture under a day sky, and the red evening of 18: volumes, about seven minutes.
-- `missions_render.py` is the first, low-poly kit, kept for what `missions_sent.py` shows the painter and for the
-  battle box (whose events 4 and 5 are its `scene_2` and `scene_5`).
-- `people.py` builds the figures in code (faceted limbs, a coat or a gown swept round the body, a pose
-  given by the hands' and elbows' places), for `missions_sent.py`; `people` in
-  `missions_render.py` renders a line-up of them.
-- `missions_sent.py` and `missions_paint.py` are the painted eleven of 2026-12-27: what the painter was shown, the
-  words, the answers in `paint/` and their mending. The letter no longer shows them. They are kept for the fire
-  that `scene_paint.py`'s `FIRE` cuts from `paint/`.
+- `people.py` builds figures in code (faceted limbs, a coat or a gown swept round the body, a pose
+  given by the hands' and elbows' places); the two paintings in 12 are its.
+- The first, low-poly kit (`missions_render.py`) and the painted eleven of 2026-12-27 (`missions_sent.py`,
+  `missions_paint.py`, `paint/`) are in git at `0dc74b94`. Scenes 2 and 5 are also the battle box's (`events_view.py`).
 - The scenes of 18, 20 and 21, the evening sky, the fires and the smoke also stand in the news films, where they move
   (`burn` lays a scene's fire and smoke out again for a moment in time).
 - `missions_sheet.py` (OpenCV; `render` first renders) lays the 21 into the sheet and writes
@@ -1672,8 +1673,6 @@ tools, the commands and a table of every film are in `tools/comfyui/news_ny/READ
   rigged in code, fire and smoke as volumes, and people, skeletons and shrouds grown in code (`tools/blender/bodies.py`).
   Where an original's camera moves, ours goes its way, fitted to points followed through its frames; heads, fists and weapons
   of the mob, the lightning and the glints of the gold are at the original's frames. It costs no Tripo credits.
-- `sent_kit.py` is left of the scripts of the low-poly films (`news_render.py`, `fires.py`, in git at `1e77b103`): what the
-  scenes the painter was shown are laid out with (`events_sent.py`, `missions_sent.py`, `papers_sent.py`).
 - `telescope.py` (OpenCV) makes ESCRC01..07, the harbour seen through a spyglass. The originals pan
   the town's own MBACK picture behind a moving circle (measured: the land at 0.305 of its size
   moving 5.29 MBACK pixels a frame, the circle 130 across moving 1.96 a frame); ny's pans the town

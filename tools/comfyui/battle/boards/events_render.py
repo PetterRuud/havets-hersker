@@ -1,7 +1,7 @@
 """The scene kit the low-poly pictures share, built here in Blender: a sky, a sun, a faceted sea, clouds, smoke, fog, the
 Tripo hulls (assets/models/ships/tripo/), walls, rubble, barrels, crates and a figure. The box after a battle, the mission
-letter, the news films, the book and the boards' drawings use it (events_sent.py, missions_render.py, news_render.py,
-book_render.py, art_render.py). It was made for the box's eleven pictures, which are painted now (events_paint.py).
+letter's first scenes, the book and the boards' drawings use it (events_sent.py, missions_render.py, book_render.py,
+art_render.py). It was made for the box's eleven pictures, which are painted now (events_paint.py).
 """
 import math
 import os

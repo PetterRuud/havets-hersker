@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "news_ny"))
-import news_render as N  # noqa: E402  (puts the other kits on the path)
+import sent_kit as N  # noqa: E402  (puts the other kits on the path)
 import missions_render as M  # noqa: E402
 
 E, B = N.E, N.B

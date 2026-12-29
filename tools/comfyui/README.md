@@ -1677,8 +1677,8 @@ tools, the commands and a table of every film are in `tools/comfyui/news_ny/READ
   rigged in code, fire and smoke as volumes, and people, skeletons and shrouds grown in code (`tools/blender/bodies.py`).
   Where an original's camera moves, ours goes its way, fitted to points followed through its frames; heads, fists and weapons
   of the mob, the lightning and the glints of the gold are at the original's frames. It costs no Tripo credits.
-- `news_render.py` and `fires.py` made the low-poly films and their painted fires until then. No film uses them; the kit in
-  `news_render.py` still serves the scenes the painter was shown (`events_sent.py`, `missions_sent.py`, `papers_sent.py`).
+- `sent_kit.py` is left of the scripts of the low-poly films (`news_render.py`, `fires.py`, in git at `1e77b103`): what the
+  scenes the painter was shown are laid out with (`events_sent.py`, `missions_sent.py`, `papers_sent.py`).
 - `telescope.py` (OpenCV) makes ESCRC01..07, the harbour seen through a spyglass. The originals pan
   the town's own MBACK picture behind a moving circle (measured: the land at 0.305 of its size
   moving 5.29 MBACK pixels a frame, the circle 130 across moving 1.96 a frame); ny's pans the town

@@ -1,6 +1,6 @@
 """What the painter was shown for the mission letter's pictures with people and fire (missions_paint.py, issue #89): rough
 scenes of our own with everything where the original has it, at 3:2, which the painter can answer in. The picture's own 5:3
-is cut from its middle. Places are given in the original's 240 x 144 picture (news_render's pic_at, pic_ground).
+is cut from its middle. Places are given in the original's 240 x 144 picture (sent_kit's pic_at, pic_ground).
 
     Blender -b -P tools/comfyui/missions_ny/missions_sent.py -- [NAME ...]
 
@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "news_ny"))
-import news_render as N  # noqa: E402  (puts the other kits on the path)
+import sent_kit as N  # noqa: E402  (puts the other kits on the path)
 from mathutils import Matrix, Vector  # noqa: E402
 
 E, B, M, P = N.E, N.B, N.M, N.P

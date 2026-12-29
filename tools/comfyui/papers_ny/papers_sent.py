@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "news_ny"))
-import news_render as N  # noqa: E402  (puts the other kits on the path)
+import sent_kit as N  # noqa: E402  (puts the other kits on the path)
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 

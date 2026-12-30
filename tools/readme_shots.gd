@@ -7,14 +7,15 @@ extends SceneTree
 ##
 ##   Godot --path . --resolution 1280x960 -s tools/readme_shots.gd [-- ny]
 ##
-## With "page" the same for the web page: wide and without loss to .shots/page/, and the harbor
-## without its boards for the top of the page. tools/page_pictures.py makes the page's files of them:
+## With "page" the same for the web page: wide and without loss to .shots/page/. With "top" as well only the
+## harbor without its boards, for the top of the page, which wants its own width from the start. None of them
+## needs a window in front (tools/godot_quiet.py). tools/page_pictures.py makes the page's files of them:
 ##
-##   Godot --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page [ny]
+##   python3 tools/godot_quiet.py --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page [ny]
+##   python3 tools/godot_quiet.py --path . --resolution 2560x1080 -s tools/readme_shots.gd -- page top ny
 
 const OUT := "res://docs/screenshots/"
 const PAGE_OUT := "res://.shots/page/"
-const PAGE_TOP := Vector2i(2560, 1080)
 ## The harbor's fleet card begins here on the 640 x 480 screen.
 const CARD_LEFT := 400.0
 const QUALITY := 0.88
@@ -32,11 +33,13 @@ const BATTLE_CLOCK := 148
 var game: Node
 var look := "classic"
 var page := false
+var only_top := false
 
 
 func _initialize() -> void:
 	look = "ny" if OS.get_cmdline_user_args().has("ny") else "classic"
 	page = OS.get_cmdline_user_args().has("page")
+	only_top = OS.get_cmdline_user_args().has("top")
 	GameText.set_language(GameText.FIRST)
 	GraphicsOptions.scenes = look == "ny"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PAGE_OUT if page else OUT))
@@ -68,9 +71,11 @@ func _initialize() -> void:
 	_clear_boxes()
 	game._show_harbor(home)
 	await _settle(40)
-	await _save("harbor")
-	if page:
+	if only_top:
 		await _save_top()
+		quit()
+		return
+	await _save("harbor")
 	game.harbor.selected_fleet = fleet_id
 	game._on_building("market")
 	_clear_boxes()
@@ -209,22 +214,15 @@ func _ship(kind: String) -> Dictionary:
 		"provisions": 2000, "leaks": 0, "damage": 0, "cargo": {}, "sail": 0}
 
 
-## The harbor in a very wide window with nothing over it: no title, and no fleet's card.
+## The harbor with nothing over it: no title, and no fleet's card.
 func _save_top() -> void:
-	var size := root.size
-	root.size = PAGE_TOP
-	await _settle(10)
 	var over: Array = [game.get_node("Ui"), game.harbor._overlay]
 	for node: Node in game.harbor._fit.get_children():
-		if node is TextureRect and (node as TextureRect).position.x >= CARD_LEFT:
+		if (node is TextureRect or node is BoardPicture) and (node as Control).position.x >= CARD_LEFT:
 			over.append(node)
 	for node in over:
 		node.visible = false
 	await _save("top")
-	for node in over:
-		node.visible = true
-	root.size = size
-	await _settle(10)
 
 
 func _save(scene: String) -> void:

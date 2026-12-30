@@ -254,8 +254,9 @@ The game's web page, https://2ndvoyage.com/havets-hersker/, is `public/havets-he
 - Its pictures are the game's own: `tools/readme_shots.gd` takes them, and `tools/page_pictures.py` makes the files, with the scroll, the planks and the wheel of "Grafikk: ny". `share.jpg` is what others show with a link to the page.
 
   ```bash
-  $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page
-  $GODOT --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page ny
+  python3 tools/godot_quiet.py --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page
+  python3 tools/godot_quiet.py --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page ny
+  python3 tools/godot_quiet.py --path . --resolution 2560x1080 -s tools/readme_shots.gd -- page top ny
   python3 tools/page_pictures.py <website>/public/havets-hersker/images    # needs Pillow, numpy and OpenCV
   ```
 

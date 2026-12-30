@@ -119,7 +119,6 @@ Blender. Where each is used:
 | `goods/x_*` (7) | the second goods set |
 | `map_markers/models/fort_1`, `2`, `4`, `5`, `house_a`..`c`, `church` | `town_models.py`: the boards' view, the kontor's fort button, the book's harbor |
 | `book_ny/models/captain` | the book's first page |
-| `menu_ny/models/captain` | the credits |
 | `icons/small/models/handshake` | the treaty board's cooperation symbol |
 | `news_ny/models/sailor` | the small news board's films (a new one since 2026-12-29, made in Tripo Studio; its words are in `news_ny/README.md`) |
 
@@ -787,7 +786,8 @@ were; the scripts and the paintings of both are in git at `0dc74b94`.
 The faded drawings washed into the papers were painted where the scene built in code was poorest:
 the book's captain, galleon, fleet and fort, the battle paper's ships, the hall of fame's cabin and the
 pirate behind the credits. Seven pictures, 105 credits, in `tools/comfyui/papers_ny/`. The book's fleet and fort
-are rendered since 2026-12-29 ("The book" below), and their paintings are gone (in git at 98b74d91).
+are rendered since 2026-12-29 ("The book" below) and the pirate since 2026-12-30 ("The start menu" below), and
+their paintings are gone (in git at 98b74d91 and b98c77ec).
 
 Tripo's `banana_pro` paints through the signed-in `tripo` command line tool, 15 credits a picture
 (`tools/comfyui/scene_paint.py`: the call and the style's words). It is shown a rough scene of our own with everything
@@ -798,10 +798,9 @@ costs nothing twice; move a file away to have it anew.
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...
 
 - `papers_sent.py` renders the rough scenes, each thing at its place in the original's own pixels (a book
-  page, or the 640 x 480 screen). The pirate's is `menu_ny/credits_render.py`'s, laid on green
-  (`papers_paint.py sent pirate`), so that the painted one can be cut out again.
+  page, or the 640 x 480 screen).
 - The answers are in `paint/`. Each is laid in by the tool that makes its paper: `book_ny/make_book.py`,
-  `boards_art/make_art.py` (`battle()`), `menu_ny/drawings.py wash cabin` and `menu_ny/menu_sheets.py credits`.
+  `boards_art/make_art.py` (`battle()`) and `menu_ny/drawings.py wash cabin`.
 - A painting's bare paper is nearly one light. Matched to the original's quantile by quantile its grain came
   out as spots, so the book's match is smoothed (`SMOOTH`); the battle's and the cabin's are drawn together
   between two depths (`toned`), as the harbour's is.
@@ -1205,8 +1204,8 @@ draws in its place; no Tripo model was made.
   `assets/{sv,da,fi}/menu/ny/x4/`. They need that disc's files in the checkout
   (`tools/original_languages.gd`).
 - The boards, as `dialogs_ny.py` boards (`menu_*` in `dialogs_ny.json`), with the aged parchment:
-  - `back.jpg` and `back2.jpg` (DBACK1 and 2): the wood under a torn sheet, the fight on
-    the beach and the pirate washed into it ("The menu's drawings" below), the title, the nine menu
+  - `back.jpg` and `back2.jpg` (DBACK1 and 2): the wood under a torn sheet, the pirates on
+    the beach washed into it ("The menu's drawings" below), the title, the nine menu
     planks (the ninth, which the code copied from the eighth on the original, is drawn, and the code
     draws the copy only in the classic look) and the four nation planks; DBACK2 adds the settings'
     scroll at (280, 266).
@@ -1221,26 +1220,31 @@ draws in its place; no Tripo model was made.
 - The menu's drawings (2026-12-25, issue #67; `tools/comfyui/menu_ny/drawings.py`): the beach fight with the
   pirate, and the cabin. Until then `faded()` carried the original's over, blurred. The cabin is our own since
   2026-12-27 (issue #93, "The papers' drawings, painted" above): the great cabin with its five stern windows, a chart
-  table, a carved chair and a globe. The first had been painted after the original's, line by line, and is gone. The
-  beach was sent to Tripo's `banana_pro` as the original has it, its title, planks and flags painted out and its contrast raised, beside the credits'
-  captain for the look; the answers are in `menu_ny/paint/` (two pictures, 30 credits). The painter filled in
-  what the planks hide: the three big pirates whose boots show under the flags, and the drummer. Its first beach
-  gave the crouching pirate a third arm, so that was painted out and sent back (`MEND`), and the pit it then dug
-  in the sand is smoothed over (`levelled()`). `wash` makes `menu_ny/washes/*.png`: the picture's light drawn
-  together to a faint range (`WASH`'s `depth`, set by eye beside the original), with `make_art.py`'s ink lines
-  and warmth, fading out towards the sheet's edges. In `dialogs_ny.json` they are `washes` with a sixth field
+  table, a carved chair and a globe. The first had been painted after the original's, line by line, and is gone.
+  The beach is drawn in pen since 2026-12-30 (issue #21), as the original's is. `beach_render.py` (Blender) stands the scene where the
+  original has it, with the people of the end films (`films_ny/end_people.py`): close to us at the lower right the pirate in his headcloth,
+  bare to the waist, bent low over his cutlass with one hand on the sand; behind him the three who stride to the left, and the drummer; seven
+  who run along the water; palms, bushes, the smoke of a shot and the walled town on the horizon. It is rendered as three passes (the light,
+  which way each surface faces, how far off it is), and `pen.py` works the drawing out of them: outlines gone over twice, folds and features,
+  creases, three sets of hatching, black filled in, a thin tone under it all, and a lighter hand for what is far off (`render/beach.png`).
+  How strong the ink is on the paper (`BEACH_INK`) is measured on DBACK1: at the pirate its darkest hundredth is 0.71 of the paper round
+  it in both, its darkest twentieth 0.79 there and 0.77 here. The original's hidden parts, the big pirates' upper bodies and the
+  drummer, are our own. Until then it was a low-poly painting by Tripo's `banana_pro` (30 credits; in git at b98c77ec).
+  `wash` makes `menu_ny/washes/*.png`, fading out towards the sheet's edges and with `make_art.py`'s warmth: the beach's
+  lines as they are, the cabin's light drawn together to a faint range (`WASH`'s `depth`, set by eye beside the original). In `dialogs_ny.json` they are `washes` with a sixth field
   `"sheet"`: washed into the first sheet, under the title and the settings' scroll.
-- The credits (`tools/comfyui/menu_ny/`): `credits_render.py` (Blender) sets a Tripo captain after the
-  original's painted half figure (`menu_ny/models/captain.glb`, 2026-12-24: a wide hat, long hair, a
-  moustache, a sword upright in his left fist) in the middle under the title, the cannon before him with
-  its muzzle towards us at the lower left and the rolled chart in his right fist. That scene is what the painter was
-  shown for the pirate the credits have since 2026-12-27 (issue #93; `papers_ny/paint/pirate.jpg`, on green). `menu_sheets.py`
-  cuts him off the green, stands him under the title and gives him the original's red and gold (his
-  brightness matched to the original's figure quantile by quantile, coloured through the figure's
-  colours from dark to light, `RAMP`), and lays the title where the original has it (31, 13). Behind him lies the old chart
+- The credits (`tools/comfyui/menu_ny/`): `credits_render.py` (Blender) has the original's painted half figure (2026-12-30,
+  issue #20): the pirate leans forward over his cannon, a rolled chart in his right fist, his left fist raised round the
+  hilt of a cutlass whose blade hangs straight down. He is one model from Tripo Studio, made from words alone
+  (`menu_ny/models/pirate.glb`, 90,000 faces; the words are below); in Blender his body is rolled eleven degrees about his
+  neck, so that the raised fist stands as high as the original's with his head still upright, and the blade is turned straight. The cannon with
+  the demon's face on its plate, its carriage and the brass dome at the lower left are built there. `menu_sheets.py`
+  gives him the original's red and the cannon its gold (each part's brightness matched to the original's part quantile by
+  quantile, and coloured through that part's colours from dark to light, `RED` and `GOLD`), lets his legs go into the
+  dark, and lays the title where the original has it (31, 13). Behind him lies the old chart
   that stands behind the original's (`chart()`, 2026-12-30, until then a ground of flat facets): rough parchment in dark red,
   its thirteen rhumb lines, its dark lands and the coast at the lower left at the places measured on CR_BACK, and as light
-  about the picture as it is there. The pirate himself is still from a low-poly model (issue #20).
+  about the picture as it is there. The painting of a low-poly captain that stood here before is in git at b98c77ec.
 - `sound_arrows.png` (the Chronik's and the fleet card's arrows): frames 2 and 3 of the
   overhaul's arrows, which is what the original's two are.
 
@@ -1254,11 +1258,30 @@ compared pixel for pixel).
 
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
-    $PY tools/comfyui/menu_ny/drawings.py wash                  # menu_ny/washes/, from the painted pictures
+    $BLENDER -b -P tools/comfyui/menu_ny/beach_render.py -- .shots/beach21/pass   # ~1 min
+    $PY tools/comfyui/menu_ny/drawings.py draw .shots/beach21/pass   # menu_ny/render/beach.png
+    $PY tools/comfyui/menu_ny/drawings.py wash                  # menu_ny/washes/
     $PY tools/comfyui/ui/dialogs_ny.py menu_back menu_back2 menu_board menu_disk menu_sound menu_hall
     $PY tools/comfyui/ui/dialogs_ny.py menu_back_sv menu_back2_sv menu_hall_sv   # also _da, _fi
-    $BLENDER -b -P tools/comfyui/menu_ny/credits_render.py -- tools/comfyui/menu_ny/render/credits.png   # ~15 s
+    $BLENDER -b -P tools/comfyui/menu_ny/credits_render.py -- tools/comfyui/menu_ny/render/credits.png   # ~30 s, and credits_parts.png
     $PY tools/comfyui/menu_ny/menu_sheets.py                    # credits.jpg and sound_arrows.png
+
+The pirate's words, 2026-12-30, model `v3.5-20261108` with a detailed texture and the light taken out of it
+(task `01a2c791-b86a-71e8-9243-219da02a9f54`):
+
+> Realistic half length figure, from the hat down to the thighs, of a menacing pirate captain of about 1680, a
+> grown man of about forty, broad shouldered and strong, leaning forward from the hips towards the viewer with his
+> head lowered a little. Natural human proportions, detailed realistic face: narrow face, high cheekbones, strong
+> straight nose, dark angry eyes looking straight ahead from under low frowning brows, a dark drooping moustache
+> and a narrow pointed goatee. Long straight dark hair hanging down in front of both shoulders, a gold ring in
+> each ear. A very broad black felt hat with a turned up brim, thickly trimmed with black ostrich feathers. An
+> open white shirt collar with two points, a dark waistcoat with round brass buttons, and over it a heavy, worn
+> dark brown leather coat with wide lapels, shoulder straps and very wide turned back cuffs embroidered with
+> scrolls. A broad leather belt slants across the breast from his left shoulder, with a large oblong brass buckle
+> in the middle. His right arm reaches down across the front of his body, elbow bent, the bare fist closed in
+> front of his belly round the middle of a thick rolled up parchment chart that lies crosswise. His left arm is
+> held out to his left side and raised, the elbow bent, the fist at the height of his shoulder, gripping the hilt
+> of a cutlass with a curved brass hand guard, its blade pointing straight down.
 
 `.shots/check_start_ny.gd -- <classic|ny>` shoots the menu at the start and with a game, the new game
 board, loading and saving, the sound, screen and online boards, the menu after a switch on the screen
@@ -1282,7 +1305,7 @@ the chart (2026-12-30, issue #19), a scroll as the boards', and the title in eac
 The board of the help on F1 in Grafikk: ny, `assets/help/ny/x4/back.jpg` (OBACK) and `bar.png` (OCONTRL chunk 0), and
 its lit symbols (`controls_lit.png`, "The command and control icons" above). No credits were spent: the original has a
 ship at anchor and pirates on the beach washed into its paper, so `drawings.py`'s `help_wash()` puts together two that
-were painted for issue #93, the book's galleon at the left and the credits' pirate at the right, in `washes/help.png`.
+were there, the book's galleon (painted for issue #93) at the left and the credits' pirate at the right, in `washes/help.png`.
 The two are boards of `dialogs_ny.json`, `help_back` and `help_bar`. The plank is darkened (`"plank_shade"`), as the
 symbols are of wood too, and holds each symbol faintly (the last two numbers of an `icons` row, its size and its
 light), as the original's does for the ones that cannot be used. How faint the two are is set by eye, so that the white letters read clearly over them (`HELP_SHIP` and

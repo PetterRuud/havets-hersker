@@ -1,20 +1,16 @@
 """The drawings washed into the papers of Grafikk: ny, painted anew (issue #93): the book's captain and galleon
-(topics.jpg), the battle's paper (intro.jpg and results.jpg), the hall of fame's cabin (hall.jpg) and the pirate behind the
-credits (credits.jpg). How it is done is in tools/comfyui/scene_paint.py. The book's fleet and fort were painted too,
-until they were rendered on 2026-12-29 (book_ny/book_pages.py); those are in git at 98b74d91.
+(topics.jpg), the battle's paper (intro.jpg and results.jpg) and the hall of fame's cabin (hall.jpg). How it is done is in
+tools/comfyui/scene_paint.py. The book's fleet and fort were painted too, until they were rendered on 2026-12-29
+(book_ny/book_pages.py), and the pirate behind the credits until 2026-12-30 (menu_ny/credits_render.py); they are in git
+at 98b74d91 and b98c77ec.
 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]     # what the painter is shown (free)
     PYTHON -I tools/comfyui/papers_ny/papers_paint.py paint NAME ...       # the ones missing in paint/ (15 credits each)
-    PYTHON -I tools/comfyui/papers_ny/papers_paint.py sent pirate          # the pirate's: credits_render.py's scene on green
 
-They are laid in by the tools that make the papers: book_ny/make_book.py, boards_art/make_art.py, menu_ny/drawings.py and
-menu_ny/menu_sheets.py. PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
+They are laid in by the tools that make the papers: book_ny/make_book.py, boards_art/make_art.py and menu_ny/drawings.py. PYTHON is ~/Developer/ComfyUI/.venv/bin/python.
 """
 import sys
 from pathlib import Path
-
-import cv2
-import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -56,28 +52,10 @@ PICTURES = {
         "a rolled one, books, a pair of dividers and two candles in brass holders. At the left a carved armchair with a high back, half turned to the windows, a framed portrait of a ship on the wall above it and a sea chest "
         "behind it. At the right a big globe in its wooden stand, and behind it a curtained bunk. Everything stands at the same place and is as large as now."
     ) + SEPIA.replace("; the sky is almost bare, pale paper", "")},
-    # The credits take the original's red afterwards; the green ground is cut away.
-    "pirate": {"aspect": "4:3", "style": STYLE.replace("No text, no frame", "The whole background is one plain, flat, bright green without any shadow. No text, no frame"), "prompt": ROUGH + (
-        "a fierce pirate captain about 1700, shown to the hips, leaning towards us over the barrel of a big bronze gun. A lean, hard face with knitted brows, a dark moustache with drooping ends and a chin beard, long, dark, "
-        "braided hair, gold earrings; a wide black hat with a curling plume; a heavy, dark leather coat with broad embroidered cuffs and shoulder flaps over a waistcoat and an open white collar, a leather belt with a big brass "
-        "buckle slanting over his breast. At the right he holds up his left fist, which grips the hilt of a cutlass with a curved brass guard, its blade pointing straight down in full view; the fist has "
-        "well made fingers. His right arm lies over the gun, the big hand clearly made with five fingers, and holds a rolled old chart tied with a ribbon and a seal. The gun points at the lower left, its wide, "
-        "round muzzle close to us, with rings and a cast lion's head on the barrel. Warm light from the left, his far side in deep shadow, a strong contrast. Man, gun, chart and cutlass stand at the same places and are as large as now. "
-    )},
 }
 
 
-def green() -> None:
-    """The pirate's scene (menu_ny/render/credits.png, on a clear ground) on green."""
-    img = cv2.imread(str(HERE.parent / "menu_ny/render/credits.png"), cv2.IMREAD_UNCHANGED).astype(np.float32)
-    a = img[..., 3:] / 255
-    cv2.imwrite(str(SENT / "pirate.png"), img[..., :3] * a + np.float32([40, 200, 40]) * (1 - a))
-
-
 if __name__ == "__main__":
-    if sys.argv[1] == "sent":
-        green()
-    else:
-        for wanted in sys.argv[2:]:
-            spec = PICTURES[wanted]
-            scene_paint.paint("paper_" + wanted, spec["prompt"], [SENT / (wanted + ".png")], PAINT / (wanted + ".jpg"), SHOTS, spec.get("style", STYLE), spec["aspect"])
+    for wanted in sys.argv[2:]:
+        spec = PICTURES[wanted]
+        scene_paint.paint("paper_" + wanted, spec["prompt"], [SENT / (wanted + ".png")], PAINT / (wanted + ".jpg"), SHOTS, spec.get("style", STYLE), spec["aspect"])

@@ -5,8 +5,7 @@ a room of its own, as the painted one before it followed the original's line by 
     Blender -b -P tools/comfyui/papers_ny/papers_sent.py -- [NAME ...]
 
 writes tools/comfyui/papers_ny/render/<name>.png. Places are given in the original's own pixels: a book page is 400 x 370
-(topics.png), shown square with 15 more over and under it; the battle's paper and the hall of fame are 640 x 480. The credits'
-scene is menu_ny/credits_render.py's. PAPERS_SCALE and PAPERS_SAMPLES are for a quick look.
+(topics.png), shown square with 15 more over and under it; the battle's paper and the hall of fame are 640 x 480. PAPERS_SCALE and PAPERS_SAMPLES are for a quick look.
 """
 import math
 import os

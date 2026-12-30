@@ -71,12 +71,6 @@
 			"glb": "book_ny/models/captain.glb",
 			"prompt": "A portrait bust of a fictional handsome young sea captain of about 1600, bare-headed, his long thick wavy dark brown hair combed straight back from a high bare forehead and falling evenly on BOTH sides of his face and neck down to his shoulders, where the long locks spread out over his collar to the left and to the right, a strong square clean-shaven jaw without any beard or moustache, strong low brows, a straight nose, a small gold ring in one ear, a calm piercing look straight at the viewer, a dark open collar, head and shoulders cut off at the chest, no pedestal, seen exactly from the front, neutral white light."
 		},
-		"captain_half": {
-			"glb": "menu_ny/models/captain.glb",
-			"aspect": "4:3",
-			"prompt": "A fierce fictional pirate captain of about 1700, half figure from the hips up, leaning forward towards the viewer: long dark hair under a head cloth and a wide dark hat, a thin moustache and a pointed chin beard, a high-collared long coat with wide cuffs and a belt across his chest, his left arm (on the right side of the picture) raised with the fist at the height of his face gripping the hilt of a cutlass whose blade points straight down, his right forearm held across in front of his waist with a closed fist, seen from the front.",
-			"note": "The picture came with the sword on the left; it was mirrored before the model was made, as the original has it on the right."
-		},
 		"handshake": {
 			"glb": "icons/small/models/handshake.glb",
 			"aspect": "4:3",

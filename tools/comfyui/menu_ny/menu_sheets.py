@@ -1,7 +1,7 @@
 """The start menu's pictures that are not boards, for Grafikk: ny, into assets/menu/ny/x4/ (Style.art
 draws them in the originals' place; the boards are tools/comfyui/ui/dialogs_ny.py's menu_*):
 
-- credits.jpg (CR_BACK, credits.png): the pirate painted from credits_render.py's scene (papers_ny, issue #93)
+- credits.jpg (CR_BACK, credits.png): the pirate of credits_render.py's scene (issue #20)
   in the original's red and gold, the painting's brightness matched to the original's figure quantile by
   quantile and coloured through its colours from dark to light, over the old chart in dark red that lies
   behind the original's: rough parchment, its rhumb lines and its dark lands at the original's places,
@@ -26,16 +26,19 @@ import logo  # noqa: E402
 import vellum as V  # noqa: E402
 
 OUT = ROOT / "assets/menu/ny/x4"
-PIRATE = ROOT / "tools/comfyui/papers_ny/paint/pirate.jpg"
+PIRATE = HERE / "render/credits.png"
 SCALE = 2  # the JPEG's pixels per screen unit
 CREDITS_LOGO = (31, 13)  # the title's box corner on CR_BACK (measured against DBACK1's)
-# The original's figure: its outline on the screen, whose brightness the painting takes, and the colours it goes through
-# from dark to light (measured there: a red man, a golden gun and collar), without the greens of its dither.
-FIGURE = [(205, 290), (240, 200), (275, 140), (330, 110), (400, 130), (440, 200), (455, 170), (500, 165), (510, 220), (485, 415), (470, 420),
-          (480, 345), (400, 440), (340, 479), (130, 479), (110, 440), (140, 345), (205, 330)]
-RAMP = [(0, 0, 4), (0, 0, 56), (0, 12, 96), (0, 24, 142), (4, 52, 164), (14, 88, 180), (34, 126, 196), (86, 166, 220), (150, 206, 240)]
-LIGHT = 1.25    # a little lighter than it, as flat facets have no glints
-PLACE = (0.82, 58, 480)     # how large the painting is laid, its left edge and its foot: the hat stands under the title
+# The original's two, their outlines on the screen: the pirate's and the cannon's brightness is brought to what they have.
+MAN = [(205, 290), (240, 200), (275, 140), (330, 110), (400, 130), (440, 200), (455, 170), (500, 165), (510, 220), (485, 415), (470, 420),
+       (480, 345), (400, 440), (330, 440), (330, 370), (210, 330)]
+CANNON = [(140, 350), (160, 332), (330, 370), (330, 430), (310, 460), (180, 462), (145, 430)]
+# And the colours each goes through from dark to light, measured there part by part: he is red into the light, the
+# cannon golden from its middle tones on.
+RED = [(0, 0, 3), (0, 0, 26), (0, 0, 48), (0, 1, 92), (0, 8, 128), (0, 24, 150), (1, 46, 158), (8, 86, 168), (34, 130, 188), (86, 172, 214), (150, 206, 240)]
+GOLD = [(0, 0, 3), (0, 0, 26), (0, 2, 50), (0, 5, 92), (0, 20, 124), (1, 50, 142), (9, 96, 152), (36, 134, 164), (90, 176, 206), (150, 206, 240)]
+LIGHT = 1.3     # a little lighter than it, whose dither has single bright points
+FOOT = (405, 450)   # where the pirate's legs go into the dark, as the original's do
 # The chart behind him, measured on the original (screen units): its rhumb lines; its lands, the dark ones filled and
 # the one at the lower left only a coast; how light it is about some places (middle, reach, by how much); and the
 # brightness a fiftieth, a tenth ... of it has.
@@ -57,16 +60,10 @@ def lum(bgr):
     return bgr.astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
 
 
-def ramp(colours=RAMP):
+def ramp(colours):
     """The colours at every brightness, 0..255."""
     at = lum(np.float32(colours))
     return np.stack([np.interp(np.arange(256), at, np.float32(colours)[:, c]) for c in range(3)], 1).astype(np.float32)
-
-
-def match(values, reference):
-    """values' brightness moved to reference's distribution, quantile by quantile."""
-    q = np.linspace(0, 100, 101)
-    return np.interp(values, np.percentile(values, q), np.percentile(reference, q))
 
 
 def chart(w, h):
@@ -116,38 +113,25 @@ def chart(w, h):
     return lut[low] + (lut[low + 1] - lut[low]) * (at - low)[..., None]
 
 
-def off_green(img):
-    """A painting on plain green without it: its colours times their alpha, and the alpha, floats."""
-    bgr = img.astype(np.float32)
-    other = np.maximum(bgr[..., 0], bgr[..., 2])
-    green = bgr[..., 1] - other
-    alpha = 1 - np.clip((green - 25) / (np.percentile(green, 40) * 0.85 - 25), 0, 1)
-    bgr[..., 1] = np.minimum(bgr[..., 1], other)
-    return bgr * alpha[..., None], alpha
-
-
 def credits():
-    original = cv2.imread(str(ROOT / "assets/menu/credits.png"))
+    original = cv2.GaussianBlur(lum(cv2.imread(str(ROOT / "assets/menu/credits.png"))), (0, 0), 0.8)
     w, h = 640 * SCALE, 480 * SCALE
-    ground = chart(w, h)
-    # The figure: the painting's brightness matched to the original's figure, coloured through its ramp.
-    painted, alpha = off_green(cv2.imread(str(PIRATE)))
-    k, left, foot = PLACE
-    size = (round(w * k), round(h * k))
-    place = np.zeros((h, w, 4), np.float32)
-    x, y = left * SCALE, foot * SCALE - size[1]
-    place[y:y + size[1], x:x + size[0]] = cv2.resize(np.dstack([painted, alpha]), size, interpolation=cv2.INTER_AREA)[:, :w - x]
-    alpha = place[..., 3]
-    figure = lum(place[..., :3] / np.maximum(alpha, 1e-3)[..., None])
-    outline = np.zeros(original.shape[:2], np.uint8)
-    cv2.fillPoly(outline, [np.int32(FIGURE)], 1)
-    reference = cv2.GaussianBlur(lum(original), (0, 0), 0.8)[outline > 0]
-    inside = alpha > 0.5
-    matched = figure.copy()
-    matched[inside] = match(figure[inside], reference) * LIGHT
-    lut = ramp()
-    coloured = lut[np.clip(matched, 0, 255).astype(int)]
-    out = ground * (1 - alpha[..., None]) + coloured * alpha[..., None]
+    figure = cv2.imread(str(PIRATE), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    alpha = figure[..., 3] / 255
+    light = lum(figure[..., :3])
+    cannon = cv2.imread(str(PIRATE.with_name("credits_parts.png")), cv2.IMREAD_UNCHANGED)[..., 0].astype(np.float32) / 255
+    # Each part's brightness brought to the original's, quantile by quantile.
+    matched = np.zeros_like(light)
+    q = np.linspace(0, 100, 101)
+    for outline, part in ((CANNON, cannon > 0.5), (MAN, cannon <= 0.5)):
+        there = np.zeros(original.shape, np.uint8)
+        cv2.fillPoly(there, [np.int32(outline)], 1)
+        matched[part] = np.interp(light[part], np.percentile(light[part & (alpha > 0.5)], q), np.percentile(original[there > 0], q)) * LIGHT
+    down = np.clip((np.arange(h) / SCALE - FOOT[0]) / (FOOT[1] - FOOT[0]), 0, 1)[:, None]
+    matched *= 1 - down * (1 - cannon)
+    at = np.clip(matched, 0, 255).astype(int)
+    coloured = ramp(RED)[at] * (1 - cannon[..., None]) + ramp(GOLD)[at] * cannon[..., None]
+    out = chart(w, h) * (1 - alpha[..., None]) + coloured * alpha[..., None]
     # A dark vignette at the foot, where the original fades to black under the cannon.
     fade = np.clip((np.arange(h) / h - 0.78) / 0.22, 0, 1)[:, None, None] * 0.45
     out *= 1 - fade

@@ -21,8 +21,7 @@ wheel and the battle's rose are made):
                     1 to 6
 
 The page pictures are book_pages.py's (2 to 6) and the painter's (0 and 1: tools/comfyui/papers_ny).
-models/captain.glb is the bust the painter was shown for the first. page_camera is here for
-menu_ny/credits_render.py.
+models/captain.glb is the bust the painter was shown for the first.
 """
 import math
 import os
@@ -260,12 +259,6 @@ def piece_ring(out, radius):
     sun(60, 35, 4.0)
     ortho_top(15, 15)
     render(out)
-
-
-# --- For the others ------------------------------------------------------------------------------
-
-def page_camera(at, look, lens):
-    E.camera(at, look, lens)
 
 
 PIECES = {

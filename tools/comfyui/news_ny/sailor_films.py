@@ -27,16 +27,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-VOICES = os.path.join(HERE, "voices.json")
+VOICES, VOWELS = os.path.join(HERE, "voices.json"), os.path.join(HERE, "vowels.json")
 RATE = 15
 
 # film: frames, and the frames the hand (cabin) or hands (deck) begin to rise, are up, begin to go
 # down and are down.
-CABIN = {"escrd01": (57, 1, 7, 17, 21), "escrd03": (53, 0, 6, 17, 22), "escrd04": (62, 1, 7, 17, 21),
-         "escrd05": (69, 1, 8, 17, 21), "escrd06": (69, 1, 8, 17, 21), "escrd08": (64, 1, 7, 18, 22),
-         "escrd09": (46, 0, 5, 16, 20), "escrd11": (77, 1, 7, 17, 21), "escrd12": (77, 1, 7, 17, 21),
-         "escrd14": (75, 1, 7, 18, 22), "escrd15": (52, 1, 6, 18, 22), "escrd17": (64, 1, 7, 17, 21),
-         "escrd19": (73, 1, 7, 17, 21), "escrd20": (64, 1, 7, 17, 21)}
+CABIN = {"escrd01": (57, 2, 8, 17, 21), "escrd03": (53, 1, 7, 17, 22), "escrd04": (62, 2, 8, 17, 21),
+         "escrd05": (69, 2, 8, 17, 21), "escrd06": (69, 2, 8, 17, 21), "escrd08": (64, 2, 8, 18, 22),
+         "escrd09": (46, 2, 7, 16, 20), "escrd11": (77, 2, 7, 17, 21), "escrd12": (77, 2, 7, 17, 21),
+         "escrd14": (75, 2, 9, 18, 22), "escrd15": (52, 2, 9, 18, 22), "escrd17": (64, 2, 7, 17, 21),
+         "escrd19": (73, 2, 9, 17, 21), "escrd20": (64, 2, 7, 17, 21)}
 DECK = {"escrd02": (55, 2, 11, 47, 53), "escrd07": (55, 2, 11, 47, 53), "escrd10": (55, 2, 11, 47, 53),
         "escrd13": (55, 2, 11, 47, 53), "escrd21": (74, 2, 12, 65, 71)}
 GESTURES = {**CABIN, **DECK}
@@ -59,205 +59,54 @@ def voices():
     print("VOICES", len(out))
 
 
+def vowels():
+    """How round the lips are at each frame, 0..1, by where the weight of the sound lies: low for an o, high for an e or an
+    s. vowels.json."""
+    import numpy as np
+    out = {}
+    for film, (count, *_) in GESTURES.items():
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ROOT, "assets", "video", film + ".mp3"), "-ac", "1", "-ar",
+                              "24000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        a = np.frombuffer(raw, np.int16).astype(np.float64)
+        step, half = 24000 // RATE, 1024
+        a = np.concatenate([a, np.zeros(max(0, count * step + 2 * half - len(a)))])
+        hz = np.fft.rfftfreq(2 * half, 1 / 24000)
+        band = (hz > 250) & (hz < 4000)
+        mid = []
+        for i in range(count):
+            at = max(half, i * step + step // 2)
+            power = np.abs(np.fft.rfft(a[at - half:at + half] * np.hanning(2 * half))) ** 2
+            mid.append((power[band] * hz[band]).sum() / max(1.0, power[band].sum()))
+        mid = np.convolve(np.pad(mid, 1, "edge"), (0.25, 0.5, 0.25), "valid")
+        low, high = np.percentile(mid, 10), np.percentile(mid, 85)
+        out[film] = [round(float(v), 2) for v in np.clip(1 - (mid - low) / max(1.0, high - low), 0, 1)]
+    json.dump(out, open(VOWELS, "w"))
+    print("VOWELS", len(out))
+
+
 try:
     import bpy
 except ImportError:
     if __name__ == "__main__":
         voices()
+        vowels()
     raise SystemExit
 
+import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
-sys.path.insert(0, os.path.join(ROOT, "tools", "comfyui", "films_ny"))
-import scene_kit as sk  # noqa: E402
+sys.path[:0] = [HERE, os.path.join(ROOT, "tools", "blender")]
+import sailor_sets as sets  # noqa: E402
+import town_surfaces as S  # noqa: E402
 
 W, H = 120, 80
 P = "mixamorig:"
-BLUE = (30, 44, 196)
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
 def smooth(t):
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
-
-
-def linear(rgb):
-    return tuple((c / 255 / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4) for c in rgb) + (1.0,)
-
-
-def mat(rgb, rough=0.85, emit=0.0):
-    m = bpy.data.materials.new("m")
-    m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = linear(rgb), rough
-    if emit:
-        b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = linear(rgb), emit
-    return m
-
-
-def mesh(verts, faces, material):
-    me = bpy.data.meshes.new("o")
-    me.from_pydata([tuple(v) for v in verts], [], faces)
-    me.materials.append(material)
-    o = bpy.data.objects.new("o", me)
-    bpy.context.scene.collection.objects.link(o)
-    return o
-
-
-# --- The picture ----------------------------------------------------------------------------------
-
-LENS = 70.0
-
-
-class Shot:
-    """The camera, and the place behind a point of the picture (in 360 x 240) at a depth x."""
-
-    def __init__(self, at, frame_h):
-        self.dist = frame_h * 1.5 * LENS / 36.0
-        self.eye = at + X * self.dist
-        self.frame_h = frame_h
-        cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-        cam.data.lens = LENS
-        cam.data.clip_start = 0.01
-        cam.location = self.eye
-        cam.rotation_euler = (-X).to_track_quat("-Z", "Y").to_euler()
-        bpy.context.scene.collection.objects.link(cam)
-        bpy.context.scene.camera = cam
-
-    def pic(self, px, py, x):
-        k = (self.eye.x - x) / self.dist * self.frame_h / 240.0
-        return Vector((x, self.eye.y + (px - 180) * k, self.eye.z - (py - 120) * k))
-
-    def panel(self, pts, x, material, deep=0.02):
-        """A flat piece with the outline pts (picture points), deep thick."""
-        front = [self.pic(px, py, x) for px, py in pts]
-        back = [p - X * deep for p in front]
-        n = len(pts)
-        return mesh(front + back, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
-                    + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)], material)
-
-    def rod(self, a, b, x, r, material, x2=None, r2=None, sides=6):
-        """A pole or a rope from one picture point to another."""
-        p, q = self.pic(*a, x), self.pic(*b, x if x2 is None else x2)
-        d = (q - p).normalized()
-        u = d.cross(X).normalized() if abs(d.x) < 0.9 else d.cross(Z).normalized()
-        w = d.cross(u)
-        r2 = r if r2 is None else r2
-        ring = lambda c, s: [c + s * (math.cos(2 * math.pi * k / sides) * u + math.sin(2 * math.pi * k / sides) * w) for k in range(sides)]
-        return mesh(ring(p, r) + ring(q, r2), [(k, (k + 1) % sides, (k + 1) % sides + sides, k + sides) for k in range(sides)]
-                    + [tuple(range(sides - 1, -1, -1)), tuple(range(sides, 2 * sides))], material)
-
-
-def world(rgb, strength):
-    w = bpy.data.worlds.new("w")
-    w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = linear(rgb)
-    w.node_tree.nodes["Background"].inputs[1].default_value = strength
-    bpy.context.scene.world = w
-
-
-def sun(toward, energy, rgb):
-    """Light on the sailor from the direction toward."""
-    l = bpy.data.lights.new("sun", "SUN")
-    l.energy, l.color, l.angle = energy, linear(rgb)[:3], math.radians(3)
-    o = bpy.data.objects.new("sun", l)
-    o.rotation_euler = (-Vector(toward)).to_track_quat("-Z", "Y").to_euler()
-    bpy.context.scene.collection.objects.link(o)
-
-
-def lamp(at, watts, rgb, size=0.05):
-    l = bpy.data.lights.new("lamp", "POINT")
-    l.energy, l.color, l.shadow_soft_size = watts, linear(rgb)[:3], size
-    o = bpy.data.objects.new("lamp", l)
-    o.location = at
-    bpy.context.scene.collection.objects.link(o)
-
-
-def cabin():
-    s = Shot(Vector((0.03, -0.012, 0.892)), 0.262)
-    world((60, 50, 60), 0.12)
-    sun((0.8, -0.55, 0.62), 3.0, (255, 230, 196))
-    wood, dark, deep, lit = mat((92, 54, 32)), mat((36, 20, 14)), mat((13, 9, 8)), mat((124, 76, 46))
-    s.panel([(-40, -40), (400, -40), (400, 280), (-40, 280)], -0.62, deep)
-    # Panels of the back wall, in and out a little.
-    for k, x0 in enumerate(range(-20, 400, 46)):
-        s.panel([(x0, 30), (x0 + 42, 30), (x0 + 42, 250), (x0, 250)], -0.6 + 0.012 * (k % 2), dark if k % 3 else deep)
-    # The lit post on the left with its cap and collar.
-    s.panel([(56, 34), (78, 34), (78, 200), (56, 200)], -0.42, wood, 0.03)
-    s.panel([(50, 26), (84, 26), (80, 40), (54, 40)], -0.41, lit, 0.04)
-    s.panel([(52, 150), (82, 150), (82, 160), (52, 160)], -0.41, lit, 0.04)
-    s.panel([(30, 70), (48, 66), (48, 160), (30, 164)], -0.45, dark, 0.03)
-    # The round-topped chest behind his shoulder: staves round a barrel lid.
-    for k in range(7):
-        a0, a1 = math.pi * k / 7, math.pi * (k + 1) / 7
-        c, r = (128, 112), 46
-        s.panel([(c[0] - r * math.cos(a0), c[1] - r * math.sin(a0)), (c[0] - r * math.cos(a1), c[1] - r * math.sin(a1)),
-                 (c[0] - r * math.cos(a1), 176), (c[0] - r * math.cos(a0), 176)], -0.46 + 0.05 * math.sin((a0 + a1) / 2), wood if k % 2 else lit, 0.02)
-    s.panel([(78, 138), (180, 138), (180, 146), (78, 146)], -0.39, dark, 0.01)
-    # The window: a carved frame, panes of green and yellow glass with the day behind.
-    s.panel([(236, 44), (300, 44), (300, 176), (236, 176)], -0.45, wood, 0.03)
-    panes = [mat(c, 0.4, 0.22) for c in ((34, 104, 40), (120, 116, 30), (22, 70, 40), (60, 130, 44), (92, 70, 24))]
-    for i in range(3):
-        for j in range(5):
-            x0, y0 = 246 + i * 15.5, 58 + j * 21.5
-            s.panel([(x0, y0 + 2), (x0 + 7, y0), (x0 + 13, y0 + 2), (x0 + 13, y0 + 19), (x0, y0 + 19)], -0.44, panes[(i * 2 + j * 3) % 5], 0.005)
-    # The carved beams over it, stepping down to the right.
-    for k, (y0, m) in enumerate(((-6, wood), (12, lit), (26, wood), (38, dark))):
-        s.panel([(226 + 12 * k, y0 + 8), (400, y0 - 22 + 6 * k), (400, y0 - 8 + 6 * k), (222 + 12 * k, y0 + 20)], -0.36 - 0.02 * k, m, 0.05)
-    s.panel([(306, 40), (328, 34), (328, 250), (306, 250)], -0.4, wood, 0.03)
-    for y in (70, 110, 150):
-        s.panel([(302, y), (332, y - 2), (332, y + 8), (302, y + 10)], -0.385, lit, 0.03)
-    # Bottles on the left edge, a candle and a brass knob on the right.
-    glass = mat((20, 110, 44), 0.25, 0.25)
-    for y in (96, 152):
-        s.rod((4, y + 26), (4, y), -0.4, 0.014, glass, r2=0.012, sides=8)
-        s.rod((4, y), (4, y - 14), -0.4, 0.006, glass, r2=0.004, sides=8)
-    wax, flame = mat((196, 176, 116)), mat((255, 190, 80), 0.5, 6.0)
-    s.rod((345, 214), (345, 184), -0.38, 0.008, wax, sides=8)
-    s.rod((345, 183), (345, 170), -0.38, 0.004, flame, r2=0.0005, sides=6)
-    lamp(s.pic(345, 160, -0.33), 0.25, (255, 180, 90))
-    s.rod((345, 118), (345, 112), -0.38, 0.004, mat((220, 200, 150), 0.3, 0.3), sides=6)
-    # What lights the post and the chest.
-    lamp(s.pic(92, 60, -0.2), 0.42, (255, 170, 100))
-    lamp(s.pic(330, 10, -0.2), 0.2, (255, 160, 90))
-    return s
-
-
-def deck():
-    s = Shot(Vector((0.03, 0.004, 0.882)), 0.254)
-    world((172, 172, 216), 0.75)
-    # The sky itself, not brighter than the original's pale lilac.
-    s.panel([(-60, -60), (420, -60), (420, 300), (-60, 300)], -1.6, mat((0, 0, 0), 1.0))
-    sky = bpy.context.scene.objects[-1]
-    sky.data.materials[0] = mat((0, 0, 0), 1.0)
-    b = sky.data.materials[0].node_tree.nodes["Principled BSDF"]
-    b.inputs["Specular IOR Level"].default_value = 0.0
-    b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = linear((174, 174, 216)), 1.0
-    sky.visible_diffuse = sky.visible_shadow = sky.visible_glossy = False
-    sun((0.75, 0.62, 0.55), 3.6, (255, 238, 210))
-    mast, rope, tar = mat((122, 62, 38)), mat((70, 66, 78)), mat((24, 20, 20))
-    s.rod((40, -30), (40, 270), -0.8, 0.021, mast, r2=0.023, sides=8)
-    s.rod((285, -30), (289, 270), -0.8, 0.018, mast, r2=0.02, sides=8)
-    band = mat((60, 34, 26))
-    for y in (52, 176):
-        s.rod((40, y), (40, y + 7), -0.8, 0.0235, band, sides=8)
-        s.rod((287, y + 12), (287, y + 18), -0.8, 0.0205, band, sides=8)
-    # Stays, thick and black.
-    for a, b_ in (((112, -20), (292, 268)), ((176, -20), (262, 190)), ((238, -20), (292, 170))):
-        s.rod(a, b_, -0.7, 0.0042, tar)
-    # Shrouds and ratlines: fans of ropes from the mastheads, rungs across.
-    for top, feet in (((44, -60), [(60 + 26 * k, 250) for k in range(5)]), ((282, -60), [(196 + 18 * k, 250) for k in range(4)]),
-                      ((292, -60), [(306 + 18 * k, 250) for k in range(5)])):
-        for foot in feet:
-            s.rod(top, foot, -0.95, 0.0012, rope, sides=4)
-        for n in range(1, 26):
-            t = n / 25.0
-            a = [top[i] + (feet[0][i] - top[i]) * t for i in (0, 1)]
-            c = [top[i] + (feet[-1][i] - top[i]) * t for i in (0, 1)]
-            s.rod(a, c, -0.95, 0.0009, rope, sides=4)
-    s.rod((-20, 128), (380, 226), -0.75, 0.0025, mast)
-    return s
 
 
 # --- The sailor -----------------------------------------------------------------------------------
@@ -278,70 +127,186 @@ def about(rot, at):
     return Matrix.Translation(at) @ rot.to_4x4() @ Matrix.Translation(-at)
 
 
-class Sailor:
-    """The rigged model, posed by directions in his own space (he faces +x)."""
+# The original's strong blue, and what brings the model's own skin and white to the original's tan and grey-white.
+SHIRT = (40, 44, 190)
+SKIN = (1.03, 1.27, 1.14)
+CLOTH = (0.88, 0.94, 1.16)
+LID = (150, 114, 87)
+HAIR = {"cabin": (0.26, 0.25, 0.25), "deck": (0.62, 0.50, 0.34)}  # nearly black by lamplight, brown in the sun
 
-    def __init__(self):
+
+class Eyes:
+    """His eyes, painted anew for each frame on the face as it is seen from the front: whites, irises that look where they are
+    told, the lids' edges, and the lid that comes down when he blinks. The model's own are a blur."""
+
+    BOX = (-0.036, 0.036, 0.916, 0.948)  # y from, to, z from, to
+    SIZE = (720, 320)
+    AT, WIDE, OVER, UNDER = (0.01725, 0.9312), 0.0081, 0.0036, 0.0028
+    IRIS, PUPIL, BALL = 0.0034, 0.0014, 0.0071
+
+    def __init__(self, body):
+        w, h = self.SIZE
+        self.image, self.node = None, None
+        y0, y1, z0, z1 = self.BOX
+        me = body.data
+        co = np.zeros(len(me.vertices) * 3, np.float32)
+        me.shape_keys.key_blocks[0].data.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        front = np.stack([(co[:, 1] - y0) / (y1 - y0), (co[:, 2] - z0) / (z1 - z0), np.zeros(len(co))], 1).astype(np.float32)
+        front[co[:, 0] < 0.02] = -9.0
+        for name, data in (("front", front), ("own", co)):
+            me.attributes.new(name, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", data.ravel())
+        self.y, self.z = np.meshgrid(y0 + (np.arange(w) + 0.5) / w * (y1 - y0), z0 + (np.arange(h) + 0.5) / h * (z1 - z0))
+        self.soft = (y1 - y0) / w
+        self.last = None
+
+    def show(self, rgba):
+        """A new picture each time: a render that keeps its data does not look at an old one again."""
+        old = self.image
+        self.image = bpy.data.images.new("eyes", *self.SIZE, alpha=True)
+        self.image.alpha_mode = "STRAIGHT"
+        self.image.pixels.foreach_set(rgba.astype(np.float32).ravel())
+        self.image.update()
+        self.node.image = self.image
+        if old:
+            bpy.data.images.remove(old)
+
+    def paint(self, blink, look, wide):
+        now = (round(blink, 2), round(look[0], 1), round(look[1], 1), round(wide, 2))
+        if now == self.last:
+            return
+        self.last = now
+        px = self.soft
+        edge = lambda d, w=1.0: np.clip(0.5 + d / (2 * px * w), 0, 1)
+        rgb, alpha = np.zeros(self.y.shape + (3,)), np.zeros(self.y.shape)
+        lay = lambda colour, a: rgb.__setitem__(slice(None), rgb * (1 - a[..., None]) + np.array(colour) / 255.0 * a[..., None])
+        rgb[:] = np.array(LID) / 255.0
+        for s in (-1, 1):
+            u = (self.y * s - self.AT[0]) / self.WIDE  # -1 by the nose, 1 at the temple
+            v = self.z - self.AT[1] - 0.0004 * u
+            bow = np.sqrt(np.clip(1 - np.abs(u) ** 2.3, 0, 1))
+            over, under = self.OVER * (1 + 0.35 * wide) * bow * (1 - 0.10 * u), -self.UNDER * (1 + 0.1 * wide) * bow * (1 + 0.12 * u)
+            lid = over + (under - over) * blink
+            inside = edge(np.minimum(lid - v, v - under)) * (np.abs(u) < 1)
+            # The skin round the eye, under all: the model's painted eye is hidden by it.
+            around = np.clip((1.22 - np.sqrt((u / 1.05) ** 2 + (v / 0.0043) ** 2)) / 0.22, 0, 1)
+            fold = np.exp(-((v - over - 0.0013) / 0.0005) ** 2) * (np.abs(u) < 1.05) * bow
+            shade = 1 - 0.22 * fold - 0.10 * np.clip((v - over) / 0.003, 0, 1)
+            here = self.y * s > 0
+            rgb[here] = (np.array(LID) / 255.0 * shade[..., None])[here]
+            alpha = np.maximum(alpha, around * here)
+            a = inside * here
+            lay((222, 216, 204), a)
+            # The ball's own shading: darker into the corners and under the lid.
+            dark = np.clip(np.abs(u) ** 3 * 0.45 + np.clip(1 - (lid - v) / 0.0016, 0, 1) * 0.45, 0, 0.75) * a
+            lay((96, 72, 62), dark)
+            cy = s * self.AT[0] + self.BALL * math.sin(math.radians(look[0]))
+            cz = self.AT[1] + 0.0003 + self.BALL * math.sin(math.radians(look[1]))
+            r = np.hypot(self.y - cy, self.z - cz)
+            lay((40, 44, 50), a * edge(self.IRIS - r, 1.5))
+            streak = 0.75 + 0.25 * np.sin(np.arctan2(self.z - cz, self.y - cy) * 23)
+            lay((104, 128, 140), a * edge(self.IRIS * 0.84 - r, 2.5) * np.clip(r / self.IRIS, 0, 1) * streak)
+            lay((8, 8, 10), a * edge(self.PUPIL - r, 1.2))
+            lay((60, 48, 42), a * edge(self.IRIS - r) * np.clip(1 - (lid - v) / 0.0018, 0, 1) * 0.6)
+            lay((255, 255, 255), a * edge(0.0007 - np.hypot(self.y - cy + 0.0012, self.z - cz - 0.0012), 1.4))
+            # The lids' edges: lashes above, a thin wet line under.
+            lash = np.exp(-((v - lid) / (0.00042 + 0.0002 * u)) ** 2) * (np.abs(u) < 1.0) * here
+            lay((30, 20, 16), np.clip(lash * 1.1, 0, 1))
+            lay((112, 66, 54), 0.55 * np.exp(-((v - under) / 0.0003) ** 2) * (np.abs(u) < 0.97) * here * (1 - blink * 0.5))
+        self.show(np.dstack([rgb, alpha]))
+
+
+class Sailor:
+    """The model on its skeleton, posed by directions in his own space (he faces +x)."""
+
+    def __init__(self, path=None, hair=(0.3, 0.3, 0.3)):
+        self.hair = hair
         before = set(bpy.context.scene.objects)
-        bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, "models", "sailor.glb"))
+        bpy.ops.import_scene.gltf(filepath=path or os.path.join(HERE, "models", "sailor.glb"))
         new = [o for o in bpy.context.scene.objects if o not in before]
         self.arm = next(o for o in new if o.type == "ARMATURE")
-        self.body = max((o for o in new if o.type == "MESH"), key=lambda o: len(o.data.polygons))
+        meshes = [o for o in new if o.type == "MESH"]
+        self.body = max(meshes, key=lambda o: len(o.data.polygons))
+        self.moved = [o.data.shape_keys for o in meshes if o.data.shape_keys and o.find_armature()]
         for o in new:
-            if o not in (self.arm, self.body):
+            if o != self.arm and not (o.type == "MESH" and o.find_armature()):
                 bpy.data.objects.remove(o)
-        for p in self.body.data.polygons:
-            p.use_smooth = False
-        self._shirt()
+            elif o.type == "MESH":
+                o.data.shade_smooth()
+                sets.only(sets.HIM, [o])
+        self.eye = Eyes(self.body)
+        self._surface()
         self.arm.rotation_mode = "XYZ"
         self.bones = self.arm.data.bones
         self.rest = {b.name: b.matrix_local.copy() for b in self.bones}
         self.order = [b.name for b in self.bones]
-        self.eyes = self._eyes()
 
-    def _shirt(self):
-        """The stripes in the original's strong blue: what is bluer than red in the texture."""
-        nt = self.body.material_slots[0].material.node_tree
-        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-        colour = bsdf.inputs["Base Color"].links[0].from_socket
-        split, less, mask, mix = (nt.nodes.new(k) for k in ("ShaderNodeSeparateColor", "ShaderNodeMath", "ShaderNodeMapRange", "ShaderNodeMix"))
-        less.operation = "SUBTRACT"
-        nt.links.new(colour, split.inputs[0])
-        nt.links.new(split.outputs[2], less.inputs[0])
-        nt.links.new(split.outputs[0], less.inputs[1])
-        nt.links.new(less.outputs[0], mask.inputs["Value"])
-        mask.inputs["From Min"].default_value, mask.inputs["From Max"].default_value = 0.05, 0.16
-        mix.data_type = "RGBA"
-        nt.links.new(mask.outputs["Result"], mix.inputs["Factor"])
-        nt.links.new(colour, mix.inputs[6])
-        mix.inputs[7].default_value = linear(BLUE)
-        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    def _surface(self):
+        """His skin, the shirt in the original's strong blue, the eyes, and the dark inside of the mouth: one surface."""
+        m = self.body.material_slots[0].material
+        t = m.node_tree
+        n = S.Net.__new__(S.Net)
+        n.m, n.t, n.b = m, t, next(k for k in t.nodes if k.type == "BSDF_PRINCIPLED")
+        for name in ("Metallic", "Roughness", "Normal"):
+            for link in list(n.b.inputs[name].links):
+                t.links.remove(link)
+        colour = n.b.inputs["Base Color"].links[0].from_socket
+        r, g, b = n.node("SeparateColor", colour).outputs[:3]
+        light = n.node("RGBToBW", colour).outputs[0]
+        blue = n.span(n.math("SUBTRACT", b, n.math("MULTIPLY", r, 1.15)), 0.004, 0.02, 0.0, 1.0)
+        skin = n.span(n.math("SUBTRACT", r, n.math("MULTIPLY", b, 1.25)), 0.0, 0.03, 0.0, 1.0)
+        dyed = n.times(S.lin(*SHIRT), n.span(light, 0.004, 0.045, 0.45, 1.5))
+        tan = n.node("VectorMath", colour, SKIN, operation="MULTIPLY").outputs[0]
+        c = n.mix(skin, n.node("VectorMath", colour, CLOTH, operation="MULTIPLY").outputs[0], tan)
+        c = n.mix(blue, c, dyed)
+        rest = n.node("Attribute", attribute_name="own").outputs["Vector"]
+        x, _, z = n.node("SeparateXYZ", rest).outputs[:3]
+        hair = n.math("MULTIPLY", n.span(light, 0.05, 0.11, 1.0, 0.0), n.span(n.math("SUBTRACT", z, n.math("MULTIPLY", x, 0.35)), 0.905, 0.92, 0.0, 1.0))
+        c = n.mix(hair, c, n.node("VectorMath", c, self.hair, operation="MULTIPLY").outputs[0])
+        # The sides of his head, where the model's hair is thin: cropped short all the way to the ears.
+        edge = n.math("MINIMUM", 0.0235, n.math("ADD", 0.0085, n.math("MULTIPLY", n.math("SUBTRACT", z, 0.930), 0.92)))
+        side = n.math("MULTIPLY", n.span(n.math("SUBTRACT", x, edge), -0.003, 0.0015, 1.0, 0.0), n.span(z, 0.937, 0.942, 0.0, 1.0))
+        short = n.times(n.node("VectorMath", (0.085, 0.066, 0.052), self.hair, operation="MULTIPLY").outputs[0], n.span(n.noise(rest, 260.0, 4, 0.7), 0.3, 0.7, 0.5, 1.5))
+        c = n.mix(n.math("MULTIPLY", side, n.span(light, 0.05, 0.11, 0.0, 1.0)), c, short)
+        place = n.node("Attribute", attribute_name="front").outputs["Vector"]
+        tex = t.nodes.new("ShaderNodeTexImage")
+        tex.extension, tex.interpolation = "CLIP", "Cubic"
+        self.eye.node = tex
+        t.links.new(place, tex.inputs[0])
+        eye = tex.outputs["Alpha"]
+        c = n.mix(eye, c, tex.outputs["Color"])
+        back = n.node("NewGeometry").outputs["Backfacing"]
+        c = n.mix(back, c, S.lin(58, 14, 12))
+        t.links.new(c, n.b.inputs["Base Color"])
+        n.put(n.b.inputs["Emission Color"], S.lin(58, 14, 12))
+        n.put(n.b.inputs["Emission Strength"], n.math("MULTIPLY", back, 0.35))
+        n.b.inputs["Metallic"].default_value = 0.0
+        hairy = n.math("MAXIMUM", hair, side)
+        bare = n.math("MULTIPLY", skin, n.math("SUBTRACT", 1.0, hairy))
+        rough = n.math("SUBTRACT", n.span(bare, 0.0, 1.0, 0.90, 0.52), n.math("MULTIPLY", eye, 0.22))
+        t.links.new(rough, n.b.inputs["Roughness"])
+        n.put(n.b.inputs["Specular IOR Level"], n.span(bare, 0.0, 1.0, 0.12, 0.42))
+        n.put(n.b.inputs["Subsurface Weight"], n.math("MULTIPLY", n.math("MULTIPLY", bare, 0.22), n.math("SUBTRACT", 1.0, eye)))
+        n.b.inputs["Subsurface Radius"].default_value = (1.0, 0.36, 0.2)
+        n.b.inputs["Subsurface Scale"].default_value = 0.005
+        pores = n.noise(rest, 420.0, 3, 0.6)
+        n.bump(n.math("MULTIPLY", pores, n.math("SUBTRACT", 1.0, eye)), 0.25, 0.0008)
 
-    def _eyes(self):
-        """The model's eyes are slits under the brow: whites and dark irises before them, wide open as
-        the original's are."""
-        white, iris = mat((226, 222, 210), 0.35), mat((34, 40, 52), 0.3)
-        out = []
-        for s in (-1, 1):
-            c = Vector((0.0685, 0.0198 * s, 0.9282))
-            fw = Vector((1, 0.28 * s, -0.02)).normalized()
-            u = Z.cross(fw).normalized()
-            v = fw.cross(u)
-            ring = lambda rx, rz, o, n, turn=0.0: [c + fw * o + u * rx * math.cos(2 * math.pi * k / n + turn) + v * rz * math.sin(2 * math.pi * k / n + turn)
-                                                  for k in range(n)]
-            out.append(mesh(ring(0.0074, 0.0039, 0.0, 8) + [c + fw * 0.0012], [(k, (k + 1) % 8, 8) for k in range(8)], white))
-            out.append(mesh(ring(0.0027, 0.0029, 0.0017, 6, 0.5), [tuple(range(6))], iris))
-        return out
-
-    def pose(self, spine, head, arms, mouth, blink=0.0):
+    def pose(self, spine, head, arms, mouth, blink=0.0, lips=0.0, look=(0.0, 0.0), wide=0.0):
         """spine, head: (turn, nod, tilt) in degrees; arms: {"Right"/"Left": (wrist, pole, fingers,
-        palm, curl, close)}, places and directions in his space; mouth 0..1."""
+        palm, curl, close)}, places and directions in his space; mouth and lips (how round) 0..1; look: how far
+        his eyes are turned (degrees, to his left and up); wide: how much wider they are than at rest."""
         rest, G = self.rest, {}
         extra = {}
         for name, share in (("Spine1", 0.5), ("Spine2", 0.5)):
             extra[P + name] = tuple(v * share for v in spine)
         extra[P + "Neck"] = tuple(v * 0.4 for v in head)
         extra[P + "Head"] = tuple(v * 0.6 for v in head)
+        for side, s in (("Right", 1), ("Left", -1)):
+            if side in arms:
+                # The shoulder goes up and forward with the arm.
+                lift = smooth((arms[side][0].z - 0.6) / 0.25)
+                extra[P + side + "Shoulder"] = (8.0 * s * lift, 0.0, -9.0 * s * lift)
         for name in self.order:
             if name in G:
                 continue  # a hand or finger _arm has placed
@@ -359,12 +324,12 @@ class Sailor:
             local = (rest[parent.name].inverted() @ rest[name]) if parent else rest[name]
             basis = local.inverted() @ (G[parent.name].inverted() @ G[name] if parent else G[name])
             self.arm.pose.bones[name].matrix_basis = basis
-        self.body.data.shape_keys.key_blocks["open"].value = mouth
-        bpy.context.view_layer.update()  # his turn (animate) into matrix_world, for the eyes
-        m = self.arm.matrix_world @ G[P + "Head"] @ rest[P + "Head"].inverted()
-        for o in self.eyes:
-            k = 1.0 - 0.9 * blink
-            o.matrix_world = m @ Matrix.Translation((0, 0, 0.9282)) @ Matrix.Diagonal((1, 1, k, 1)) @ Matrix.Translation((0, 0, -0.9282))
+        for keys in self.moved:
+            for name, value in (("open", mouth), ("round", lips)):
+                if name in keys.key_blocks:
+                    keys.key_blocks[name].value = value
+        self.eye.paint(blink, look, wide)
+        bpy.context.view_layer.update()
 
     def _arm(self, side, G, wrist, pole, fingers, palm, curl, close):
         rest = self.rest
@@ -432,11 +397,11 @@ def mirrored(arm):
 # His right arm (y below 0), in his own space: hanging, beside the shoulder on the way to the brow, at the
 # salute, before the chest on the way to the mouth, round the mouth. Wrist, the way the elbow points, the
 # fingers, the palm, the curl of each joint, how close together the fingers lie.
-HANGING = (Vector((0.0, -0.175, 0.52)), Vector((-0.6, -0.8, 0.0)), Vector((0.1, 0.05, -1)), Vector((0.1, 1, 0)), 9.0, 0.3)
-BESIDE = (Vector((0.07, -0.17, 0.768)), Vector((0.1, -0.9, -0.8)), Vector((0.0, 0.34, 0.94)), Vector((0.42, 0.9, -0.2)), 5.0, 1.0)
-SALUTE = (Vector((0.08, -0.108, 0.884)), Vector((0.25, -1, -0.75)), Vector((-0.05, 0.62, 0.78)), Vector((0.5, 0.55, -0.7)), 2.0, 1.0)
-CHEST = (Vector((0.11, -0.125, 0.742)), Vector((0.1, -0.9, -0.8)), Vector((0.2, 0.7, 0.6)), Vector((-0.5, 0.6, -0.4)), 20.0, 0.8)
-CALLING = (Vector((0.094, -0.104, 0.792)), Vector((0.15, -0.8, -1)), Vector((0.3, 0.46, 0.8)), Vector((-0.45, 0.85, -0.25)), 20.0, 0.8)
+HANGING = (Vector((0.0, -0.215, 0.545)), Vector((-0.6, -0.8, 0.0)), Vector((0.1, 0.05, -1)), Vector((0.1, 1, 0)), 9.0, 0.3)
+BESIDE = (Vector((0.112, -0.122, 0.838)), Vector((0.1, -0.7, -1.0)), Vector((-0.25, 0.24, 0.92)), Vector((0.62, 0.7, -0.2)), 6.0, 0.8)
+SALUTE = (Vector((0.105, -0.112, 0.896)), Vector((0.1, -0.8, -1.0)), Vector((-0.50, 0.58, 0.55)), Vector((0.36, 0.25, -0.90)), 2.0, 1.0)
+CHEST = (Vector((0.11, -0.135, 0.770)), Vector((0.1, -0.9, -0.8)), Vector((0.1, 0.7, 0.6)), Vector((-0.5, 0.6, -0.4)), 20.0, 0.8)
+CALLING = (Vector((0.100, -0.088, 0.842)), Vector((0.1, -0.8, -1)), Vector((-0.02, 0.50, 0.85)), Vector((-0.62, 0.70, -0.30)), 17.0, 0.8)
 
 
 def raised(between, up_pose, f, times):
@@ -454,33 +419,52 @@ def mouth_at(voice, f):
     return min(1.0, 1.15 * (0.55 * get(f) + 0.3 * get(f + 1) + 0.15 * get(f - 1)) ** 0.8)
 
 
-def animate(film, sailor, voice):
+# How each cabin film's original has him stand: turned how far (degrees, to his left), how much nearer to us.
+STANDS = {"escrd01": (-13, 0.0), "escrd03": (12, 0.0), "escrd04": (-13, 0.0), "escrd05": (-14, 0.0), "escrd06": (-13, 0.0), "escrd08": (-11, 0.0),
+          "escrd09": (15, 0.025), "escrd11": (14, 0.0), "escrd12": (12, 0.0), "escrd14": (-20, 0.0), "escrd15": (-19, 0.0), "escrd17": (9, 0.035),
+          "escrd19": (-9, 0.025), "escrd20": (11, 0.035)}
+
+
+def animate(film, sailor, voice, vowel):
     count, *times = GESTURES[film]
     seed = int(film[-2:])
 
     def sway(f, rate, phase):
         return math.sin(2 * math.pi * f / RATE * rate + phase + seed)
 
+    def heard(f, wide=2):
+        """How much he is saying just now, without the beats of the words."""
+        return sum(voice[max(0, f - wide - 1):f + wide]) / (2 * wide + 1)
+
     def at(f):
         talk = mouth_at(voice, f)
-        slow = sum(voice[max(0, f - 3):f + 2]) / 5.0
-        blink = 1.0 if (f + seed * 7) % 41 in (0, 1) else 0.0
+        slow = heard(f)
+        blink = (0.55, 1.0, 0.5)[(f + seed * 7) % 41] if (f + seed * 7) % 41 < 3 else 0.0
+        lips = vowel[f] * 0.75 * smooth(talk * 2.5)
         if film in CABIN:
-            right, t = raised(BESIDE, SALUTE, f, times)
-            sailor.arm.rotation_euler.z = math.radians(-13)
-            spine = (1.5 * sway(f, 0.17, 0), 0.8 + 0.8 * sway(f, 0.23, 1) - 1.5 * t, 0.8 * sway(f, 0.13, 2))
-            head = (5 + 3.0 * sway(f, 0.31, 3) * (1 - t), -1.5 * t + 4.5 * slow - 1.0, 2.0 * sway(f, 0.27, 4) * (1 - t))
-            sailor.pose(spine, head, {"Right": right, "Left": mirrored(HANGING)}, talk, blink)
+            body, near = STANDS[film]
+            left = body > 0
+            # Turned to his left he holds the hand higher, over his brow.
+            right, t = raised(BESIDE, ((SALUTE[0] + Vector((-0.004, 0.0, 0.014))),) + SALUTE[1:] if left else SALUTE, f, times)
+            sailor.arm.location = (near, -0.016 if left else 0.0, -0.17 * near)
+            spine = (1.5 * sway(f, 0.17, 0) + 2.0 * t, 0.8 + 0.8 * sway(f, 0.23, 1) - 1.5 * t, 0.8 * sway(f, 0.13, 2))
+            head = ((3 if left else -2) - 2.0 * t + 3.4 * sway(f, 0.31, 3) * (1 - t), -1.5 * t + 4.0 * slow - 1.0 + 1.2 * sway(f, 0.53, 1) * (1 - t), 2.2 * sway(f, 0.27, 4) * (1 - t))
+            arms, away = {"Right": right, "Left": mirrored(HANGING)}, 0.0
         else:
             right, t = raised(CHEST, CALLING, f, times)
-            late = [times[0] - 1, times[1] - 1, times[2] + 1, times[3] + 1]
+            first = 1 if film == "escrd21" else -1  # which hand goes before the other
+            late = [times[0] + first, times[1] + first, times[2] + 1, times[3] + 1]
             left, _ = raised(CHEST, CALLING, f, late)
-            # He turns from looking off to the right to us.
-            turn = 1 - smooth(f / 9.0)
-            sailor.arm.rotation_euler.z = math.radians(4 + 6 * turn)
-            head = (9 * turn + 1.5 * sway(f, 0.3, 3), -2 - 4 * slow, 1.2 * sway(f, 0.27, 4))
-            sailor.pose((3 * turn, -1.0 - 1.5 * slow, 0.6 * sway(f, 0.2, 1)), head, {"Right": right, "Left": mirrored(left)}, talk, blink)
-        bpy.context.view_layer.update()
+            # He turns from looking off to the right to us, and in the last of them back again.
+            away = 1 - smooth(f / 9.0) + (0.8 * smooth((f - 65) / 8.0) if film == "escrd21" else 0.0)
+            body = 4 + 6 * away
+            head = (13 * away + 1.5 * sway(f, 0.3, 3) - 3, -2 - 4 * slow, 1.2 * sway(f, 0.27, 4))
+            spine = (3 * away, -1.0 - 1.5 * slow, 0.6 * sway(f, 0.2, 1))
+            arms = {"Right": right, "Left": mirrored(left)}
+        sailor.arm.rotation_euler.z = math.radians(body)
+        # His eyes stay on us while his head moves.
+        look = (-0.85 * (1 - away) * (body + spine[0] + head[0]), 0.7 * (spine[1] + head[1]))
+        sailor.pose(spine, head, arms, 0.85 * talk, blink, lips, look, 0.35 + 0.3 * slow)
     return at
 
 
@@ -488,20 +472,25 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     out = os.path.abspath(argv[0])
     opts = dict(a.split("=", 1) for a in argv[1:] if "=" in a)
-    scale, samples, every = int(opts.get("scale", 3)), int(opts.get("samples", 16)), int(opts.get("every", 1))
-    loud = json.load(open(VOICES))
+    scale, samples, every = int(opts.get("scale", 3)), int(opts.get("samples", 96)), int(opts.get("every", 1))
+    loud, shapes = json.load(open(VOICES)), json.load(open(VOWELS))
     for film in opts.get("films", ",".join(GESTURES)).split(","):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        sk.setup_render(W * scale, H * scale, samples)
-        cabin() if film in CABIN else deck()
-        sailor = Sailor()
-        at = animate(film, sailor, loud[film])
+        scene = bpy.context.scene
+        sets.setup(scene, W * scale, H * scale, samples)
+        if film in CABIN:
+            sets.cabin(STANDS[film][0] > 0)
+        else:
+            sets.deck()
+        sailor = Sailor(opts.get("model"), HAIR["cabin" if film in CABIN else "deck"])
+        at = animate(film, sailor, loud[film], shapes[film])
         count = GESTURES[film][0]
         frames = [int(f) for f in opts["frames"].split(",")] if "frames" in opts else [f for f in range(count) if f % every == 0 or f == count - 1]
         os.makedirs(os.path.join(out, film), exist_ok=True)
         for f in frames:
             at(f)
-            sk.render(os.path.join(out, film, "%03d.png" % f))
+            scene.render.filepath = os.path.join(out, film, "%03d.png" % f)
+            bpy.ops.render.render(write_still=True)
         print("FILM", film, len(frames), "frames")
 
 

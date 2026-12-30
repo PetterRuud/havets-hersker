@@ -6,7 +6,7 @@ of the small board's 19, ESCRD01..15, 17 and 19..21 (120 × 80), one sailor ("Th
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on.
 The large board's are rendered in the look of the mission letter's pictures and the town views (issue 13,
 2026-12-29; until then they were low-poly scenes). They are made of the same kits, and of what the repo had:
-no new Tripo model went into them.
+no new Tripo model went into them. The small board's have one, the sailor.
 
 Each film keeps its original's frame count, rate and size in its header (read from
 `assets/video/<film>.pack`), so its sound and the board's layout stay right. The frames are rendered
@@ -92,33 +92,56 @@ where the originals differ a little in tone.
 - The people are built in code and plainer near by than the original's painted ones; most of the films keep them in the
   dark, in dust or far off, as the original does.
 - ESCRB02's far ship and ESCRA09's three are of `sail_ships.py`'s kinds, not the original's one full-rigged kind.
-- The sailor's skin and eyes are flat colours where the original's are painted; his cabin's carving is
-  plain boards and beams; his hands are the model's, broader than the original's.
+- The sailor is a more natural man than the original's, whose head is longer and whose eyes stand out;
+  his shirt's topmost white stripe is broken by the straps. The window behind him has the colours and
+  the shapes that can be made out in the original's, which is a smear.
 
-## The sailor (2026-12-24)
+## The sailor (2026-12-29)
 
 One man before two sets, as in the original. In fourteen films he stands in his cabin, raises his
 right hand to his brow, holds the salute, lets it down and talks; in five (ESCRD02, 07, 10, 13 and 21)
-he is on deck, turns to us and calls through both hands.
+he is on deck, turns to us and calls through both hands. The first ones, of 2026-12-24, were low-poly;
+these are in the look of the other films (issue 13), with a new man.
 
-- `models/sailor.glb`, made by `sailor_model.py` from a Tripo model (`tripo_make.json` "sailor", 45
-  credits) and the skeleton Tripo's rigging gave its small twin (25 credits): cut off at the hips,
-  45,000 faces, a mouth cut along the lip line with teeth and dark behind, and a shape key that opens
-  it. Its two sources are not kept.
-- `sailor_films.py` builds the cabin and the deck by picture points, so they lie where the original's
-  do, and poses him: the arm by where its wrist, elbow, fingers and palm point. `GESTURES` has the
-  frames his arm begins to rise, is up, begins to go down and is down, read off each original.
-- `voices.json` is how loud each fifteenth of a second of each film's own sound is, which moves his
-  mouth. Three groups of films are one picture in the original (02, 07, 10 and 13; 05 and 06; 17 and
-  20); ny's each follow their own words.
+- `models/sailor.glb`, made by `sailor_model.py` from one model of Tripo Studio's (text to model, HD
+  v3.5, by the words below; the original's picture was not given to it): cut off at the hips, 90,000
+  faces with the face kept densest, the lip line cut open with the lips folded in and teeth and a
+  tongue behind, and two shape keys, `open` (the lower lip and the jaw) and `round` (the mouth drawn
+  together). Tripo's own rigging failed on him, so his skeleton is made here: its joints were read off
+  square views of him (`SPINE`, `ARM`, `HAND`), the weights are Blender's. The raw model is not kept.
+- `sailor_sets.py` builds the cabin and the deck by picture points read off the middle value of the
+  original's frames, so each post, cask, candle, stay and shroud lies where the original's does.
+- `sailor_films.py` poses him: the arm by where its wrist, elbow, fingers and palm point. `GESTURES`
+  has the frames his arm begins to rise, is up, begins to go down and is down, and `STANDS` which way he
+  is turned and how near he stands, both read off each original: in six of the cabin films he is turned
+  to his left and holds the hand higher. His eyes are painted anew for each frame (`Eyes`): they stay
+  on us while his head moves, and he blinks.
+- `voices.json` is how loud each fifteenth of a second of each film's own sound is, which opens his
+  mouth, and `vowels.json` where the weight of the sound lies, which rounds it. Three groups of films
+  are one picture in the original (02, 07, 10 and 13; 05 and 06; 17 and 20); ny's each follow their own
+  words.
 - `sailor_words.py` (2026-12-28) gives the same pictures another order for the Swedish, Danish and
   Finnish voices, in `src/data/sailor_words.json`, which `FilmStrip` plays them by. Nothing is
   rendered for it. It needs the Nordic disc's files in the checkout (`tools/original_languages.gd`);
   run it again when the films are rendered again.
 
-      $P tools/comfyui/news_ny/sailor_films.py        # voices.json (ffmpeg)
-      $B -b -P tools/comfyui/news_ny/sailor_films.py -- tools/comfyui/news_ny/out/news [films=escrd01] [every=5]
+      $B -b -P tools/comfyui/news_ny/sailor_model.py -- RAW.glb tools/comfyui/news_ny/models/sailor.glb
+      $P tools/comfyui/news_ny/sailor_films.py        # voices.json, vowels.json (ffmpeg)
+      $B -b -P tools/comfyui/news_ny/sailor_films.py -- tools/comfyui/news_ny/out/news [films=escrd01] [frames=0,12]
       $P tools/comfyui/news_ny/news_pack.py films=escrd01,...
       $P tools/comfyui/news_ny/sailor_words.py        # the other languages' order (a folder: strips to look at)
 
-1,196 frames of 360 x 240 take about 45 minutes.
+1,196 frames of 360 x 240 take about 25 minutes. The words the model was made by:
+
+> Realistic full body figure of a young sailor of about 1600, a grown man in his late twenties, lean and
+> strong. Natural human proportions, detailed realistic face: long narrow face, high forehead, strong
+> cheekbones, straight narrow nose, light grey eyes open and looking straight ahead, clean shaven, full
+> lips closed, calm serious look. Very short cropped dark brown hair, ears free. Tanned skin with fine
+> natural skin detail, muscular bare arms and shoulders. He wears a sleeveless knitted shirt with broad
+> horizontal stripes of deep blue and off-white, a thick round blue hem at the wide neckline and at the
+> armholes, and plain dark linen trousers, bare feet. He stands upright and symmetrical in an A-pose
+> facing forward, both arms held straight and well away from the body, palms turned towards the thighs,
+> hands open with all five fingers straight and clearly apart.
+
+Not wanted: low poly, faceted, cartoon, stylized, doll, big head, hat, cap, beard, moustache, sleeves,
+collar, holding anything, fists, fused fingers, tattoos, extra limbs, asymmetrical pose, base, pedestal.

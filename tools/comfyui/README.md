@@ -121,7 +121,7 @@ Blender. Where each is used:
 | `book_ny/models/captain` | the book's first page |
 | `menu_ny/models/captain` | the credits |
 | `icons/small/models/handshake` | the treaty board's cooperation symbol |
-| `news_ny/models/sailor` | the small news board's films |
+| `news_ny/models/sailor` | the small news board's films (a new one since 2026-12-29, made in Tripo Studio; its words are in `news_ny/README.md`) |
 | `first_help/models/parrot` | the first help's board |
 
 Four more, the battle's dolphin, shark, fish and kraken's head, were used until 2026-12-29 and are in git at `e04c0e6f`.
@@ -1657,7 +1657,7 @@ The large news board's films (`NewsBox`, 240 × 144 at +31, +67) are ny's own in
 ESCRA01..10 with ESCRA06A..E, ESCRB01..04 and 06, and ESCRC01..07, 26 films. `FilmStrip.path_for`
 plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. The small board's ESCRD01..15, 17 and 19..21
 (19 films, 120 × 80, a sailor saluting and talking in his cabin, or calling through his hands on deck)
-are ny's own since 2026-12-24 (`sailor_films.py`, at the end). The
+are ny's own since 2026-12-24 and made anew on 2026-12-29 (`sailor_films.py`, at the end). The
 tools, the commands and a table of every film are in `tools/comfyui/news_ny/README.md`.
 
 - Each film keeps its original's frame count, rate and size in its header, so its sound and the
@@ -1677,10 +1677,11 @@ tools, the commands and a table of every film are in `tools/comfyui/news_ny/READ
   0's and 3's, as the town does).
 - `news_pack.py` packs them and writes the comparison sheets, the original above ny at six points of
   each film: `.shots/news_ny/<film>.jpg`, `all.jpg` and `sailor.jpg` with every film's middle frame.
-- `sailor_model.py` and `sailor_films.py` (Blender) make the small board's sailor: one Tripo model with
-  Tripo's own biped rig, a mouth cut in Blender, posed in code before a cabin or a deck built after the
-  originals. When his arm goes up and comes down is read off each original's frames; his mouth follows
-  each film's own sound (`voices.json`), so films that share one picture in the original (02, 07, 10 and
+- `sailor_model.py`, `sailor_sets.py` and `sailor_films.py` (Blender) make the small board's sailor, since
+  2026-12-29 in the look of the others (issue #13): one Tripo model with a skeleton and a mouth made in Blender,
+  posed in code before a cabin or a deck built after the originals. When his arm goes up and comes down and which way
+  he stands are read off each original's frames; his mouth follows each film's own sound (`voices.json`,
+  `vowels.json`), so films that share one picture in the original (02, 07, 10 and
   13; 05 and 06; 17 and 20) each move to their own words.
 
 `tests/films_ny.gd` checks the 45 against the originals (count, rate, size), that they end on a real

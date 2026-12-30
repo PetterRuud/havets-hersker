@@ -1201,6 +1201,17 @@
 					"texture_version": "v3.5"
 				},
 				"task": "4da19810-bb28-4174-a998-0a89951308cb"
+			},
+			{
+				"model": "tripo-v3.5-20261108",
+				"params": {
+					"delight": true,
+					"face_limit": 250000,
+					"from": "text",
+					"studio": true,
+					"texture": true
+				},
+				"task": "01a2c3e4-5f33-7ac4-8de1-77e78aab6ffb"
 			}
 		]
 	},

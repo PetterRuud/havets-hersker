@@ -65,7 +65,7 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
   - `galeone`: the galleon from low on the water, the sun behind her sails, her painted castle, the cliffs and the gulls.
   - Different from the originals on purpose: the pictures are sharp where the originals have the marks of a film pressed
     small, and the fluyt's town is a town of houses where the original's is a smear of them.
-- `scene_kit.py` holds what the low-poly films share (globe.py and the small news board's, `../news_ny/sailor_films.py`): a light, the
+- `scene_kit.py` holds what the first films shared (globe.py uses it still, and the letters' and the icon's scripts): a light, the
   render settings, a sky only the camera sees, a faceted sea that waves, a haze, clouds and spars.
 - `globe.py` renders the globe.
   - The command icons' Tripo globe (`icons/commands/models/globe.glb`) is split: the faces within

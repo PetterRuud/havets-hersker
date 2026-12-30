@@ -38,12 +38,11 @@ static func rows(copy: OriginalCopy, tables: Dictionary) -> Dictionary:
 	return rows
 
 
-## The films the game shows: not the intro, the makers' and the sellers', and the half-size ones for a
-## slow machine.
+## The films the game shows: not the makers' and the sellers', nor the half-size ones for a slow machine.
 static func films(copy: OriginalCopy) -> PackedStringArray:
 	var shown := PackedStringArray()
 	for name in copy.names("ANIM"):
-		if name.ends_with(".SMK") and not name.get_basename() in ["ATTIC", "ATTIC7", "DISTRIB", "DISTRIB7", "EXTRO7", "HILIGHT", "INTRO", "INTRO7", "NOVATRIX"]:
+		if name.ends_with(".SMK") and not name.get_basename() in ["ATTIC", "ATTIC7", "DISTRIB", "DISTRIB7", "EXTRO7", "HILIGHT", "INTRO7", "NOVATRIX"]:
 			shown.append(name)
 	return shown
 

@@ -1,6 +1,6 @@
 extends SceneTree
 
-# FUN_0001f6c0 and FUN_0001f3a0: the sound board, its steps, its cross, and setup.ini.
+# FUN_0001f6c0 and FUN_0001f3a0: the sound options, the settings board's third tab: their steps, the cross, and setup.ini.
 func _initialize() -> void:
 	var failed := []
 	SoundOptions.path = UserFiles.at("setup_test.ini")
@@ -15,13 +15,16 @@ func _initialize() -> void:
 	await process_frame
 	menu.open([], false)
 	menu.click(Vector2(100, 285))
-	var board: Control = menu.sound
+	var board: Control = menu.options
 	if not board.visible:
 		failed.append("board shut")
+	board.show_tab("sound")
+	if menu.help_place() != "SoundSieger":
+		failed.append("the help opens at %s" % menu.help_place())
 
 	# The lower arrow takes 5, the upper adds 5; both turn a switch over.
-	var down := func(row: int) -> Vector2: return Vector2(425, 164 + 36 * row + 12)
-	var up := func(row: int) -> Vector2: return Vector2(425, 164 + 36 * row + 2)
+	var down := func(row: int) -> Vector2: return Vector2(425, board.ROW_Y + 36 * row + 12)
+	var up := func(row: int) -> Vector2: return Vector2(425, board.ROW_Y + 36 * row + 2)
 	menu.click(down.call(2))
 	menu.click(down.call(2))
 	menu.click(up.call(2))
@@ -37,6 +40,11 @@ func _initialize() -> void:
 	if bus < 0 or absf(AudioServer.get_bus_volume_db(bus) - linear_to_db(48.0 / 53.0)) > 0.01:
 		failed.append("music bus")
 
+	# A volume's name is no arrow.
+	menu.click(Vector2(250, board.ROW_Y + 5))
+	if SoundOptions.values["effects"] != 85:
+		failed.append("a volume's name turned it")
+
 	# Down to nothing: silent, and no lower.
 	for _click in 22:
 		menu.click(down.call(1))
@@ -44,15 +52,15 @@ func _initialize() -> void:
 		failed.append("speech %s" % str(SoundOptions.values))
 
 	# The cross puts everything back and writes nothing.
-	menu.click(Vector2(425, 355))
+	menu.click(board.CROSS.get_center())
 	if board.visible or SoundOptions.values["music"] != 100 or not SoundOptions.values["ticks"] or FileAccess.file_exists(SoundOptions.path):
 		failed.append("cross %s" % str(SoundOptions.values))
 
-	# The tick keeps it, and it comes back from the file.
+	# The tick keeps it, and it comes back from the file. The board opens at the tab it was left at.
 	menu.click(Vector2(100, 285))
 	menu.click(down.call(0))
 	menu.click(up.call(3))
-	menu.click(Vector2(398, 355))
+	menu.click(board.TICK.get_center())
 	if board.visible or not FileAccess.file_exists(SoundOptions.path):
 		failed.append("tick")
 	SoundOptions.values = {"effects": 100, "speech": 100, "music": 100, "clicks": true, "ticks": true}

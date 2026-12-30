@@ -2,12 +2,9 @@ extends Control
 
 ## FUN_0001a110, the start menu (handbook 2, 2): DBACK1.PIC with nine planks at x 53, 158 x 23:
 ## Neues Spiel y 115, Spiel laden 151, Spiel sichern 187, Spiel starten or fortsetzen 223,
-## Soundoptionen 279, Siegerliste 316, Credits 353, Intro 389, Beenden 425. The remake has no
-## intro, and its own Innstillinger (the settings board: "Grafikk", the status line and the remake's
-## other choices; Skjerminnstillinger with "Grafikk" alone until 2026-12-18) takes the plank under
-## Soundoptionen (the user, 2026-11-10), so Siegerliste, Credits and Beenden move one down and
-## Beenden is on its own plank at 425 again: back.png has that plank painted out, so it is drawn
-## again from the plank above it (NINTH_PLANK). On the right
+## Soundoptionen 279, Siegerliste 316, Credits 353, Intro 389, Beenden 425. Soundoptionen is the
+## remake's Innstillinger, whose third tab is the original's board (settings_board.gd). From 2026-11-10
+## to 2026-12-30 the remake's own choices had a plank of their own, in the Intro's stead. On the right
 ## the four countries, and under them the goal, level, year and map of the game.
 ## In "Grafikk: ny" every picture is the overhaul's (Style.art: the menu's boards drawn again by
 ## tools/comfyui/ui/dialogs_ny.py, the credits and the small arrows by tools/comfyui/menu_ny/, the
@@ -26,6 +23,8 @@ signal save_game(name: String)
 signal hall_opened
 signal credits_opened
 signal credits_closed
+## The Intro plank's film begins; film_done comes as it ends, as after an end film.
+signal intro_opened
 signal film_done
 ## 0x1a3c5: the new game board's first help.
 signal first_tip(key: String)
@@ -46,13 +45,10 @@ const PLANK := Vector2(158, 23)
 const PLANK_X := 53.0
 const BUTTONS := [
 	["new", "New game", 115], ["load", "Load game", 151], ["save", "Save game", 187], ["start", "Start game", 223],
-	["sound", "Sound options", 279], ["options", "Settings", 316], ["scores", "Hall of fame", 353],
-	["credits", "Credits", 389], ["quit", "Quit", 425],
+	["options", "Settings", 279], ["scores", "Hall of fame", 316], ["credits", "Credits", 353],
+	["intro", "Intro", 389], ["quit", "Quit", 425],
 ]
-## The ninth plank, painted out of back.png: the eighth's art (its ragged ends and shadow) drawn
-## again 36 lower.
-const NINTH_PLANK_FROM := Rect2(36, 386, 196, 32)
-const NINTH_PLANK_AT := Vector2(36, 422)
+const INTRO := "intro"
 ## The remake's own, at the foot of the parchment, under the scroll a game's goal is on: the version, and
 ## beside it a line on a newer one (NewerVersion), which opens the board that puts it in (UpdateBoard).
 const VERSION_AT := Rect2(484, 446, 120, 16)
@@ -63,8 +59,8 @@ const NATION_ICON_X := 415.0
 const NATION_NAME_X := 443.0
 const SETTINGS_VALUE_X := 443.0
 const TEXT_KEYS := {
-	"new": "DNeu", "load": "DLaden", "save": "DSichern", "start": "DStart", "sound": "DAudio",
-	"scores": "DHiscore", "credits": "DCredits", "quit": "DQuit", "options": "",
+	"new": "DNeu", "load": "DLaden", "save": "DSichern", "start": "DStart", "options": "",
+	"scores": "DHiscore", "credits": "DCredits", "intro": "DIntro", "quit": "DQuit",
 }
 const SETTINGS_AT := Vector2(322, 288)
 const SETTINGS_STEP := 28.0
@@ -176,7 +172,6 @@ var _mouse := Vector2(-1, -1)
 var _ink_face: GFont.Face
 var _textures := {}
 var hall: Control = preload("res://src/view/ui/hall_board.gd").new()
-var sound: Control = preload("res://src/view/ui/sound_board.gd").new()
 var options: Control = preload("res://src/view/ui/settings_board.gd").new()
 var film: Control = preload("res://src/view/ui/video_board.gd").new()
 var update := UpdateBoard.new()
@@ -214,8 +209,6 @@ func _init() -> void:
 	add_to_group(Gamepad.TYPED)
 	add_child(hall)
 	hall.closed.connect(func() -> void: grab_focus())
-	add_child(sound)
-	sound.closed.connect(func() -> void: grab_focus())
 	add_child(options)
 	options.closed.connect(func() -> void: grab_focus())
 	# "Grafikk" or the language switched on the settings board: the menu behind it in the look and
@@ -270,7 +263,6 @@ func open(chart_list: Array, game_running: bool) -> void:
 	_menu_lit_face = GFont.numbered(3)
 	_ink_face = GFont.numbered(12)
 	hall.visible = false
-	sound.visible = false
 	options.visible = false
 	update.visible = false
 	film.visible = false
@@ -603,8 +595,6 @@ func click(at: Vector2) -> void:
 		credits.close()
 	elif hall.visible:
 		hall.click(at)
-	elif sound.visible:
-		sound.click(at)
 	elif options.visible:
 		options.click(at)
 	elif update.visible:
@@ -640,7 +630,7 @@ func _press(id: String) -> void:
 		if (id == "save" or id == "start") and _typed.strip_edges() != "" and _typed != Seats.captain_of(game_world, typed_row):
 			captain_named.emit(typed_row, _typed)
 	# A grey Spiel fortsetzen (no game and no save) is not taken.
-	if id != "start" or running or fresh or not saves.is_empty():
+	if id != "intro" and (id != "start" or running or fresh or not saves.is_empty()):
 		Voices.ui()
 	match id:
 		"new":
@@ -670,8 +660,6 @@ func _press(id: String) -> void:
 				_give_rows()
 			visible = false
 			start_game.emit()
-		"sound":
-			sound.open()
 		"options":
 			options.in_game = running
 			options.open()
@@ -681,8 +669,18 @@ func _press(id: String) -> void:
 		"credits":
 			credits.open()
 			credits_opened.emit()
+		"intro":
+			# 0xdfdbd: the music stops (0x5ffa0), the film runs (0x5d2b0), and the menu and its music are back.
+			if has_intro():
+				intro_opened.emit()
+				film.play(INTRO)
 		"quit":
 			quit_game.emit()
+
+
+## Whether the intro is there: a checkout has it only once tools/convert_video.py made it.
+static func has_intro() -> bool:
+	return FileAccess.file_exists(FilmStrip.path_for(INTRO))
 
 
 func _disk_slot(line: int) -> Vector2:
@@ -774,7 +772,7 @@ func help_place() -> String:
 		return "SpielLaden" if disk_mode == "load" else "SpielSpeichern"
 	if board_open:
 		return "NeuesSpiel"
-	return "Siegerliste" if hall.visible else "SoundSieger" if sound.visible else "Startmenue"
+	return "Siegerliste" if hall.visible else "SoundSieger" if options.visible and options.tab == "sound" else "Startmenue"
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -842,7 +840,7 @@ func typed_rect() -> Rect2:
 
 
 func _board_under_other() -> bool:
-	return film.visible or credits.visible or hall.visible or sound.visible or options.visible or update.visible \
+	return film.visible or credits.visible or hall.visible or options.visible or update.visible \
 		or online.visible or (_box != null and _box.visible) or (_warn != null and _warn.visible)
 
 
@@ -1143,21 +1141,18 @@ func _draw() -> void:
 		_strips.visible = not film.visible
 		_strips.show_picture(back, Rect2(Vector2.ZERO, Vector2(640, 480)))
 	draw_texture(back, Vector2.ZERO)
-	# "Grafikk: ny"'s background has all nine planks drawn.
-	if not GraphicsOptions.scenes:
-		draw_texture_rect_region(back, Rect2(NINTH_PLANK_AT, NINTH_PLANK_FROM.size), NINTH_PLANK_FROM)
 	for button in BUTTONS:
 		var key := str(TEXT_KEYS[str(button[0])])
 		if str(button[0]) == "start" and (running or (not fresh and not saves.is_empty())):
 			key = "DContinue"
 		# The 1.0 shot: what can't be used yet is grey.
-		var off: bool = (str(button[0]) == "save" and not has_game) or (str(button[0]) == "load" and saves.is_empty()) or (str(button[0]) == "start" and not has_game and saves.is_empty())
+		var off: bool = (str(button[0]) == "save" and not has_game) or (str(button[0]) == "load" and saves.is_empty()) or (str(button[0]) == "start" and not has_game and saves.is_empty()) \
+				or (str(button[0]) == "intro" and not has_intro())
 		var shade := Color(0.62, 0.58, 0.5) if off else Color.WHITE
 		var face: GFont.Face = _menu_lit_face if str(button[0]) == _plank_over and not off and not board_open and disk_mode == "" else _menu_face
 		# Innstillinger is the remake's own and has no text in MAIN.TXT.
 		var label := GameText.ui("Settings") if str(button[0]) == "options" else GameText.text("MAIN", key)
-		# A label wider than the plank would be drawn a little narrower to fit it (Skjerminnstillinger
-		# was): the menu's face is a picture font of one size.
+		# A label wider than the plank is drawn a little narrower to fit it: the menu's face is a picture font of one size.
 		var wide := face.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px).x
 		var squeeze := minf(1.0, (PLANK.x - 8.0) / maxf(1.0, wide))
 		draw_set_transform(Vector2(PLANK_X + PLANK.x / 2.0, 0), 0.0, Vector2(squeeze, 1.0))

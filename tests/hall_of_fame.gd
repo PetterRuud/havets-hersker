@@ -54,7 +54,7 @@ func _initialize() -> void:
 	root.add_child(menu)
 	await process_frame
 	menu.open([], false)
-	menu.click(Vector2(100, 357))
+	menu.click(Vector2(100, 321))
 	var board: Control = menu.hall
 	if not board.visible or board.records.size() != 7 or board.top != 1:
 		failed.append("board shut")

@@ -27,8 +27,7 @@ static var battle_calm := false
 ## draws them on their way from where they stood at the last move to where they stand. The fight
 ## itself is the same.
 static var battle_smooth := true
-## Whether the game asks if a newer version is out (NewerVersion). The board has no room for an eighth row,
-## so it is only in the file: look_for_new=false.
+## Whether the game asks if a newer version is out (NewerVersion).
 static var look_for_new := true
 
 

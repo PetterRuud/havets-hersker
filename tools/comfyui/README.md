@@ -1245,8 +1245,9 @@ draws in its place; no Tripo model was made.
     a recessed frame for the map and the tick and cross plank. The original is opaque, its corners
     painted with the menu behind; this one keeps the room round the scroll transparent (`"transparent"`),
     and the menu leaves out its flags and settings while it is open in ny, as the opaque board hid them.
-  - `disk.png` (loading and saving), `sound.png` (the sound board; the settings board, whole since 2026-12-18
-    when it took five rows; the online board), and `hall.jpg` (the hall of fame: the cabin washed into the paper, the title).
+  - `disk.png` (loading and saving), `sound.png` (the online board; the sound board until
+    2026-12-30), `settings_game.png`, `settings_screen.png` and `settings_sound.png` (the settings board, one for each tab open; a
+    plank's seventh number is its own shade, for the shut tabs), and `hall.jpg` (the hall of fame: the cabin washed into the paper, the title).
 - The menu's drawings (2026-12-25, issue #67; `tools/comfyui/menu_ny/drawings.py`): the beach fight with the
   pirate, and the cabin. Until then `faded()` carried the original's over, blurred. The cabin is our own since
   2026-12-27 (issue #93, "The papers' drawings, painted" above): the great cabin with its five stern windows, a chart
@@ -1269,14 +1270,14 @@ draws in its place; no Tripo model was made.
   colours from dark to light, `RAMP`), over a ground of flat facets that take the original's tones beneath them (its title
   painted out first) with a few dark chart lines, and lays the title where the original has it (31,
   13).
-- `sound_arrows.png` (the sound and settings boards' and the Chronik's arrows): frames 2 and 3 of the
+- `sound_arrows.png` (the Chronik's and the fleet card's arrows): frames 2 and 3 of the
   overhaul's arrows, which is what the original's two are.
 
-The code: the start menu, the sound, screen and online boards no longer fetch through
+The code: the start menu, the settings and online boards no longer fetch through
 `Style.classic` (removed from `Style`), and the menu keeps its pictures per look, redrawing at once
 when "Grafikk" is switched on the settings board; the new game board's map is the
 chart's own picture ("The charts"); the settings board fetches its
-pictures as it draws, and its tick and cross light from the lit sheet as the sound board's do (the
+pictures as it draws, and its tick and cross light from the lit sheet (the
 classic look showed frame 18, the computer, under the mouse). The classic look is unchanged (the menu
 compared pixel for pixel).
 

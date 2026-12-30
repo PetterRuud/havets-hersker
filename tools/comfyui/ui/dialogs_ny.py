@@ -695,6 +695,9 @@ def build(name, spec, shade, rolls):
         if spec.get("plank_shade"):
             # The help's plank is dark, as the original's: wooden symbols lie on it.
             piece[..., :3] *= spec["plank_shade"]
+        if len(p) > 6:
+            # Of its own shade: the settings board's shut tabs.
+            piece[..., :3] *= p[6]
         over(out, piece, int(round((x - PLANK_PAD) * X)), int(round((y - PLANK_PAD) * X)))
     # Upright planks (a cabinet's posts): a plank as long as the post is tall, turned a quarter.
     for index, p in enumerate(spec.get("posts", [])):

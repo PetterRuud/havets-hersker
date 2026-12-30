@@ -15,7 +15,8 @@
 		"lead": {
 			"hdm000": "Ny i spillet? <a quickstart>Kom i gang</a> fører deg gjennom den første handelsturen.",
 			"hdm002": "Ny i spillet? <a quickstart>Kom i gang</a> fører deg gjennom den første handelsturen.",
-			"hdm003": "Ny i spillet? <a quickstart>Kom i gang</a> fører deg gjennom den første handelsturen."
+			"hdm003": "Ny i spillet? <a quickstart>Kom i gang</a> fører deg gjennom den første handelsturen.",
+			"hdm016": "Lydvalgene ligger under \"Innstillinger\" på startmenyen, under \"Lyd\"."
 		}
 	},
 	"sv": {
@@ -28,7 +29,8 @@
 		"lead": {
 			"hdm000": "Är du ny i spelet? <a quickstart>Kom igång</a> för dig genom den första handelsresan.",
 			"hdm002": "Är du ny i spelet? <a quickstart>Kom igång</a> för dig genom den första handelsresan.",
-			"hdm003": "Är du ny i spelet? <a quickstart>Kom igång</a> för dig genom den första handelsresan."
+			"hdm003": "Är du ny i spelet? <a quickstart>Kom igång</a> för dig genom den första handelsresan.",
+			"hdm016": "Ljudet ställs in under \"Inställningar\" på startmenyn, under \"Ljud\"."
 		}
 	},
 	"da": {
@@ -41,7 +43,8 @@
 		"lead": {
 			"hdm000": "Ny i spillet? <a quickstart>Kom i gang</a> fører dig gennem den første handelstur.",
 			"hdm002": "Ny i spillet? <a quickstart>Kom i gang</a> fører dig gennem den første handelstur.",
-			"hdm003": "Ny i spillet? <a quickstart>Kom i gang</a> fører dig gennem den første handelstur."
+			"hdm003": "Ny i spillet? <a quickstart>Kom i gang</a> fører dig gennem den første handelstur.",
+			"hdm016": "Lyden indstilles under \"Indstillinger\" i startmenuen, under \"Lyd\"."
 		}
 	},
 	"fi": {
@@ -54,7 +57,8 @@
 		"lead": {
 			"hdm000": "Onko peli sinulle uusi? <a quickstart>Alkuopas</a> opastaa sinut ensimmäisen kauppamatkan läpi.",
 			"hdm002": "Onko peli sinulle uusi? <a quickstart>Alkuopas</a> opastaa sinut ensimmäisen kauppamatkan läpi.",
-			"hdm003": "Onko peli sinulle uusi? <a quickstart>Alkuopas</a> opastaa sinut ensimmäisen kauppamatkan läpi."
+			"hdm003": "Onko peli sinulle uusi? <a quickstart>Alkuopas</a> opastaa sinut ensimmäisen kauppamatkan läpi.",
+			"hdm016": "Äänivalinnat ovat aloitusvalikon kohdassa \"Asetukset\", välilehdellä \"Ääni\"."
 		}
 	},
 	"en": {

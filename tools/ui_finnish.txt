@@ -165,7 +165,6 @@ Ship wages|Miehistöjen palkat
 Ships sold|Myydyt alukset
 Shot|Kuulat
 Sink the ship|upota alus
-Sound options|Äänivalinnat
 Speech|Puhe
 Spending|Menot
 Spread the stores in a harbor.|Jaa varastot satamassa.
@@ -473,6 +472,13 @@ A ship's route in battle. Original: dots.|Aluksen reitti taistelussa. Alkuperäi
 The speed a battle starts at. Original: normal.|Nopeus, jolla taistelu alkaa. Alkuperäinen: normaali.
 How ships move in battle. Original: jumps.|Alusten liike taistelussa. Alkuperäinen: nykivä.
 The game's language.|Pelin kieli.
+Game|Peli
+Screen|Näyttö
+Sound|Ääni
+Full screen|Koko näyttö
+New versions|Uudet versiot
+The whole screen or a window (F11).|Koko näyttö tai ikkuna (F11).
+Whether the game looks for a newer version of itself.|Etsiikö peli uudempaa versiota itsestään.
 The game has already begun.|Peli on jo alkanut.
 Password: none|Salasana: ei ole
 Password: %s|Salasana: %s

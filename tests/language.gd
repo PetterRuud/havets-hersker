@@ -513,7 +513,8 @@ func _tour() -> void:
 	menu._press("options")
 	var board: Control = menu.options
 	# English is the last of them, the one before the first.
-	board.click(Vector2(board.ARROW_X + 5, board.ROW_Y + board.ROW_STEP * board.LANGUAGE_ROW + 13))
+	board.show_tab("game")
+	board.click(Vector2(board.ARROW_X + 5, board.ROW_Y + board.ROW_STEP * board.rows().find("language") + 13))
 	_expect(GameText.language == "en", "the board's language row gave %s" % GameText.language)
 	board.click(board.TICK.get_center())
 	DirAccess.remove_absolute(RemakeOptions.path)
@@ -523,7 +524,7 @@ func _tour() -> void:
 	_expect(str(game.world.goods["cotton"]["name"]) == "Cotton", "after the switch cotton is %s" % game.world.goods["cotton"]["name"])
 	_expect(menu._nation_name(1) == "France", "the menu's France is %s" % menu._nation_name(1))
 	_scan(game, "menu over the game", _names(game))
-	for plank in ["load", "save", "sound", "scores", "credits"]:
+	for plank in ["load", "save", "options", "scores", "credits"]:
 		menu._press(plank)
 		await process_frame
 		_scan(game, "menu: " + plank, _names(game))

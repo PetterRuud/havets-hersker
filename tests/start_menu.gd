@@ -25,18 +25,32 @@ func _initialize() -> void:
 	if not menu.visible or menu.fresh:
 		failed.append("Start began a game from nothing")
 	menu.saves = kept
-	menu.click(Vector2(100, 394))
+	menu.click(Vector2(100, 358))
 	if not menu.credits.visible:
 		failed.append("no credits")
-	menu.click(Vector2(100, 394))
+	menu.click(Vector2(100, 358))
 	if menu.credits.visible:
 		failed.append("credits did not close")
-	# The remake's Innstillinger under Lydinstillinger opens its board; the cross shuts it.
-	menu.click(Vector2(100, 321))
+	# Innstillinger, in the original's Lydinstillinger's place, opens its board; the cross shuts it.
+	menu.click(Vector2(100, 285))
 	if not menu.options.visible:
 		failed.append("no settings board")
 	menu.options._cancel()
-	# No intro: Beenden is on the ninth plank, drawn again where back.png painted it out.
+	# The Intro plank stops the music, plays its film without a click, and a click ends it. Where the film is
+	# not there the plank is grey and does nothing.
+	var films := []
+	menu.intro_opened.connect(func() -> void: films.append("opened"))
+	menu.film_done.connect(func() -> void: films.append("done"))
+	menu.click(Vector2(100, 394))
+	if menu.film.visible != menu.has_intro() or films != (["opened"] if menu.has_intro() else []):
+		failed.append("the Intro plank: %s, %s" % [menu.film.visible, films])
+	if menu.has_intro():
+		if menu.film.name_playing != "intro" or menu.help_place() != "":
+			failed.append("the Intro plank plays %s" % menu.film.name_playing)
+		menu.click(Vector2(100, 394))
+		if menu.film.visible or films != ["opened", "done"]:
+			failed.append("a click did not end the intro: %s" % [films])
+	# Beenden is on the ninth plank.
 	var quit := [false]
 	menu.quit_game.connect(func() -> void: quit[0] = true)
 	menu.click(Vector2(100, 430))

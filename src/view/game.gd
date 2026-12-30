@@ -1407,12 +1407,7 @@ func help_place() -> String:
 
 
 func _toggle_fullscreen() -> void:
-	var window := get_window()
-	if window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
-		window.mode = Window.MODE_WINDOWED
-	else:
-		window.mode = Window.MODE_FULLSCREEN
-	WindowPlace.keep(window)
+	WindowPlace.set_full(get_window(), not WindowPlace.is_full(get_window()))
 
 
 func _refresh() -> void:
@@ -2557,7 +2552,6 @@ func _show_start_menu() -> void:
 		_start_menu.load_game.connect(_on_menu_load)
 		_start_menu.online.resume_chosen.connect(_on_resume_chosen)
 		_start_menu.online.resume_hosted.connect(_finish_resume)
-		_start_menu.sound.changed.connect(func() -> void: voices.play("change"))
 		_start_menu.options.changed.connect(func() -> void: voices.play("change"))
 		_start_menu.options.changed.connect(_follow_language)
 		_start_menu.options.closed.connect(_follow_language)
@@ -2566,6 +2560,7 @@ func _show_start_menu() -> void:
 		_start_menu.hall_opened.connect(func() -> void: jukebox.request(Jukebox.HALL))
 		_start_menu.credits_opened.connect(func() -> void: jukebox.request(Jukebox.CREDITS))
 		_start_menu.credits_closed.connect(func() -> void: jukebox.request(Jukebox.START_MENU))
+		_start_menu.intro_opened.connect(jukebox.stop)
 		_start_menu.film_done.connect(_on_film_done)
 		_start_menu.first_tip.connect(_tip)
 		# The in-game rows (1.3 0xe0080, 0xe0110).

@@ -520,6 +520,14 @@
 			"91fc1afa1f26acfdda6f34f710b3a622",
 			"83935598afc1b38f2bfbde12d371772d"
 		],
+		"intro": [
+			1537.0,
+			640.0,
+			184.0,
+			"026579d1836ab24bf0d037a02e932171",
+			"84a6459caf09025c596b386dec728eb2",
+			"616ebbe00f23dde891163df580734f96"
+		],
 		"korvette": [
 			81.0,
 			640.0,
@@ -997,12 +1005,15 @@
 		"maps/world09": "640x480 a7534f023c521b70904ff1d360a4d278",
 		"maps/world10": "640x480 d2a0c2ee7ec7bd17334688f63afe3d51",
 		"maps/world11": "640x480 c586eab262f3a0a7c2adac499aa3d888",
-		"menu/back": "640x480 218bb37c4de3eceff9176acfa4dab347",
-		"menu/back2": "640x480 438c1303581283576ce765970e906f2a",
+		"menu/back": "640x480 6d49043a625dbd917b00156cc851d477",
+		"menu/back2": "640x480 3a56b863a0956357aa51138507de4281",
 		"menu/board": "477x363 b124bbad98e88f8317ab65a41c428205",
 		"menu/credits": "640x480 f9d3a45160d82b3305e053aaea369f57",
 		"menu/disk": "324x252 1555fd28abaad9ab5db6e557a18c9661",
 		"menu/hall": "640x480 98887141a84fce0ff57b0d107917e5b2",
+		"menu/settings_game": "292x328 b311727c962a693372259497980958e3",
+		"menu/settings_screen": "292x328 21d59a989c0f4db43803c16b7e278fe4",
+		"menu/settings_sound": "292x328 b8f64e2ad307f01e1f97df8d55a649b4",
 		"menu/sound": "292x292 7efe0893b9cd42604efe518fb532ef48",
 		"menu/sound_arrows": "34x11 cbdd856914d437048a5bdbc8c17509e8",
 		"ships/blue": "1896x395 3fd1b4d91beed5293e17ab398c48d5f7",
@@ -1504,6 +1515,7 @@
 		"res://assets/video/fleute.mp3": 9.25,
 		"res://assets/video/fregatte.mp3": 7.21,
 		"res://assets/video/galeone.mp3": 11.23,
+		"res://assets/video/intro.mp3": 128.13,
 		"res://assets/video/korvette.mp3": 9.25
 	},
 	"tables": {

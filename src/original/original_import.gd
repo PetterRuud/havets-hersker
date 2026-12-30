@@ -7,7 +7,7 @@ extends RefCounted
 ## the game itself.
 
 ## Raise it when the import makes something new or anything else, and the next start makes it again.
-const FORMAT := 3
+const FORMAT := 4
 
 const LACKS := "The copy lacks %s."
 const CANNOT_WRITE := "%s cannot be written."

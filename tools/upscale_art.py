@@ -149,6 +149,7 @@ WORK = {
     "menu/credits.png": "board",
     "menu/disk.png": "board",
     "menu/hall.png": "board",
+    "menu/settings_*.png": "board",
     "menu/sound.png": "board",
     "info/infoview.png": "board",
     "info/quill.png": "picture",

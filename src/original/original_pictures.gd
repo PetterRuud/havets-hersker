@@ -131,6 +131,9 @@ const ROWS := {
 	"menu/credits": "CR_BACK",
 	"menu/disk": ["DPANEL", 1, "DBACK1.PIC"],
 	"menu/hall": "LBACK1",
+	"menu/settings_game": ["DPANEL", 2, "DBACK1.PIC", {"tab": 0, "planks": 5}],
+	"menu/settings_screen": ["DPANEL", 2, "DBACK1.PIC", {"tab": 1, "planks": 4}],
+	"menu/settings_sound": ["DPANEL", 2, "DBACK1.PIC", {"tab": 2, "planks": 5}],
 	"menu/sound": ["DPANEL", 2, "DBACK1.PIC"],
 	"menu/sound_arrows": ["GCOMMS", 5, "DBACK1.PIC", {"frames": [12, 2]}],
 	"ships/red": ["BSHIPSA0", 0, EVENT, {"columns": 24}],
@@ -188,12 +191,25 @@ const ROWS := {
 	"ui/wheel_ring": ["ANIM/GANIM", [4, 5], EVENT, {"rows": true}],
 }
 
-## The start menu has a plank for the intro film, which the remake leaves out: its place is covered with
-## the paper beside it, in both pictures with the first one's, as the second has the scroll there.
-const INTRO_PLANK := Rect2i(33, 416, 206, 43)
-const PLAIN_PAPER := Vector2i(212, 0)
+## The remake's settings board is the sound options' panel with a row of tabs over its planks: the picture
+## a plank's step taller, three short planks for the tabs, the shut ones dark, and plain paper where a tab
+## has fewer rows than the panel has planks. The strips are the panel's, from between one plank and the next.
+const PLANK_STEP := 36
+const PLANKS_FROM := 50
+const PANEL_PLANKS := 5
+## A plank with its shadow in its strip, and the plain paper under the title that covers it.
+const PLANK_PLACE := Rect2i(33, -3, 227, 38)
+const PLAIN_PAPER := Vector2i(33, 14)
 ## The rows and columns at its edge over which the paper runs into the picture's own.
-const PAPER_BLEND := 6
+const PAPER_BLEND := 4
+## A tab is a plank's two ends: where they are in the panel, and where the first tab stands.
+const TAB_ENDS: Array[Rect2i] = [Rect2i(35, 1, 35, 29), Rect2i(220, 1, 36, 29)]
+const TAB_X := 35
+const TAB_STEP := 73
+const TABS := 3
+## A shut tab's wood, of its own shade; what is lighter than wood is paper.
+const TAB_SHUT := 0.62
+const LIGHTEST_WOOD := 0.6
 
 ## The pictures in the help's pages, by their chunk of ODAT.ALB (DATA/ODAT.DAT's names); those no page shows
 ## are left out.
@@ -283,11 +299,10 @@ static func _album(name: String) -> String:
 static func make(copy: OriginalCopy, path: String) -> Image:
 	var row: Variant = rows()[path]
 	if row is String:
-		var whole := _chart(copy, row) if str(row).begins_with("WORLD") else _picture(copy, row)
-		if whole != null and path.begins_with("menu/back"):
-			_cover_intro(whole, whole if path == "menu/back" else _picture(copy, ROWS["menu/back"]))
-		return whole
-	return _sheet(copy, row)
+		return _chart(copy, row) if str(row).begins_with("WORLD") else _picture(copy, row)
+	var sheet := _sheet(copy, row)
+	var how: Dictionary = row[3] if row.size() > 3 else {}
+	return _with_tabs(sheet, how["tab"], how["planks"]) if sheet != null and how.has("tab") else sheet
 
 
 static func _picture(copy: OriginalCopy, name: String) -> Image:
@@ -363,13 +378,42 @@ static func _sheet(copy: OriginalCopy, row: Array) -> Image:
 	return sheet
 
 
-static func _cover_intro(picture: Image, paper: Image) -> void:
-	if paper == null:
-		return
-	var patch := paper.get_region(Rect2i(INTRO_PLANK.position + PLAIN_PAPER, INTRO_PLANK.size))
-	for y in INTRO_PLANK.size.y:
-		for x in INTRO_PLANK.size.x:
-			var edge := mini(mini(x, INTRO_PLANK.size.x - 1 - x), mini(y, INTRO_PLANK.size.y - 1 - y))
-			var at := INTRO_PLANK.position + Vector2i(x, y)
-			var share := minf(1.0, (edge + 1.0) / (PAPER_BLEND + 1.0))
-			picture.set_pixelv(at, picture.get_pixelv(at).lerp(patch.get_pixel(x, y), share))
+## The panel with its tabs, one of them open, and as many planks as that tab has rows.
+static func _with_tabs(panel: Image, open: int, planks: int) -> Image:
+	var wide := panel.get_width()
+	var board := Image.create_empty(wide, panel.get_height() + PLANK_STEP, false, panel.get_format())
+	board.blit_rect(panel, Rect2i(0, 0, wide, PLANKS_FROM), Vector2i.ZERO)
+	for line in PANEL_PLANKS + 1:
+		var from := PLANKS_FROM + PLANK_STEP * maxi(0, line - 1)
+		var to := PLANKS_FROM + PLANK_STEP * line
+		board.blit_rect(panel, Rect2i(0, from, wide, PLANK_STEP), Vector2i(0, to))
+		if line == 0 or line > planks:
+			_cover(board, Rect2i(PLANK_PLACE.position + Vector2i(0, to), PLANK_PLACE.size), panel)
+	for tab in TABS:
+		var at := Vector2i(TAB_X + TAB_STEP * tab, PLANKS_FROM + TAB_ENDS[0].position.y)
+		for end in TAB_ENDS:
+			var piece := panel.get_region(Rect2i(end.position + Vector2i(0, PLANKS_FROM + PLANK_STEP * tab), end.size))
+			if tab != open:
+				_darken(piece)
+			board.blit_rect(piece, Rect2i(Vector2i.ZERO, end.size), at)
+			at.x += end.size.x
+	var foot := PLANKS_FROM + PLANK_STEP * PANEL_PLANKS
+	board.blit_rect(panel, Rect2i(0, foot, wide, panel.get_height() - foot), Vector2i(0, foot + PLANK_STEP))
+	return board
+
+
+static func _cover(board: Image, place: Rect2i, panel: Image) -> void:
+	var paper := panel.get_region(Rect2i(PLAIN_PAPER, place.size))
+	for y in place.size.y:
+		for x in place.size.x:
+			var edge := mini(mini(x, place.size.x - 1 - x), mini(y, place.size.y - 1 - y))
+			var at := place.position + Vector2i(x, y)
+			board.set_pixelv(at, board.get_pixelv(at).lerp(paper.get_pixel(x, y), minf(1.0, (edge + 1.0) / (PAPER_BLEND + 1.0))))
+
+
+static func _darken(piece: Image) -> void:
+	for y in piece.get_height():
+		for x in piece.get_width():
+			var color := piece.get_pixel(x, y)
+			if color.v < LIGHTEST_WOOD:
+				piece.set_pixel(x, y, Color(color.r * TAB_SHUT, color.g * TAB_SHUT, color.b * TAB_SHUT, color.a))

@@ -21,7 +21,7 @@ from decode_pic import decode_pic  # noqa: E402
 
 GAME = ROOT / "oldgame-no" / "MERGED"
 OUT = ROOT / "assets" / "video"
-FILMS = {"extro2": ("EXTRO2.SMK", 10.0, 640, 184), "extro1": ("EXTRO1.SMK", 10.0, 640, 480)}
+FILMS = {"intro": ("INTRO.SMK", 12.0, 640, 184), "extro2": ("EXTRO2.SMK", 10.0, 640, 184), "extro1": ("EXTRO1.SMK", 10.0, 640, 480)}
 
 
 def film(name: str, source: str, fps: float, width: int, height: int) -> None:

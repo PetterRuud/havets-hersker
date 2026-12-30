@@ -165,7 +165,6 @@ Ship wages|Besättningens löner
 Ships sold|Sålda fartyg
 Shot|Kulor
 Sink the ship|sänk fartyg
-Sound options|Ljudinställningar
 Speech|Tal
 Spending|Utgifter
 Spread the stores in a harbor.|Fördela förråden i en hamn.
@@ -473,6 +472,13 @@ A ship's route in battle. Original: dots.|Fartygets rutt i strid. Originalet: pr
 The speed a battle starts at. Original: normal.|Farten en strid börjar med. Originalet: normal.
 How ships move in battle. Original: jumps.|Hur fartygen seglar i strid. Originalet: ryckigt.
 The game's language.|Spelets språk.
+Game|Spel
+Screen|Skärm
+Sound|Ljud
+Full screen|Helskärm
+New versions|Nya versioner
+The whole screen or a window (F11).|Hela skärmen eller ett fönster (F11).
+Whether the game looks for a newer version of itself.|Om spelet ska leta efter en nyare version.
 The game has already begun.|Spelet har redan börjat.
 Password: none|Lösenord: inget
 Password: %s|Lösenord: %s

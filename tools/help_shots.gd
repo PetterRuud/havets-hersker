@@ -119,6 +119,7 @@ func _begin() -> void:
 func _menus() -> void:
 	var menu: Control = game._start_menu
 	menu.shows_version = false
+	menu.queue_redraw()
 	game.world.has_chronicle = false
 	_clear_boxes()
 	await _settle(20)
@@ -128,10 +129,11 @@ func _menus() -> void:
 	await _settle(30)
 	await _screen("startopt", MENU)
 	menu.board_open = false
-	menu.sound.open()
+	menu.options.open()
+	menu.options.show_tab("sound")
 	await _settle(4)
-	await _board("soundm", menu.sound)
-	menu.sound.visible = false
+	await _board("soundm", menu.options)
+	menu.options.visible = false
 	var disk := DiskBoard.new()
 	menu.add_sibling(disk)
 	disk.scale = menu.scale

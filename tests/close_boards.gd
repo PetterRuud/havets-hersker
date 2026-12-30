@@ -717,15 +717,15 @@ func _initialize() -> void:
 	name_field.set_meta("cancelled", true)
 	name_field.release_focus()
 	await process_frame
-	# The start menu: a plank clicks (0xdfbd6 DAudio), and so does the sound board's cross (0xe864f).
+	# The start menu: a plank clicks (0xdfbd6 DAudio), and so does the settings board's cross (0xe864f).
 	game._show_start_menu()
 	await process_frame
 	game.voices._shot.stream = null
-	menu._press("sound")
-	_check(menu.sound.visible and _played(game) == "mark.wav", "the sound plank did not click")
+	menu._press("options")
+	_check(menu.options.visible and _played(game) == "mark.wav", "the settings' plank did not click")
 	game.voices._shot.stream = null
-	menu.sound._cancel()
-	_check(not menu.sound.visible and _played(game) == "mark.wav", "the sound board's cross did not click")
+	menu.options._cancel()
+	_check(not menu.options.visible and _played(game) == "mark.wav", "the settings board's cross did not click")
 	# The new game board: Escape leaves it as the cross does, with the click (0xe77e3).
 	menu.board_open = true
 	root.gui_release_focus()

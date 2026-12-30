@@ -52,7 +52,7 @@ static func keep(window: Window) -> void:
 		return
 	var file := ConfigFile.new()
 	file.load(path)
-	var full := window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+	var full := is_full(window)
 	keep_full(file, full)
 	file.set_value("WINDOW", "screen", window.current_screen)
 	# A fullscreen window keeps the windowed size and place it had before.
@@ -60,6 +60,16 @@ static func keep(window: Window) -> void:
 		file.set_value("WINDOW", "size", window.size)
 		file.set_value("WINDOW", "position", window.position)
 	file.save(path)
+
+
+static func is_full(window: Window) -> bool:
+	return window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+
+
+## F11, and the settings board's row.
+static func set_full(window: Window, full: bool) -> void:
+	window.mode = Window.MODE_FULLSCREEN if full else Window.MODE_WINDOWED
+	keep(window)
 
 
 static func starts_full(file: ConfigFile) -> bool:

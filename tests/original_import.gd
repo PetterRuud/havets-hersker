@@ -7,11 +7,8 @@ extends SceneTree
 
 const COPY := "res://oldgame-no/CD"
 const SUMS := "res://tests/original_import.json"
-## Places that are not compared. The menu's intro plank is covered with plain paper, which the decoded
-## pictures did by hand; the goods sheet's last fifteen cells were another album's and are never drawn.
+## Places that are not compared: the goods sheet's last fifteen cells were another album's and are never drawn.
 const LEFT_OUT := {
-	"menu/back": [OriginalPictures.INTRO_PLANK],
-	"menu/back2": [OriginalPictures.INTRO_PLANK],
 	"ui/goods": [Rect2i(144, 24, 96, 24), Rect2i(0, 48, 240, 48)],
 }
 

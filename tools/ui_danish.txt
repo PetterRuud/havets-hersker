@@ -165,7 +165,6 @@ Ship wages|Skibenes løn
 Ships sold|Salg af skibe
 Shot|Kugler
 Sink the ship|Sænk skibet
-Sound options|Lydindstillinger
 Speech|Tale
 Spending|Udgifter
 Spread the stores in a harbor.|Fordel forrådene i en havn.
@@ -473,6 +472,13 @@ A ship's route in battle. Original: dots.|Skibets rute i kamp. Originalen: prikk
 The speed a battle starts at. Original: normal.|Farten, en kamp begynder med. Originalen: normal.
 How ships move in battle. Original: jumps.|Hvordan skibene sejler i kamp. Originalen: i ryk.
 The game's language.|Spillets sprog.
+Game|Spil
+Screen|Skærm
+Sound|Lyd
+Full screen|Fuld skærm
+New versions|Nye versioner
+The whole screen or a window (F11).|Hele skærmen eller et vindue (F11).
+Whether the game looks for a newer version of itself.|Om spillet skal se efter en nyere version af sig selv.
 The game has already begun.|Spillet er allerede i gang.
 Password: none|Adgangskode: ingen
 Password: %s|Adgangskode: %s

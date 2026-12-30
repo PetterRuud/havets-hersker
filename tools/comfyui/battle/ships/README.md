@@ -58,5 +58,5 @@ Run one Blender at a time. A new WebP is imported lossy at 0.9 (`compress/mode=1
 through `tools/godot_quiet.py`) stages the fleet, the action, the fort and the kraken as `game-*-ny.png` there.
 
 `out/` is regenerable and ignored. `kit.py` and `render_fort.py` with its `fit.json` and `fort_fit.json` are left of
-the low-poly makers of 2026-12-11. The battle no longer uses them; the kontor (`kontor_ny/`), the boards' drawings (`boards_art/`),
-the chart's border (`chart_sides/`) and the program's icon (`tools/blender/icon.py`) borrow from them.
+the low-poly makers of 2026-12-11. The battle no longer uses them; the kontor (`kontor_ny/`), the boards' drawings (`boards_art/`)
+and the chart's border (`chart_sides/`) borrow from them.

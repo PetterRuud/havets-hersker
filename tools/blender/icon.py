@@ -1,122 +1,78 @@
-"""The game's icon: the harbor's galleon (assets/models/ships/tripo/galleon.glb) under a red evening sky,
-in the start menu's colours, cut to the rounded square macOS draws its icons in.
+"""The game's icon: the harbor's galleon under sail in the evening, the sun low before her, in the start menu's red and gold, cut
+to the rounded square macOS draws its icons in.
 
-    Blender -b -P tools/blender/icon.py -- render OUT.png      # the scene, 1024 px square
+    Blender -b -P tools/blender/icon.py -- render OUT.png [scale=0.5] [samples=64]   # the scene, 1024 px square
     PYTHON tools/blender/icon.py OUT.png                       # assets/icon.png and assets/icon.ico from it
 
-PYTHON is any with Pillow. The ship is the harbor's low-poly hull of 2026-12, its square sails turned to show and its wood pulled to
-the original's; its helpers are tools/comfyui/battle/ships/kit.py and films_ny/scene_kit.py. macOS wants the square 824 px in a picture of 1024, with room for its shadow;
-Windows shows its icon to the edge, so the .ico has the square alone, 16 to 256 px.
+PYTHON is any with Pillow. The ship, the sea and the light are the rendered pictures' (sail_ships.py, open_sea.py, and the skies of
+tools/comfyui/films_ny/ship_kit.py). macOS wants the square 824 px in a picture of 1024, with room for its shadow; Windows shows its
+icon to the edge, so the .ico has the square alone, 16 to 256 px.
 """
-import colorsys
 import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-SKY_LOW, SKY_HIGH = (246, 176, 92), (126, 26, 22)
-LENGTH, BRACE = 10.0, 28.0
+SIDE = 1024
+# Where the ship points, how her yards are braced and how far she heels, and the eye: where it is, what it looks at, its width in degrees.
+YAW, BRACE, HEEL = 206.0, -20.0, -3.0
+EYE, AT, WIDE = (-3.4, -21.5, 1.9), (-0.30, 0.0, 4.6), 32.5
 
 
-def is_sail(c):
-    hi, lo = max(c[:3]), min(c[:3])
-    return hi > 0.55 and (hi - lo) / max(hi, 1e-6) < 0.3
+def sky(K, S):
+    """Dark red over gold, long clouds lit from under, the sun's glow on the horizon to the left. Rows are of 960, columns of 1280."""
+    n, px, py = K.world()
+    long_, torn = K.drift(n, px, py, 700, 85, 0.10, 3.0, 5, 0.55, 70), K.drift(n, px, py, 240, 40, 0.10, 9.0, 6, 0.62, 50)
+    cloud = n.math("ADD", n.math("MULTIPLY", long_, 0.72), n.math("MULTIPLY", torn, 0.28))
+    c = K.ramp(n, py, [(0, (86, 16, 18)), (230, (150, 34, 22)), (440, (214, 92, 36)), (600, (244, 162, 72)), (700, (255, 214, 130))])
+    dx, dy = n.math("SUBTRACT", px, 250.0), n.math("SUBTRACT", py, 690.0)
+    off = n.math("SQRT", n.math("ADD", n.math("MULTIPLY", n.math("MULTIPLY", dx, dx), 0.55), n.math("MULTIPLY", n.math("MULTIPLY", dy, dy), 1.4)))
+    c = n.mix(n.math("MULTIPLY", n.math("EXPONENT", n.math("DIVIDE", off, -170.0)), 0.95), c, S.lin(255, 238, 180))
+    lit = K.ramp(n, py, [(0, (150, 44, 32)), (260, (214, 84, 44)), (560, (255, 176, 92))])
+    dark = K.ramp(n, py, [(0, (56, 12, 18)), (300, (96, 26, 28)), (640, (190, 92, 58))])
+    c = n.mix(n.span(cloud, 0.49, 0.60, 0.0, 0.75), c, dark)
+    c = n.mix(n.math("MULTIPLY", n.span(cloud, 0.46, 0.50, 0.0, 0.7), n.span(cloud, 0.50, 0.55, 1.0, 0.0)), c, lit)
+    K.behind(n, c, (250, 178, 110), (120, 60, 70), 0.75)
 
 
-def wood(c):
-    """A face that is not sail, turned towards the original's dark, warm wood."""
-    h, s, v = colorsys.rgb_to_hsv(*(x * 12.92 if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in c[:3]))
-    h = (h + (((0.075 - h + 0.5) % 1.0) - 0.5) * 0.75) % 1.0
-    rgb = colorsys.hsv_to_rgb(h, min(0.8, max(s, 0.18) * 1.7 * 1.25), min(1.0, v * 0.72 * 0.86))
-    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in rgb) + (1.0,)
-
-
-def brace(me, mean):
-    """Turns the square sails with their yards about each mast: the hull carries them square across the deck."""
+def render(out, opts):
+    sys.path[:0] = [HERE, os.path.join(HERE, "..", "comfyui", "films_ny")]
+    import bpy
+    import ship_kit as K
     from mathutils import Matrix, Vector
-    square = sorted((p for p in me.polygons if is_sail(mean(p)) and abs(p.normal.x) > 0.6 and p.area > 1e-4), key=lambda p: p.center.x)
-    groups = []
-    for p in square:
-        if groups and p.center.x - groups[-1][-1].center.x <= 0.35:
-            groups[-1].append(p)
-        else:
-            groups.append([p])
-    rot, moved = Matrix.Rotation(math.radians(BRACE), 3, "Z"), set()
-    for g in groups:
-        if sum(p.area for p in g) < 0.3:
-            continue
-        xs = sorted(p.center.x for p in g)
-        z0 = min(me.vertices[v].co.z for p in g for v in p.vertices) - 0.15
-        mx = xs[len(g) // 2]
-        for p in me.polygons:
-            if p.index in moved or not (xs[0] - 0.25 <= p.center.x <= xs[-1] + 0.25 and p.center.z >= z0):
-                continue
-            moved.add(p.index)
-            for v in p.vertices:
-                co = me.vertices[v].co
-                me.vertices[v].co = rot @ Vector((co.x - mx, co.y, co.z)) + Vector((mx, 0, 0))
-    me.update()
+    from ship_kit import M, O, S, V
 
-
-def galleon(kit, sails):
-    """The harbor's galleon, LENGTH long, its sails in `sails` (sRGB), its middle at the origin and the bow along +x."""
-    from mathutils import Matrix
-    obj = kit.import_joined(os.path.join(ROOT, "assets", "models", "ships", "tripo", "galleon.glb"))
-    me = obj.data
-    paint = me.color_attributes["Color"].data
-    mean = lambda p: [sum(paint[i].color[k] for i in p.loop_indices) / len(p.loop_indices) for k in range(3)]  # noqa: E731
-    brace(me, mean)
-    target = kit.srgb(*sails)
-    for p in me.polygons:
-        c = mean(p)
-        if is_sail(c):      # its own light and shade kept
-            k = min(1.15, max(0.75, (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 0.8))
-            for i in p.loop_indices:
-                paint[i].color = (target[0] * k, target[1] * k, target[2] * k, 1.0)
-        else:
-            for i in p.loop_indices:
-                paint[i].color = wood(paint[i].color)
-        p.use_smooth = False
-    xs = [v.co.x for v in me.vertices]
-    me.transform(Matrix.Scale(LENGTH / (max(xs) - min(xs)), 4))
-    me.materials.clear()
-    me.materials.append(kit.vertex_colour_material("galleon_vc", sat=1.0, val=1.0))
-    return obj
-
-
-def render(out):
-    for folder in ("films_ny", "battle/ships"):
-        sys.path.insert(0, os.path.join(HERE, "..", "comfyui", folder))
-    import kit
-    import scene_kit as sk
-
-    sk.reset()
-    sk.setup_render(1024, 1024, 96)
-    sk.sky(horizon=SKY_LOW, zenith=SKY_HIGH, fill=(0.95, 0.82, 0.78), strength=0.7, band=0.4)
-    sk.camera((-9.5, -13.5, 2.6), (0.1, 0.0, 3.5), 54.0)
-    sk.sun((-0.75, -0.6, 0.62), energy=3.6, colour=(1.0, 0.93, 0.8))
-    hull = galleon(kit, (244, 230, 200))
-    # A red pennant at the top of each mast, streaming ahead with the wind in the sails.
-    tops = {}
-    for v in hull.data.vertices:
-        mast = round(v.co.x / 1.6)
-        if v.co.z > 5.0 and v.co.z > tops.get(mast, v.co).z - 1e-6:
-            tops[mast] = v.co.copy()
-    red = kit.flat("pennant", sk.srgb(206, 30, 26), rough=0.8, emit=0.25)
-    for top in tops.values():
-        if all(o is top or abs(o.x - top.x) > 1.2 or o.z <= top.z for o in tops.values()):
-            x, y, z = top
-            flag = kit.mesh_object("pennant", [(x, y, z), (x, y, z - 0.62), (x + 0.85, y - 0.16, z - 0.12),
-                                               (x + 0.85, y - 0.16, z - 0.58), (x + 1.7, y + 0.1, z - 0.42)],
-                                   [(0, 1, 3, 2), (2, 3, 4)], red)
-            flag.parent = hull
-    hull.rotation_mode = "XYZ"
-    hull.rotation_euler, hull.location = (math.radians(-3.0), math.radians(1.0), math.pi), (0.0, 0.0, -0.05)
-    sea = sk.Sea(inner=1.0, outer=1200.0, growth=1.09, segments=80, seed=7, calm=2.0, amp=0.32, near=40.0, far=700.0,
-                 deep=(24, 74, 104), light=(52, 132, 150), haze=SKY_LOW, rough=0.5, spec=0.15)
-    sea.waves(0.15, 2)
-    sk.render(out)
+    M.reset()
+    sc = bpy.context.scene
+    d = bpy.data.cameras.new("eye")
+    d.angle, d.clip_end = math.radians(WIDE), 40000
+    eye = bpy.data.objects.new("eye", d)
+    sc.collection.objects.link(eye)
+    sc.camera = eye
+    eye.location = EYE
+    eye.rotation_euler = (Vector(AT) - Vector(EYE)).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.view_layer.update()
+    sky(K, S)
+    K.sun((-0.40, -0.90, 0.40), 5.0, (255, 218, 164), 2.0)
+    K.sun((0.9, 0.5, 0.5), 0.9, (255, 130, 90), 20.0)
+    V.ship("galleon", (0, 0, 0), YAW, BRACE, sails=(250, 240, 214), worn=0.35, light=0.3, heel=HEEL, seed=5, thin=1.7, val=1.5)
+    # A red pennant on every mast, streaming ahead with the wind in the sails.
+    flags = V.Parts()
+    for k, (at, length) in enumerate((((1.45, 0, 9.0), 2.2), ((-1.05, 0, 10.0), 2.5), ((-2.7, 0, 8.3), 1.4), ((-4.25, 0, 8.75), 1.5))):
+        V.pennant(flags, at, length, 5 + k, -BRACE)
+    flags.done({"flag": V.plain("m_pennant", (226, 40, 30), 0.1)}, Matrix.Rotation(math.radians(YAW), 4, "Z") @ Matrix.Rotation(math.radians(HEEL), 4, "X"), {})
+    tiles = [O.Tile(11.0, 3.6, 80, 0.085, 1, chop=0.6, shortest=0.14), O.Tile(3.1, 0.7, 120, 0.006, 2)]
+    O.sea(eye, [O.wake((0, 0), YAW, 9.0, 2.4)], (10, 34, 52), (30, 92, 104), (236, 160, 96), tiles, 40.0, 1.3, 900, 1100, haze_from=8.0, haze_reach=70.0, haze_most=0.75,
+          rough=0.10, ripple=0.35, crest=(120, 168, 160), swell=0.35)
+    sc.render.engine = "CYCLES"
+    S.render_on_gpu(sc)
+    sc.cycles.samples, sc.cycles.use_denoising = int(opts.get("samples", 256)), True
+    sc.cycles.max_bounces, sc.cycles.transparent_max_bounces = 6, 16
+    sc.render.resolution_x = sc.render.resolution_y = int(SIDE * float(opts.get("scale", 1)))
+    sc.view_settings.view_transform = "Standard"
+    sc.render.filepath = out
+    bpy.ops.render.render(write_still=True)
 
 
 def icons(source):
@@ -145,6 +101,7 @@ def icons(source):
 
 if __name__ == "__main__":
     if "--" in sys.argv:
-        render(os.path.abspath(sys.argv[sys.argv.index("--") + 2]))
+        own = sys.argv[sys.argv.index("--") + 2:]
+        render(os.path.abspath(own[0]), dict(a.split("=", 1) for a in own[1:]))
     else:
         icons(sys.argv[1])

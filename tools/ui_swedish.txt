@@ -26,7 +26,6 @@ Treaties and support|fördrag och gåvor
 %s sights the fleet %s.|%s siktar flottan %s.
 %s wishes to live in peace with you! Do you accept the offer?|@INFO/FVAngebot
 %s wishes to trade with you! Do you accept the offer?|@INFO/HVAngebot
-%s with %s|%s med %s
 %s%s is on board.|%s%s är ombord.
 1 day|1 dag
 1 week|1 vecka
@@ -60,7 +59,6 @@ Close the harbor|spärra hamnen
 Close without changes|Stäng utan ändringar
 Conquer %d ports|Erövra %d hamnar
 Continue|Fortsätt
-Cooperation treaty|Samarbetsfördrag
 Countries|Länder
 Delete %s?|Radera %s?
 Demolish the building|bränn manufakteri
@@ -250,7 +248,6 @@ This town does not make that good.|Den här staden tillverkar inte den varan.
 To the clipboard|flytta last
 Trade|Handel
 Trade fleet|Handelsflotta
-Trade treaty|Handelsfördrag
 Treasure|Skatt
 Treaty|Fördrag
 Tree fort|Träfort
@@ -349,7 +346,6 @@ Fort repairs|Befästningsreparationer
 Ships bought|Köpta fartyg
 Sale of equipment|Såld utrustning
 Shipyards|Varv
-Peace treaty|Fredsfördrag
 peace treaty|fredsfördrag
 Quit|Avsluta
 Cannons|Kanoner

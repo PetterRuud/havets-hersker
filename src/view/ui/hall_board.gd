@@ -22,7 +22,6 @@ const DOWN := Rect2(32, 464, 576, 16)
 # FUN_000512b0: the name in font 6, the rest in font 12.
 const FONT_NAME := 6
 const FONT_REST := 12
-const GOALS := ["World rule", "Ports", "Wealth"]
 
 var records: Array = []
 ## The first row, from 1, and the record just added, 0 for none.
@@ -122,24 +121,30 @@ func _draw() -> void:
 		_text(RANK_X, y, GameText.text("MAIN", "Titel%d" % clampi(int(record["rank"]), 0, 7)), FONT_REST, false)
 		_text(SCORE_X, y, GameText.ui("%d Pts") % int(record["score"]))
 		y += SECOND_LINE
-		_text(NAME_X, y, _goal(record))
+		var x := NAME_X
+		for part: Array in goal_parts(record):
+			x = _text(x + float(part[0]), y, str(part[1]), FONT_REST, false)
 		var start := int(record["start_year"])
 		_text(RANK_X, y, "%d-%d" % [start, start + int(record["months"]) / 12])
 		_text(SCORE_X, y, str(Balance.LEVEL_NAMES[clampi(int(record["level"]), 0, 4)]))
 
 
-## FUN_00050f30.
-func _goal(record: Dictionary) -> String:
+## The goal in MAIN's words, [Ziel0..2] and [Million], as 1.3 0xd4370 (FUN_00050f30) writes it: each part
+## with the pixels between it and the one before.
+static func goal_parts(record: Dictionary) -> Array:
 	var goal := clampi(int(record["goal"]), 0, 2)
+	var word := GameText.text("MAIN", "Ziel%d" % goal)
 	match goal:
 		Balance.GOAL_PORTS:
-			return "%d %s" % [int(record["goal_value"]), GOALS[goal]]
+			return [[0, str(int(record["goal_value"]))], [4, word]]
 		Balance.GOAL_WEALTH:
-			return "%s %d Mio" % [GOALS[goal], int(record["goal_value"]) / 1000000]
-	return str(GOALS[goal])
+			return [[0, word], [14, str(int(record["goal_value"]) / 1000000)], [2, GameText.text("MAIN", "Million")]]
+	return [[0, word]]
 
 
-## The glyphs carry their own colours, so they are drawn white.
-func _text(x: float, y: float, text: String, number := FONT_REST, own := true) -> void:
+## The glyphs carry their own colours, so they are drawn white. Gives the x where the text ends.
+func _text(x: float, y: float, text: String, number := FONT_REST, own := true) -> float:
 	var face := GFont.numbered(number)
-	draw_string(face.font, Vector2(x, y + BASELINE), tr(text) if own else text, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px, Color.WHITE)
+	var said := tr(text) if own else text
+	draw_string(face.font, Vector2(x, y + BASELINE), said, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px, Color.WHITE)
+	return x + face.font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px).x

@@ -657,6 +657,7 @@ The remake (`Market._info_war`, `BattleOutcome._book_hull`, tests/war_book.gd):
   - trade (`VertHandel`) at x 140, frames 3 / 4 / 5 (`FUN_000ac5c0`)
   - cooperation (`VertKooperation`) at x 186, frames 6 / 7 / 8 (`FUN_000ac6e0`)
   - The frames are none (struck out), offered, and in force. A treaty in force with a cancellation of ours waiting shows struck out.
+  - The names are MOUSE.TXT's keys for the hints, given to the symbol's widget as it is built (1.3 `0x10bdfa`, `0x10be65`, `0x10bed0`, through `0x1ab00`), so the hint is the treaty's name alone and the same on every row. `TreatyBoard.KIND_HINTS` since 2026-12-30; the remake had "Trade treaty with Spain", with the treaty in English in every language.
 - The protection field (`Protektion`) at x 264, y row + 8, 87 × 17. Its arrows (`Protektion_erhoehen` / `_verringern`, GCOMMS 12 / 13, chunks 5 / 6) are at x 364, y row + 7 and + 18.
 - The tick (GCOMMS frame 6) at (328, 276).
 - A row of a country not in play (`FUN_00109c20`) is greyed.

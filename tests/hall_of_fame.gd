@@ -96,6 +96,17 @@ func _initialize() -> void:
 	if board.marked != 4 or board.top != 1:
 		failed.append("marked %d" % board.marked)
 
+	# The goal in MAIN's words, with 1.3's gaps between the parts (0xd4370).
+	var goals := {"no": ["Verdensherred.", "Havner", "Rikdom", "mill."], "en": ["Domination", "Ports", "Wealth", "Mil."]}
+	for language: String in ["en", "no"]:
+		GameText.set_language(language)
+		var said: Array = goals[language]
+		var shown := []
+		for goal in [[0, 0], [Balance.GOAL_PORTS, 30], [Balance.GOAL_WEALTH, 25000000]]:
+			shown.append(board.goal_parts({"goal": goal[0], "goal_value": goal[1]}))
+		if shown != [[[0, said[0]]], [[0, "30"], [4, said[1]]], [[0, said[2]], [14, "25"], [2, said[3]]]]:
+			failed.append("the goals in %s are %s" % [language, shown])
+
 	# A world's winner: the score is the bank, one more step, and the missions.
 	var world := World.new()
 	var charts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://src/data/worlds.json"))["maps"]

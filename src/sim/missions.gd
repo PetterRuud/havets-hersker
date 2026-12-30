@@ -1075,7 +1075,7 @@ func _plain_letter(mission: Dictionary) -> String:
 		if stage == "waiting":
 			task += GameText.ui(" It waits at the office in %s.") % _place(start_name)
 		elif stage == "carrying":
-			task += " It is on board."
+			task += GameText.ui(" It is on board.")
 	return GameText.ui("%s You have %d months left. %s %s This order is worth %d points.") % [
 		task,
 		time_left,

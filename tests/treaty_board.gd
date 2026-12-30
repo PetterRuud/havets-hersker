@@ -46,6 +46,17 @@ func _initialize() -> void:
 	game._on_treaties()
 	if not game._treaty_board.visible:
 		failed.append("board not open")
+	# The symbols' hints are MOUSE.TXT's, the same on every row, and turn with the language.
+	var words := {"no": ["Fredstraktat", "Handelsavtale", "Samarbeidsavtale"], "en": ["Peace Treaty", "Trade Agreement", "Cooperation Agreement"]}
+	for language: String in ["en", "no"]:
+		GameText.set_language(language)
+		game._treaty_board.refresh()
+		var hints := []
+		for child in game._treaty_board._rows.get_children():
+			if child is TextureButton and not child.is_queued_for_deletion() and child.size == Vector2(board_script.SYMBOL_SIZE):
+				hints.append(child.tooltip_text)
+		if hints != words[language] + words[language] + words[language]:
+			failed.append("the hints in %s are %s" % [language, hints])
 	game._treaty_board.close()
 	if game._treaty_board.visible:
 		failed.append("board not closed")

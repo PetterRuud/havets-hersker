@@ -36,7 +36,8 @@ const FLAG_X := 43.0
 const SYMBOL_X: Array[float] = [94.0, 140.0, 186.0]
 const SYMBOL_SIZE := Vector2i(48, 32)
 const KINDS: Array[String] = ["peace", "trade", "coop"]
-const KIND_TIPS := {"peace": "Peace treaty", "trade": "Trade treaty", "coop": "Cooperation treaty"}
+## The symbols' hints in MOUSE.TXT, the same on every row (1.3 0x10bdfa, 0x10be65, 0x10bed0).
+const KIND_HINTS := {"peace": "VertFrieden", "trade": "VertHandel", "coop": "VertKooperation"}
 const TICK_AT := Vector2(328, 276) - BOARD_AT
 const CROSS_AT := Vector2(358, 276) - BOARD_AT
 const FIELD_X := 264.0
@@ -207,7 +208,7 @@ func refresh() -> void:
 			button.position = Vector2(SYMBOL_X[slot] - BOARD_AT.x, y)
 			button.size = Vector2(SYMBOL_SIZE)
 			button.focus_mode = Control.FOCUS_NONE
-			button.tooltip_text = GameText.ui("%s with %s") % [KIND_TIPS[kind], Balance.nation_names[Balance.nation_index(partner)]]
+			button.tooltip_text = GameText.text("MOUSE", KIND_HINTS[kind])
 			button.disabled = not playing
 			if not playing:
 				button.modulate = Color(1, 1, 1, 0.45)

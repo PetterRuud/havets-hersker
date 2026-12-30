@@ -1,6 +1,5 @@
 """Subjects built in Blender code for the command and control icons (icons.json, "build"): the
-symbols (the arrow, the X, the i, the door), an hourglass with wooden posts (the chart table's,
-chart_sides/table.py) and the ship's wheel. Imported by
+symbols (the arrow, the X, the i, the door) and the ship's wheel. Imported by
 icon_render.py inside Blender. The ones that stand straight on, in the original's own pixels, are in
 build_front.py.
 
@@ -325,20 +324,6 @@ def arrow(material="red", length=1.6, width=0.42, head=0.9, head_len=0.7, depth=
 
 
 # --- Objects -------------------------------------------------------------------------------------
-
-def hourglass():
-    out = [cyl(0.55, 0.14, at=(0, 0, 0.07), material=M("wood"), segs=12, name="foot"),
-           cyl(0.55, 0.14, at=(0, 0, 1.93), material=M("wood"), segs=12, name="cap")]
-    for k in range(3):
-        a = math.radians(90 + 120 * k)
-        out.append(cyl(0.05, 1.72, at=(0.45 * math.cos(a), 0.45 * math.sin(a), 1.0), material=M("wood"), segs=6))
-    prof = [(0, 0.14), (0.2, 0.14), (0.36, 0.3), (0.4, 0.5), (0.3, 0.78), (0.07, 0.98), (0.07, 1.02),
-            (0.3, 1.22), (0.4, 1.5), (0.36, 1.7), (0.2, 1.86), (0, 1.86)]
-    out.append(lathe([(0, 0.15), (0.34, 0.15), (0.37, 0.3), (0.3, 0.45), (0, 0.62)], M("sand"), segs=14, name="sand"))
-    out.append(lathe([(0, 1.0), (0.28, 1.24), (0.33, 1.4), (0, 1.4)], M("sand"), segs=14, name="sand_top"))
-    out.append(lathe(prof, M("glass"), segs=14, name="glass"))
-    return out
-
 
 def wheel():
     """The ship's wheel, lying flat (seen from above), in the original's pixels, after GANIM's: a rim of

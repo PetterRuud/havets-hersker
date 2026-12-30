@@ -1,55 +1,27 @@
-# What fills the chart's sides on wide windows: mock-ups (2026-12-11)
+# The captain's table beside the chart
 
-Design pictures only; nothing in `src/` uses them. In Grafikk: ny the low-poly chart fills the
-window's 4:3 middle and a wider window's sides show the low-poly sea fading to black
-(`chart.gd` `_side_fill`, `side_strips.gd`). These are four ideas for those sides, as the real screen at
-21:9 (2520 x 1080, the chart at x 540 to 1980, the banner bar, ports and flags cut from
-`.shots/tripo/chart-wide.png`), in `.shots/chart_sides/`:
+In a window wider than 4:3 the chart in Grafikk: ny is a scroll on a captain's table (the owner's pick of four mock-ups, 2026-12-11).
+It is the remake's own: the original is 4:3 and has nothing there. Until 2026-12-30 the table and the things on it were low-poly;
+since issue #19 they are built in code of the mission pictures' kit (`missions_ny/missions_scenes.py`), and no Tripo model is in them.
+The low-poly table, its four props and the three mock-ups that were not chosen (the chart on a board, a sea chart's painted border,
+the world wrapped) are in git at b98c77ec.
 
-| | Picture | Built by |
-|---|---|---|
-| 1 | `1_table.png`: the chart on a 12 mm board on a captain's table | `table.py`, `compose.py` |
-| 2 | `2_period_chart.png`: the sea goes on with a 16th-century chart's roses, rhumb lines, cartouche, monsters and ships | `border_flat.py`, `border_figures.py`, `compose_border.py` |
-| 3 | `3_wrapped.png`: the world wrapped, dimmed outward | `wrap.py` |
-| 4 | `4_scroll_table.png`: the chart a long scroll on the table, 150 px of the far side, then the rolls, then the table | `table.py mode=scroll`, `compose.py scroll=1` |
+`table.py` renders one picture 32:9 with the chart's 4:3 at its middle, seen from 2.8 m straight above a chart 1.0 by 0.75 m, so one
+picture serves every chart and every window. A 16:9 window shows the compass in its box, the dividers, the coins, the spyglass
+and the inkwell; 21:9 adds the candle, the hourglass, the purse, the astrolabe, the logbook and the letter; 32:9 the lantern, the
+globe, the sealed scroll, the rolled charts and the strongbox. The lamp is at the upper left, as the light on the charts is.
 
-Each also at 16:9 (`_1920`) and 32:9 (`_3840`); `sheet.png` has them side by side (`sheet.py`).
+`wings.py` cuts the two sides out of it at the inner edges of the chart's rolls (x 1789 and 3973 of 5760, measured on the middle
+row), so none of the render's own scroll comes along, and lets their outer 135 pixels go into the dark: `assets/map/ny/table_left.jpg`
+and `table_right.jpg`. `Chart._draw_table` draws them against the chart's edges at its height, dark beyond, with the left roll's
+shadow on the chart.
 
-The 3D renders are 32:9 masters (3840 x 1080, the chart's middle at the centre), so one picture
-serves every width: a narrower window is the middle crop. The table and the scroll hang the camera
-2.8 m over a 1.0 x 0.75 m chart, so its top fills the middle exactly; the light is a warm lamp from the
-upper left (the chart's own sun is from there), the candle and the lantern. The period chart's flat
-layer is seen from straight above with the chart's sun (upper left, 30 degrees); its figures are
-sprites seen from 35 degrees, cut at the waterline by a shadow-catcher sea, their shadows eased and
-tinted at compositing.
+`chart=0` leaves out the chart and draws the things in towards the middle: the table of the first screen (`../menu_ny/first_screen.py`).
 
-## Commands
-
-From the repository root, one Blender at a time (`B=/Applications/Blender.app/Contents/MacOS/Blender`,
-`P="$HOME/Developer/ComfyUI/.venv/bin/python -I"`, `D=tools/comfyui/chart_sides`):
-
-    $B -b -P $D/table.py -- $D/render/table_master.png samples=64
-    $P $D/compose.py $D/render/table_master.png .shots/chart_sides/1_table
-    $B -b -P $D/border_figures.py -- $D/render/sprites
-    $B -b -P $D/border_flat.py -- $D/render/border_flat.png samples=48
-    $P $D/compose_border.py $D/render/border_flat.png $D/render/sprites .shots/chart_sides/2_period_chart
-    $P $D/wrap.py 2520 1920 3840
-    $B -b -P $D/table.py -- $D/render/scroll_master.png samples=64 mode=scroll
-    $P $D/compose.py $D/render/scroll_master.png .shots/chart_sides/4_scroll_table scroll=1
-    $P $D/sheet.py
-
-`src/` holds copies of the low-poly chart the game drew then (its map and its open sea); `models/` the
-Tripo props (prompts and ids in `models.json`); `render/` is regenerated and ignored by git.
-`preview.py` renders GLBs in a row to check how they stand after import.
-
-## In the game (2026-12-11)
-
-The user picked 4 without the far side of the world ("the repeated map on the sides looks wrong"):
-`table.py mode=rolls` puts the rolls right at the chart's edges, and `wings.py` cuts the master's left
-and right at the rolls' inner edges (x 1193 and 2646 of 3840; the rolls' tops lean a few pixels
-outward), darkening their outer 90 px to the table's floor. `Chart._draw_table` draws them against the
-chart's edges at its height in "Grafikk: ny", dark beyond, with the left roll's shadow on the chart; one
-pair for every chart (`assets/map/ny/table_left.jpg`, `table_right.jpg`).
-
-    $B -b -P $D/table.py -- $D/render/rolls_master.png samples=64 mode=rolls
+    B=/Applications/Blender.app/Contents/MacOS/Blender; P="$HOME/Developer/ComfyUI/.venv/bin/python -I"; D=tools/comfyui/chart_sides
+    $B -b -P $D/table.py -- $D/render/rolls_master.png height=1620 samples=128               # ~2 min
     $P $D/wings.py $D/render/rolls_master.png assets/map/ny
+    $B -b -P $D/table.py -- $D/render/bare_master.png chart=0 height=1080 samples=160         # ~1 min
+    $P tools/comfyui/menu_ny/first_screen.py table
+
+Afterwards `Godot --headless --path . --import`. `render/` is made again by these and ignored by git.

@@ -620,8 +620,7 @@ is seen from the front, its red slice drawn out towards us and the two bare swor
 And the seventh: the bars of the statistics (`bar_front`), the hourglass (`brass_hourglass`) and the sword
 (`long_sword`) in the original's pixels. The pointers and the battle's menu show the same hourglass and sword, as the
 original does, and that menu has its white flag (`furled_flag`) and its sextant with a sword (`sextant_and_sword`)
-from here too. The AUSWERTUNG's whirlpool is in "The battle's boards" below. `chart_sides/table.py` still uses the
-first hourglass of `build.py`.
+from here too. The AUSWERTUNG's whirlpool is in "The battle's boards" below.
 
 **Icons painted into boards.** Some boards hold these icons as part of the picture (`icons` in `ui/dialogs_ny.json`
 and `battle/boards/boards_ny.json`), so they keep the old ones until they are built again. After a change of the arrows,
@@ -1271,11 +1270,12 @@ board, the hall of fame and the credits; `.shots/start_ny_sheet.py` puts them si
 
 The screen that asks for the player's copy (`src/original/first_screen.gd`) comes before anything of the
 original's is there, so it may only use what is the remake's own. `tools/comfyui/menu_ny/first_screen.py`
-makes `assets/menu/ny/first/`: the table that lies beside the chart, its two sides brought together with
-the chart's rolls and their shadow taken out and the planks drawn out between them, a scroll as the
-boards', and the title in each language. The buttons are `assets/ui/ny/plank.png`. No Tripo model was made.
+makes `assets/menu/ny/first/`: the table that lies beside the chart (`chart_sides/README.md`), rendered once more without
+the chart (2026-12-30, issue #19), a scroll as the boards', and the title in each language. The buttons are
+`assets/ui/ny/plank.png`. No Tripo model was made.
 
-    $PY tools/comfyui/menu_ny/first_screen.py
+    $BLENDER -b -P tools/comfyui/chart_sides/table.py -- tools/comfyui/chart_sides/render/bare_master.png chart=0 height=1080 samples=160
+    $PY tools/comfyui/menu_ny/first_screen.py [table]
 
 ### The help's board (issue #94, 2026-12-27)
 

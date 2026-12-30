@@ -342,11 +342,9 @@ func _side_fill() -> SideStrips.Fill:
 ## the chart's edges and the table with its compass, dividers, hourglass, spyglass and the rest beyond,
 ## the same for every chart; past the table's ends it is dark (the user's pick of the mock-ups,
 ## 2026-12-11, without the far side of the world, which looked wrong repeated). The two pictures are
-## cut from one render (tools/comfyui/chart_sides/table.py mode=rolls, wings.py), 1080 high against
-## the chart's 1080.
+## cut from one render (tools/comfyui/chart_sides/table.py, wings.py) and are drawn as high as the chart.
 const TABLE_LEFT := "res://assets/map/ny/table_left.jpg"
 const TABLE_RIGHT := "res://assets/map/ny/table_right.jpg"
-const TABLE_HEIGHT := 1080.0
 const TABLE_DARK := Color(0.071, 0.043, 0.027)
 ## The left roll's shadow on the chart (the table's lamp is to the upper left), as wide as this share
 ## of the chart's height and this dark at the roll.
@@ -377,9 +375,9 @@ func _draw_table() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), TABLE_DARK)
 	var rect := _map_rect()
 	var sides := _table_sides()
-	var k := rect.size.y / TABLE_HEIGHT
 	var left: Texture2D = sides[0]
 	var right: Texture2D = sides[1]
+	var k := rect.size.y / left.get_height()
 	var lw := left.get_width() * k
 	draw_texture_rect(left, Rect2(rect.position.x - lw, rect.position.y, lw, rect.size.y), false)
 	draw_texture_rect(right, Rect2(rect.end.x, rect.position.y, right.get_width() * k, rect.size.y), false)

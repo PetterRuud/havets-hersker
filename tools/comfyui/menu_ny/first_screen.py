@@ -2,16 +2,16 @@
 the original is read: the captain's table with a scroll on it, and the game's title in each language.
 Writes assets/menu/ny/first/:
 
-- table.jpg: the table that lies beside the chart (assets/map/ny/table_left.jpg and table_right.jpg), without
-  the chart's own rolls, the two sides brought together round the scroll and the planks drawn out between
-  them. 32:9, so a wide window sees no end of it.
+- table.jpg: the table that lies beside the chart (../chart_sides/table.py), rendered once more without the chart and its things
+  drawn in round the scroll. 32:9, so a wide window sees no end of it.
 - scroll.webp: a scroll as the boards' (../ui/dialogs_ny.py), SCROLL units of the 640 x 480 screen with PAD
   round it for its shadow, four pixels a unit.
 - title.webp and title_sv, title_da and title_fi: ../ui/logo.py's lettering, which needs each edition's own
   DBACK1 (assets/menu/back.png, assets/<language>/menu/back.png; not tracked). Without the empty room at its
   sides, so that each lies in the middle.
 
-    PYTHON -I tools/comfyui/menu_ny/first_screen.py
+    Blender -b -P tools/comfyui/chart_sides/table.py -- tools/comfyui/chart_sides/render/bare_master.png chart=0 height=1080 samples=160
+    PYTHON -I tools/comfyui/menu_ny/first_screen.py [table]
 
 A new file is imported as the others there: compress/mode=1, compress/lossy_quality=0.9, mipmaps/generate=true.
 """
@@ -33,34 +33,14 @@ OUT = ROOT / "assets/menu/ny/first"
 SCROLL = (540, 440)
 PAD = 8
 SEED = 82
-TABLE = (3840, 1080)
-# Where the chart's rolls begin on the left side's picture and end on the right one's, and how far from the
-# middle of the table each side lies: the compass and the telescope clear of the scroll.
-LEFT_ENDS = 1112
-RIGHT_BEGINS = 84
-LEFT_AT = -545
-RIGHT_AT = 565
-# The chart's right roll throws its shadow this far in over the right side. It is taken out again by how dark it is
-# in these rows, where nothing lies on the table.
-SHADOW = 130
-BARE_ROWS = slice(12, 96)
-# So many columns of each side go on into the planks between them.
-GRAIN = 3
+TABLE = ROOT / "tools/comfyui/chart_sides/render/bare_master.png"
 
 
 def table():
-    left = cv2.imread(str(ROOT / "assets/map/ny/table_left.jpg"))[:, :LEFT_ENDS].astype(np.float32)
-    right = cv2.imread(str(ROOT / "assets/map/ny/table_right.jpg"))[:, RIGHT_BEGINS:].astype(np.float32)
-    bare = cv2.GaussianBlur(right[BARE_ROWS].mean(0)[None], (0, 0), 6)[0]
-    right[:, :SHADOW] *= (bare[SHADOW] / bare[:SHADOW])[None]
-    width, height = TABLE
-    a, b = width // 2 + LEFT_AT, width // 2 + RIGHT_AT
-    out = np.zeros((height, width, 3), np.float32)
-    share = np.linspace(0, 1, b - a, dtype=np.float32)[None, :, None]
-    out[:, a:b] = left[:, -GRAIN:].mean(1, keepdims=True) * (1 - share) + right[:, :GRAIN].mean(1, keepdims=True) * share
-    out[:, a - left.shape[1]:a] = left
-    out[:, b:b + right.shape[1]] = right
-    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+    """The render as it is, its two ends going into the dark (chart_sides/wings.py)."""
+    img = cv2.imread(str(TABLE)).astype(np.float32)
+    ends = np.minimum(1, np.minimum(np.arange(img.shape[1]), np.arange(img.shape[1])[::-1]) / 90.0)[None, :, None] ** 1.5
+    return np.clip(img * ends + np.float32([7, 11, 18]) * (1 - ends) + 0.5, 0, 255).astype(np.uint8)
 
 
 def scroll():
@@ -87,6 +67,8 @@ def save(name, bgra):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(OUT / "table.jpg"), table(), [cv2.IMWRITE_JPEG_QUALITY, 90])
+    if sys.argv[1:] == ["table"]:
+        return
     save("scroll.webp", scroll())
     for language in ("", *logo.PLACES):
         save("title%s.webp" % ("_" + language if language else ""), title(language))

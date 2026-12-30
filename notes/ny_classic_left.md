@@ -75,7 +75,7 @@ screen's pixel-identical share is under 3 % but two:
 
 - The first help, 30.7 % (24.6 % before): the parrot, and the sweep's own classic shot, which switches
   only the first help back to classic and leaves ny's bar and Chronik on it, so they count as the same.
-- The end film, 48.6 %: EXTRO kept on purpose.
+- The end film, 48.6 %: EXTRO kept on purpose until **2026-12-30** (issue #17, `tools/comfyui/films_ny/`).
 
 The book went from about 50 % to 0–2.5 %, the start menu's boards from 94–100 % to 0–0.1 %, the round
 screen from 72.8 % to 0, the ship page from 48.4 % to 0.3 %, the mission letter from 10.5 % to 0, and
@@ -97,8 +97,9 @@ What is left of the original's pictures in ny after this sweep:
 - the fleet board's faded harbour with its two ships (`map/ny/x4/fleet_panel.png`), carried over the same way:
   **done 2026-12-25** (README "The boards' drawings", issue #70), though the game
   never shows it: the panels laid on the board cover it;
-- kept on purpose: the end films and the promotion films `rank1..7` (the owner wants these redone too,
-  issue #17), the fonts. The Chronik's portraits and engravings were kept until **2026-12-30**, when they were
+- the end films and the promotion films `rank1..7`, kept on purpose: **done 2026-12-30** at the owner's word (issue #17,
+  `tools/comfyui/films_ny/README.md`);
+- kept on purpose: the fonts. The Chronik's portraits and engravings were kept until **2026-12-30**, when they were
   made from public scans of the same works (`tools/comfyui/chronicle_ny/README.md`).
 
 ## Shared by every screen
@@ -196,7 +197,7 @@ pixel-identical in both looks.
 | Film `globe` | – | **Bypass**: `FilmStrip` | The turning globe on the Chronik | `icons/commands/models/globe.glb` turned in code. **Done 2026-12-12**: its ball turned in pre-rendered frames (`tools/comfyui/films_ny/globe.py`); the panel's own globe picture is the boards agent's |
 | Films `escr*` (45) | – | **Bypass**: `FilmStrip` | The news films | The largest job: keep them, or low-poly vignettes from the battle-box pictures. **Done 2026-12-12 for the large board's 26** (ESCRA01..10 with 06A..E, ESCRB01..04 and 06, ESCRC01..07): low-poly scenes after each original in ny's own films (`tools/comfyui/news_ny/`, README "The news films"), the spyglass films panned over the town views; the small board's ESCRD01..21 (19, the talking sailor) **done 2026-12-24**, rendered anew 2026-12-29 (`sailor_films.py`); ESCRA and ESCRB rendered anew in the look of the mission pictures on **2026-12-29** (`news_films.py`) |
 | Films `brigg`, `korvette`, `fregatte`, `fleute`, `galeone` | – | **Bypass**: `FilmStrip` | The ship sheet (buy box "i") | A still scene after each original (pack ice, a moonlit night, a broadside at dusk, a harbor at night, a swell by day) with the Tripo hulls. **Done 2026-12-12**, with ships of their own since **2026-12-27**; **built and rendered again 2026-12-29** after the originals' own frames, in the look of the harbor (issue #13, `tools/comfyui/films_ny/ship_films.py`) |
-| Films `extro1`, `extro2` | – | **Bypass**: `FilmStrip` | The end films | Keep (story films) |
+| Films `extro1`, `extro2` | – | **Bypass**: `FilmStrip` | The end films | Keep (story films). **Done 2026-12-30** (issue #17) |
 
 ## Kept inside a redrawn board
 

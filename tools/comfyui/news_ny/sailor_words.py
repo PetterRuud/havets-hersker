@@ -69,8 +69,9 @@ def pictures(film):
     count = struct.unpack_from("<I", data, 4)[0]
     offsets = struct.unpack_from("<%dI" % (count + 1), data, 20)
     out = []
-    for a, b in zip(offsets, offsets[1:]):
-        im = cv2.imdecode(np.frombuffer(data[a:b], np.uint8), cv2.IMREAD_COLOR)
+    for a in offsets[:-1]:
+        # A picture's length is the WebP's own: one that is shown again is in the pack once (films_ny/pack.py).
+        im = cv2.imdecode(np.frombuffer(data, np.uint8, struct.unpack_from("<I", data, a + 4)[0] + 8, a), cv2.IMREAD_COLOR)
         out.append(cv2.resize(im, (120, 80), interpolation=cv2.INTER_AREA).astype(np.float32))
     return out
 

@@ -102,9 +102,10 @@ static func is_queued(report: Dictionary) -> bool:
 	return is_note(report) or report.has("news_code")
 
 
-## Where each kind of board goes for a place on the 640 x 480 chart; (-1, -1) is no place.
+## Where each kind of board goes for a place on the 640 x 480 chart; (-1, -1) is no place. The promotions
+## and the ends fill the screen (1.0 0xc7400, 1.3 0x7ac38: EXTRO1 at 0, 0).
 static func board_spot(film: String, at: Vector2) -> Vector2:
-	if film.begins_with("rank"):
+	if film.begins_with("rank") or film.begins_with("extro"):
 		return Vector2.ZERO
 	if film.begins_with("escrd"):
 		return Vector2(48 if at.x < 320 else 402, 278 if at.y < 256 else 70)
@@ -144,9 +145,10 @@ func open(report: Dictionary, own_harbor := "", flag := true) -> void:
 		_face(_body, 2)
 		_place(_title, Vector2(70, 25), 500)
 		_place(_body, Vector2(20, 70), 600)
-		if film.begins_with("rank"):
-			_flags.append(["player", Vector2(20, 22), Vector2(FLAG_SIZE)])
-			_flags.append(["player", Vector2(572, 22), Vector2(FLAG_SIZE)])
+		# All of them have the nation's flag twice (1.0 0xc6e64, 0xc7457, 0xc7737, 0xc7d87; 1.3 0x7a74d,
+		# 0x7ac86, 0x7aec6). A loser's is not grey: the box comes before it is taken out (0xaa9af).
+		for x in [20, 572]:
+			_flags.append([str(report.get("flag_owner", "player")), Vector2(x, 22), Vector2(FLAG_SIZE)])
 	elif small:
 		_place(_body, _board_at + Vector2(38, 116), 140)
 		var at := _board_at + Vector2(38, 134)

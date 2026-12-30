@@ -66,6 +66,17 @@ func _initialize() -> void:
 	box.open({"title": "T", "body": "B", "film": "extro1"})
 	if box._board != null or box._strip == null:
 		failed.append("end board")
+	# The ends fill the screen as the promotions do (FUN_000c73b0), wherever the chart's place is.
+	for film in ["extro1", "rank1"]:
+		for at in [Vector2(-1, -1), Vector2(400, 300)]:
+			box.open({"title": "T", "body": "B", "film": film, "at": at})
+			if Rect2(box._film_at, Vector2(box._strip.width, box._strip.height)) != Rect2(0, 0, 640, 480):
+				failed.append("%s at %s" % [film, box._film_at])
+			if box._flags.map(func(flag: Array) -> Vector2: return flag[1]) != [Vector2(20, 22), Vector2(572, 22)]:
+				failed.append("%s flags %s" % [film, str(box._flags)])
+	box.open({"title": "T", "body": "B", "film": "extro1", "flag_owner": "france"})
+	if box._flags.any(func(flag: Array) -> bool: return flag[0] != "france"):
+		failed.append("the fallen nation's flag")
 	box.open({"title": "T", "body": "B", "film": "escrd02", "at": Vector2(1, 1), "flags": ["france", "pirates"]})
 	if box._flags.size() != 2:
 		failed.append("sighting flags")

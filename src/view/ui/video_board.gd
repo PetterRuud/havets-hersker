@@ -16,11 +16,11 @@ var _sound: AudioStreamPlayer
 var _cue_frame := -1
 var _cue: Callable
 ## FUN_000c7970: the text over the film in font 4 at (70, 15), 500 wide, lines 24 apart, and the
-## winner's flag at (572, 12).
+## winner's flag at (20, 12) and (572, 12) (0xc79a5, 0xc79b8; 1.3 0x7b095, 0x7b0a8).
 var _caption := ""
 var _caption_owner := ""
 const CAPTION := Rect2(70, 15, 500, 24)
-const CAPTION_FLAG := Vector2(572, 12)
+const CAPTION_FLAGS := [Vector2(20, 12), Vector2(572, 12)]
 
 
 func _init() -> void:
@@ -147,4 +147,5 @@ func _draw() -> void:
 				line = longer
 		draw_string(face.font, Vector2(CAPTION.position.x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px)
 		var flag := Style.sheet_region(Balance.flag_sheet(), Balance.flag_frame(_caption_owner), Vector2i(48, 32), 19)
-		draw_texture(flag, CAPTION_FLAG)
+		for at: Vector2 in CAPTION_FLAGS:
+			draw_texture(flag, at)

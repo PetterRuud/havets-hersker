@@ -7,8 +7,9 @@ const Plots := preload("res://src/view/port/plots.gd")
 # as the original's; and the news boards' films (tools/comfyui/news_ny/: the large board's ESCRA01..10
 # with ESCRA06A..E, ESCRB01..04 and 06, ESCRC01..07, the small board's sailor, ESCRD01..15, 17 and
 # 19..21), also as long, as fast and as large, with no ring frame, so a board ends on their last
-# frame. Every other film (the ends, the promotions, the town's water), and the classic look, keep
-# the original's. The Chronik's
+# frame; and the seven promotions and the two ends, whose last picture is the first again where the
+# original's is (EXTRO2 is played once). Every other film (the intro, the harbor's water), and the
+# classic look, keep the original's. The Chronik's
 # globe follows a switch of "Grafikk" on its next page, and ny's fire stands on the burnt factory's
 # ground point over a rendered town view.
 func _initialize() -> void:
@@ -32,7 +33,11 @@ func _initialize() -> void:
 		if n != 16 and n != 18:
 			news.append("escrd%02d" % n)
 	own.append_array(news)
-	var kept: Array[String] = ["extro1", "extro2", "rank1", "hwatera"]
+	var story: Array[String] = ["extro1", "extro2"]
+	for n in range(1, 8):
+		story.append("rank%d" % n)
+	own.append_array(story)
+	var kept: Array[String] = ["intro", "hwatera"]
 	GraphicsOptions.scenes = false
 	for film in own + kept:
 		if FilmStrip.path_for(film).contains("/ny/"):
@@ -70,6 +75,10 @@ func _initialize() -> void:
 				failed.append("%s ends on %d (classic %d)" % [film, ny.last_frame(), old.last_frame()])
 			elif ny.image(ny.last_frame()) == null:
 				failed.append("%s last frame" % film)
+		if film in story and (ny.ring != old.ring or ny.loop_seconds() != old.loop_seconds() or ny.image(ny.frames - 1) == null):
+			failed.append("%s goes round otherwise" % film)
+		if film in story and ny.ring and ny.image(ny.frames - 1).get_data() != ny.image(0).get_data():
+			failed.append("%s does not end on its first picture" % film)
 
 	# A news board holds its film's last frame: in ny ESCRC01's 51st, its own (720 wide), where the
 	# classic board holds the 50th, the one before the ring frame.

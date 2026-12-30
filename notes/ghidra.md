@@ -105,6 +105,14 @@ The harbor, chart, bar, kontor, yard, fort, transfer, book, treaty, mission and 
 - Closing boards: Escape and the click beside
 - Upscaled art
 
+## [The story films](ghidra/films.md)
+
+What the promotions and the two ends show, measured on their pictures.
+
+- RANK1 to 7
+- EXTRO1
+- EXTRO2
+
 ## [Start menu, sound and files](ghidra/menus-sound.md)
 
 The start menu, sound options, music, speech, the Chronik, the hall of fame and saving.

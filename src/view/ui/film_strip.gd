@@ -27,11 +27,14 @@ const END_FILMS := ["extro1", "extro2"]
 const END_RATE := 10.0
 ## "HDMV"
 const PACK_MAGIC := 0x564D4448
+## "RIFF", a WebP's first four bytes; its length less 8 is the next four.
+const RIFF_MAGIC := 0x46464952
 
 
 ## "Grafikk: ny"'s own films, where it has one (tools/comfyui/films_ny/): the ship sheet's scenes,
-## the Chronik's globe, the round screen's flags and the town's fire; and the news boards' films
-## (tools/comfyui/news_ny/): the large board's ESCR A, B and C and the small board's ESCRD sailor.
+## the Chronik's globe, the round screen's flags, the town's fire, the seven promotions and the two
+## ends; and the news boards' films (tools/comfyui/news_ny/): the large board's ESCR A, B and C and
+## the small board's ESCRD sailor.
 ## Each keeps its original's frame count, rate and size in the header, with bigger frames.
 const NY_FILM := "res://assets_hd/video/ny/%s.hdfilm"
 
@@ -43,11 +46,13 @@ const RING_FILMS := ["brigg", "korvette", "fregatte", "fleute", "galeone", "glob
 	"hwatera", "hwaterb", "hwaterc", "hyarda", "hyardb", "hyardc", "sanim1", "sanim2", "sanim3",
 	"sanim4", "sanim5", "escra03", "escra06b", "escrc01", "escrc02", "escrc03", "escrc04", "escrc05",
 	"escrc06", "escrc07", "extro1", "rank1", "rank2", "rank3", "rank4", "rank5", "rank6", "rank7"]
-## Ny's own films that end on their first picture as a ring frame does: the five ship films. Ny's
-## globe turns over all its 33 frames, and its flags are ten frames with none. Ny's news films have
-## none either: where the original ends on a ring frame (ESCRA03, ESCRA06B, ESCRC01..07), ny's last
-## frame goes on with the film, and a news board, playing it once, holds it.
-const NY_RING_FILMS := ["brigg", "korvette", "fregatte", "fleute", "galeone"]
+## Ny's own films that end on their first picture as a ring frame does: the five ship films, the
+## promotions and the end under a loss. Ny's globe turns over all its 33 frames, and its flags are ten
+## frames with none. Ny's news films have none either: where the original ends on a ring frame (ESCRA03,
+## ESCRA06B, ESCRC01..07), ny's last frame goes on with the film, and a news board, playing it once,
+## holds it.
+const NY_RING_FILMS := ["brigg", "korvette", "fregatte", "fleute", "galeone",
+	"rank1", "rank2", "rank3", "rank4", "rank5", "rank6", "rank7", "extro1"]
 
 
 ## The small news board's sailor says the news, and in each language his films are of another length. Ny's
@@ -171,9 +176,13 @@ func image(frame: int) -> Image:
 		return _original.picture(frame, _clear)
 	if not _shown.is_empty():
 		frame = _shown[frame]
+	# Ny's pictures and those drawn over a picture are WebP; the rest are JPEG. A picture ny shows again is
+	# in its pack once (films_ny/pack.py), so the next frame's offset is no end of it: a WebP has its own length.
 	_file.seek(_offsets[frame])
-	var bytes := _file.get_buffer(_offsets[frame + 1] - _offsets[frame])
+	var webp := _file.get_32() == RIFF_MAGIC
+	var length := _file.get_32() + 8 if webp else _offsets[frame + 1] - _offsets[frame]
+	_file.seek(_offsets[frame])
+	var bytes := _file.get_buffer(length)
 	var picture := Image.new()
-	# Films drawn over a picture are WebP with alpha; the rest are JPEG.
-	var failed := picture.load_webp_from_buffer(bytes) if bytes.slice(0, 4).get_string_from_ascii() == "RIFF" else picture.load_jpg_from_buffer(bytes)
+	var failed := picture.load_webp_from_buffer(bytes) if webp else picture.load_jpg_from_buffer(bytes)
 	return null if failed != OK else picture

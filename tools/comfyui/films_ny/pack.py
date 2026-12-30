@@ -1,10 +1,11 @@
-"""Packs the renders of ship_films.py, globe.py, round_flags.py and fire.py into the films of Grafikk: ny,
-in the layout FilmStrip reads (tools/convert_video.py): "HDMV", the frame count, the rate, the
+"""Packs the renders of ship_films.py, globe.py, round_flags.py, fire.py, rank_films.py and end_films.py into the films of
+Grafikk: ny, in the layout FilmStrip reads (tools/convert_video.py): "HDMV", the frame count, the rate, the
 original's width and height, the offsets, then the frames, here WebP (with alpha where the original
 is drawn over a picture with black clear). The frames are larger than the original's; FilmStrip's
-callers draw them at the original's size, as the upscaled films in assets_hd/video/ are.
+callers draw them at the original's size, as the upscaled films in assets_hd/video/ are. A picture a
+film shows more than once (a breath's way back, the held throne at the end) is in the file once.
 
-    PYTHON -I tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [compare]
+    PYTHON -I tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [compare]
 
 Each film keeps its original's frame count, rate and size (read from assets/video/<film>.pack):
 
@@ -16,6 +17,9 @@ Each film keeps its original's frame count, rate and size (read from assets/vide
     sanim1..5                 11      10      204 x 252  408 x 504 (ten, the wave's period)
     sanim6..12                10      10      204 x 240  408 x 504 (all twelve fill the same place)
     manim1                    77      14.08   68 x 56    272 x 224, alpha
+    rank1..7                  21, 22  10      640 x 480  1280 x 960
+    extro1                    28      12      640 x 480  1280 x 960 (the game plays both at 10)
+    extro2                    825     12      640 x 184  1280 x 736 (it is shown 368 high)
 
 They are written to assets_hd/video/ny/<film>.hdfilm, which FilmStrip plays in Grafikk: ny in place
 of the original. flags also writes the round screen's backdrop, assets/map/ny/x4/round_back.jpg
@@ -23,12 +27,14 @@ of the original. flags also writes the round screen's backdrop, assets/map/ny/x4
 backdrop's own pixels. compare writes the comparison sheets to .shots/films_ny/.
 """
 import glob
+import io
 import os
 import struct
 import sys
 
 import cv2
 import numpy as np
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -36,15 +42,23 @@ OUT = os.path.join(HERE, "out")
 FILMS_NY = os.path.join(ROOT, "assets_hd", "video", "ny")
 SHOTS = os.path.join(ROOT, ".shots", "films_ny")
 SHIP_FILMS = ["brigg", "korvette", "fregatte", "fleute", "galeone"]
+# EXTRO2's last shot begins, and stands still.
+THRONE, HELD = 694, 727
 FLAG_RECT = (241, 39, 204, 252)
-QUALITY = {"ships": 82, "globe": 90, "flags": 90, "fire": 90}
+QUALITY = {"ships": 82, "globe": 90, "flags": 90, "fire": 90, "ranks": 86, "ends": 56, "still": 84}
 
 
 def read_pack(path):
     data = open(path, "rb").read()
     frames, fps, width, height = struct.unpack("<IfII", data[4:20])
     offsets = struct.unpack("<%dI" % (frames + 1), data[20:24 + frames * 4])
-    return fps, width, height, [data[offsets[n]:offsets[n + 1]] for n in range(frames)]
+    blobs = []
+    for n in range(frames):
+        at, end = offsets[n], offsets[n + 1]
+        if data[at:at + 4] == b"RIFF":
+            end = at + 8 + struct.unpack("<I", data[at + 4:at + 8])[0]
+        blobs.append(data[at:end])
+    return fps, width, height, blobs
 
 
 def decode(blob):
@@ -53,17 +67,25 @@ def decode(blob):
 
 
 def write_pack(path, blobs, fps, width, height):
+    """A picture shown more than once is written once: its frames have the same offset, and FilmStrip and read_pack take
+    its length from the WebP itself."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    head = 4 + 4 + 4 + 4 + 4 + 4 * (len(blobs) + 1)
-    offsets = [head]
+    end = 4 + 4 + 4 + 4 + 4 + 4 * (len(blobs) + 1)
+    offsets, places, own = [], {}, []
     for blob in blobs:
-        offsets.append(offsets[-1] + len(blob))
+        if blob not in places:
+            assert blob[:4] == b"RIFF" and struct.unpack("<I", blob[4:8])[0] + 8 == len(blob)
+            places[blob] = end
+            own.append(blob)
+            end += len(blob)
+        offsets.append(places[blob])
+    offsets.append(end)
     with open(path, "wb") as f:
         f.write(b"HDMV" + struct.pack("<IfII", len(blobs), fps, width, height))
         f.write(struct.pack("<%dI" % len(offsets), *offsets))
-        for blob in blobs:
+        for blob in own:
             f.write(blob)
-    print("PACK", os.path.relpath(path, ROOT), len(blobs), "frames", round(fps, 3), "fps", width, "x", height,
+    print("PACK", os.path.relpath(path, ROOT), len(blobs), "frames", len(own), "pictures", round(fps, 3), "fps", width, "x", height,
           "%.1f MB" % (offsets[-1] / 1e6))
 
 
@@ -71,6 +93,13 @@ def webp(img, quality):
     ok, buf = cv2.imencode(".webp", img, [cv2.IMWRITE_WEBP_QUALITY, quality])
     assert ok
     return buf.tobytes()
+
+
+def small_webp(img, quality):
+    """A tenth smaller than webp()'s at the same quality, and slower: for the long film."""
+    out = io.BytesIO()
+    Image.fromarray(img[:, :, ::-1]).save(out, "WEBP", quality=quality, method=6)
+    return out.getvalue()
 
 
 def original(film):
@@ -109,6 +138,42 @@ def globe():
 
 def fire():
     pack_folder("manim1", os.path.join(OUT, "fire"), QUALITY["fire"], alpha=True)
+
+
+def ranks():
+    """The promotion films: the breath's eleven frames there and back again, the last the ring's (21 frames, RANK7 22, whose
+    breath is held a frame longer when it is full). Only the man is taken from each frame; what is round him is the first
+    one's."""
+    for n in range(1, 8):
+        film = "rank%d" % n
+        folder = os.path.join(OUT, "rank", film)
+        if not os.path.isdir(folder):
+            continue
+        first = cv2.imread(os.path.join(folder, "000.png"), cv2.IMREAD_COLOR).astype(np.float32)
+        him = [cv2.imread(os.path.join(folder, "him%03d.png" % k), cv2.IMREAD_UNCHANGED)[:, :, 3] for k in range(11)]
+        up = []
+        for k in range(11):
+            img = cv2.imread(os.path.join(folder, "%03d.png" % k), cv2.IMREAD_COLOR).astype(np.float32)
+            m = cv2.dilate(np.maximum(him[0], him[k]), np.ones((7, 7), np.uint8))
+            m = cv2.GaussianBlur(m, (0, 0), 1.6).astype(np.float32)[:, :, None] / 255
+            up.append(webp((first * (1 - m) + img * m + 0.5).astype(np.uint8), QUALITY["ranks"]))
+        fps, width, height, old = original(film)
+        blobs = [up[round(10 - abs(20 * k / (len(old) - 1) - 10))] for k in range(len(old))]
+        write_pack(os.path.join(FILMS_NY, film + ".hdfilm"), blobs, fps, width, height)
+
+
+def ends():
+    """The end films. EXTRO1 goes round and ends on its first picture. EXTRO2 is played once, and from frame 727 the original
+    holds one picture, not a pixel of it changed, to the end: so does this. Its moving shots are packed harder than the
+    throne, which one looks at for long."""
+    pack_folder("extro1", os.path.join(OUT, "end", "extro1"), QUALITY["still"], ring=True)
+    fps, width, height, old = original("extro2")
+    held = [min(f, HELD) for f in range(len(old))]
+    made = {}
+    for f in sorted(set(held)):
+        img = cv2.imread(os.path.join(OUT, "end", "extro2", "%03d.png" % f), cv2.IMREAD_COLOR)
+        made[f] = small_webp(img, QUALITY["still" if f >= THRONE else "ends"])
+    write_pack(os.path.join(FILMS_NY, "extro2.hdfilm"), [made[f] for f in held], fps, width, height)
 
 
 def flags():
@@ -187,6 +252,11 @@ def compare():
         rows.append(strip("sanim%d" % n, [0, 0.2, 0.4, 0.6, 0.8], (153, 189)))
     sheet = np.vstack([np.hstack(rows[i:i + 2]) for i in range(0, 12, 2)])
     cv2.imwrite(os.path.join(SHOTS, "sanim.jpg"), sheet, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    cv2.imwrite(os.path.join(SHOTS, "ranks.jpg"), np.vstack([strip("rank%d" % n, [0, 0.5], (640, 480)) for n in range(1, 8)]),
+                [cv2.IMWRITE_JPEG_QUALITY, 88])
+    cv2.imwrite(os.path.join(SHOTS, "extro1.jpg"), strip("extro1", [0, 0.5], (640, 480)), [cv2.IMWRITE_JPEG_QUALITY, 88])
+    cv2.imwrite(os.path.join(SHOTS, "extro2.jpg"), np.vstack([strip("extro2", [f / 824 for f in row], (640, 368)) for row in
+                ((40, 110, 180), (250, 340, 420), (530, 660, 800))]), [cv2.IMWRITE_JPEG_QUALITY, 88])
     # The whole round screen with each film's first frame, classic and ny.
     old_back = cv2.imread(os.path.join(ROOT, "assets", "map", "round_back.png"), cv2.IMREAD_COLOR)
     new_back = cv2.imread(os.path.join(ROOT, "assets", "map", "ny", "x4", "round_back.jpg"), cv2.IMREAD_COLOR)
@@ -204,6 +274,6 @@ def compare():
 
 
 if __name__ == "__main__":
-    jobs = sys.argv[1:] or ["ships", "globe", "flags", "fire", "compare"]
+    jobs = sys.argv[1:] or ["ships", "globe", "flags", "fire", "ranks", "ends", "compare"]
     for job in jobs:
         globals()[job]()

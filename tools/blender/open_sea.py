@@ -214,11 +214,11 @@ LAID = {}
 
 
 def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232), tiles=None, foot=70.0, wide=1.15, rows=900, cols=1500,
-        haze_from=22.0, haze_reach=150.0, haze_most=0.8, caps=0.0, rough=0.14, ripple=0.8, crest=(150, 190, 235), foam_grain=1.0, swell=1.0, shoal=None, steady=False):
+        haze_from=22.0, haze_reach=150.0, haze_most=0.8, caps=0.0, rough=0.14, ripple=0.8, crest=(150, 190, 235), foam_grain=1.0, swell=1.0, shoal=None, steady=False, chop=0.0):
     """The water from under the camera to the horizon. Its rows lie evenly in the picture, foot degrees down
     to none; wide is how much more than the picture's width it takes. shoal, a function of the sea's points from 0
     to 1 and a colour, is where the bottom shows through. steady is for a film whose camera moves
-    over the water (roll moves the water itself)."""
+    over the water (roll moves the water itself), and chop then how much its dabs stand out, far off too."""
     sc = bpy.context.scene
     cz = cam.location.z
     tiles = tiles or [Tile(46.0 * swell, 3.2 * swell, 80, 0.075 * swell, 1), Tile(19.3 * swell, 1.1 * swell, 100, 0.036 * swell, 2)]
@@ -257,7 +257,9 @@ def sea(cam, wakes=(), deep=(8, 40, 96), body=(28, 98, 172), haze=(150, 190, 232
     if steady:
         # For one who moves: streaks that lie on the water, less of them far off.
         lying = n.math("ADD", n.math("MULTIPLY", n.noise(pos, 0.9, 5, 0.66, (0.35, 1.3, 1.0)), 0.55), n.math("MULTIPLY", n.noise(pos, 0.16, 5, 0.6, (0.35, 1.6, 1.0)), 0.45))
-        streak = n.math("ADD", 0.5, n.math("MULTIPLY", n.math("SUBTRACT", lying, 0.5), n.span(far, 8.0 * cz, 60.0 * cz, 1.25, 0.6)))
+        if chop:
+            lying = n.math("ADD", n.math("MULTIPLY", lying, 0.5), n.math("MULTIPLY", n.noise(pos, 0.05, 7, 0.78, (0.4, 2.0, 1.0)), 0.5))
+        streak = n.math("ADD", 0.5, n.math("MULTIPLY", n.math("SUBTRACT", lying, 0.5), n.span(far, 8.0 * cz, 60.0 * cz, 1.25 + chop, 0.6 + 1.6 * chop)))
     colour = n.times(colour, n.span(streak, 0.34, 0.66, 0.5, 1.5))
     colour = n.mix(n.span(streak, 0.56, 0.72, 0.0, 0.42), colour, S.lin(*crest))
     # The light in the crests.

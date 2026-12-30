@@ -1322,9 +1322,9 @@ end. The other pictures in the pages are shots of the game ("The help's pictures
 
 ## The films (2026-12-12)
 
-"Grafikk: ny" has its own films in place of four groups of the original's. The tools are in
-`tools/comfyui/films_ny/` (its README has the commands and the details). The globe is the command icons' Tripo model, and the
-rest is built in Blender code. `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on, and a
+"Grafikk: ny" has its own films in place of the original's. The tools are in
+`tools/comfyui/films_ny/` (its README has the commands and the details). The globe is the command icons' Tripo model, the
+people of the promotions and the ends are Tripo's too, and the rest is built in Blender code. `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on, and a
 film is opened as it starts, so a mid-game switch of "Grafikk" shows the right one. Each keeps its
 original's frame count, rate and size, read from the original's files (`notes/ghidra/screens.md`, the
 scene films), with larger frames:
@@ -1355,7 +1355,15 @@ scene films), with larger frames:
   `Plots.play_fire` stands it on the burnt factory's own ground point at the sprite's scale (`Plots.view_fire`), hidden
   behind what stands nearer, as the factory is.
 
-The end films (`extro*`) stay the original's; the news boards' 45 are "The news films" below. `ChronicleBoard` starts the
+- **The promotions** (`rank1`..`7`, 21 and 22 frames at 10, full screen). Since 2026-12-30 (issue #17) one man in the dress of
+  each rank before the original's own place: a town house, a quay, a castle, a garden, a harbor, a palace's court and a painted
+  hall, built in code (`rank_films.py`, `rank_sets.py`, `rank_trees.py`). Each man is a Tripo Studio model made from words alone, and
+  breathes as the original's does.
+- **The ends** (`extro1`, 28 frames, and `extro2`, 825 at 10 with sound). Since 2026-12-30 the prisoner in his cell, and the nine
+  shots from the shore to the throne with the original's cameras, walks and cuts (`end_films.py`). Seven more models from
+  words alone, given joints by our own tool (`end_people.py`). All fourteen models' words are in `films_ny/PEOPLE.md`.
+
+The intro is the original's in both looks; the news boards' 45 are "The news films" below. `ChronicleBoard` starts the
 globe's film again after a switch. `tests/films_ny.gd` checks the films against the originals, the
 globe after a switch and the fire's foot. Comparison sheets, classic above ny: `.shots/films_ny/`
 `<ship film>.jpg`, `globe.png`, `manim1.png`, `sanim.jpg`, `round_screen.jpg`. In game, classic | ny |

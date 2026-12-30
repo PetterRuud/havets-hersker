@@ -1,13 +1,14 @@
 # The films of Grafikk: ny
 
-Films for "Grafikk: ny" in place of four groups of the original's films. The ship page's five, the round screen's twelve
-flags and the town's fire are rendered after the originals in the look of the harbor and the battle (2026-12-29); the globe
-is still that of 2026-12-12, the command icons' Tripo model turned round. The classic look keeps the original's films, and so
-does ny for the end films (`extro*`); the news boards' films are `../news_ny/`'s.
+Films for "Grafikk: ny" in place of the original's. The ship page's five, the round screen's twelve flags and the town's fire
+are rendered after the originals in the look of the harbor and the battle (2026-12-29), and so are the seven promotions and the
+two ends (2026-12-30, issue 17); the globe is still that of 2026-12-12, the command icons' Tripo model turned round. The classic
+look keeps the original's films. The news boards' films are `../news_ny/`'s, and the intro is the original's in both looks.
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
-starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe.
-`models/` has the two hulls that Tripo made on 2026-12-27 for the ship page's earlier films (issue #90);
-`tools/blender/sail_ships.py` (`stern_hull`) still puts them in other pictures.
+starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe and
+the people. `models/` has the people of the promotions and the ends (their words are in `PEOPLE.md`), and the two hulls that Tripo made
+on 2026-12-27 for the ship page's earlier films (issue #90); `tools/blender/sail_ships.py` (`stern_hull`) still puts those in
+other pictures.
 
 | Film | Where | Original (frames, rate, size) | New |
 | --- | --- | --- | --- |
@@ -15,6 +16,9 @@ starts, so one started after a switch of "Grafikk" is the new look's. Everything
 | `globe` | the Chronik, CPANEL + (45, 57) | 33 at 10/s, 96 × 96, black clear | the Tripo globe's ball turned once round, 384 × 384 with alpha |
 | `sanim1`..`12` | the round screen, (241, 39) on SBACK | 10 (+ ring frame on 1..5) at 10/s, 204 × 252 (6..12: 204 × 240) | the original's twelve flags on the original's cloth, over its masts and clouds built and rendered again, 408 × 504 |
 | `manim1` | a burning lot in the town | 77 at 14.08/s, 68 × 56, black clear | the original's tall flame and five small ones in burning volumes, 272 × 224 with alpha |
+| `rank1`..`7` | the promotion, full screen (`NewsBox`) | 21 (7: 22), the last the ring frame, at 10/s, 640 × 480 | one man in the dress of each rank before a place of its own, 1280 × 960 |
+| `extro1` | under a loss and another's win, full screen | 27 + ring frame at 10/s, 640 × 480 | the prisoner in his cell, 1280 × 960 |
+| `extro2` | after the player's win, full screen (`VideoBoard`) | 825 at 10/s, 640 × 184 shown 368 high | the nine shots of the way home to the throne, 1280 × 736 |
 
 Each new film keeps its original's frame count, rate and size in its header, and its frames are
 larger. The flags are the exception: all twelve are ten frames, the wave's period, with no ring frame,
@@ -35,11 +39,15 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
         tools/comfyui/films_ny/out/flags/sky.png tools/comfyui/films_ny/out/flags/tex \
         back flags=1,2,3,4,5,6,7,8,9,10,11,12       # ~10 min
     $B -b -P tools/comfyui/films_ny/fire.py -- tools/comfyui/films_ny/out/fire          # ~5 min
-    $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [compare]
+    $B -b -P tools/comfyui/films_ny/rank_films.py -- tools/comfyui/films_ny/out/rank samples=192 missing=1  # ~80 min
+    $B -b -P tools/comfyui/films_ny/end_films.py -- tools/comfyui/films_ny/out/end missing=1                # ~4 hours
+    $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [compare]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 
 Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `ship_films.py` also takes
 `films=brigg,...`, `missing=1` (only the frames that are not there), `part=1/2` and `scale=N`. `round_flags.py preview=N` renders the whole screen with film N's first frame.
+`rank_films.py` takes `films=1,2`, and `end_films.py` `shots=doors,throne`, `every=10` and `scale=N`; from a run that was stopped, `missing=1`
+goes on where it was. The throne need only be rendered to frame 727, which is then held (`pack.py`, `ends`).
 `out/` is regenerable and not kept.
 
 ## The files
@@ -114,12 +122,42 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
 - `pack.py` turns the renders into the HDMV films (WebP frames, alpha where the original's black is
   clear).
   - The original's frame count, rate and size are read from `assets/video/<film>.pack`. A ship film's last frame is its first.
+  - A picture a film shows more than once is in its file once: its frames have the same offset, and `FilmStrip` reads its length
+    from the WebP. So a promotion is 11 pictures for its 21 frames, and EXTRO2 is 728 for its 825.
+  - EXTRO2's moving shots have quality 56 (50 MB in all; 70 MB at 76, with no difference to be seen), its throne and EXTRO1 have 84.
   - It writes the round screen's backdrop, `assets/map/ny/x4/round_back.jpg` (1280 × 960, the
     half-scale JPEG `Style.art` takes).
   - It checks that every flag frame's edge is the backdrop's own pixels (the mean difference is
     about 0.1 of 255).
   - `compare` writes the sheets in `.shots/films_ny/`, classic above ny: `<ship film>.jpg`,
     `globe.png`, `manim1.png`, `sanim.jpg` and `round_screen.jpg`.
+- The promotions are `rank_films.py`'s, with `rank_sets.py` (the seven places) and `rank_trees.py` (trees, bushes and grass grown in
+  code: a branch grows towards the light and is as thick as all that it carries).
+  - **The place.** The camera was found from each picture's horizon and its straight lines, so a point of the picture is a point on
+    the ground (`at`, `R.place`), and walls, windows, columns, casks, ships and trees stand where the original has them.
+  - **The man** is a model of his own for each rank, a half figure with his dress and his things. `MEN` says where the original's man has
+    his eyes and his belt, and the model is stood so that its own come there. `rank1_tail.py` moved the first man's fox tail to
+    the side the original has it on.
+  - **The breath** goes up and down in 20 frames: chest, shoulders and head, as far as the original's do. Eleven are rendered, and `pack.py`
+    lays them there and back. No man blinks, in the original either. Each frame is also rendered with the man alone, and only he
+    is taken from it; what is round him is the first frame's, so that nothing flickers there.
+- The ends are `end_films.py`'s. Each shot is a function that builds its place and gives back what sets it to a frame:
+  `end_cell.py` (EXTRO1), `end_shore.py` with `end_town.py` (fleet, landing, quay, square) and `end_palace.py` (ride, steps, doors, audience,
+  throne). The cameras, the walks and the doors' swing follow the original's frame by frame, solved from points that could be
+  followed through its pictures (`notes/ghidra/films.md`), so every cut and every step falls on the sound as it did.
+  - **The people** are given joints by `end_people.py`, in numpy alone: Tripo's own rigging fails on these meshes, and Blender's weights
+    leave holes in a mesh of so many loose pieces. The joints are read off square views of each model, a point belongs to the
+    bone nearest along the skin, and a coat's skirts follow the thighs only so far. The rows of guards share a few poses.
+  - **The hall** of the doors and the audience is the seventh promotion's, as in the original. Its two paintings are the original's
+    own, Perugino's Christ Giving the Keys and Veronese's Wedding at Cana, cut from public-domain scans on Wikimedia Commons
+    (`paintings/make.py`).
+  - **The sun on the water** (`glints` in `end_shore.py`) is small wave facets that mirror the sun's lamp to the eye, on the
+    crests alone and equally many over the picture, where the original has white dots. They are mirrors and not lights, so
+    where a wall or a ship keeps the sun off there are none, and it must stay so.
+  - **The prince on the throne** is a model of its own, made sitting. It looked straight out with the chin up, so `bow` in
+    `end_palace.py` bends the head forward and down to where the original's is; the win's words then stand clear of his eyes.
+  - Different from the originals on purpose: sharp pictures; the guards' faces and the sailors are people and not pins; the sky's clouds are
+    clouds.
 
 ## In the game
 
@@ -129,6 +167,7 @@ Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `s
 - `Plots.play_fire` stands ny's fire on the burnt factory over a rendered view. `Plots.view_fire`
   puts its foot on the ground point the sprite stands on, at the sprite's scale. Like the factory,
   it is hidden behind what stands nearer in the picture (`_view_hide`).
+- `NewsBox` lays the promotions and EXTRO1 under their words, and `VideoBoard` plays EXTRO2, as in the classic look.
 - `tests/films_ny.gd` checks the films' choice by look, their counts, rates and sizes against the
   originals, the globe after a switch, and the fire's foot.
 - `.shots/check_films_ny.gd -- <classic|ny|switched>` shoots the ship pages, the Chronik, the round

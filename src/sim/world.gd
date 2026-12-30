@@ -5241,7 +5241,7 @@ func _round_end() -> void:
 			Seats.drop_parked(self, owner)
 			_remove_nation(owner)
 			continue
-		reports.append(said({"title": ["news", "TitleLooser", ["nation", owner]], "body": ["news", "TextComputerLooser"], "song": 25, "speech": "comploos", "film": "extro1"}))
+		reports.append(said({"title": ["news", "TitleLooser", ["nation", owner]], "body": ["news", "TextComputerLooser"], "song": 25, "speech": "comploos", "film": "extro1", "flag_owner": owner}))
 		_remove_nation(owner)
 	var testing: Array = [] if handed else ["player"]
 	for index in 4:
@@ -5260,7 +5260,7 @@ func _round_end() -> void:
 				return
 			game_over = true
 			winner = owner
-			reports.append(said({"title": ["news", "TitleWinner", ["nation", owner]], "body": ["news", "TextComputerWinner"], "song": 25, "speech": "compwin", "film": "extro1"}))
+			reports.append(said({"title": ["news", "TitleWinner", ["nation", owner]], "body": ["news", "TextComputerWinner"], "song": 25, "speech": "compwin", "film": "extro1", "flag_owner": owner}))
 			return
 
 

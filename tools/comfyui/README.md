@@ -1725,6 +1725,14 @@ of its size and less, so its `.import` has mipmaps on.
 
     PYTHON -I tools/comfyui/birds_ny/make_gull.py       # the sheet, and .shots/birds/gull.png: enlarged on a sky
 
+## The Chronik's pictures (2026-12-30)
+
+The seventeen engravings and portraits of the Chronik (`assets/chronicle/pics.png`, 98 x 97 each) are
+`assets/chronicle/ny/x4/pics.png` in Grafikk: ny, taken from public scans of the same works on Wikimedia Commons, cut where
+the original cut them and given its browns. Nine are the same picture as the original's, four are the nearest of their kind,
+and four are drawn or rendered in code (the potato, the tobacco, the barometers, the microscope). No Tripo model. The list
+with every source and licence, the tools and the commands are in `tools/comfyui/chronicle_ny/README.md`.
+
 ## The town's pennant (2026-12-12)
 
 The pennant the town puts on each free lot once a build button is pressed, and over a ruin (frame 60

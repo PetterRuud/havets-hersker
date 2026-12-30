@@ -85,7 +85,7 @@ the cards from 6.5–7 % to 0–0.4 %. What the patches left elsewhere are, look
 - the gauges the code draws in the original's colours over the boards (repair, speed, load, damage,
   the yard list's rows, the kontor's and transfer's bars), the book's yellow highlight and its red and
   green bars: drawn by code, not pictures;
-- the Chronik's portraits (1.5 %), kept on purpose;
+- the Chronik's portraits (1.5 %), kept on purpose until **2026-12-30** (issue #17, `tools/comfyui/chronicle_ny/`);
 - the town's pennant, drawn since (the Town section).
 
 What is left of the original's pictures in ny after this sweep:
@@ -97,8 +97,9 @@ What is left of the original's pictures in ny after this sweep:
 - the fleet board's faded harbour with its two ships (`map/ny/x4/fleet_panel.png`), carried over the same way:
   **done 2026-12-25** (README "The boards' drawings", issue #70), though the game
   never shows it: the panels laid on the board cover it;
-- kept on purpose: the end films, the promotion films `rank1..7`, the Chronik's portraits and
-  engravings, the fonts.
+- kept on purpose: the end films and the promotion films `rank1..7` (the owner wants these redone too,
+  issue #17), the fonts. The Chronik's portraits and engravings were kept until **2026-12-30**, when they were
+  made from public scans of the same works (`tools/comfyui/chronicle_ny/README.md`).
 
 ## Shared by every screen
 
@@ -189,7 +190,7 @@ pixel-identical in both looks.
 |---|---|---|---|---|
 | `map/mission_pictures.png` | 1680 x 432 (21 of 240 x 144) | `Style.art` | The mission letter's picture | Low-poly scenes as the battle box's eleven were first made (kit: `tools/comfyui/battle/boards/events_render.py`): harbor, fleets, the captain, the lady, the chest, the burning yard…. **Done 2026-12-12**: `map/ny/x4/mission_pictures.jpg`, all 21 as low-poly scenes after the originals with the battle box's kit, the eleven with people and fire painted anew on 2026-12-27, all 21 rendered anew on 2026-12-29 in the town views' look (`tools/comfyui/missions_ny/`, README "The mission pictures") |
 | `treaty/icons.png`, `icons_lit.png` | 432 x 32 (9 of 48 x 32) | `Style.art` | The treaty symbols: dove, a hand with a money bag, handshake, crossed | The icon pipeline (`tools/comfyui/icons/things/`). **Done 2026-12-12**: `treaty/ny/x4/icons*.png`, a small scroll with the dove in its laurel (peace), a fist round a money bag (trade; until 2026-12-28 a sack and an iron ball, a misreading) or the clasped hands (cooperation), struck out, its corner turned (offered) or flat (in force) (`tools/comfyui/icons/small/`) |
-| `chronicle/pics.png` | 1666 x 97 (17 of 98 x 97) | `Style.art` | The Chronik's portraits and engravings | Keep, as period engravings? If not, sepia low-poly busts. A taste question for the user. **Kept on purpose 2026-12-12**: they are real period portraits and engravings (Elizabeth I, Drake, Raleigh, Galileo, Richelieu, Cromwell; the potato, tobacco, a clock, a microscope), which suit a chronicle; busts built in code would lose the likeness, and Tripo has no credits until January 2027. |
+| `chronicle/pics.png` | 1666 x 97 (17 of 98 x 97) | `Style.art` | The Chronik's portraits and engravings | Keep, as period engravings? If not, sepia low-poly busts. A taste question for the user. **Kept on purpose 2026-12-12**: they are real period portraits and engravings (Elizabeth I, Drake, Raleigh, Galileo, Richelieu, Cromwell; the potato, tobacco, a clock, a microscope), which suit a chronicle; busts built in code would lose the likeness, and Tripo has no credits until January 2027. **Done 2026-12-30** (issue #17): `chronicle/ny/x4/pics.png`, from public scans of the same works, with four stand-ins and four drawn or rendered in code (`tools/comfyui/chronicle_ny/README.md`). |
 | `map/round_back.png` | 640 x 480 | `Style.art` | The round's flag screen behind the flag film | A Blender scene of the masts and sky, with the cloth flag of the shared flags above, animated in code instead of `sanim*`. **Done 2026-12-12**: `map/ny/x4/round_back.jpg`, the scene the ny flag films are cut from (`tools/comfyui/films_ny/round_flags.py`), **built and rendered again after SBACK 2026-12-29** (issue #13) |
 | Films `sanim1..12` | – | **Bypass**: `FilmStrip` | The waving flag of the round screen | As above. **Done 2026-12-12**: pre-rendered cloth flags (the flags agent's designs) in ny's own films (`FilmStrip.path_for`); since **2026-12-29** the original's own designs on the original's cloth |
 | Film `globe` | – | **Bypass**: `FilmStrip` | The turning globe on the Chronik | `icons/commands/models/globe.glb` turned in code. **Done 2026-12-12**: its ball turned in pre-rendered frames (`tools/comfyui/films_ny/globe.py`); the panel's own globe picture is the boards agent's |

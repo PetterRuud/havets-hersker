@@ -100,6 +100,12 @@ func _initialize() -> void:
 		sizes.append(board._globe._texture.get_width() if board._globe._texture != null else 0)
 	if sizes[1] <= sizes[0] or sizes[2] != sizes[0]:
 		failed.append("globe after a switch %s" % str(sizes))
+	# 1.3 0xdf186: no globe over a month's picture, and the globe again on the next page without one.
+	board.open(board.entry_for(1572, 4))
+	var over: bool = board._globe.visible
+	board.open(page)
+	if over or board.picture >= 0 or not board._globe.visible:
+		failed.append("globe over a picture %s, on a page without one %s" % [over, board._globe.visible])
 
 	# Ny's fire over a rendered view: its foot on the ground point the burnt factory's sprite stands
 	# on, half again as wide as the building (two units; its sprite is wider, with its shadow).

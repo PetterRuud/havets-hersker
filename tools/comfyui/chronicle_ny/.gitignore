@@ -1,0 +1,3 @@
+# The scans are fetched again (pictures.py fetch), and the comparison shows the original.
+scans/
+out/

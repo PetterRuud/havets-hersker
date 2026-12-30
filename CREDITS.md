@@ -20,7 +20,7 @@
 [Tripo](https://www.tripo3d.ai), also an AI, made these for the new look, from pictures of our own or after the original's subjects:
 
 - the models of the ships, buildings, goods, animals and people that the scenes are rendered from
-- paintings: the drawings behind the menus, two of the information book's pictures, and the pictures after a battle
+- paintings: the drawings behind the menus, and two of the information book's pictures
 
 ## The English translation
 
@@ -38,6 +38,10 @@ The English texts are [HenrytheSlav's translation](https://github.com/HenrytheSl
 webrtc-native ships as a library beside the program and contains [libdatachannel](https://github.com/paullouisageneau/libdatachannel) and [libjuice](https://github.com/paullouisageneau/libjuice) (Mozilla Public License 2.0), [usrsctp](https://github.com/sctplab/usrsctp) and [libsrtp](https://github.com/cisco/libsrtp) (BSD 3-Clause), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache 2.0) and [plog](https://github.com/SergiusTheBest/plog) (MIT). Their source, unchanged, is at these links.
 
 All these licenses are in the folder `licenses/` of every download.
+
+## Old pictures
+
+In the new look, thirteen of the Chronik's pictures are old engravings and paintings that museums and libraries have scanned and put in the public domain, taken from [Wikimedia Commons](https://commons.wikimedia.org). Among them are the Rijksmuseum, the Yale Center for British Art, the British Museum, Houghton Library and the National Library of Poland. Every work, its maker and its source are named in `tools/comfyui/chronicle_ny/README.md`, and the files in `pictures.json` there.
 
 ## Fonts
 

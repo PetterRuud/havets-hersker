@@ -1,0 +1,184 @@
+{
+ "0": {
+  "name": "the potato",
+  "rendered": "potato"
+ },
+ "1": {
+  "name": "the barometers",
+  "drawn": "barometer"
+ },
+ "2": {
+  "name": "the tobacco",
+  "rendered": "tobacco"
+ },
+ "3": {
+  "name": "Elizabeth I",
+  "file": "Portrait of Queen Elizabeth I of England by Federigo Zuccaro.jpg",
+  "licence": "No restrictions",
+  "mirrored": false,
+  "width": 1920,
+  "place": [18.8, 0, 65, 0, 18.8, 214],
+  "by_hand": true
+ },
+ "4": {
+  "name": "St Bartholomew's night",
+  "file": "Daniel Chodowiecki - Illustration to Marie-Joseph Chenier tragedy Charles IX 24 MP etching (1790, Polona G.1022).jpg",
+  "licence": "Public domain",
+  "mirrored": true,
+  "width": 1920,
+  "place": [15.1, 0, 168, 0, 15.1, 385],
+  "by_hand": true
+ },
+ "5": {
+  "name": "Francis Drake",
+  "file": "Francis drake.jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "place": [2.23034, 0.02412, 201.28499, -0.0331, 2.24853, 45.10358],
+  "alike": [0.939, 0.952]
+ },
+ "6": {
+  "name": "Walter Raleigh",
+  "file": "Portret van Walter Raleigh, RP-P-OB-48.308.jpg",
+  "licence": "CC0",
+  "mirrored": false,
+  "width": 1920,
+  "place": [6.44992, -0.08141, 657.31, 0.09755, 6.13262, 606.37398],
+  "alike": [0.675, 0.69],
+  "outline": [
+   [1, 7],
+   [4, 3],
+   [10, 1.8],
+   [18, 2],
+   [27, 4.5],
+   [34, 7.6],
+   [36, 6.5],
+   [40, 4],
+   [48, 3.2],
+   [57, 4.5],
+   [64, 7],
+   [68, 11],
+   [69, 18],
+   [69.5, 22],
+   [75, 27],
+   [80, 34],
+   [82, 40],
+   [80, 46],
+   [74, 49],
+   [69, 49.8],
+   [66.5, 51],
+   [66.5, 55],
+   [69, 59],
+   [71, 66],
+   [71, 74],
+   [69.5, 79],
+   [75, 78],
+   [84, 80],
+   [92, 84],
+   [98, 88],
+   [98, 98],
+   [-1, 98],
+   [-1, 83],
+   [6, 78],
+   [12, 74],
+   [19, 71],
+   [24, 67],
+   [23, 64],
+   [22, 60],
+   [22, 54],
+   [24, 50],
+   [25, 47],
+   [22, 43],
+   [16, 39],
+   [14, 34],
+   [15, 29],
+   [20, 23],
+   [27, 18],
+   [33, 15.5],
+   [35, 14.8],
+   [30, 14],
+   [20, 13.5],
+   [10, 11.5],
+   [4, 9.5]
+  ],
+  "ground": [54, 74, 60, 82]
+ },
+ "7": {
+  "name": "the microscope",
+  "rendered": "microscope"
+ },
+ "8": {
+  "name": "John Smith",
+  "file": "Houghton STC 22790 - Generall Historie of Virginia, New England, and the Summer Isles, John Smith.jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "width": 1920,
+  "place": [11.29215, -0.02308, 481.75119, -0.04374, 9.89938, 387.55495],
+  "alike": [0.672, 0.824]
+ },
+ "9": {
+  "name": "Henry Hudson",
+  "file": "HenryHudson.jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "place": [6.80726, 0.21902, 288.34077, -0.04976, 6.53311, 42.90812],
+  "alike": [0.796, 0.838]
+ },
+ "10": {
+  "name": "Galileo Galilei",
+  "file": "Galileo Galilei by Ottavio Leoni Marucelliana.jpg",
+  "licence": "Public domain",
+  "mirrored": true,
+  "place": [3.71439, 0.14208, 170.56675, -0.07726, 4.40045, 123.65582],
+  "alike": [0.736, 0.973]
+ },
+ "11": {
+  "name": "Johannes Kepler",
+  "file": "Johannes Kepler engraving.jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "place": [6.98734, -0.01357, 103.60938, -0.00581, 6.26433, 62.71385],
+  "alike": [0.854, 0.95]
+ },
+ "12": {
+  "name": "the Thirty Years' War",
+  "file": "Vicente Carducho, Socorro de la plaza de Constanza..jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "place": [14, 0, 489, 0, 14, 330],
+  "by_hand": true
+ },
+ "13": {
+  "name": "Wallenstein",
+  "file": "Wallenstein Hondius 1625.JPG",
+  "licence": "Public domain",
+  "mirrored": false,
+  "place": [4.36097, 0.17163, 201.17968, -0.33359, 4.55291, 118.10814],
+  "alike": [0.7, 0.759]
+ },
+ "14": {
+  "name": "Richelieu",
+  "file": "Triple Portrait of Cardinal de Richelieu probably 1642, Philippe de Champaigne.jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "width": 3840,
+  "place": [12.13025, 0.51406, 1379.60206, -0.46758, 12.78115, 407.1067],
+  "alike": [0.828, 0.876]
+ },
+ "15": {
+  "name": "Oliver Cromwell",
+  "file": "Pierre Lombart - Oliver Cromwell - B1994.4.345 - Yale Center for British Art.jpg",
+  "licence": "CC0",
+  "mirrored": true,
+  "place": [5.31336, -0.09951, 462.42664, 0.1144, 5.21096, 210.87114],
+  "alike": [0.797, 0.83]
+ },
+ "16": {
+  "name": "Duke Jacob's page",
+  "file": "Ferdinandus III (BM 1875,0508.781).jpg",
+  "licence": "Public domain",
+  "mirrored": false,
+  "place": [6.4, 0, 232, 0, 6.4, 116],
+  "by_hand": true
+ }
+}

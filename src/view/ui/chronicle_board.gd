@@ -59,6 +59,7 @@ func entry_for(year: int, month: int) -> Dictionary:
 var _globe: FilmLoop
 ## The look the globe's film was started in.
 var _globe_look := false
+var _globe_plays := false
 
 
 func open(page: Dictionary) -> void:
@@ -77,11 +78,13 @@ func open(page: Dictionary) -> void:
 		_globe_look = not GraphicsOptions.scenes
 	if _globe_look != GraphicsOptions.scenes:
 		_globe_look = GraphicsOptions.scenes
-		_globe.visible = _globe.play("globe", PANEL_AT + Vector2(45, 57))
+		_globe_plays = _globe.play("globe", PANEL_AT + Vector2(45, 57))
+	picture = int(page["picture"])
+	# 1.3 0xdf186, 0xdec21: a month with a picture (0xded90) has no globe over it. 1.0 plays it all the same.
+	_globe.visible = _globe_plays and picture < 0
 	_pictures = Style.art("res://assets/chronicle/pics.png")
 	_arrows = Style.art("res://assets/menu/sound_arrows.png")
 	title = str(page["title"])
-	picture = int(page["picture"])
 	lines = str(page["text"]).split("\n") if bool(page.get("lines", false)) else _wrap(str(page["text"]))
 	scroll = 0.0
 	_time = 0.0

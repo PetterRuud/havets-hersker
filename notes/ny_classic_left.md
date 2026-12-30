@@ -115,7 +115,7 @@ What is left of the original's pictures in ny after this sweep:
 
 | Picture | Size | Loaded | Shows | Redraw with |
 |---|---|---|---|---|
-| `ui/first_help.png` | 427 x 265 | `Style.art` | The parrot on the first help's parchment | The parchment from `dialogs_ny.py`, plus a parrot model. **Done 2026-12-24** (README "The boards' drawings") |
+| `ui/first_help.png` | 427 x 265 | `Style.art` | The parrot on the first help's parchment | The parchment from `dialogs_ny.py`, plus a parrot model. **Done 2026-12-24**, the parrot anew in code 2026-12-30 (README "The boards' drawings") |
 | `map/picons.png`, `picons_selected.png` | 208 x 16 | `Style.art`, fetched once (`Chart._ensure_icons`) | Port and fleet markers | **Done 2026-12-11**: `map/ny/x4/picons*.png` (README "The chart's markers", `tools/comfyui/map_markers/`) |
 | `map/route_dots.png`, `route_ring.png` | 64 x 8, 24 x 8 | `Style.art`, fetched once | A course's dots and ring | **Done 2026-12-11**: `map/ny/x4/route_*.png` (README "The chart's markers", `tools/comfyui/map_markers/`) |
 | `ui/ships.png` | 700 x 144 | – | Not drawn: no code loads it (the brief lists it as in progress) | – |
@@ -173,7 +173,7 @@ pixel-identical in both looks.
 | `info/topics.png` | 2800 x 370 (7 of 400 x 370) | `Style.art` | The sepia page picture behind each page: captain, galleon, fleet, harbor, treasure, fort, yard | Low-poly renders in a sepia wash: the captain (`icons/things` captain model), a Tripo galleon, the fleet, the harbor scene, the chest (`icons/things/chest.glb`), the Tripo fort, a hull on the slip **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`); the captain, the galleon, the fleet and the fort painted **2026-12-27** (`tools/comfyui/papers_ny/`). The harbor, the treasure, the yard, and in place of the paintings the fleet and the fort, rendered after the originals **2026-12-29** (`book_pages.py`). |
 | `info/quill.png` | 161 x 146 | `Style.art` | The inkwell and quill | `tools/comfyui/chart_sides/models/inkwell.glb` (already a quill in an inkwell) **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
 | `info/rose.png` | 70 x 88 | `Style.art` | The ship-and-wind rose on the speed page | The Tripo hull from above, with redrawn arrows **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
-| `info/scrollbar.png`, `info/list_slider.png` | 8 x 204, 96 x 24 | `Style.art` | The list's scroll bar and slider | The plank kit (`tools/comfyui/ui/board_kit.py`) **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
+| `info/scrollbar.png`, `info/list_slider.png` | 8 x 204, 96 x 24 | `Style.art` | The list's scroll bar and slider | The plank kit **Done 2026-12-11** (README "The book", `tools/comfyui/book_ny/`). |
 | `maps/world01..11.png` as the minimap | 120 x 90 drawn | `Style.art(world.chart_image)` (`Market._info_minimap`) | The original's chart in the book's corner, while the chart itself is low-poly | A code change only: take `LowpolyChart.texture_for` the way `BattleIntro._poll_lowpoly` does **Done 2026-12-11**: the minimap draws the chart's own picture (since 2026-12-28 README "The charts"). |
 
 ## Town

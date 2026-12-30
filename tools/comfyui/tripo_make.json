@@ -82,10 +82,6 @@
 			"aspect": "4:3",
 			"prompt": "Two men's hands clasped in a firm handshake, seen exactly from the side, the forearms coming in level from the left and the right edge, wide dark brown coat sleeves with white shirt cuffs, a round gold button on the left sleeve's cuff, natural skin, fingers and thumbs clearly shaped, the arms cut off at the sleeves."
 		},
-		"parrot": {
-			"glb": "first_help/models/parrot.glb",
-			"prompt": "A scarlet macaw parrot sitting on a rough wooden perch, seen exactly from its left side, facing left, its body leaning forward and down to the left, its head low and level, a big hooked beak white above and black below, a white bare cheek with a small dark eye, scarlet red head, back and breast, a band of bright yellow on the wing, deep blue wing tips and a long pointed blue tail slanting down to the right. The perch is a thick brown log slanting a little down to the right, on top of a short upright square wooden post."
-		},
 		"goods_x_fish": {
 			"glb": "goods/x_fish.glb",
 			"prompt": "A single whole fresh sea bream like fish, seen exactly from its left side, facing left, level, a deep body, silver grey scales, darker grey back, pale belly, a big round dark eye, a forked tail, short fins, mouth closed."

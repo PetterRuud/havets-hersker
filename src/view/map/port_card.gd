@@ -111,16 +111,16 @@ var _info_world: World
 var _info_port := {}
 
 var _short := false
-var _short_panel: TextureRect
-var _full_panel: Control
+var _short_panel: BoardPicture
+var _full_panel: BoardPicture
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = PANEL_SIZE
 	size = PANEL_SIZE
-	_picture("res://assets/map/fleet_panel.png", Vector2.ZERO, PANEL_SIZE)
-	_full_panel = get_child(get_child_count() - 1)
+	_full_panel = BoardPicture.at("res://assets/map/fleet_panel.png")
+	add_child(_full_panel)
 	_view = preload("res://src/view/map/fleet_view.gd").new()
 	_view.position = SIGHT.position
 	_view.size = SIGHT.size
@@ -141,7 +141,7 @@ func _ready() -> void:
 	_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flag)
 
-	_picture("res://assets/map/harbor_card.png", CARD + BODY_AT, Vector2(208, 166))
+	add_child(BoardPicture.at("res://assets/map/harbor_card.png", CARD + BODY_AT))
 	_status = _field(_on_card(STATUS_AT))
 	_open_up = _arrow(true, CARD + STATUS_UP, "Open the harbor", func() -> void: harbor_set.emit(port_id, false))
 	_open_down = _arrow(false, CARD + STATUS_DOWN, "Close the harbor", func() -> void: harbor_set.emit(port_id, true))
@@ -203,10 +203,7 @@ func set_short(on: bool) -> void:
 		return
 	_short = on
 	if _short_panel == null:
-		_short_panel = TextureRect.new()
-		_short_panel.texture = Style.art(SHORT_PANEL)
-		_short_panel.texture_filter = TEXTURE_FILTER_NEAREST
-		_short_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_short_panel = BoardPicture.at(SHORT_PANEL)
 		add_child(_short_panel)
 		move_child(_short_panel, 0)
 	_short_panel.visible = on
@@ -363,14 +360,8 @@ func _show_fort(over: bool) -> void:
 	HoldBoard.fort(_fort_board, _fort_world, _fort_port, Vector2.ZERO)
 
 
-func _picture(path: String, at: Vector2, picture_size: Vector2) -> void:
-	var picture := TextureRect.new()
-	picture.texture = Style.art(path)
-	picture.texture_filter = TEXTURE_FILTER_NEAREST
-	picture.position = at
-	picture.size = picture_size
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(picture)
+func _has_point(point: Vector2) -> bool:
+	return _full_panel._has_point(point)
 
 
 func _field(rect: Rect2) -> Label:

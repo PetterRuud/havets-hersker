@@ -9,7 +9,7 @@ the original has a ship at anchor and its pirates on the beach.
     PYTHON -I tools/comfyui/menu_ny/drawings.py mend [NAME]      # what MEND asks for, once (15 credits)
     PYTHON -I tools/comfyui/menu_ny/drawings.py wash [NAME]      # washes/NAME.png, for dialogs_ny.json
 
-Afterwards dialogs_ny.py KIT_DIR menu_back menu_back2 menu_hall help_back. The painter is Tripo's banana_pro through the
+Afterwards dialogs_ny.py menu_back menu_back2 menu_hall help_back. The painter is Tripo's banana_pro through the
 signed-in `tripo` command line tool; the tasks are in tripo_made.json. To have one painted again, move its
 pictures in paint/ (NAME.jpg, and NAME_first.jpg if it was mended) away first. PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
 """

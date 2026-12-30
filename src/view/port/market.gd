@@ -141,6 +141,11 @@ const INFO_STATUS := Vector2(210, 15)
 const INFO_TREE := Rect2(20, 50, 176, 270)
 const INFO_TREE_LINE := 18.0
 const INFO_TABS := Vector2(228, 55)
+## Measured on the real game (2026-12-30, a free port's page): a tab's plank ends 9 after its word, the
+## next begins 7 on and its word 9 in. The two ends, cut from INFOVIEW's one plank, and how far from
+## the next word each is laid.
+const INFO_TAB_ROOM := 17.0
+const INFO_PLANK_ENDS: Array = [[Rect2(604, 50, 16, 32), -29.0], [Rect2(216, 50, 12, 32), -13.0]]
 const INFO_PAGE := Vector2(220, 86)
 const INFO_STOPS: Array[int] = [240, 270, 320, 360, 400, 440, 480, 520, 560, 600]
 const INFO_LINE := 20.0
@@ -2002,7 +2007,7 @@ func show_info(world: World, topic := "goal", pick := "", tab := 0) -> void:
 	for index in tabs.size():
 		var word: String = GameText.text("INFOVIEW", str(INFO_TAB_KEYS[tabs[index]])) if INFO_TAB_KEYS.has(tabs[index]) else GameText.ui(str(tabs[index])).to_lower()
 		var face := GFont.numbered(3 if index == tab else 2)
-		var width: float = face.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px).x + 14.0
+		var width: float = face.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, face.px).x + INFO_TAB_ROOM
 		var tab_button := _plank("", Rect2(Vector2(tab_x, INFO_TABS.y - 2), Vector2(width, 24)))
 		tab_button.text = word
 		tab_button.add_theme_font_override("font", face.font)
@@ -2010,16 +2015,19 @@ func show_info(world: World, topic := "goal", pick := "", tab := 0) -> void:
 		tab_button.pressed.connect(func() -> void: show_info(world, topic, pick, index))
 		_fit.add_child(tab_button)
 		tab_x += width + 8.0
-		# Each tab is a plank of its own: the paper shows between them.
+		# Each tab is a plank of its own, with the ends of the picture's one.
 		if index < tabs.size() - 1:
-			var gap := TextureRect.new()
-			var paper := AtlasTexture.new()
-			paper.atlas = Style.art("res://assets/info/infoview.png")
-			paper.region = Rect2(tab_x - 7.0, 86, 6, 28)
-			gap.texture = paper
-			gap.position = Vector2(tab_x - 7.0, INFO_TABS.y - 4)
-			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_fit.add_child(gap)
+			for end: Array in INFO_PLANK_ENDS:
+				var piece := TextureRect.new()
+				var cut := AtlasTexture.new()
+				cut.atlas = Style.art("res://assets/info/infoview.png")
+				cut.region = end[0]
+				piece.texture = cut
+				piece.position = Vector2(tab_x + float(end[1]), cut.region.position.y)
+				piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_fit.add_child(piece)
+				# Under the word.
+				_fit.move_child(piece, tab_button.get_index())
 	_info_footer = ""
 	var rows: Array = _info_rows(world, topic, pick, str(tabs[clampi(tab, 0, tabs.size() - 1)]) if not tabs.is_empty() else "")
 	if _info_footer != "":

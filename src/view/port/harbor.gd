@@ -104,7 +104,6 @@ const ARSENAL_ARROWS: Array[Vector2] = [
 ]
 const ARSENAL_LINGER := 0.6
 const NO_END := "\u00d7"
-const HOLD_SIZE := Vector2(234, 165)
 const GAUGE_X := 145.0
 const GAUGE_ROWS: Array[float] = [34.0, 59.0, 84.0, 109.0, 134.0]
 const GAUGE_WIDTH := 65.0
@@ -206,6 +205,8 @@ var _ambience_on := false
 var _hold_live: Control
 var _goods_first := 0
 var _arsenal: Control
+## The fleet's board (_cut_board).
+var _board_sheet: BoardPicture
 var _arsenal_wait := 0.0
 
 func _ready() -> void:
@@ -657,13 +658,10 @@ func _show_moored(world: World, port_id: String, show_yard: bool, letter: String
 
 
 func _fleet_board(world: World, port_id: String, fleet: Dictionary) -> void:
-	var board := TextureRect.new()
-	board.texture = Style.art("res://assets/harbor/fleet_board.png")
-	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	board.position = BOARD_ORIGIN
-	board.size = BOARD_SIZE
+	var board := BoardPicture.at("res://assets/harbor/fleet_board.png", BOARD_ORIGIN)
 	board.mouse_filter = Control.MOUSE_FILTER_STOP
 	_fit.add_child(board)
+	_board_sheet = board
 	var ships: Array = fleet.get("ships", [])
 	if selected_ship >= ships.size():
 		selected_ship = -1
@@ -723,14 +721,16 @@ func _fleet_board(world: World, port_id: String, fleet: Dictionary) -> void:
 	board.add_child(_hcomms_button(HCOMMS_SELL, BOARD_SELL, "Sell the ship", sell_ship.emit.bind(fleet_id, index)))
 
 
+## Draws the fleet's board from this row on.
+func _cut_board(from: float) -> void:
+	if _board_sheet != null and is_instance_valid(_board_sheet):
+		_board_sheet.from = from
+
+
 ## FUN_000482c0: the fort board. The frame, the port's name, the flag, the switch arrows
 ## to the fleets, the toolbar, and GSECT frame 2 at +0, +83 (FUN_000b48f0).
 func _fort_board(world: World, port: Dictionary) -> void:
-	var board := TextureRect.new()
-	board.texture = Style.art("res://assets/harbor/fleet_board.png")
-	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	board.position = BOARD_ORIGIN
-	board.size = BOARD_SIZE
+	var board := BoardPicture.at("res://assets/harbor/fleet_board.png", BOARD_ORIGIN)
 	board.mouse_filter = Control.MOUSE_FILTER_STOP
 	_fit.add_child(board)
 	var name_label := Label.new()
@@ -772,13 +772,7 @@ func _fort_board(world: World, port: Dictionary) -> void:
 ## GSECT frame 2: the expansion plank, the garrison, shot and cannon panels, and the
 ## repair plank, laid out as on the remake's earlier fort screen.
 func _fort_hold(world: World, board: Control, port: Dictionary) -> void:
-	var hold := TextureRect.new()
-	hold.texture = Style.art("res://assets/dialogs/fort_board.png")
-	hold.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hold.position = HOLD_ORIGIN
-	hold.size = HOLD_SIZE
-	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	board.add_child(hold)
+	board.add_child(BoardPicture.at("res://assets/dialogs/fort_board.png", HOLD_ORIGIN))
 	var level := int(port.get("fort_level", 1))
 	var ordered := int(port.get("fort_ordered", level))
 	var garrison := int(port.get("fort_garrison", 0))
@@ -978,13 +972,7 @@ func _hcomms_button(frame: int, at: Vector2, tip: String, action: Callable) -> T
 
 
 func _fleet_hold(world: World, board: Control, fleet: Dictionary) -> void:
-	var hold := TextureRect.new()
-	hold.texture = Style.art("res://assets/harbor/fleet_hold.png")
-	hold.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hold.position = HOLD_ORIGIN
-	hold.size = HOLD_SIZE
-	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	board.add_child(hold)
+	board.add_child(BoardPicture.at("res://assets/harbor/fleet_hold.png", HOLD_ORIGIN))
 	_hold_live = Control.new()
 	_hold_live.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board.add_child(_hold_live)
@@ -1141,11 +1129,11 @@ func show_arsenal(index: int) -> void:
 	_arsenal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arsenal.position = ARSENAL_AT
 	_fit.add_child(_arsenal)
-	var art := TextureRect.new()
-	art.texture = Style.art("res://assets/harbor/arsenal.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art := BoardPicture.at("res://assets/harbor/arsenal.png")
 	_arsenal.add_child(art)
+	if GraphicsOptions.scenes:
+		# One scroll with the board's sheet, whose own upper roll would stick out beside it.
+		_cut_board(ARSENAL_AT.y + art.size.y - BOARD_ORIGIN.y)
 	# FUN_000b8f30: [Zeughaus] in face 2, the orange 20 x 23 (FUN_000dd750 at 0xb90d8; the 3
 	# passed to FUN_000dd3f0 only measures).
 	HoldBoard.text(_arsenal, GameText.text("MAIN", "Zeughaus"), Rect2(Vector2(0x198, 0x7d) - ARSENAL_AT, Vector2(100, 24)), HORIZONTAL_ALIGNMENT_LEFT, 2)
@@ -1168,6 +1156,7 @@ func _process(delta: float) -> void:
 	_arsenal_wait -= delta
 	if _arsenal_wait <= 0.0 and _arsenal != null and is_instance_valid(_arsenal):
 		_arsenal.queue_free()
+		_cut_board(0.0)
 
 
 func _scroll_goods(world: World, fleet: Dictionary, delta: int) -> void:

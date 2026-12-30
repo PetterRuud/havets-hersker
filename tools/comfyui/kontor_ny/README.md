@@ -52,11 +52,11 @@ kontor and transfer".
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
 
     $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03]
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR kontor tback01 tback02 tback03
+    $PY tools/comfyui/ui/dialogs_ny.py kontor tback01 tback02 tback03
     $PY tools/comfyui/kontor_ny/wings.py [kontor] [tback01] [tback02] [tback03]
     $PY tools/comfyui/kontor_ny/kontor_sheets.py [render [ID ...]] [fort]
 
-`KIT_DIR` is `tools/comfyui/ui/board_kit.py`'s output. `render` renders the icon masters first (about
+`render` renders the icon masters first (about
 20 s), `fort` the forts (about 6 minutes at 48 samples); without either the sheets are laid from the
 renders on disk. Run one Blender at a time.
 

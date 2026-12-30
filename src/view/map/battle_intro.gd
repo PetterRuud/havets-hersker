@@ -100,11 +100,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _panel(origin: Vector2, owner_key: String, title: String) -> Control:
-	var panel := TextureRect.new()
-	panel.texture = Style.art("res://assets/battle/panel.png")
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	panel.position = origin
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := BoardPicture.at("res://assets/battle/panel.png", origin)
 	add_child(panel)
 	var flag := TextureRect.new()
 	flag.texture = Style.sheet_region(Balance.flag_sheet("_small"), Balance.flag_frame(owner_key), FLAG_SMALL, 12)
@@ -120,13 +116,8 @@ func _panel(origin: Vector2, owner_key: String, title: String) -> Control:
 ## The fleet board's hold without arrows (FUN_000b17c0 with 1).
 func _board(world: World, origin: Vector2, owner_key: String, fleet: Dictionary) -> void:
 	var panel := _panel(origin, owner_key, str(fleet.get("name", "Fleet")))
-	var hold := TextureRect.new()
 	# Seen on the real game: GSECT frame 0, the shelves, as on the fleet card.
-	hold.texture = Style.art("res://assets/map/fleet_hold_own.png")
-	hold.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hold.position = HOLD_AT
-	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(hold)
+	panel.add_child(BoardPicture.at("res://assets/map/fleet_hold_own.png", HOLD_AT))
 	HoldBoard.fill(panel, world, fleet, HOLD_AT, true)
 
 

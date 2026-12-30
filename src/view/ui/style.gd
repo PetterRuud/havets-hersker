@@ -45,20 +45,18 @@ static func panel(control: Control) -> void:
 			_wood_boxes(button)
 
 
-## The overhaul's parchment banner ("Grafikk: ny"; assets/ui/ny/banner.png, the user's art of
-## 2026-12-08 with its mock text painted out by tools/comfyui/ui/clean_banner.py), as a nine-slice:
-## the rolled ends and the torn top and bottom edges (with their notches) keep their shape, the middle
-## stretches. It is drawn at BANNER_SCALE, its 176 rows as tall as the original's title scroll
-## (GTITLE, 74), so the rolls are one size on every banner. Margins are in the file's pixels.
-## BANNER is that art aged (tools/comfyui/ui/aged.py: the paper's marks, its torn edges browned, a
-## thin dark outline in the file's margin), the same treatment as the redrawn boards'.
-const BANNER := "res://assets/ui/ny/banner_aged.png"
-const BANNER_SCALE := 74.0 / 176.0
-const BANNER_MARGINS := [80, 48, 64, 48]
-## The banner's soft drop shadow (aged.py): its silhouette moved down and right and blurred, in a
-## picture BANNER_SHADOW_PAD of the banner file's pixels larger all round.
+## The overhaul's parchment banner ("Grafikk: ny"; assets/ui/ny/banner.png, made by
+## tools/comfyui/ui/vellum.py as the redrawn boards' scrolls are), as a nine-slice: the rolled ends and
+## the torn top and bottom edges keep their shape, the middle stretches. It is drawn at BANNER_SCALE, as
+## tall as the original's title scroll (GTITLE, 74), so the rolls are one size on every banner. Margins
+## are in the file's pixels.
+const BANNER := "res://assets/ui/ny/banner.png"
+const BANNER_SCALE := 0.25
+const BANNER_MARGINS := [136, 80, 108, 80]
+## The banner's soft drop shadow: its silhouette moved down and right and blurred, in a picture
+## BANNER_SHADOW_PAD of the banner file's pixels larger all round.
 const BANNER_SHADOW := "res://assets/ui/ny/banner_shadow.png"
-const BANNER_SHADOW_PAD := 16
+const BANNER_SHADOW_PAD := 28
 
 
 ## A banner covering size (in the 640 x 480 screen's units), not taking the mouse, with its shadow
@@ -93,9 +91,8 @@ static func banner(size: Vector2) -> NinePatchRect:
 	return patch
 
 
-## The overhaul's wooden plank ("Grafikk: ny"; assets/ui/ny/plank.png: three low-poly boards rendered
-## in Blender by tools/comfyui/ui/board_kit.py, their shadow cast by dialogs_ny.py, which draws the
-## dialogs' planks from the same picture), as a nine-slice: the chipped ends and chamfered edges keep
+## The overhaul's wooden plank ("Grafikk: ny"; assets/ui/ny/plank.png: three boards with their shadow by
+## tools/comfyui/ui/vellum.py, which makes the dialogs' planks too), as a nine-slice: the split ends keep
 ## their size, the grain stretches, so a plank can be any length and height. Each board is a band
 ## PLANK_BAND high, its wood PLANK_PAD units in from the band's sides (the room its shadow takes).
 ## The picture is at four pixels a unit; margins are in its pixels.
@@ -152,8 +149,9 @@ static func parchment_box() -> StyleBoxTexture:
 	box.texture_margin_right = 32
 	box.texture_margin_top = 12
 	box.texture_margin_bottom = 16
-	box.content_margin_left = 16
-	box.content_margin_right = 16
+	# Clear of the redrawn scroll's rolls, with room beside them.
+	box.content_margin_left = 30 if GraphicsOptions.scenes else 16
+	box.content_margin_right = box.content_margin_left
 	box.content_margin_top = 8
 	box.content_margin_bottom = 10
 	box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
@@ -492,6 +490,8 @@ static func redress(node: Node) -> void:
 		node.texture_disabled = _again(node.texture_disabled)
 	elif node is NinePatchRect:
 		node.texture = _again(node.texture)
+	elif node is BoardPicture:
+		node.dress()
 	for child in node.get_children():
 		redress(child)
 
@@ -545,7 +545,7 @@ const NY_SAME := {
 ## (512 x 512): a town's rendered view and its wings, not the thousands of small sprites, which
 ## cost more to load again than they hold.
 const PLAIN_COUNTED := 1024 * 1024
-## What a decoded picture was before _fitted() halved it, as image metadata.
+## What a decoded picture was before _fitted() halved it, as its image's and its texture's metadata.
 const FULL_SIZE := &"full_size"
 ## Path -> the key of the picture drawn for it, one table a look (_look).
 static var _keys: Array[Dictionary] = [{}, {}, {}, {}]
@@ -647,6 +647,7 @@ static func _make(key: String, path: String) -> Texture2D:
 	var canvas := CanvasTexture.new()
 	canvas.diffuse_texture = big
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	canvas.set_meta(FULL_SIZE, full)
 	# By the picture's own bytes, as the budget was set for the upscaled pictures (a GPU holds one
 	# without alpha in four bytes a pixel all the same, so those take a third more than is counted).
 	_count(key, image.get_data_size())
@@ -688,6 +689,15 @@ static func _drop_art(keep: String) -> void:
 
 
 # --- Decoding without the GPU -------------------------------------------------------------------
+
+## How far, in the original's pixels, a redrawn picture reaches out beside the original's: what it is
+## wider than the original's size at its own height (BoardPicture).
+static func room(texture: Texture2D) -> float:
+	if texture == null or not texture.has_meta(FULL_SIZE):
+		return 0.0
+	var full: Vector2i = texture.get_meta(FULL_SIZE)
+	return roundf(full.x * texture.get_height() / float(full.y)) - texture.get_width()
+
 
 ## The largest side of a texture the GPU takes. A picture past it is halved until it fits
 ## (_fitted), which the size it reports hides from the layout: the wheel ring's 71 frames are

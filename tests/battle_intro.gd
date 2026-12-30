@@ -18,7 +18,7 @@ func _initialize() -> void:
 		failed.append("not shown")
 	var panels := 0
 	for child in intro.get_children():
-		if child is TextureRect and child.texture != null and child.texture.resource_path.ends_with("panel.png"):
+		if child is BoardPicture and child.path.ends_with("panel.png"):
 			panels += 1
 			if child.position != Vector2(50, 218) and child.position != Vector2(370, 218):
 				failed.append("panel at %s" % child.position)

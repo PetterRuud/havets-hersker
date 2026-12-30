@@ -47,6 +47,7 @@ const FRAME_ROUTE := 11
 const FRAME_ANCHOR := 10
 const FRAME_ENTER := 16
 
+var _panel: BoardPicture
 var fleet_id := ""
 var near_port := ""
 var _name: Label
@@ -74,10 +75,8 @@ var company := Callable()
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size = PANEL_SIZE
-	var panel := TextureRect.new()
-	panel.texture = Style.art("res://assets/map/fleet_panel.png")
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(panel)
+	_panel = BoardPicture.at("res://assets/map/fleet_panel.png")
+	add_child(_panel)
 	view = preload("res://src/view/map/fleet_view.gd").new()
 	view.position = SIGHT.position
 	add_child(view)
@@ -139,6 +138,10 @@ func _ready() -> void:
 	_hold = Control.new()
 	_hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hold)
+
+
+func _has_point(point: Vector2) -> bool:
+	return _panel._has_point(point)
 
 
 func _symbol(frame: int, at: Vector2, tip: String, action: Callable) -> TextureButton:
@@ -254,13 +257,8 @@ func _fill_hold(world: World, fleet: Dictionary, own: bool) -> void:
 	for child in _hold.get_children():
 		_hold.remove_child(child)
 		child.queue_free()
-	var art := TextureRect.new()
 	# GSECT frame 0 for an own fleet, on the real game too; frame 1 is a foreign fleet's bare hull.
-	art.texture = Style.art("res://assets/map/fleet_hold_own.png" if own else "res://assets/map/fleet_hold.png")
-	art.texture_filter = TEXTURE_FILTER_NEAREST
-	art.position = HOLD_AT
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hold.add_child(art)
+	_hold.add_child(BoardPicture.at("res://assets/map/fleet_hold_own.png" if own else "res://assets/map/fleet_hold.png", HOLD_AT))
 	HoldBoard.fill(_hold, world, fleet, HOLD_AT, own)
 	if own:
 		_hold.add_child(_task_arrow(true))

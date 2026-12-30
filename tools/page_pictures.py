@@ -17,6 +17,7 @@ SHOTS = ROOT / ".shots/page"
 OUT = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit("Which folder? <website>/public/havets-hersker/images")
 sys.path.insert(0, str(ROOT / "tools/comfyui/ui"))
 import logo  # noqa: E402
+import vellum  # noqa: E402
 
 # The rows of fleet_panel.png: its upper roll with clean paper below it, and the drawn ships with the lower roll.
 ROLL_TOP = (0, 214)
@@ -108,9 +109,10 @@ def main():
     save(shot("battle-ny").crop(BATTLE), "battle.webp", 86)
 
     save(scroll(), "scroll.webp", 84)
-    planks = Image.open(ROOT / "assets/ui/ny/plank.png").convert("RGBA")
     for i in range(3):
-        save(planks.crop((0, i * 176, 1072, (i + 1) * 176)), f"plank{i + 1}.webp", 84)
+        # As the boards' planks, 256 x 32 units.
+        board = vellum.u8(vellum.plank(np.random.default_rng([vellum.SEED, i]), 256, 32))
+        save(Image.fromarray(board[..., [2, 1, 0, 3]]), f"plank{i + 1}.webp", 84)
     save(Image.open(ROOT / "assets/ui/ny/x4/wheel.png").convert("RGBA").crop((0, 0, 216, 216)), "wheel.webp", 88)
 
     save(sea(), "sea.webp", 60)

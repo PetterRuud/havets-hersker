@@ -1,14 +1,12 @@
 """The battle's boards in "Grafikk: ny": the pre-battle screen (intro.png and its panels), the box after
 the battle (event_board.png), the defender's choice (defend_board.png) and the AUSWERTUNG
 (results.png and the fort's two patches), drawn again in their originals' size and layout by
-tools/comfyui/ui/dialogs_ny.py's pieces (its faceted parchment, the banner's rolls, the plank, the
-recessed frames, the wood, and the aged parchment of aged.py: texture, worn edges, outline and drop
-shadow) into assets/battle/ny/x4/, which Style.art draws in the originals' place.
+tools/comfyui/ui/dialogs_ny.py's pieces (vellum.py's paper, rolls and planks, the recessed frames, the
+wood, and aged.py's outline and drop shadow) into assets/battle/ny/x4/, which Style.art draws in the originals' place.
 
-    PYTHON -I tools/comfyui/battle/boards/boards_ny.py KIT_DIR [name ...]
+    PYTHON -I tools/comfyui/battle/boards/boards_ny.py [name ...]
 
-KIT_DIR is board_kit.py's (tools/comfyui/ui/board_kit.py: plank0-2.png, parchment_shade.png). The
-places are in boards_ny.json, measured on the originals.
+The places are in boards_ny.json, measured on the originals.
 """
 import json
 import random
@@ -61,15 +59,12 @@ def fort_patches(spec):
 
 
 def main():
-    kit_dir = sys.argv[1]
-    only = set(sys.argv[2:])
+    only = set(sys.argv[1:])
     specs = json.loads(SPEC.read_text())
-    shade = cv2.imread(str(Path(kit_dir) / "parchment_shade.png"), cv2.IMREAD_GRAYSCALE)
-    rolls = kit.banner_rolls()
     for name, spec in specs.items():
         if name.startswith("_") or name == "fort_patches" or (only and name not in only):
             continue
-        kit.build(name, spec, shade, rolls)
+        kit.build(name, spec)
     if not only or "fort_patches" in only or "results" in only:
         fort_patches(specs["fort_patches"])
 

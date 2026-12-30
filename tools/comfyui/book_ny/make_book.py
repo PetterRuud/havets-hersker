@@ -2,7 +2,6 @@
 book_render.py (the pieces) and book_pages.py (the pages) render (render/<id>.png), into assets/info/ny/x4/ (Style.art draws each in the
 original's place at the original's size):
 
-    quill.png        161 x 146 at 4x: the inkwell and quill, fitted into the box the original's fills
     rose.png         70 x 88 at 4x: the ship and the wind arrows (rendered in the frame's pixels)
     list_slider.png  96 x 24 at 4x: the slider plain, then lit (the amber gem, the lit treatment)
     scrollbar.png    8 x 204 at 4x: the rod
@@ -27,8 +26,8 @@ quantile to the original page's light against its paper over the page's middle (
 their pictures faint, the darkest about 0.8 of the paper and the middle the paper itself, so the
 book's text stays legible), the match smoothed so that bare paper and open sky do not go to spots, its
 spread widened (CONTRAST, or the page's own in PAGE_TONE), faded out towards the page's edges
-through a soft, cloudy border, the shadows warmer (blue taken down more than red), as sepia. Where a picture lies
-the paper has none of the book's facets, only its slow light and its grain (even()).
+through a soft, cloudy border, the shadows warmer (blue taken down more than red), as sepia. The paper's
+own relief goes on under them. (The inkwell and its quill are boards_art's.)
 
 Two pages are not renders but paintings (the captain and the galleon: papers_ny/paint/, made by
 papers_ny/papers_paint.py), washed in the same way.
@@ -38,7 +37,6 @@ and .shots/book_ny/pages_compare.jpg (the seven pages, original over new).
 
 PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
 """
-import math
 import os
 import subprocess
 import sys
@@ -141,22 +139,6 @@ def straight(img):
     return np.clip(rgb, 0, 1), a
 
 
-def fit(img, w, h):
-    """The master cropped to its alpha and scaled (premultiplied, by area) into w x h."""
-    a = img[:, :, 3]
-    ys, xs = np.nonzero(a > 8)
-    m = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32) / 255
-    m[:, :, :3] *= m[:, :, 3:4]
-    mh, mw = m.shape[:2]
-    s = min(w / mw, h / mh)
-    nw, nh = max(1, round(mw * s)), max(1, round(mh * s))
-    m = cv2.resize(m, (nw, nh), interpolation=cv2.INTER_AREA)
-    a = m[:, :, 3:4]
-    rgb = np.where(a > 1e-4, m[:, :, :3] / np.maximum(a, 1e-4), 0)
-    out = np.dstack([np.clip(rgb, 0, 1), a]) * 255
-    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
-
-
 def compose(img, size, at=(0, 0), lit=False, line_w=LINE_W, step=STEP):
     """One frame (size w, h) with the master img at `at`: the shadow, the dark line and the object,
     back to front; lit, the object lighter, the shadow lighter and the warm line inside the dark."""
@@ -196,21 +178,6 @@ def shrink(img, k):
 
 
 # --- The sheets ----------------------------------------------------------------------------------
-
-def make_quill():
-    orig = original("quill.png")
-    img = master("quill")
-    fh, fw = orig.shape[:2]
-    ys, xs = np.nonzero(orig[:, :, 3])
-    x0, y0, x1, y1 = xs.min() * X, ys.min() * X, (xs.max() + 1) * X, (ys.max() + 1) * X
-    pad = int(math.ceil(LINE_W))
-    iw, ih = x1 - x0 - 2 * pad - STEP, y1 - y0 - 2 * pad - STEP
-    f = fit(img, iw, ih)
-    oh, ow = f.shape[:2]
-    # The pot stands where the original's does, in the box's lower right.
-    at = (x0 + pad + iw - ow, y0 + pad + ih - oh)
-    return {"quill.png": (orig, compose(f, (fw * X, fh * X), at))}
-
 
 def make_rose():
     orig = original("rose.png")
@@ -265,13 +232,6 @@ def cloudy_fade(w, h, inset, seed):
     return m * m * (3 - 2 * m)
 
 
-def even(paper):
-    """The paper without the book's facets, their slow light and the fine grain kept."""
-    f = paper.astype(np.float32)
-    grain = np.clip(f - cv2.GaussianBlur(f, (0, 0), 2.0), -2.5, 2.5)
-    return cv2.GaussianBlur(f, (0, 0), 45, borderType=cv2.BORDER_REPLICATE) + grain
-
-
 def original_light(k):
     """The original page k's light against its paper (its luminance over the median of its top
     rows), over the page's middle."""
@@ -315,7 +275,6 @@ def page(k, paper):
     mask = cloudy_fade(w, h, tone["fade"] * PAGE_X, 70 + k)
     dark = (1 - factor) * mask
     paper_f = paper.astype(np.float32)
-    paper_f += (even(paper) - paper_f) * mask[..., None]
     weights = np.where(dark[..., None] > 0, WARMTH[None, None, :], 1.0)
     out = paper_f * (1 - dark[..., None] * weights)
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)
@@ -380,7 +339,7 @@ def main():
     if args and args[0] == "render":
         render(args[1:])
     made = {}
-    for make in (make_quill, make_rose, make_list_slider, make_scrollbar, make_slider, make_marks, make_topics):
+    for make in (make_rose, make_list_slider, make_scrollbar, make_slider, make_marks, make_topics):
         made.update(make())
     os.makedirs(OUT, exist_ok=True)
     for name, (orig, new) in made.items():

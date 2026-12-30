@@ -1,5 +1,5 @@
 class_name ObjectList
-extends TextureRect
+extends BoardPicture
 
 ## FUN_000995d0: the list of what stands at a clicked object, PPANEL chunk 10. It opens only when
 ## something else is there. FUN_00098c40 lays out five rows of 108 x 24 from (55, 15), and
@@ -30,7 +30,7 @@ var _down: TextureRect
 
 
 func _init() -> void:
-	texture = Style.art("res://assets/map/object_panel.png")
+	show_picture("res://assets/map/object_panel.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	for row in ROWS:
 		var flag := TextureRect.new()

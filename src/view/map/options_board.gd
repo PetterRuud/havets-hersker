@@ -1,4 +1,4 @@
-extends TextureRect
+extends BoardPicture
 
 ## FUN_000a71e0, the Optionstafel: PPANEL frame 9, 292 x 407, at (174, 65). Four heads, eight rows
 ## with an/aus and a pair of arrows that both flip the row (0xa6f61..), and the GCOMMS tick at
@@ -32,8 +32,7 @@ var _values: Dictionary = {}
 
 
 func _init() -> void:
-	texture = Style.art("res://assets/map/options_panel.png")
-	texture_filter = TEXTURE_FILTER_NEAREST
+	show_picture("res://assets/map/options_panel.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	for head in HEADS:

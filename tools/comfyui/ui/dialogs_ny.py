@@ -1,33 +1,29 @@
-"""The dialogs and boards of "Grafikk: ny": each original board picture drawn again in the overhaul's
-look, in the same size and layout, at four times the pixels, so Style.art can draw it in the
+"""The dialogs and boards of "Grafikk: ny": each original board picture drawn again in the look of the
+rendered scenes, in the same size and layout, at four times the pixels, so Style.art can draw it in the
 original's place (assets/<folder>/ny/x4/<name>.png) and every text, button and click area stays where
-the original has it.
+the original has it. The fleet and port cards' family has "room" in the json: those pictures reach further
+out to the left than the original's, whose contents stand at the paper's very edge, and BoardPicture
+(src/view/ui/board_picture.gd) draws them so.
 
-A board is built from the overhaul's pieces, in this order:
-- the parchment: tools/comfyui/ui/board_kit.py's faceted sheet, coloured to the banner's paper
-  (assets/ui/ny/banner.png), cut with straight-sided torn edges like the banner's;
-- the rolls: the banner's own two rolls (the user's art), at the banner's scale (Style.BANNER_SCALE),
-  so the rolls are one size on every scroll; left and right, or turned for top and bottom;
-- an original's faded picture carried over as shading on the new paper ("faded"; no board does since 2026-12-25);
+A board is built from the pieces of vellum.py, in this order:
+- the paper: cut from its sheet, torn and burnt at its edges;
+- the rolls: the sheet wound up, one size on every scroll; left and right, or at the top and bottom;
 - recessed frames where a picture or film goes;
-- the planks: the overhaul's plank (assets/ui/ny/plank.png, made here from board_kit.py's three
-  boards), as a nine-slice the size of each original plank, with a seam where the original's plank
-  is split, the boards taken in turn;
+- the planks, each made at the size of the original's and with a seam where the original's is split, no two alike;
 - the overhaul's own renders of what the original paints into a board (tools/comfyui/boards_art/:
   the fort board's castle, the arsenal's kontor, the factory, the yard list's shadows and sketch, the
   Chronik's globe; "drawn") and of its faded pictures (the statement's chest, the battle paper's
   ships, the fleet board's harbour, the start menu's drawings from tools/comfyui/menu_ny/drawings.py; "washes"), in place of the original's;
 - the green gauges ("gauges"), drawn here at the original's places in its four greens;
-- the aged parchment (tools/comfyui/ui/aged.py): the paper and rolls textured, the paper browned
-  towards its torn edges, each scroll laid with a thin dark outline and a soft drop shadow where the
-  picture has room. A card lying on another board ("on") takes that board's edges and adds neither.
+- a thin dark line round each scroll and a soft drop shadow where the picture has room (aged.py). A card
+  lying on another board ("on") takes that board's edges and adds neither.
 
 The places come from tools/comfyui/ui/dialogs_ny.json, measured on the original pictures.
 
-    PYTHON -I tools/comfyui/ui/dialogs_ny.py KIT_DIR [name ...]
+    PYTHON -I tools/comfyui/ui/dialogs_ny.py [name ...]
 
-KIT_DIR holds board_kit.py's plank.png and parchment_shade.png. With names, only those boards (by
-their key in the json; "plank" for the plank alone, "banner" for the aged banner and its shadow).
+With names, only those boards (by their key in the json; "code" for the banner, the planks and the seam
+that the game's code draws).
 
 A board with the game's title is made once more for each other Nordic edition whose picture is here
 (logo.PLACES; "menu_back_sv" and so on), into assets/<language>/<folder>/ny/x4/.
@@ -44,38 +40,21 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aged  # noqa: E402
 import logo  # noqa: E402
+import vellum  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 # Where the boards are written (their assets folders' ny/x4/); a preview points it elsewhere.
 OUT = ROOT
 SPEC = Path(__file__).with_name("dialogs_ny.json")
 X = 4  # pixels per screen unit
-BANNER = ROOT / "assets/ui/ny/banner.png"
-BANNER_SCALE = 74.0 / 176.0  # Style.BANNER_SCALE
-PLANK_OUT = ROOT / "assets/ui/ny/plank.png"
-SEAM_OUT = ROOT / "assets/ui/ny/plank_seam.png"
-# The plank picture: the board, PLANK_PAD units of room round it for the shadow. Style.PLANK_*.
-PLANK_PAD = 6
-PLANK_MARGINS = (48, 36, 48, 36)  # left, top, right, bottom, in its pixels
-PLANK_VARIANTS = 3
-# The rendered boards came out lighter than the original's planks (their mean 102 of 255 against 86 on its 29
-# boards), and the words on them were harder to read. A shape of boards (wood) keeps the shade its spec gives.
+# How light the planks are: the original's mean over its 29 boards is 86 of 255. A shape of boards (wood) keeps the
+# shade its spec gives, which was set on boards at 102.
 PLANK_TONE = 0.84
+PLANK_PAD = vellum.PLANK_PAD
 SHADOW_OFFSET = 2.5  # units, down and to the right, as the original's planks cast
 SHADOW_BLUR = 1.4
 SHADOW_ALPHA = 0.5
-# The banner's paper (its middle's mean; BGR, as OpenCV holds pictures) and the sheet's shading to it.
-PAPER_BGR = np.array([132.8, 183.4, 214.5], np.float32)
-PAPER_CONTRAST = 1.8
-# The banner's rolls, cut in its pixels: the left roll with the shadow it casts on the paper, the
-# right roll, and the rows of their knobs (kept) above and below the stretched middle.
-ROLL_LEFT = (0, 74)
-ROLL_RIGHT = (966, 1024)
-ROLL_CAPS = (30, 30)
-# The paper's edge stands this far in from a roll's knob end (the banner's 22 of 176 rows).
-PAPER_INSET = 22 * BANNER_SCALE
-# Where the rolls' texture is cut from the aged sheet's (any place; fixed, so a rebuild is the same).
-ROLL_TEXTURE_AT = ((0, 0), (1800, 0))
+PAPER_BGR = vellum.PAPER * 255
 # The room round a card's picture in which its board's edges are read (pixels).
 UNDER_MARGIN = 12 * X
 
@@ -140,81 +119,9 @@ def nine(img, margins, w, h):
     return out
 
 
-def make_plank(kit):
-    """board_kit.py's boards with their shadow cast, one above the other, as Style.plank's nine-slice
-    (a variant is a band PLANK_ROW high)."""
-    rows = []
-    for variant in range(PLANK_VARIANTS):
-        board = cv2.imread(str(Path(kit) / f"plank{variant}.png"), cv2.IMREAD_UNCHANGED)
-        f = premul(board)
-        f[..., :3] *= PLANK_TONE
-        a = f[..., 3]
-        shift = int(round(SHADOW_OFFSET * X))
-        shadow = np.zeros_like(a)
-        shadow[shift:, shift:] = a[:-shift, :-shift]
-        shadow = cv2.GaussianBlur(shadow, (0, 0), SHADOW_BLUR * X) * SHADOW_ALPHA
-        out = np.zeros_like(f)
-        out[..., 3] = shadow
-        rows.append(f + out * (1 - f[..., 3:4]))
-    board = unpremul_u8(rows[0])
-    cv2.imwrite(str(PLANK_OUT), unpremul_u8(np.vstack(rows)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
-    # The seam: where two boards meet, the left one's end in shade, a dark gap, the right one's end
-    # in the light (from the upper left), 3 units wide; laid over a plank, stretched to its height.
-    seam = np.zeros((16, 3 * X, 4), np.float32)
-    seam[:, 0:X] = [0, 0, 0, 0.28]
-    seam[:, X:2 * X] = [0.13 * 0.85, 0.08 * 0.85, 0.04 * 0.85, 0.85]
-    seam[:, 2 * X:3 * X] = [0.2, 0.2, 0.18, 0.2]
-    cv2.imwrite(str(SEAM_OUT), unpremul_u8(seam), [cv2.IMWRITE_PNG_COMPRESSION, 9])
-    print("plank", PLANK_OUT.relative_to(ROOT), board.shape[1], "x", board.shape[0])
-
-
 def plank_piece(w_units, h_units, seams, variant=0):
     """A plank covering w x h units, with its PLANK_PAD round it, premultiplied."""
-    img = premul(cv2.imread(str(PLANK_OUT), cv2.IMREAD_UNCHANGED))
-    band = img.shape[0] // PLANK_VARIANTS
-    img = img[(variant % PLANK_VARIANTS) * band:(variant % PLANK_VARIANTS + 1) * band]
-    pad = PLANK_PAD * X
-    out = nine(img, PLANK_MARGINS, w_units * X + 2 * pad, h_units * X + 2 * pad)
-    seam = premul(cv2.imread(str(SEAM_OUT), cv2.IMREAD_UNCHANGED))
-    for sx in seams:
-        piece = resize(seam, seam.shape[1], h_units * X)
-        over(out, piece, int(round(pad + sx * X - seam.shape[1] / 2)), pad)
-    return out
-
-
-def torn_outline(x, y, w, h, sides, rng):
-    """The paper's outline in pixels: straight runs of 4 to 12 units, each corner in by up to 1.4,
-    and now and then a notch like the banner's, on the torn sides; straight elsewhere."""
-    def side(p0, p1, inward, torn):
-        length = math.dist(p0, p1)
-        pts = [p0]
-        if torn:
-            t = 0.0
-            next_notch = rng.uniform(60, 160)
-            while True:
-                t += rng.uniform(4, 12)
-                if t >= length - 4:
-                    break
-                d = rng.uniform(0, 1.4)
-                if t > next_notch and t < length - 20:
-                    # A notch: in and back out over 6 to 9 units.
-                    half = rng.uniform(3, 4.5)
-                    depth = rng.uniform(3, 5)
-                    for tt, dd in ((t - half, rng.uniform(0, 0.6)), (t, depth), (t + half, rng.uniform(0, 0.6))):
-                        pts.append(lerp(p0, p1, tt / length, inward, dd))
-                    t += half
-                    next_notch = t + rng.uniform(90, 200)
-                    continue
-                pts.append(lerp(p0, p1, t / length, inward, d))
-        return pts
-
-    def lerp(p0, p1, s, inward, d):
-        return (p0[0] + (p1[0] - p0[0]) * s + inward[0] * d, p0[1] + (p1[1] - p0[1]) * s + inward[1] * d)
-
-    tl, tr, br, bl = (x, y), (x + w, y), (x + w, y + h), (x, y + h)
-    pts = side(tl, tr, (0, 1), "t" in sides) + side(tr, br, (-1, 0), "r" in sides) + \
-        side(br, bl, (0, -1), "b" in sides) + side(bl, tl, (1, 0), "l" in sides)
-    return np.array([[px * X, py * X] for px, py in pts], np.float32)
+    return vellum.plank(np.random.default_rng([vellum.SEED, variant, int(round(w_units * 4)), int(round(h_units * 4))]), w_units, h_units, seams)
 
 
 def paper_place(size_px, sheet_shape, rng, sheet_at=None):
@@ -224,7 +131,7 @@ def paper_place(size_px, sheet_shape, rng, sheet_at=None):
     ox = rng.randint(0, max(0, sheet_shape[1] - W))
     oy = rng.randint(0, max(0, sheet_shape[0] - H))
     if sheet_at is not None:
-        ox, oy = int(round(sheet_at[0] * X)) + 40 * X, int(round(sheet_at[1] * X)) + 20 * X
+        ox, oy = int(round(sheet_at[0] * X)) + 40 * X, int(round(sheet_at[1] * X)) + 72 * X
     return ox, oy
 
 
@@ -252,51 +159,67 @@ def paper_masks(size_px, rect, sides, outline):
     return a, far
 
 
-def paper(size_px, rect, sides, shade, rng, sheet_at=None, under=None):
-    """The faceted paper over rect (units), its torn sides cut, aged (aged.py: the sheet's texture,
-    the torn edges' wear), premultiplied, size_px the board's. sheet_at (units) fixes the part of the
-    sheet, so a card laid on a board (the port card's lower half on the fleet board) shows the paper
-    beneath it unbroken. under (under_board) is the board beneath's paper and far mask over this
-    picture and UNDER_MARGIN round it: the paper is cut to it and worn by its edges."""
-    x, y, w, h = rect
+def paper(size_px, rect, sides, rng, sheet_at=None, under=None, lie="up"):
+    """The paper over rect (units), torn on sides and burnt there, premultiplied, size_px the board's.
+    lie: how its ripples lie (vellum.sheet). sheet_at (units)
+    fixes the part of the sheet, so a card laid on a board (the port card's lower half on the fleet
+    board) shows the paper beneath it unbroken. under (under_board) is the board beneath's paper and
+    far mask over this picture and UNDER_MARGIN round it: the paper is cut to it and worn by its edges."""
     H, W = size_px
-    sh = shade
-    ox, oy = paper_place(size_px, sh.shape, rng, sheet_at)
-    part = sh[oy:oy + H, ox:ox + W]
-    if part.shape[0] < H or part.shape[1] < W:
-        part = cv2.resize(sh, (W, H), interpolation=cv2.INTER_LINEAR)
-    lum = part.astype(np.float32) / float(sh.mean())
-    rgb = PAPER_BGR[None, None, :] / 255.0 * np.power(lum, PAPER_CONTRAST)[..., None]
-    outline = torn_outline(x, y, w, h, sides, rng)
-    a, far = paper_masks(size_px, rect, sides, outline)
+    sheet, burn = vellum.sheet(lie)
+    ox, oy = paper_place(size_px, sheet.shape, rng, sheet_at)
+    a, far = paper_masks(size_px, rect, sides, vellum.outline(*rect, sides, rng))
     if under is not None:
         m = UNDER_MARGIN
         a = a * under[0][m:m + H, m:m + W]
         far = cv2.copyMakeBorder(far, m, m, m, m, cv2.BORDER_REPLICATE) * under[1]
-        worn = aged.wear(far, X)[m:m + H, m:m + W]
+        worn = vellum.wear(far, vellum.cut(burn, ox - m, oy - m, W + 2 * m, H + 2 * m))[m:m + H, m:m + W]
     else:
-        worn = aged.wear(far, X)
-    rgb = rgb * aged.sheet_part(ox, oy, W, H) * worn
+        worn = vellum.wear(far, vellum.cut(burn, ox, oy, W, H))
+    rgb = vellum.cut(sheet, ox, oy, W, H) * worn
     return np.dstack([np.clip(rgb, 0, 1) * a[..., None], a])
 
 
-def paper_rect_for(rect, roll_dir, paper_rect, across=1.0, insets=None):
+def paper_rect_for(rect, roll_dir, paper_rect, insets=None):
     """The paper of a scroll over rect: paper_rect, or the room its rolls leave. insets: how far in from
-    the rolls' left and right ends the paper of a tb scroll begins, for one other than the banner's."""
+    the rolls' left and right ends the paper of a tb scroll begins, for one other than the usual."""
     if paper_rect is not None:
         return paper_rect
     x, y, w, h = rect
-    roll_w = (ROLL_LEFT[1] - ROLL_LEFT[0]) * BANNER_SCALE * across
+    under = vellum.UNDER_ROLL
     if roll_dir == "lr":
-        return [x + roll_w * 0.6, y + PAPER_INSET, w - roll_w * 1.2, h - 2 * PAPER_INSET]
-    if roll_dir == "tb":
-        left, right = insets or (PAPER_INSET, PAPER_INSET)
-        return [x + left, y + roll_w * 0.6, w - left - right, h - roll_w * 1.2]
+        return [x + under, y + vellum.INSET, w - 2 * under, h - 2 * vellum.INSET]
+    if roll_dir in ("tb", "t"):
+        left, right = insets or (vellum.INSET, vellum.INSET)
+        return [x + left, y + under, w - left - right, h - under * len(roll_dir)]
     return [x + 1, y + 1, w - 2, h - 2]
 
 
 def torn_sides(spec, roll_dir):
     return spec.get("torn", {"lr": "tb", "tb": "lr"}.get(roll_dir, "tblr"))
+
+
+def roomy(spec):
+    """A spec with "room", so many units its picture reaches further out to the left than the original's: its
+    pieces' places moved over from the original's to the picture's, its scroll and paper grown by the room."""
+    room = spec.get("room", 0)
+    if not room:
+        return spec
+    out = dict(spec)
+    for key, at in (("planks", 0), ("frames", 0), ("gauges", 0), ("banners", 0), ("drawn", 1), ("icons", 5)):
+        if key in spec:
+            out[key] = [[*piece[:at], piece[at] + room, *piece[at + 1:]] for piece in spec[key]]
+    for key in ("scroll", "paper"):
+        if key in spec:
+            x, y, w, h = spec[key]
+            out[key] = [x, y, w + room, h]
+    if "sheet_at" in spec:
+        out["sheet_at"] = [spec["sheet_at"][0] - room, spec["sheet_at"][1]]
+    for key in ("on", "edges_of"):
+        if key in spec:
+            name, x, y = spec[key]
+            out[key] = [name, x - room + json.loads(SPEC.read_text())[name].get("room", 0), y]
+    return out
 
 
 _masks = {}
@@ -306,15 +229,16 @@ def board_masks(name):
     """A board's main paper as build() draws it, alpha and far mask in its pixels: replayed from its
     seed, so a card lying on it (spec "on") can take its edges."""
     if name not in _masks:
-        spec = json.loads(SPEC.read_text())[name]
+        spec = roomy(json.loads(SPEC.read_text())[name])
         orig = cv2.imread(str(ROOT / spec["src"]), cv2.IMREAD_UNCHANGED)
         H, W = orig.shape[:2]
+        W += spec.get("room", 0)
         rng = random.Random(spec.get("seed", hash(name) & 0xffff))
         roll_dir = spec.get("rolls", "")
         sides = torn_sides(spec, roll_dir)
-        rect = paper_rect_for(spec.get("scroll", [0, 0, W, H]), roll_dir, spec.get("paper"), spec.get("roll_across", 1.0), spec.get("insets"))
-        paper_place((H * X, W * X), aged.SHEET, rng, spec.get("sheet_at"))
-        a, far = paper_masks((H * X, W * X), rect, sides, torn_outline(*rect, sides, rng))
+        rect = paper_rect_for(spec.get("scroll", [0, 0, W, H]), roll_dir, spec.get("paper"), spec.get("insets"))
+        paper_place((H * X, W * X), vellum.SHEET, rng, spec.get("sheet_at"))
+        a, far = paper_masks((H * X, W * X), rect, sides, vellum.outline(*rect, sides, rng))
         link = spec.get("on") or spec.get("edges_of")
         if link:
             ua, uf = under_board(link, (H * X, W * X))
@@ -343,29 +267,6 @@ def under_board(link, size_px):
         ua[y0:y1, x0:x1] = a[y0 + sy:y1 + sy, x0 + sx:x1 + sx]
         uf[y0:y1, x0:x1] = far[y0 + sy:y1 + sy, x0 + sx:x1 + sx]
     return ua, uf
-
-
-def banner_rolls():
-    b = cv2.imread(str(BANNER), cv2.IMREAD_UNCHANGED)
-    left = b[:, ROLL_LEFT[0]:ROLL_LEFT[1]].copy()
-    right = b[:, ROLL_RIGHT[0]:ROLL_RIGHT[1]].copy()
-    # The left roll's cut runs through its shadow on the paper: fade the last columns out, so the
-    # board's own paper shows through there.
-    fade = 6
-    for i in range(fade):
-        left[:, -fade + i, 3] = (left[:, -fade + i, 3].astype(np.float32) * (1 - (i + 1) / (fade + 1))).astype(np.uint8)
-    return premul(left), premul(right)
-
-
-def roll_piece(roll, length_px, across_scale, across=1.0):
-    """A roll stretched to length_px along its axis (the knob ends kept), at the banner's scale; across
-    narrows it (a board whose original rolls are thinner, roll_across)."""
-    caps = ROLL_CAPS
-    w = int(round(roll.shape[1] * across_scale * across))
-    cap_t = int(round(caps[0] * across_scale))
-    cap_b = int(round(caps[1] * across_scale))
-    scaled = resize(roll, w, roll.shape[0] * across_scale)
-    return nine(scaled, (0, cap_t, 0, cap_b), w, length_px)
 
 
 def frame(dst, rect, paper_bgr):
@@ -485,40 +386,11 @@ def gauge(dst, x, y, w):
     over(dst, premul(bar), x * X, y * X)
 
 
-def faded(dst, orig, rect, strength, leave=()):
-    """The original's faded picture in rect as shading on the new paper: its brightness against the
-    original paper's (the picture blurred away), multiplied in. leave: rects (screen units) of the
-    original's own pieces (planks, flags, the title, a scroll) painted out of it first, so they leave
-    no ghost on the new paper."""
-    x, y, w, h = rect
-    lum = orig[..., :3].astype(np.float32) @ np.array([0.114, 0.587, 0.299], np.float32)
-    region = lum[y:y + h, x:x + w]
-    if leave:
-        hole = np.zeros(region.shape, np.uint8)
-        for lx, ly, lw, lh in leave:
-            hole[max(0, ly - y):max(0, ly - y + lh), max(0, lx - x):max(0, lx - x + lw)] = 255
-        region = cv2.inpaint(np.clip(region, 0, 255).astype(np.uint8), hole, 9, cv2.INPAINT_TELEA).astype(np.float32)
-    base = cv2.GaussianBlur(cv2.medianBlur(region.astype(np.uint8), 31).astype(np.float32), (0, 0), 12)
-    ratio = region / np.maximum(base, 1)
-    # The paper's own grain is finer than the picture's strokes: smooth it away.
-    ratio = cv2.GaussianBlur(ratio, (0, 0), 1.1)
-    ratio = 1 + (ratio - 1) * strength
-    big = cv2.resize(ratio, (w * X, h * X), interpolation=cv2.INTER_CUBIC)
-    # Fade it out at the rect's edges.
-    edge = np.ones((h * X, w * X), np.float32)
-    f = 8 * X
-    ramp = np.clip(np.minimum.reduce([np.arange(w * X)[None, :], np.arange(w * X)[::-1][None, :]]) / f, 0, 1)
-    ramp_y = np.clip(np.minimum(np.arange(h * X), np.arange(h * X)[::-1])[:, None] / f, 0, 1)
-    edge = ramp * ramp_y
-    big = 1 + (big - 1) * edge
-    d = dst[y * X:(y + h) * X, x * X:(x + w) * X]
-    d[..., :3] *= np.clip(big, 0.3, 1.4)[..., None]
-
-
-def wash(dst, path, x, y, w, h):
+def wash(dst, path, x, y, w, h, room=0):
     """A shading picture made for the board (tools/comfyui/boards_art/make_art.py: a 16-bit BGR PNG
     over the whole board at any scale, 32768 leaving the paper as it is) multiplied into the rect
-    (units), faded out at the rect's edges as faded() fades the original's picture."""
+    (units), faded out at the rect's edges. room: the picture's beside the original's (roomy())."""
+    dst = dst[:, room * X:]
     img = cv2.imread(str(ROOT / path), cv2.IMREAD_UNCHANGED).astype(np.float32) / 32768.0
     H, W = dst.shape[:2]
     big = cv2.resize(img, (W, H), interpolation=cv2.INTER_CUBIC)[y * X:(y + h) * X, x * X:(x + w) * X]
@@ -539,40 +411,38 @@ def drawn(dst, path, x, y, w, h):
     over(dst, resize(img, w * X, h * X), int(round(x * X)), int(round(y * X)))
 
 
-def aged_roll(piece, which):
-    """A roll piece with the aged sheet's texture multiplied in."""
-    ox, oy = ROLL_TEXTURE_AT[which]
-    piece[..., :3] *= aged.sheet_part(ox, oy, piece.shape[1], piece.shape[0])
-    return piece
+def ripples(spec):
+    """How the ripples of a board's paper lie (vellum.sheet): by its rolls, or those of the board it lies on
+    or was cut from."""
+    link = spec.get("on") or spec.get("edges_of")
+    if link:
+        return ripples(json.loads(SPEC.read_text())[link[0]])
+    return {"lr": "up", "": "calm"}.get(spec.get("rolls", ""), "across")
 
 
-def scroll(size_units, rect, roll_dir, sides, paper_rect, shade, rng, rolls, sheet_at=None, under=None, across=1.0, insets=None):
+def scroll(size_units, rect, roll_dir, sides, paper_rect, rng, sheet_at=None, under=None, insets=None, lie=None):
     """A scroll over rect (units) on a layer of its own (the board's size, premultiplied): its paper
-    (paper_rect, or the room the rolls leave), torn on sides, and the banner's rolls at its left and
-    right (lr) or top and bottom (tb) ends, across times their width. aged.lay puts it on the board
-    with its line and shadow."""
+    (paper_rect, or the room the rolls leave), torn on sides, with the rolls' shade on it, and the
+    rolls at its left and right (lr) or top and bottom (tb; t for the top alone). aged.lay puts it on the board with its line and shadow."""
     W, H = size_units
     x, y, w, h = rect
     layer = np.zeros((H * X, W * X, 4), np.float32)
-    paper_rect = paper_rect_for(rect, roll_dir, paper_rect, across, insets)
+    turned = roll_dir in ("tb", "t")
+    paper_rect = paper_rect_for(rect, roll_dir, paper_rect, insets)
     if paper_rect:
-        over(layer, paper((H * X, W * X), paper_rect, sides, shade, rng, sheet_at, under), 0, 0)
-    left, right = rolls
-    s = BANNER_SCALE * X
+        over(layer, paper((H * X, W * X), paper_rect, sides, rng, sheet_at, under, lie or ripples({"rolls": roll_dir})), 0, 0)
+    dice = np.random.default_rng(rng.getrandbits(48))
     if roll_dir == "lr":
-        lp = aged_roll(roll_piece(left, h * X, s, across), 0)
-        rp = aged_roll(roll_piece(right, h * X, s, across), 1)
-        over(layer, lp, int(round(x * X)), int(round(y * X)))
-        over(layer, rp, int(round((x + w) * X)) - rp.shape[1], int(round(y * X)))
-    elif roll_dir in ("tb", "t"):
-        # Turned a quarter clockwise: the left roll's lit side up, the right roll at the bottom.
-        lp = roll_piece(left, w * X, s, across)
-        top = aged_roll(np.ascontiguousarray(np.rot90(lp, -1)), 0)
-        over(layer, top, int(round(x * X)), int(round(y * X)))
-        if roll_dir == "tb":
-            rp = roll_piece(right, w * X, s, across)
-            bottom = aged_roll(np.ascontiguousarray(np.rot90(rp, -1)), 1)
-            over(layer, bottom, int(round(x * X)), int(round((y + h) * X)) - bottom.shape[0])
+        layer[..., :3] *= vellum.rolled_on(W * X, x * X, w * X)[None, :, None]
+        for right in (False, True):
+            piece = vellum.roll(dice, h * X, right)
+            over(layer, piece, int(round((x + w) * X)) - piece.shape[1] if right else int(round(x * X)), int(round(y * X)))
+    elif turned:
+        # Laid over its corner, so that the light still comes from the upper left.
+        layer[..., :3] *= vellum.rolled_on(H * X, y * X, h * X, right=roll_dir == "tb")[:, None, None]
+        for foot in (False, True)[:len(roll_dir)]:
+            piece = np.ascontiguousarray(np.transpose(vellum.roll(dice, w * X, foot), (1, 0, 2)))
+            over(layer, piece, int(round(x * X)), int(round((y + h) * X)) - piece.shape[0] if foot else int(round(y * X)))
     return layer
 
 
@@ -595,28 +465,25 @@ def icon(out, sheet, frame, columns, size, at, scale_to=1.0, dim=1.0):
 
 
 def banner_piece(w_units, h_units):
-    """The overhaul's banner as Style.banner draws it covering w x h units: the aged banner over its
-    shadow (aged.banner()), premultiplied, and how far (pixels) the shadow reaches out round it; the
-    piece's corner goes that far up and left of the banner's."""
-    b, shadow = aged.banner()
-    s = BANNER_SCALE * X
-    pad = aged.BANNER_SHADOW_PAD
-    margins = (80, 48, 64, 48)  # Style.BANNER_MARGINS
-    scaled = resize(b, b.shape[1] * s, b.shape[0] * s)
-    piece = nine(scaled, [int(round(m * s)) for m in margins], w_units * X, h_units * X)
-    reach = int(round(pad * s))
-    under = resize(shadow, shadow.shape[1] * s, shadow.shape[0] * s)
-    out = nine(under, [int(round((m + pad) * s)) for m in margins], w_units * X + 2 * reach, h_units * X + 2 * reach)
-    over(out, piece, reach, reach)
+    """The banner as Style.banner draws it covering w x h units: vellum.py's over its shadow, premultiplied, and
+    how far (pixels) the shadow reaches out round it; the piece's corner goes that far up and left of the
+    banner's."""
+    reach = vellum.BANNER_PAD * X
+    margins = (136, 80, 108, 80)  # Style.BANNER_MARGINS
+    banner, shadow = [premul(cv2.imread(str(vellum.UI / name), cv2.IMREAD_UNCHANGED)) for name in ("banner.png", "banner_shadow.png")]
+    out = nine(shadow, [m + reach for m in margins], w_units * X + 2 * reach, h_units * X + 2 * reach)
+    over(out, nine(banner, margins, w_units * X, h_units * X), reach, reach)
     return out, reach
 
 
-def build(name, spec, shade, rolls):
+def build(name, spec):
     src = ROOT / spec["src"]
     orig = cv2.imread(str(src), cv2.IMREAD_UNCHANGED)
     if orig.shape[2] == 3:
         orig = np.dstack([orig, np.full(orig.shape[:2], 255, np.uint8)])
     H, W = orig.shape[:2]
+    spec, room = roomy(spec), spec.get("room", 0)
+    W += room
     rng = random.Random(spec.get("seed", hash(name) & 0xffff))
     out = np.zeros((H * X, W * X, 4), np.float32)
     # A board drawn on a picture (the kontor's and the transfer's coast): the picture, with what the
@@ -651,36 +518,32 @@ def build(name, spec, shade, rolls):
         # board's torn sides; a card shows its board's line and shadow, not its own.
         link = spec.get("on") or spec.get("edges_of")
         under = under_board(link, (H * X, W * X)) if link else None
-        layer = scroll((W, H), spec.get("scroll", [0, 0, W, H]), roll_dir, sides, spec.get("paper"), shade, rng, rolls, spec.get("sheet_at"), under,
-                       spec.get("roll_across", 1.0), spec.get("insets"))
+        layer = scroll((W, H), spec.get("scroll", [0, 0, W, H]), roll_dir, sides, spec.get("paper"), rng, spec.get("sheet_at"), under,
+                       spec.get("insets"), ripples(spec))
         aged.lay(out, layer, X, card=bool(spec.get("on")))
     for part in spec.get("scrolls", []):
         r = part.get("rolls", "")
-        layer = scroll((W, H), part["rect"], r, torn_sides(part, r), part.get("paper"), shade, rng, rolls)
+        layer = scroll((W, H), part["rect"], r, torn_sides(part, r), part.get("paper"), rng)
         aged.lay(out, layer, X)
         # A wash with a sixth field "sheet" (the start menu's drawings) is on the first sheet alone:
         # under the scrolls laid on it and the title.
         for w in spec.get("washes", []) if part is spec["scrolls"][0] else []:
             if w[5:] == ["sheet"]:
                 wash(out, *w[:5])
-    for f in spec.get("faded", []):
-        faded(out, orig, f[:4], f[4] if len(f) > 4 else 1.0, f[5] if len(f) > 5 else ())
     if spec.get("logo"):
         # The game's title (logo.py), its box's corner at the spec's place.
         lx, ly = spec["logo"]
         over(out, logo.layer(spec.get("language", "")), int(round(lx * X)), int(round(ly * X)))
     # The overhaul's own renders in place of the original's faded pictures and drawings
-    # (tools/comfyui/boards_art/): washed into the paper, or laid on it under the frames and wood.
+    # (tools/comfyui/boards_art/): washed into the paper, or laid on it under the frames.
     for w in spec.get("washes", []):
         if w[5:] != ["sheet"]:
-            wash(out, *w)
+            wash(out, *w, room=room)
     for d in spec.get("drawn", []):
         if d[5:] != ["over"]:
             drawn(out, *d[:5])
     for f in spec.get("frames", []):
         frame(out, f, PAPER_BGR / 255.0)
-    for shape in spec.get("wood", []):
-        wood(out, shape, spec.get("seed", 0))
     for d in spec.get("drawn", []):
         if d[5:] == ["over"]:
             # A picture in a recessed frame (the Chronik's globe) goes over the frame.
@@ -688,7 +551,7 @@ def build(name, spec, shade, rolls):
     for x, y, w, h in spec.get("banners", []):
         piece, reach = banner_piece(w, h)
         over(out, piece, int(round(x * X)) - reach, int(round(y * X)) - reach)
-    planks = [p[:4] for p in spec.get("planks", []) + spec.get("posts", [])]
+    planks = [p[:4] for p in spec.get("planks", [])]
     for index, p in enumerate(spec.get("planks", [])):
         x, y, w, h = p[:4]
         piece = plank_piece(w, h, p[4] if len(p) > 4 else [], p[5] if len(p) > 5 else index + spec.get("seed", 0))
@@ -698,12 +561,6 @@ def build(name, spec, shade, rolls):
         if len(p) > 6:
             # Of its own shade: the settings board's shut tabs.
             piece[..., :3] *= p[6]
-        over(out, piece, int(round((x - PLANK_PAD) * X)), int(round((y - PLANK_PAD) * X)))
-    # Upright planks (a cabinet's posts): a plank as long as the post is tall, turned a quarter.
-    for index, p in enumerate(spec.get("posts", [])):
-        x, y, w, h = p[:4]
-        piece = plank_piece(h, w, [], index + 1 + spec.get("seed", 0))
-        piece = np.ascontiguousarray(np.rot90(piece, 1))
         over(out, piece, int(round((x - PLANK_PAD) * X)), int(round((y - PLANK_PAD) * X)))
     for sheet, frame_index, columns, w, h, x, y, *how in spec.get("icons", []):
         icon(out, sheet, frame_index, columns, (w, h), (x, y), *how)
@@ -748,19 +605,13 @@ def in_languages(specs):
 
 
 def main():
-    kit = sys.argv[1]
-    only = set(sys.argv[2:])
-    if not only or "plank" in only:
-        make_plank(kit)
-    if not only or "banner" in only:
-        aged.write_banner()
-    specs = in_languages(json.loads(SPEC.read_text()))
-    shade = cv2.imread(str(Path(kit) / "parchment_shade.png"), cv2.IMREAD_GRAYSCALE)
-    rolls = banner_rolls()
-    for name, spec in specs.items():
-        if name.startswith("_") or (only and name not in only):
-            continue
-        build(name, spec, shade, rolls)
+    only = set(sys.argv[1:])
+    if not only or "code" in only:
+        vellum.write_planks()
+        vellum.write_banner()
+    for name, spec in in_languages(json.loads(SPEC.read_text())).items():
+        if not name.startswith("_") and (not only or name in only):
+            build(name, spec)
 
 
 if __name__ == "__main__":

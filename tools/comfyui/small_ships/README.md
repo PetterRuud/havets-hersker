@@ -18,7 +18,7 @@ list's shadows are the outlines of the first sheet, so after a change to that:
 
     $PY tools/comfyui/small_ships/small_sheets.py render [fluyt ...]    # three minutes for all
     $PY tools/comfyui/boards_art/make_art.py                            # pieces/ships_hulls.png
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR ships                    # assets/dialogs/ny/x4/ships.png
+    $PY tools/comfyui/ui/dialogs_ny.py ships                    # assets/dialogs/ny/x4/ships.png
     Godot --headless --path . --import
 
 In the game: `.shots/check_kontor_ny.gd`, `.shots/check_battle_ny.gd -- ny`, `.shots/check_boards_art_ny.gd` and

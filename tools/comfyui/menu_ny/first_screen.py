@@ -11,7 +11,7 @@ Writes assets/menu/ny/first/:
   DBACK1 (assets/menu/back.png, assets/<language>/menu/back.png; not tracked). Without the empty room at its
   sides, so that each lies in the middle.
 
-    PYTHON -I tools/comfyui/menu_ny/first_screen.py KIT_DIR     # KIT_DIR: ../ui/board_kit.py's
+    PYTHON -I tools/comfyui/menu_ny/first_screen.py
 
 A new file is imported as the others there: compress/mode=1, compress/lossy_quality=0.9, mipmaps/generate=true.
 """
@@ -63,12 +63,11 @@ def table():
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
-def scroll(kit):
+def scroll():
     w, h = SCROLL
     size = (w + 2 * PAD, h + 2 * PAD)
-    shade = cv2.imread(str(Path(kit) / "parchment_shade.png"), cv2.IMREAD_GRAYSCALE)
     out = np.zeros((size[1] * boards.X, size[0] * boards.X, 4), np.float32)
-    layer = boards.scroll(size, [PAD, PAD, w, h], "tb", "lr", None, shade, random.Random(SEED), boards.banner_rolls())
+    layer = boards.scroll(size, [PAD, PAD, w, h], "tb", "lr", None, random.Random(SEED))
     aged.lay(out, layer, boards.X)
     return boards.unpremul_u8(out)
 
@@ -88,7 +87,7 @@ def save(name, bgra):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(OUT / "table.jpg"), table(), [cv2.IMWRITE_JPEG_QUALITY, 90])
-    save("scroll.webp", scroll(sys.argv[1]))
+    save("scroll.webp", scroll())
     for language in ("", *logo.PLACES):
         save("title%s.webp" % ("_" + language if language else ""), title(language))
 

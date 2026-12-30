@@ -1,16 +1,18 @@
 """The drawings the original paints into its boards and the port card, made for Grafikk: ny from the
-masters art_render.py renders (render/<id>.png, git-ignored):
+masters objects_render.py and art_render.py render (render/<id>.png, git-ignored):
 
-    PYTHON -I tools/comfyui/boards_art/make_art.py [render [ID ...]] [boards KIT_DIR]
+    PYTHON -I tools/comfyui/boards_art/make_art.py [render [ID ...]] [boards]
 
-render first renders the masters (all, or the ids given) in one Blender run; the pictures are then
-made from the masters there are:
+render first renders the masters (all, or the ids given); the pictures are then made from the masters there are:
 
     assets/map/ny/x4/card_kontor.png   the port card's kontor button (57 x 54 at four times)
     assets/map/ny/x4/card_yard.png     the port card's yard, frame 0 the ribs, frame 1 the hull
-    pieces/fort_castle.png             the fort board's castle (both fort boards), board 8..132 x 24..138
-    pieces/factory.png                 the factory board's building, board 36..140 x 44..130
-    pieces/arsenal_kontor.png          the arsenal's kontor, in the original's 148, 62, 64 x 52
+    assets/info/ny/x4/quill.png        the book's inkwell and quill
+    pieces/castle.png, factory.png     the fort boards' castle and the factory board's building
+    pieces/hold.png, hull.png          the fleets' holds: our own with its beams, a strange one's planked stern (drawn here)
+    pieces/shelf.png, cabinet.png      the arsenal's shelf and the port card's three
+    pieces/arsenal_kontor.png          the arsenal's kontor, from the harbor view's own (assets/harbor/ny/parts)
+    pieces/parrot.png                  the first help's parrot
     pieces/chronicle_globe.png         the Chronik's globe on black, its frame's 98 x 97: frame 0
                                        of the ny globe film (tools/comfyui/films_ny/globe.py), which
                                        turns over it on a clear background
@@ -21,30 +23,19 @@ made from the masters there are:
                                        AUSWERTUNG's paper, from the painting in papers_ny
     pieces/harbour_wash.png            the fleet board's harbour, a shading of its paper
 
-The pieces are what tools/comfyui/ui/dialogs_ny.json (fort_board, arsenal, factory, ships,
-chronicle, finance_panel, fleet_panel) and tools/comfyui/battle/boards/boards_ny.json (fort_hold, intro,
-results) lay on the boards in place of the original's drawing ("drawn", with their line and
-shadow) or its faded picture ("washes"); boards KIT_DIR rebuilds those boards
-(board_kit.py's KIT_DIR) and writes the comparisons into .shots/boards_art/.
+The pieces are what tools/comfyui/ui/dialogs_ny.json and tools/comfyui/battle/boards/boards_ny.json lay on the boards
+in place of the original's drawing ("drawn") or its faded picture ("washes"); boards rebuilds the boards that have
+them and writes the comparisons into .shots/boards_art/.
 
-The card's kontor, the arsenal's kontor, the castle and the factory take the overhaul's icon line
-and shadow (tools/comfyui/icons/commands/make_sheets.py: a 2.5 px line of 0c0c0c round the outline
-and the outlined shape again in 482410 three pixels down and right, at four times). The yard has no
-line (round its ribs it read as a black cage at 54 x 38), its sand fading out at its edge. The kontor
-is fitted into the box the original's picture fills, so it stands where that stood and as large; the
-yard, the castle and the factory are rendered in the original's own pixels.
+What the original presses into its paper is rendered in the board's own pixels (OBJECTS), so the arrows, the numbers
+and the stock's pictures the game draws lie where they do on the original's; its wood, stone, tiles and coins are
+made here (textures(), coins()), and pressed() gives it the dark edge and the light rim it has in the paper.
 
-A wash is the render's light against its own blurred light (the picture without its large shapes),
-matched quantile by quantile to the original's faded picture as dialogs_ny.faded() carried it (its
-light against its paper, at the board's strength) over the same rect, so the new picture is as faint
-as the old; the shadows are warmed (blue taken down more than red) as sepia. It is stored over the
-whole board at twice its size as a 16-bit PNG (32768 leaves the paper as it is).
+A wash is a shading: how much lighter or darker than the bare paper it makes it, its shadows warmed (blue taken down
+more than red) as sepia, stored over the whole board at twice its size as a 16-bit PNG (32768 leaves the paper as it is).
 
 PYTHON is ~/Developer/ComfyUI/.venv/bin/python (OpenCV, numpy).
 """
-import json
-import math
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -64,9 +55,8 @@ sys.path.insert(0, str(ROOT / "tools/comfyui/icons/commands"))
 sys.path.insert(0, str(ROOT / "tools/comfyui/ui"))
 import make_sheets as MS  # noqa: E402
 import dialogs_ny as D  # noqa: E402
+import vellum as V  # noqa: E402
 
-PAD = int(math.ceil(MS.LINE_W))
-STEP = MS.STEP
 # The yard: how far its sand fades out at the edge (units), and the line round what stands off it
 # (0: none; a line round the ribs reads as a black cage at 54 x 38).
 SAND_FEATHER = 1.6
@@ -80,10 +70,10 @@ SEPIA = (1.3, 1.08, 0.9)
 GLOBE_FILM = ROOT / "tools/comfyui/films_ny/globe.py"
 
 
-# The first help's parrot (tools/blender/goods_icon.py's options): from its left side, leaning forward,
-# lit from the front; and the original's place of it with its perch on the board (units).
-PARROT_VIEW = ["yaw=-90", "elev=4", "ry=-11", "sun=-25", "sunel=35", "energy=4.6", "sky=0.9", "size=640"]
-PARROT_RECT = (315, 0, 104, 98)
+# What objects_render.py builds, and the box of its board (x0, y0, x1, y1) that each picture covers.
+OBJECTS = {"castle": (4, 30, 138, 140), "factory": (30, 40, 144, 132), "hold": (2, 34, 150, 150), "shelf": (2, 52, 150, 128),
+           "cabinet": (0, 36, 154, 132), "houses": (0, 0, 57, 54), "finance": (0, 0, 423, 383), "parrot": (0, 0, 104, 98), "quill": (0, 0, 161, 146)}
+TEXTURES = RENDER / "textures"
 
 
 def render(ids):
@@ -96,11 +86,14 @@ def render(ids):
         cmd = [BLENDER, "-b", "-P", str(GLOBE_FILM), "--", str(RENDER / "globe_film"), "frames=0", "scale=4", "samples=96"]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         (RENDER / "globe_film" / "000.png").replace(RENDER / "globe.png")
-    if "parrot" in ids:
-        ids.remove("parrot")
-        cmd = [BLENDER, "-b", "-P", str(ROOT / "tools/blender/goods_icon.py"), "--", str(ROOT / "tools/comfyui/first_help/models/parrot.glb"),
-               str(RENDER / "parrot.png")] + PARROT_VIEW
+    things = [i for i in ids if i in OBJECTS]
+    if things:
+        textures()
+        coins()
+        cmd = [BLENDER, "-b", "-P", str(HERE / "objects_render.py"), "--", str(TEXTURES), str(RENDER)]
+        cmd += ["%s=%s" % (i, ",".join(map(str, OBJECTS[i]))) for i in things]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ids = [i for i in ids if i not in OBJECTS]
     if ids:
         cmd = [BLENDER, "-b", "-P", str(HERE / "art_render.py"), "--", str(RENDER)] + ids
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -128,37 +121,111 @@ def to_u8(rgba):
     return np.clip(rgba * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
-def lined(img, box, size, align="bottom"):
-    """A master fitted into box (x0, y0, x1, y1, pixels of a picture size w, h) less the line and
-    shadow, centred across and standing on the box's foot (or centred), with the icons' line and
-    shadow; straight BGRA floats."""
-    x0, y0, x1, y1 = box
-    iw, ih = x1 - x0 - 2 * PAD - STEP, y1 - y0 - 2 * PAD - STEP
-    rgb, a = MS.fit(img, iw, ih)
-    oh, ow = a.shape
-    at = (x0 + PAD + (iw - ow) // 2, y0 + PAD + (ih - oh) if align == "bottom" else y0 + PAD + (ih - oh) // 2)
-    return MS.compose(rgb, a, size, at, False)
+# --- The textures of what is built (objects_render.py) --------------------------------------------
+
+def save_texture(name, colour, height):
+    TEXTURES.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(TEXTURES / (name + ".png")), to_u8(colour))
+    height = (height - height.min()) / np.ptp(height)
+    cv2.imwrite(str(TEXTURES / (name + "_h.png")), np.uint16(height * 65535))
 
 
-def lined_in_place(img):
-    """A master rendered on the board's own pixels, with the icons' line and shadow where it is."""
-    f = img.astype(np.float32) / 255
-    a = f[..., 3]
-    rgb = np.clip(np.where(a[..., None] > 1e-4, f[..., :3], 0), 0, 1)
-    grey = rgb @ np.float32([0.114, 0.587, 0.299])
-    rgb = grey[..., None] + (rgb - grey[..., None]) * MS.SATURATION
-    return MS.compose(np.clip(rgb, 0, 1), a, (img.shape[1], img.shape[0]), (0, 0), False)
+def masonry(rng, size, course, long_, joint, wild):
+    """Stones in courses over size x size units: how high each point stands (0 in the joints), and a number to
+    each stone, -1..1. wild: how far the joints stray (units)."""
+    n = size * X
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) / X
+    y, x = y + wild * V.fbm(rng, n, n, 22, 22, 3), x + wild * V.fbm(rng, n, n, 18, 18, 3)
+    row = np.floor(y / course).astype(int)
+    off, tone = np.minimum(y - row * course, (row + 1) * course - y), np.zeros((n, n), np.float32)
+    for r in range(row.min(), row.max() + 1):
+        here = row == r
+        ends = np.cumsum(np.r_[-long_ * rng.uniform(1, 2), long_ * rng.uniform(0.6, 1.45, int(size / long_ * 1.6) + 6)])
+        k = np.clip(np.searchsorted(ends, x[here]) - 1, 0, len(ends) - 2)
+        off[here] = np.minimum(off[here], np.minimum(x[here] - ends[k], ends[k + 1] - x[here]))
+        tone[here] = rng.uniform(-1, 1, len(ends))[k]
+    return np.sin(np.clip((off - joint / 2) / 0.6, 0, 1) * np.pi / 2), tone
+
+
+def calmed(wood, share):
+    """The wood with only this share of its grain."""
+    return cv2.GaussianBlur(wood, (0, 0), 12) * (1 - share) + wood * share
+
+
+def textures():
+    """The wood is the planks' (vellum.py), four boards of it, once with less grain; the castle's and the factory's stone; the houses'
+    rubble; and the roofs' tiles."""
+    rng = np.random.default_rng([V.SEED, 70])
+    boards = np.vstack([V.grain(rng, 160, 12) for _ in range(4)])
+    save_texture("wood", boards, cv2.GaussianBlur(boards.mean(2), (0, 0), 0.8))
+    calm = calmed(boards, 0.5)
+    save_texture("calm", calm, cv2.GaussianBlur(calm.mean(2), (0, 0), 0.8))
+    for name, size, stones, colour, spread, joints, seed in (("stone", 120, (2.5, 4.4, 0.3, 0.4), (80, 104, 114), 0.12, 0.38, 71), ("rubble", 60, (1.6, 2.6, 0.2, 0.5), (112, 140, 156), 0.05, 0.13, 73)):
+        rng = np.random.default_rng([V.SEED, seed])
+        high, tone = masonry(rng, size, *stones)
+        n = size * X
+        rough = V.fbm(rng, n, n, 9, 9, 4)
+        light = (1 + spread * tone + 0.22 * rough + 0.16 * V.fbm(rng, n, n, 130, 130, 3)) * (1 - joints + joints * high)
+        warm = np.clip(V.fbm(rng, n, n, 60, 60, 3) + 0.1, 0, 1)[..., None] * np.float32([-0.16, -0.05, 0.05])
+        save_texture(name, np.float32(colour) / 255 * light[..., None] * (1 + warm), high + 0.35 * rough)
+    rng = np.random.default_rng([V.SEED, 72])
+    down, across = 2.4, 1.5     # units from tile to tile
+    y, x = np.mgrid[0:24 * X, 0:30 * X].astype(np.float32) / X
+    row = np.floor(y / down)
+    at = (x + 0.5 * across * (row % 2)) / across
+    low, one = y / down - row, np.floor(at)     # how far down its row; which tile
+    hump = np.sqrt(np.clip(1 - ((at - one) * 2 - 1) ** 2, 0, 1))
+    tone = rng.uniform(-1, 1, (12, 20))[row.astype(int), one.astype(int) % 20]
+    light = (1 + 0.16 * tone + 0.15 * V.fbm(rng, *y.shape, 8, 8, 3)) * (0.55 + 0.45 * hump * (0.35 + 0.65 * np.clip(low * 3, 0, 1)))
+    save_texture("tiles", np.float32([44, 52, 150]) / 255 * light[..., None], hump * 0.8 + low * 0.9)
+
+
+def coins():
+    """The two faces of a coin: a cross with a ball in each corner, and a crowned shield; both in a ring of beads."""
+    n = 512
+    y, x = (np.mgrid[0:n, 0:n].astype(np.float32) + 0.5) / n * 2 - 1
+    r, at = np.hypot(x, y), np.arctan2(y, x)
+    step = lambda v, soft=0.012: np.clip(v / soft + 0.5, 0, 1)
+    ring = step(r - 0.93) + 0.7 * step(0.045 - np.abs(r - 0.68)) * step(np.cos(at * 40), 0.8) + 0.5 * step(0.02 - np.abs(r - 0.60))
+    letters = step(0.085 - np.abs(r - 0.80)) * step(np.sin(at * 23) + 0.7 * np.sin(at * 61), 0.4) * 0.8
+    cross = np.maximum(step(0.07 + 0.05 * r - np.abs(x)), step(0.07 + 0.05 * r - np.abs(y))) * step(0.54 - r)
+    balls = step(0.08 - np.hypot(np.abs(x) - 0.27, np.abs(y) - 0.27))
+    shield = step(0.30 - np.abs(x) - 0.55 * np.clip(y - 0.05, 0, 1) ** 1.5) * step(y + 0.22) * step(0.46 - y)
+    charge = shield * (0.7 + 0.5 * np.sign(x) * np.sign(y - 0.08)) + step(0.28 - np.abs(x)) * step(0.10 + 0.06 * np.cos(x * 34) - np.abs(y + 0.36)) * 0.9
+    rng = np.random.default_rng([V.SEED, 75])
+    for name, face in (("coin_a", cross + balls), ("coin_b", charge)):
+        high = cv2.GaussianBlur((ring + letters + face).astype(np.float32), (0, 0), 3)
+        worn = 1 + 0.12 * V.fbm(rng, n, n, 60, 60, 4)
+        save_texture(name, np.float32([74, 150, 196]) / 255 * ((0.62 + 0.38 * np.clip(high, 0, 1)) * worn)[..., None], high)
+
+
+def pressed(picture, deep=0.62, edge=0.26):
+    """A thing (premultiplied, X pixels a unit) lying in a hollow of the paper, as the original's do: dark close
+    round it, and past that the paper's edge catching the light, most at the lower right."""
+    a = picture[..., 3]
+    off = cv2.distanceTransform(np.uint8(a < 0.5), cv2.DIST_L2, 5) / X
+    dark = deep * np.exp(-(off / 1.5) ** 2)
+    rise = cv2.GaussianBlur(np.exp(-((off - 3.6) / 1.5) ** 2), (0, 0), 1.5)
+    wide = cv2.GaussianBlur(a, (0, 0), 5 * X)
+    slope = -(cv2.Sobel(wide, cv2.CV_32F, 1, 0) + cv2.Sobel(wide, cv2.CV_32F, 0, 1))
+    glow = rise * edge * np.clip(1 + slope / (np.abs(slope).max() + 1e-6), 0, 2)
+    room = np.minimum.outer(*[np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (1.5 * X), 0, 1) for n in a.shape])
+    dark, glow = dark * room, glow * room
+    out = np.dstack([np.float32([0.68, 0.90, 1.0]) * glow[..., None], glow]).astype(np.float32)
+    D.over(out, np.dstack([np.float32([0.02, 0.06, 0.10]) * dark[..., None], dark]).astype(np.float32), 0, 0)
+    D.over(out, picture, 0, 0)
+    return out
+
+
+def built(name):
+    x0, y0, x1, y1 = OBJECTS[name]
+    return cv2.resize(D.premul(master(name)), ((x1 - x0) * X, (y1 - y0) * X), interpolation=cv2.INTER_AREA)
 
 
 # --- The port card -------------------------------------------------------------------------------
 
 def card_kontor():
-    orig = cv2.imread(str(ROOT / "assets/map/card_kontor.png"), cv2.IMREAD_UNCHANGED)
-    h, w = orig.shape[:2]
-    box = [v * X for v in alpha_box(orig[..., 3].astype(np.float32) / 255)]
-    out = lined(master("kontor_card"), box, (w * X, h * X))
-    write(ROOT / "assets/map/ny/x4/card_kontor.png", to_u8(out))
-    return out
+    write(ROOT / "assets/map/ny/x4/card_kontor.png", D.unpremul_u8(pressed(built("houses"), 0.45, 0.10)))
 
 
 def yard_frame(frame):
@@ -190,52 +257,88 @@ def card_yard():
 
 # --- The boards' drawings -------------------------------------------------------------------------
 
-def castle():
-    out = lined_in_place(master("castle"))
-    write(PIECES / "fort_castle.png", to_u8(out))
+def objects():
+    """What lies in the paper of the fort's board, the factory's, the fleets' holds, the arsenal's and the port card."""
+    for name in OBJECTS:
+        if name not in ("houses", "finance", "parrot", "quill"):
+            write(PIECES / (name + ".png"), D.unpremul_u8(pressed(built(name))))
+    write(PIECES / "hull.png", D.unpremul_u8(pressed(hull())))
 
 
-def factory():
-    out = lined_in_place(master("factory"))
-    write(PIECES / "factory.png", to_u8(out))
+# A strange fleet's hull (GSECT frame 1, BSECT's; board pixels, HULL_BOX): its outline down the left side, its keel's
+# half width at its top and foot, how far apart its planks lie at the keel and how steeply they fall from it there.
+HULL_BOX = (2, 34, 146, 146)
+HULL_LINE = [(19.5, 39.5), (19.0, 54), (15.5, 66), (10.5, 78), (9.2, 92), (12.5, 107), (21, 120), (35, 131), (52, 138), (74.5, 140.4)]
+HULL_KEEL, HULL_KEEL_WIDE = 74.5, (4.4, 7.6)
+HULL_PLANKS = [(40, 0.16), (53, 0.20), (66, 0.24), (79, 0.30), (92, 0.38), (104, 0.48), (115, 0.60), (126, 0.74), (150, 0.9)]
 
 
-# The harbor's kontor as it was drawn for its model (refs/kontor.png): its outline, off its lawn, and the
-# upper edges of the bands over and under its second storey from the ground, by x (y above, y below).
-KONTOR_DRAWN = ROOT / "tools/comfyui/refs/kontor.png"
-KONTOR_OUTLINE = [
-    (287, 581), (584, 373), (923, 281), (923, 252), (940, 243), (1006, 236), (1060, 242), (1069, 252), (1069, 244), (1408, 143),
-    (1743, 520), (1728, 555), (1677, 571), (1657, 1428), (1635, 1435), (1465, 1507), (1465, 1512), (1343, 1562), (1343, 1556),
-    (964, 1728), (939, 1742), (913, 1729), (717, 1645), (717, 1651), (700, 1646), (591, 1604), (408, 1529), (377, 1519), (355, 605), (302, 622),
-]
-KONTOR_WALLS = (0.80, 0.80, 0.77)       # the pale walls made grey stone, as the original's (B, G, R)
-KONTOR_BANDS = [(355, 957, 1222), (908, 1135, 1418), (962, 1130, 1412), (1648, 890, 1150)]
-
-
-def kontor_drawn():
-    """The harbor's kontor with a storey less, as the original's house has three and is wider than high."""
-    img = cv2.imread(str(KONTOR_DRAWN))
-    h, w = img.shape[:2]
-    red = np.clip((img[..., 2].astype(np.float32) - img[..., 1] - 25) / 25, 0, 1)[..., None]     # the roof and the door
-    img = np.uint8(img * (red + (1 - red) * np.float32(KONTOR_WALLS)))
+def hull():
+    """The stern of a fleet that is not ours, its planks rising to the keel's post from both sides."""
+    k = 2 * X   # drawn at twice the size
+    x0, y0, x1, y1 = HULL_BOX
+    h, w = (y1 - y0) * k, (x1 - x0) * k
+    line = np.float32(HULL_LINE)
+    # Its corners rounded off, and the same on the other side.
+    fine = np.linspace(0, len(line) - 1, 181)
+    left = np.stack([np.interp(fine, np.arange(len(line)), line[:, i]) for i in (0, 1)], 1).astype(np.float32)
+    left[1:-1] = cv2.GaussianBlur(left, (1, 41), 0, sigmaY=11, borderType=cv2.BORDER_REPLICATE)[1:-1]
+    ring = np.concatenate([left, np.stack([2 * HULL_KEEL - left[::-1, 0], left[::-1, 1]], 1)])
     mask = np.zeros((h, w), np.uint8)
-    cv2.fillPoly(mask, [np.int32(KONTOR_OUTLINE)], 255, cv2.LINE_AA)
-    x = np.arange(w, dtype=np.float32)
-    at, over, under = np.float32(KONTOR_BANDS).T
-    over, under = np.interp(x, at, over), np.interp(x, at, under)
-    y = np.tile(np.arange(h, dtype=np.float32)[:, None], (1, w))
-    y = np.where(y < over, y, y + under - over).astype(np.float32)
-    return cv2.remap(np.dstack([img, mask]), np.tile(x, (h, 1)), y, cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+    cv2.fillPoly(mask, [np.int32(np.round((ring - [x0, y0]) * k * 16))], 255, cv2.LINE_AA, 4)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32) / k
+    y, x = y + y0, x + x0
+    side = np.abs(x - HULL_KEEL)
+    # Which plank a point lies on, and how far across it: the planks' seams are lines that fall away from the keel.
+    at, fall = np.float32(HULL_PLANKS).T
+    seams = np.stack([a + f * side + 0.0016 * side ** 2 for a, f in zip(at, fall)])
+    which = np.clip((y[None] >= seams).sum(0) - 1, 0, len(at) - 2)
+    upper, lower = np.take_along_axis(seams, which[None], 0)[0], np.take_along_axis(seams, which[None] + 1, 0)[0]
+    across = (y - upper) / (lower - upper)
+    rng = np.random.default_rng([V.SEED, 74])
+    wood, tones = np.zeros((h, w, 3), np.float32), rng.uniform(0.86, 1.12, (2, len(at)))
+    for half in (0, 1):
+        for i in range(len(at) - 1):
+            board = calmed(V.grain(rng, 80, 14), 0.55)
+            here = (which == i) & ((x > HULL_KEEL) == bool(half))
+            wood[here] = cv2.remap(board, (side * X).astype(np.float32), (np.clip(across, 0, 0.99) * 14 * X).astype(np.float32), cv2.INTER_LINEAR)[here] * tones[half, i]
+    gap = np.minimum(across, 1 - across) * (lower - upper)
+    height = 2.2 * np.clip(gap / 0.9, 0, 1) ** 0.6
+    # The post, broader at its foot, stands proud of the planks.
+    wide = np.interp(y, (39, 140), HULL_KEEL_WIDE)
+    post = np.clip((wide - side) * k / 2 + 0.5, 0, 1)
+    grain = cv2.resize(np.transpose(calmed(V.grain(rng, y1 - y0, 18), 0.55), (1, 0, 2)), (18 * k, h), interpolation=cv2.INTER_CUBIC)
+    cx = int((HULL_KEEL - x0 - 9) * k)
+    upright = wood.copy()
+    upright[:, cx:cx + 18 * k] = grain
+    wood = wood * (1 - post[..., None]) + upright * 0.95 * post[..., None]
+    height = height * (1 - post) + post * (4.5 + 1.5 * np.clip((wide - side) / 1.2, 0, 1))
+    # The whole of it round: it falls away at its sides and its foot.
+    inside = cv2.distanceTransform(np.uint8(mask > 127), cv2.DIST_L2, 5) / k
+    bulge = np.sqrt(np.clip(1 - (1 - np.clip(inside / 34, 0, 1)) ** 2, 0, 1))
+    light = V.lit(cv2.GaussianBlur((height * k / 2).astype(np.float32), (0, 0), 1.2), 0.9) * (0.36 + 0.72 * bulge)
+    light = light * (1 - 0.65 * np.exp(-(np.clip(y - 39.5, 0, 9) / 1.6) ** 2))
+    light = light * (1 - 0.5 * np.exp(-(np.clip(side - wide, 0, 99) / 1.4) ** 2) * (side > wide) * (x > HULL_KEEL))
+    a = (mask / 255.0).astype(np.float32)[..., None]
+    out = np.dstack([np.clip(wood * 0.98 * light[..., None], 0, 1) * a, a]).astype(np.float32)
+    return cv2.resize(out, ((x1 - x0) * X, (y1 - y0) * X), interpolation=cv2.INTER_AREA)
 
 
 def arsenal_kontor():
-    """In the original's rect (148, 62, 64 x 52), fitted into the box its drawing fills."""
+    """The harbor's kontor (tools/blender/harbor_view.py) in the original's rect (148, 62, 64 x 52), in the box its
+    drawing fills: it is the same house."""
     orig = cv2.imread(str(ROOT / "assets/harbor/arsenal.png"), cv2.IMREAD_UNCHANGED)
     rx, ry, rw, rh = 148, 62, 64, 52
     m = D.keep_mask(orig, (rx, ry, rw, rh), [], loose=True)[ry:ry + rh, rx:rx + rw]
-    box = [v * X for v in alpha_box(m.astype(np.float32))]
-    out = lined(kontor_drawn(), box, (rw * X, rh * X))
-    write(PIECES / "arsenal_kontor.png", to_u8(out))
+    x0, y0, x1, y1 = [v * X for v in alpha_box(m.astype(np.float32))]
+    house = D.premul(cv2.imread(str(ROOT / "assets/harbor/ny/parts/kontor.png"), cv2.IMREAD_UNCHANGED))
+    bx0, by0, bx1, by1 = alpha_box(house[..., 3])
+    house = house[by0:by1, bx0:bx1]
+    s = min((x1 - x0) / house.shape[1], (y1 - y0) / house.shape[0])
+    house = cv2.resize(house, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    out = np.zeros((rh * X, rw * X, 4), np.float32)
+    D.over(out, house, (x0 + x1 - house.shape[1]) // 2, y1 - house.shape[0])
+    write(PIECES / "arsenal_kontor.png", D.unpremul_u8(pressed(out, 0.35, 0.10)))
 
 
 def chronicle_globe():
@@ -265,10 +368,16 @@ SHIPS_YARD_BOX = (296, 12, 350, 53)  # the original sketch's ship and slip, meas
 
 
 def parrot():
-    """The parrot on its perch over the first help's top right corner (GPANELFH), the icons' line and
-    shadow round it."""
-    _, _, w, h = PARROT_RECT
-    write(PIECES / "parrot.png", to_u8(lined(master("parrot"), (0, 0, w * X, h * X), (w * X, h * X))))
+    """The parrot on its perch over the first help's top right corner (GPANELFH): the post goes into the paper and has
+    a soft shadow on it, as the branch's end has."""
+    bird = built("parrot")
+    y = np.arange(bird.shape[0], dtype=np.float32) / X
+    bird *= (1 - np.clip((y - 87) / 8, 0, 1) ** 1.5)[:, None, None]
+    lying = cv2.GaussianBlur(np.roll(bird[..., 3], (round(1.2 * X), round(1.6 * X)), (0, 1)), (0, 0), 1.5 * X)
+    lying *= 0.6 * np.clip((y - 63) / 5, 0, 1)[:, None]
+    under = np.zeros_like(bird)
+    under[..., 3] = lying
+    write(PIECES / "parrot.png", D.unpremul_u8(bird + under * (1 - bird[..., 3:])))
 
 
 def ships_hulls():
@@ -309,25 +418,6 @@ def ships_yard(frame1):
 
 # --- The washes ----------------------------------------------------------------------------------
 
-def original_shading(orig, rect, strength):
-    """dialogs_ny.faded()'s shading of the original's picture over rect, before its edge fade."""
-    x, y, w, h = rect
-    lum = orig[..., :3].astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
-    region = lum[y:y + h, x:x + w]
-    base = cv2.GaussianBlur(cv2.medianBlur(region.astype(np.uint8), 31).astype(np.float32), (0, 0), 12)
-    ratio = cv2.GaussianBlur(region / np.maximum(base, 1), (0, 0), 1.1)
-    return 1 + (ratio - 1) * strength
-
-
-def render_shading(img, scale, base_units):
-    """The render's light against its own blurred light (a Gaussian of base_units): what of the
-    picture is not its largest shapes, as faded() reads the original's; img is the board at scale
-    times its units. The base is wider than faded()'s, so a ship or the chest keeps its shade and
-    not only its edges: the renders' flat facets have less fine detail than the original's paint."""
-    lum = img[..., :3].astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
-    base = cv2.GaussianBlur(lum, (0, 0), base_units * scale)
-    return cv2.GaussianBlur(lum / np.maximum(base, 1), (0, 0), 0.8 * scale)
-
 
 def ink_lines(img, ink, low=70.0, high=260.0):
     """A faint ink line along the render's strong edges (a ship's outline against the sky, its masts
@@ -340,40 +430,10 @@ def ink_lines(img, ink, low=70.0, high=260.0):
     return 1 - ink * edge
 
 
-def wash(name, orig_path, rect, strength, base_units, spread=1.0):
-    """The render name washed for the board orig_path: its shading matched to the original's faded
-    picture over rect (units), spread times, the shadows warmed; written over the whole board at twice its size."""
-    orig = cv2.imread(str(ROOT / orig_path), cv2.IMREAD_UNCHANGED)
-    H, W = orig.shape[:2]
-    img = master(name)[..., :3]
-    scale = img.shape[1] // W
-    mine = render_shading(img, scale, base_units)
-    theirs = original_shading(orig, rect, strength)
-    x, y, w, h = rect
-    inset = 12
-    m_o = np.zeros((h, w), bool)
-    m_o[inset:h - inset, inset:w - inset] = True
-    m_r = cv2.resize(m_o.astype(np.uint8), (w * scale, h * scale), interpolation=cv2.INTER_NEAREST).astype(bool)
-    region = mine[y * scale:(y + h) * scale, x * scale:(x + w) * scale]
-    qs = np.linspace(0, 100, 201)
-    q_r = np.percentile(region[m_r], qs)
-    q_o = np.percentile(theirs[m_o], qs)
-    q_r = np.maximum.accumulate(q_r + np.arange(len(q_r)) * 1e-7)
-    matched = np.interp(mine, q_r, q_o)
-    matched = 1 + (matched - 1) * spread
-    out = np.dstack([np.where(matched < 1, np.power(np.maximum(matched, 1e-3), k), matched) for k in SEPIA])
-    out = cv2.resize(out, (W * 2, H * 2), interpolation=cv2.INTER_AREA)
-    path = PIECES / (name + "_wash.png")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(path), np.clip(out * 32768 + 0.5, 0, 65535).astype(np.uint16), [cv2.IMWRITE_PNG_COMPRESSION, 9])
-    print("wrote", path.relative_to(ROOT), out.shape[1], "x", out.shape[0], "16-bit",
-          "matched %.2f..%.2f" % (q_o[2], q_o[-3]))
-
-
 def toned(img, paper, depth, ink):
     """The picture's own light as shading: what its darkest hundredth, its bare paper (paper: that hundredth
     of its light) and its lightest make of the board's paper (depth: the darkest, the lightest; 1 leaves it),
-    with ink lines. Unlike render_shading() it keeps large dark shapes, a hull, whole."""
+    with ink lines. Large dark shapes, a hull, stay whole."""
     lum = img[..., :3].astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
     dark, bare, light = np.percentile(lum, 1), np.percentile(lum, paper), np.percentile(lum, 99.5)
     shade = np.interp(lum, [dark, bare, max(light, bare + 1)], [depth[0], 1.0, depth[1]]).astype(np.float32)
@@ -389,7 +449,7 @@ def out_of_paper(shade, fx, fy):
 
 
 def store(path, shade, size):
-    """A shading of a whole board, warmed as wash() does, at twice the board's size (units), in steps of 1/512
+    """A shading of a whole board, its shadows warmed (SEPIA), at twice the board's size (units), in steps of 1/512
     of the paper, finer than the board's own 8 bits."""
     out = np.dstack([np.where(shade < 1, np.power(shade, k), shade) for k in SEPIA])
     out = cv2.resize(out, (size[0] * 2, size[1] * 2), interpolation=cv2.INTER_AREA)
@@ -416,8 +476,20 @@ def battle():
     store(PIECES / "battle_wash.png", toned(opened, 70, (0.77, 1.03), 0.0), (640, 480))
 
 
+def finance():
+    """The statement's coins and chest: the table between them a shade darker than the bare paper, the coins
+    lighter than it, and all of it coming up out of the paper towards the scroll's edges."""
+    img = master("finance")
+    k = img.shape[1] / 423
+    lum = cv2.GaussianBlur(img[..., :3].astype(np.float32) @ np.float32([0.114, 0.587, 0.299]), (0, 0), 0.5 * k)
+    table = np.median(lum[int(290 * k):int(330 * k), int(20 * k):int(60 * k)])
+    dark, light = np.percentile(lum, 2), np.percentile(lum, 99)
+    shade = np.interp(lum, [dark, table, light], [0.66, 0.88, 1.18]).astype(np.float32)
+    store(PIECES / "finance_wash.png", out_of_paper(shade, 70 * k, 34 * k), (423, 383))
+
+
 def washes():
-    wash("finance", "assets/map/finance_panel.png", (30, 6, 366, 370), 0.7, 40, spread=1.3)
+    finance()
     battle()
     harbour()
 
@@ -428,10 +500,10 @@ DIALOG_BOARDS = ["fort_board", "arsenal", "factory", "ships", "chronicle", "fina
 BATTLE_BOARDS = ["fort_hold", "intro", "results"]
 
 
-def boards(kit_dir):
+def boards():
     py = sys.executable
-    subprocess.run([py, "-I", str(ROOT / "tools/comfyui/ui/dialogs_ny.py"), kit_dir] + DIALOG_BOARDS, check=True, cwd=ROOT)
-    subprocess.run([py, "-I", str(ROOT / "tools/comfyui/battle/boards/boards_ny.py"), kit_dir] + BATTLE_BOARDS, check=True, cwd=ROOT)
+    subprocess.run([py, "-I", str(ROOT / "tools/comfyui/ui/dialogs_ny.py")] + DIALOG_BOARDS, check=True, cwd=ROOT)
+    subprocess.run([py, "-I", str(ROOT / "tools/comfyui/battle/boards/boards_ny.py")] + BATTLE_BOARDS, check=True, cwd=ROOT)
 
 
 def flat(img, bg=(150, 190, 215)):
@@ -489,30 +561,28 @@ def compare():
     print("wrote", (SHOTS / "sheet.jpg").relative_to(ROOT))
 
 
-ALL = ["kontor_card", "yard_0", "yard_1", "castle", "factory", "globe", "parrot", "finance", "harbour"]
+ALL = [*OBJECTS, "yard_0", "yard_1", "globe", "harbour"]
 
 
 def main():
     args = sys.argv[1:]
-    kit_dir = None
-    if "boards" in args:
-        i = args.index("boards")
-        kit_dir = args[i + 1]
-        args = args[:i] + args[i + 2:]
+    build = "boards" in args
+    if build:
+        args.remove("boards")
     if args and args[0] == "render":
         render(args[1:] or ALL)
     card_kontor()
     frame1 = card_yard()[:, 54 * X:]
-    castle()
-    factory()
+    objects()
     arsenal_kontor()
     chronicle_globe()
     parrot()
+    write(ROOT / "assets/info/ny/x4/quill.png", D.unpremul_u8(built("quill")))
     ships_hulls()
     ships_yard(frame1)
     washes()
-    if kit_dir:
-        boards(kit_dir)
+    if build:
+        boards()
         compare()
 
 

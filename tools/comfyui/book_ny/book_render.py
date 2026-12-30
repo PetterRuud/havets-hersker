@@ -20,13 +20,8 @@ wheel and the battle's rose are made):
     ring_1..ring_6  the marks (15 x 15, not drawn by the game): an eight-sided gold ring of radius
                     1 to 6
 
-The quill (quill, 161 x 146) is the chart sides' Tripo inkwell (tools/comfyui/chart_sides/models/
-inkwell.glb) without its tray, the quill leant further over to the upper left and darkened to the
-original's black feather, seen from the front 30 degrees up; make_book.py fits it into the original's
-box.
-
 The page pictures are book_pages.py's (2 to 6) and the painter's (0 and 1: tools/comfyui/papers_ny).
-models/captain.glb is the bust the painter was shown for the first. page_camera and underbody are here for
+models/captain.glb is the bust the painter was shown for the first. page_camera is here for
 menu_ny/credits_render.py.
 """
 import math
@@ -34,7 +29,6 @@ import os
 import random
 import sys
 
-import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -105,69 +99,6 @@ def fit(objs, size, at=(0, 0, 0), yaw=0.0, by="max"):
     return objs
 
 
-def recolor(objs, rule):
-    """icon_render.py's recolor: texture pixels of hue rule["hue"] moved to rule["to"] (the captain's
-    purple skin patches)."""
-    import numpy as np
-    done = set()
-    for o in objs:
-        for slot in o.material_slots:
-            if slot.material is None or not slot.material.node_tree:
-                continue
-            for node in slot.material.node_tree.nodes:
-                img = getattr(node, "image", None)
-                if img is None or img.name in done:
-                    continue
-                done.add(img.name)
-                px = np.empty(len(img.pixels), np.float32)
-                img.pixels.foreach_get(px)
-                p = px.reshape(-1, 4)
-                r, g, b = p[:, 0], p[:, 1], p[:, 2]
-                mx, mn = p[:, :3].max(1), p[:, :3].min(1)
-                d = np.maximum(mx - mn, 1e-6)
-                h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
-                s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-                lo, hi = rule["hue"]
-                sel = (h >= lo) & (h <= hi) & (s > 0.15)
-                h2 = np.where(sel, rule["to"], h)
-                s2 = np.where(sel, s * rule.get("sat", 1.0), s)
-                v = mx
-                c = v * s2
-                hp = (h2 / 60) % 6
-                xx = c * (1 - np.abs(hp % 2 - 1))
-                z = np.zeros_like(c)
-                k = hp.astype(int)
-                rgb = np.select([k[:, None] == i for i in range(6)],
-                                [np.stack(t, 1) for t in ((c, xx, z), (xx, c, z), (z, c, xx), (z, xx, c), (xx, z, c), (c, z, xx))])
-                rgb += (v - c)[:, None]
-                p[sel, :3] = rgb[sel]
-                img.pixels.foreach_set(p.reshape(-1))
-                img.update()
-
-
-def darken(objs, value=0.14, saturation=0.4):
-    """Each material of objs copied with its base colour taken down to value (a Hue/Saturation node
-    between the texture and the shader)."""
-    for o in objs:
-        for slot in o.material_slots:
-            if slot.material is None:
-                continue
-            m = slot.material.copy()
-            slot.material = m
-            nt = m.node_tree
-            bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-            sock = bsdf.inputs["Base Color"]
-            hsv = nt.nodes.new("ShaderNodeHueSaturation")
-            hsv.inputs["Value"].default_value = value
-            hsv.inputs["Saturation"].default_value = saturation
-            if sock.is_linked:
-                src = sock.links[0].from_socket
-                nt.links.new(src, hsv.inputs["Color"])
-            else:
-                hsv.inputs["Color"].default_value = sock.default_value
-            nt.links.new(hsv.outputs["Color"], sock)
-
-
 def world(colour="b8ccdc", strength=0.6):
     w = bpy.data.worlds.new("sky")
     w.use_nodes = True
@@ -189,29 +120,6 @@ def ortho_top(frame_w, frame_h):
     sc.collection.objects.link(o)
     o.location = (0, 0, 200)
     o.rotation_euler = (0, 0, 0)
-    sc.camera = o
-
-
-def ortho_view(objs, elev, size, fill=0.94):
-    """icon_render.py's view: an orthographic camera elev degrees above the ground looking along +y,
-    fitted to the outline."""
-    sc = bpy.context.scene
-    sc.render.resolution_x = sc.render.resolution_y = size
-    e = math.radians(elev)
-    look = Vector((0, math.cos(e), -math.sin(e)))
-    right = Vector((1, 0, 0))
-    up = right.cross(look)
-    xs = [(o.matrix_world @ v.co).dot(right) for o in objs for v in o.data.vertices]
-    ys = [(o.matrix_world @ v.co).dot(up) for o in objs for v in o.data.vertices]
-    mid = right * (min(xs) + max(xs)) / 2 + up * (min(ys) + max(ys)) / 2
-    d = bpy.data.cameras.new("cam")
-    d.type = "ORTHO"
-    d.clip_end = 1000
-    d.ortho_scale = max(max(xs) - min(xs), max(ys) - min(ys)) / fill
-    o = bpy.data.objects.new("cam", d)
-    sc.collection.objects.link(o)
-    o.location = mid - look * 200
-    o.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
     sc.camera = o
 
 
@@ -240,62 +148,6 @@ def px(x, y, cx, cy):
 
 
 # --- The pieces ----------------------------------------------------------------------------------
-
-def piece_quill(out):
-    """The Tripo inkwell without its tray, the quill leant over to the upper left and black."""
-    objs = import_glb("tools/comfyui/chart_sides/models/inkwell.glb")
-    o = objs[0]
-    pot = Vector((0.078, 0.0, 0.36))  # the pot's axis at its mouth (measured on the model)
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
-    tray = [f for f in bm.faces if f.calc_center_median().z < 0.098]
-    bmesh.ops.delete(bm, geom=tray, context="FACES")
-    feather = [f for f in bm.faces if f.calc_center_median().z > 0.41]
-    # The quill as an object of its own, to lean it and to darken it.
-    out_bm = bmesh.new()
-    vmap = {}
-    for f in feather:
-        vs = []
-        for v in f.verts:
-            if v not in vmap:
-                vmap[v] = out_bm.verts.new(v.co)
-            vs.append(vmap[v])
-        nf = out_bm.faces.new(vs)
-        nf.material_index = f.material_index
-        nf.smooth = f.smooth
-    uv_src = bm.loops.layers.uv.active
-    if uv_src is not None:
-        uv_dst = out_bm.loops.layers.uv.new(uv_src.name)
-        for f, nf in zip(feather, out_bm.faces):
-            for l_src, l_dst in zip(f.loops, nf.loops):
-                l_dst[uv_dst].uv = l_src[uv_src].uv
-    bmesh.ops.delete(bm, geom=feather, context="FACES")
-    bm.to_mesh(o.data)
-    bm.free()
-    me = bpy.data.meshes.new("quill")
-    out_bm.to_mesh(me)
-    out_bm.free()
-    for m in o.data.materials:
-        me.materials.append(m)
-    q = bpy.data.objects.new("quill", me)
-    bpy.context.scene.collection.objects.link(q)
-    # Lean the quill: its tip from where the model has it to 58 degrees off upright, towards the
-    # left and a little towards the viewer.
-    pts = [v.co for v in me.vertices]
-    tip = max(pts, key=lambda p: (p - pot).length)
-    now = (tip - pot).normalized()
-    lean, toward = math.radians(50), math.radians(200)
-    want = Vector((math.sin(lean) * math.cos(toward), math.sin(lean) * math.sin(toward), math.cos(lean)))
-    turn = now.rotation_difference(want).to_matrix().to_4x4()
-    me.transform(Matrix.Translation(pot) @ turn @ Matrix.Translation(-pot))
-    darken([q], 0.16, 0.35)
-    objs = [o, q]
-    fit(objs, 2.0)
-    world("c8d4e0", 0.55)
-    sun(-50, 45, 4.0)
-    ortho_view(objs, 30, 640, fill=0.96)
-    render(out)
-
 
 def dart(tail, tip, lit, shade, barbs, notch, width=3.0, span=8.0):
     """An arrow of the rose from one frame pixel to another, its two halves in two colours as the original's: a thin
@@ -416,37 +268,7 @@ def page_camera(at, look, lens):
     E.camera(at, look, lens)
 
 
-def underbody(objs, depth, wood):
-    """A keel and bilge under a Tripo hull (they end a little under the waterline): a faceted wedge
-    along x under the hull's bottom, narrowing to the stem and the stern, so the hull stands whole on
-    the slip."""
-    lo, hi = bounds(objs)
-    pts = [v.co for o in objs for v in o.data.vertices if v.co.z < lo.z + 0.6]
-    xs = [p.x for p in pts]
-    x0, x1 = min(xs) + 0.4, max(xs) - 0.6
-    half = max(abs(p.y) for p in pts) * 0.95
-    bm = bmesh.new()
-    n = 8
-    rings = []
-    for i in range(n + 1):
-        t = i / n
-        x = x0 + (x1 - x0) * t
-        w = half * math.sin(math.pi * min(1.0, 0.12 + t * 0.88)) ** 0.7
-        d = depth * math.sin(math.pi * min(1.0, 0.08 + t * 0.92)) ** 0.5
-        z = lo.z + 0.05
-        rings.append([bm.verts.new((x, -w, z)), bm.verts.new((x, -w * 0.55, z - d * 0.7)), bm.verts.new((x, 0, z - d)),
-                      bm.verts.new((x, w * 0.55, z - d * 0.7)), bm.verts.new((x, w, z))])
-    for i in range(n):
-        for j in range(4):
-            bm.faces.new([rings[i][j], rings[i + 1][j], rings[i + 1][j + 1], rings[i][j + 1]])
-    bm.faces.new(list(reversed(rings[0])))
-    bm.faces.new(rings[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return B.from_bmesh(bm, "underbody", wood)
-
-
 PIECES = {
-    "quill": piece_quill,
     "rose": piece_rose,
     "gem": lambda out: piece_gem(out, False),
     "gem_lit": lambda out: piece_gem(out, True),

@@ -3,8 +3,8 @@ draws them in the originals' place; the boards are tools/comfyui/ui/dialogs_ny.p
 
 - credits.jpg (CR_BACK, credits.png): the pirate painted from credits_render.py's scene (papers_ny, issue #93)
   in the original's red and gold, the painting's brightness matched to the original's figure quantile by
-  quantile and coloured through its colours from dark to light, over a faceted ground whose facets take
-  the original's tones beneath them, with a few dark chart lines across it as the original's map has,
+  quantile and coloured through its colours from dark to light, over the old chart in dark red that lies
+  behind the original's: rough parchment, its rhumb lines and its dark lands at the original's places,
   and the title (tools/comfyui/ui/logo.py) where the original has it, each Nordic edition's its own. A half-scale JPEG (1280 x 960),
   as the other full-screen pictures.
 - sound_arrows.png (the sound and settings boards' and the Chronik's arrows): frames 2 and 3 of the
@@ -13,7 +13,6 @@ draws them in the originals' place; the boards are tools/comfyui/ui/dialogs_ny.p
     PYTHON -I tools/comfyui/menu_ny/menu_sheets.py [credits] [arrows]
 """
 import math
-import random
 import sys
 from pathlib import Path
 
@@ -24,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools/comfyui/ui"))
 import logo  # noqa: E402
+import vellum as V  # noqa: E402
 
 OUT = ROOT / "assets/menu/ny/x4"
 PIRATE = ROOT / "tools/comfyui/papers_ny/paint/pirate.jpg"
@@ -36,18 +36,31 @@ FIGURE = [(205, 290), (240, 200), (275, 140), (330, 110), (400, 130), (440, 200)
 RAMP = [(0, 0, 4), (0, 0, 56), (0, 12, 96), (0, 24, 142), (4, 52, 164), (14, 88, 180), (34, 126, 196), (86, 166, 220), (150, 206, 240)]
 LIGHT = 1.25    # a little lighter than it, as flat facets have no glints
 PLACE = (0.82, 58, 480)     # how large the painting is laid, its left edge and its foot: the hat stands under the title
-FACET = 34  # screen units between the ground's facet points
-LINES = 7  # dark chart lines across the ground
+# The chart behind him, measured on the original (screen units): its rhumb lines; its lands, the dark ones filled and
+# the one at the lower left only a coast; how light it is about some places (middle, reach, by how much); and the
+# brightness a fiftieth, a tenth ... of it has.
+RHUMBS = [((30, 0), (160, 480)), ((0, 104), (430, 474)), ((0, 308), (640, 118)), ((0, 308), (325, 480)), ((0, 31), (140, 0)), ((112, 0), (480, 440)), ((238, 0), (340, 480)), ((400, 0), (560, 440)),
+          ((437, 0), (520, 480)), ((518, 0), (640, 474)), ((604, 0), (640, 250)), ((630, 0), (640, 180)), ((640, 320), (170, 480))]
+LANDS = [([(136, 84), (182, 84), (186, 104), (180, 128), (168, 142), (158, 148), (146, 134), (138, 118), (130, 104)], 0.85),
+         ([(86, 292), (98, 300), (108, 290), (124, 284), (129, 298), (126, 314), (122, 328), (104, 332), (90, 330), (88, 312)], 0.75),
+         ([(536, 388), (560, 372), (592, 368), (602, 392), (596, 424), (612, 446), (604, 480), (492, 480), (500, 446), (520, 424), (534, 408)], 1.0),
+         ([(498, 26), (520, 14), (548, 8), (560, 0), (600, 0), (584, 14), (566, 26), (540, 30), (512, 36)], 0.7),
+         ([(300, 0), (316, 0), (326, 14), (324, 30), (314, 22), (306, 10)], 0.7), ([(560, 58), (590, 48), (600, 62), (576, 72)], 0.5)]
+COAST = [(18, 480), (26, 452), (32, 424), (36, 402), (54, 397), (82, 394), (92, 408), (96, 434), (100, 452), (84, 462), (60, 466), (46, 482)]
+LIGHTS = [((20, 260), (90, 110), 0.55), ((575, 200), (80, 60), 0.75), ((150, 30), (130, 40), 0.25), ((60, 430), (50, 40), 0.4), ((430, 270), (70, 60), 0.35), ((300, 120), (60, 30), 0.3),
+          ((90, 470), (300, 60), -0.35), ((620, 330), (90, 80), -0.4), ((190, 130), (100, 50), -0.45), ((560, 90), (110, 40), -0.35)]
+CHART_RAMP = [(0, 0, 0), (0, 0, 88), (0, 12, 118), (2, 38, 146), (10, 84, 184)]
+TONES = ((0, 0), (2, 1), (10, 5), (25, 13), (50, 21), (75, 30), (90, 42), (98, 62), (100, 96))
 
 
 def lum(bgr):
     return bgr.astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
 
 
-def ramp():
-    """RAMP at every brightness, 0..255."""
-    at = lum(np.float32(RAMP))
-    return np.stack([np.interp(np.arange(256), at, np.float32(RAMP)[:, c]) for c in range(3)], 1).astype(np.float32)
+def ramp(colours=RAMP):
+    """The colours at every brightness, 0..255."""
+    at = lum(np.float32(colours))
+    return np.stack([np.interp(np.arange(256), at, np.float32(colours)[:, c]) for c in range(3)], 1).astype(np.float32)
 
 
 def match(values, reference):
@@ -56,34 +69,51 @@ def match(values, reference):
     return np.interp(values, np.percentile(values, q), np.percentile(reference, q))
 
 
-def facets(original, w, h, rng):
-    """A ground of flat triangles, each the original's mean colour beneath it, a little varied."""
-    small = cv2.resize(original, (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
-    soft = cv2.GaussianBlur(small, (0, 0), 10 * SCALE)
-    step = FACET * SCALE
-    pts = []
-    for gy in range(-1, int(h / step) + 2):
-        for gx in range(-1, int(w / step) + 2):
-            pts.append((min(max((gx + rng.uniform(0.15, 0.85)) * step, 0), w - 1),
-                        min(max((gy + rng.uniform(0.15, 0.85)) * step, 0), h - 1)))
-    pts += [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
-    sub = cv2.Subdiv2D((0, 0, w, h))
-    for p in pts:
-        sub.insert((float(p[0]), float(p[1])))
-    out = np.zeros((h, w, 3), np.float32)
-    for t in sub.getTriangleList():
-        tri = np.array(t, np.float32).reshape(3, 2)
-        if (tri < -1).any() or (tri[:, 0] > w + 1).any() or (tri[:, 1] > h + 1).any():
-            continue
+def chart(w, h):
+    """The old chart the original's pirate stands before: rough parchment in dark red, its lines and its lands."""
+    rng = np.random.default_rng([V.SEED, 80])
+    k = SCALE
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32) / k
+    # Its roughness, a little longer across than down, lit from the upper left.
+    rough = V.fbm(rng, h, w, 26 * k, 40 * k, 6) + 0.45 * V.fbm(rng, h, w, 4 * k, 6 * k, 4) + 0.35 * V.fbm(rng, h, w, 1.2 * k, 1.8 * k, 2)
+    rough = rough.astype(np.float32)
+    light = (rough - np.roll(rough, (k, k), (0, 1)))
+    light = light / light.std()
+    clouds = V.fbm(rng, h, w, 90 * k, 130 * k, 4).astype(np.float32)
+    tone = 0.6 * light + 0.9 * rough / rough.std() + 0.7 * clouds / clouds.std()
+    for (cx, cy), (rx, ry), much in LIGHTS:
+        tone += 3.2 * much * np.exp(-((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)
+    order = np.linspace(0, 100, 201)
+    lit = np.interp(tone, np.percentile(tone, order), np.interp(order, *zip(*TONES))).astype(np.float32)
+    # The lands: their coasts frayed, darkest at the coast, a paler line inside it as an engraver shades it.
+    fray = np.dstack([V.fbm(rng, h, w, 9 * k, 9 * k, 5), V.fbm(rng, h, w, 9 * k, 9 * k, 5)]).astype(np.float32)
+    fray = fray / fray.std() * 2.2 * k
+
+    def frayed(mask):
+        gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
+        return cv2.remap(mask, gx + fray[..., 0], gy + fray[..., 1], cv2.INTER_LINEAR)
+    for outline, much in LANDS:
         mask = np.zeros((h, w), np.uint8)
-        cv2.fillConvexPoly(mask, np.round(tri * 16).astype(np.int32), 255, cv2.LINE_AA, 4)
-        sel = mask > 0
-        if not sel.any():
-            continue
-        colour = soft[sel].mean(0) * rng.uniform(0.86, 1.12)
-        a = (mask.astype(np.float32) / 255.0)[..., None]
-        out = out * (1 - a) + colour[None, None, :] * a
-    return out
+        cv2.fillPoly(mask, [np.int32(np.float32(outline) * k * 16)], 255, cv2.LINE_AA, 4)
+        mask = frayed(mask.astype(np.float32) / 255)
+        deep = cv2.distanceTransform((mask > 0.5).astype(np.uint8), cv2.DIST_L2, 5) / k
+        line = np.exp(-((deep - 7) / 1.1) ** 2) * 0.35 + np.exp(-((deep - 14) / 1.6) ** 2) * 0.2
+        lit *= 1 - much * np.clip(cv2.GaussianBlur(mask, (0, 0), 1.2 * k) * (0.95 - line), 0, 1)
+        lit *= 1 - 0.45 * much * cv2.GaussianBlur(mask, (0, 0), 7 * k)
+    coast = np.zeros((h, w), np.uint8)
+    cv2.polylines(coast, [np.int32(np.float32(COAST) * k * 16)], False, 255, 7 * k, cv2.LINE_AA, 4)
+    coast = frayed(coast.astype(np.float32) / 255)
+    lit *= 1 - 0.95 * np.clip(cv2.GaussianBlur(coast, (0, 0), 1.0 * k) * 1.2, 0, 1)
+    # The lines, drawn with a pen that runs dry here and there.
+    lines = np.zeros((h, w), np.uint8)
+    for a, b in RHUMBS:
+        cv2.line(lines, tuple(int(v * k * 16) for v in a), tuple(int(v * k * 16) for v in b), 255, k, cv2.LINE_AA, 4)
+    pen = np.clip(0.75 + 0.3 * V.fbm(rng, h, w, 14 * k, 14 * k, 3), 0.35, 1)
+    lit *= 1 - 0.95 * cv2.GaussianBlur(lines.astype(np.float32) / 255, (0, 0), 0.25 * k) * pen.astype(np.float32)
+    lut = ramp(CHART_RAMP)
+    at = np.clip(lit, 0, 254.9)
+    low = at.astype(int)
+    return lut[low] + (lut[low + 1] - lut[low]) * (at - low)[..., None]
 
 
 def off_green(img):
@@ -99,23 +129,7 @@ def off_green(img):
 def credits():
     original = cv2.imread(str(ROOT / "assets/menu/credits.png"))
     w, h = 640 * SCALE, 480 * SCALE
-    rng = random.Random(1997)
-    # The ground's tones without the original's title (its light letters and glow painted out).
-    x0, y0, x1, y1 = logo.BOX
-    lx, ly = CREDITS_LOGO
-    title = np.zeros(original.shape[:2], np.uint8)
-    box = (slice(ly, ly + y1 - y0), slice(lx, lx + x1 - x0))
-    title[box] = (lum(original[box]) > 110).astype(np.uint8) * 255
-    title = cv2.dilate(title, np.ones((9, 9), np.uint8))
-    ground = facets(cv2.inpaint(original, title, 9, cv2.INPAINT_TELEA), w, h, rng)
-    # The chart's lines: long straight strokes across, darker than the ground.
-    lines = np.zeros((h, w), np.float32)
-    for _ in range(LINES):
-        a = rng.uniform(0, math.pi)
-        cx, cy = rng.uniform(0, w), rng.uniform(0, h)
-        dx, dy = math.cos(a) * w * 1.5, math.sin(a) * w * 1.5
-        cv2.line(lines, (int(cx - dx), int(cy - dy)), (int(cx + dx), int(cy + dy)), 1.0, SCALE, cv2.LINE_AA)
-    ground *= (1 - 0.35 * cv2.GaussianBlur(lines, (0, 0), 0.6))[..., None]
+    ground = chart(w, h)
     # The figure: the painting's brightness matched to the original's figure, coloured through its ramp.
     painted, alpha = off_green(cv2.imread(str(PIRATE)))
     k, left, foot = PLACE

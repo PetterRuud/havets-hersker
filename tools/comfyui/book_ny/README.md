@@ -9,7 +9,7 @@ The pieces come from existing models and from Blender code:
 
 | Sheet | Original | New |
 |---|---|---|
-| `quill.png` | 161 x 146, the ink and quill (FassPos 65/320) | The chart sides' Tripo inkwell (`chart_sides/models/inkwell.glb`) without its tray, the quill leant over to the upper left and darkened to the original's black feather |
+| `quill.png` | 161 x 146, the ink and quill (FassPos 65/320) | The original's round pot in a cracked blue and white glaze and its black feather with a white shaft, built in code by `tools/comfyui/boards_art/objects_render.py` (`quill`, 2026-12-30; until then the chart sides' Tripo inkwell), without the line and shadow of the others, as the original's is |
 | `rose.png` | 70 x 88, the speed page's rose (chunk 4) | The ship from above, bow up, built in code in the original's pixels (a brown hull, white sails along her, two yards across), and eight thin arrows at the original arrows' places and colours: black ahead, red on the bows, yellow abeam, green on the quarters, blue astern |
 | `list_slider.png` | 96 x 24, the list's slider, plain and lit | A red gem in a gold bezel between two red arrows; in the lit frame gem and arrows are amber, as the original's are, with the lit treatment |
 | `scrollbar.png` | 8 x 204, the list's scroll bar | An eight-sided wooden rod with brass ends |
@@ -52,8 +52,8 @@ page meets the paper round it unbroken. The render is washed into it as the orig
 - The light is clipped to 0.62 to 1.06 of the paper.
 - The match is smoothed (`SMOOTH`): bare paper and open sky are nearly one light, and the match alone
   makes spots of their grain.
-- Where a picture lies, the paper has none of the book's facets, only its slow light and its grain
-  (`even`), so no triangles show through it.
+- The paper's own ripples go on under the picture. After `infoview.jpg` has changed the pages have to be made again
+  (`make_book.py`), or they show as a paler sheet on it.
 - It fades out towards the page's edges through a soft, cloudy border.
 - The shadows are warmer, with blue taken down more than red, as sepia.
 
@@ -66,7 +66,7 @@ From the repository root, one Blender at a time (`P="$HOME/Developer/ComfyUI/.ve
     $P tools/comfyui/book_ny/make_book.py render            # every master (about 8 min), then the sheets
     $P tools/comfyui/book_ny/make_book.py render page_3     # one master again (a page takes a minute or two), then the sheets
     $P tools/comfyui/book_ny/make_book.py                   # the sheets from the masters on disk
-    Blender -b -P tools/comfyui/book_ny/book_render.py -- tools/comfyui/book_ny/render quill rose
+    Blender -b -P tools/comfyui/book_ny/book_render.py -- tools/comfyui/book_ny/render rose
     Blender -b -P tools/comfyui/book_ny/book_pages.py -- tools/comfyui/book_ny/render page_6
 
 `BOOK_SAMPLES=12` (the pieces) or `MISSIONS_SAMPLES=16 MISSIONS_SCALE=0.7` (the pages) before a Blender run renders quickly for a look. The masters are in `render/`,

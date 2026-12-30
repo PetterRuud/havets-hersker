@@ -122,7 +122,6 @@ Blender. Where each is used:
 | `menu_ny/models/captain` | the credits |
 | `icons/small/models/handshake` | the treaty board's cooperation symbol |
 | `news_ny/models/sailor` | the small news board's films (a new one since 2026-12-29, made in Tripo Studio; its words are in `news_ny/README.md`) |
-| `first_help/models/parrot` | the first help's board |
 
 Four more, the battle's dolphin, shark, fish and kraken's head, were used until 2026-12-29 and are in git at `e04c0e6f`.
 
@@ -628,46 +627,45 @@ first hourglass of `build.py`.
 and `battle/boards/boards_ny.json`), so they keep the old ones until they are built again. After a change of the arrows,
 the controls, the wheel or the armory's icons:
 
-    PYTHON -I tools/comfyui/ui/dialogs_ny.py KIT_DIR arsenal fleet_hold fleet_hold_own fort_board menu_board help_bar
-    PYTHON -I tools/comfyui/battle/boards/boards_ny.py KIT_DIR hold fort_hold
+    PYTHON -I tools/comfyui/ui/dialogs_ny.py arsenal fleet_hold fleet_hold_own fort_board menu_board help_bar
+    PYTHON -I tools/comfyui/battle/boards/boards_ny.py hold fort_hold
     PYTHON -I tools/comfyui/menu_ny/menu_sheets.py arrows
 
 Rendering all the masters takes about 40 s in one Blender run. `.shots/check_icons_commands.gd` shoots
 the start menu, the chart's bar with a fleet card open, the ring two thirds round plain and lit, and
 the harbor, in Grafikk: ny (`.shots/icons_commands_*.png`).
 
-## The plank and the dialogs (2026-12-11)
+## The plank and the dialogs (2026-12-30)
 
-The overhaul's wooden plank and every dialog and board in Grafikk: ny, made in Blender and OpenCV
-with no Tripo model (no credits). Two tools in `tools/comfyui/ui/`:
+The planks, the banner and every dialog and board in Grafikk: ny, made anew for issue #18 in the look of the harbor and
+the town views and closer to the original's: a yellow parchment with ripples, burnt and frayed edges, rolls with a hard
+light on them and dark, sawn oak with a frayed end. No model and no credits. (The boards of 2026-12-11 were cut from
+three low-poly planks and a faceted sheet that Blender rendered, `board_kit.py`, and the banner was the owner's own of
+2026-12-08; all in git at `76c4da46`.) Two tools in `tools/comfyui/ui/`:
 
-- `board_kit.py` (Blender): three low-poly boards, 256 x 32 screen units each, their tops in long
-  faceted strips along the grain, chamfered edges and chipped ends, lit from the upper left as the
-  banner's rolls are; and a 640 x 480 parchment sheet in large flat facets (grey, coloured later).
-  Four pixels a unit. About 50 s.
+- `vellum.py`: what every board is made of, each a height field with a light on it from the upper left (`lit()`):
+  - `sheet(lie)`, the parchment, in three kinds: its ripples up and down between rolls at the left and right, "across"
+    between rolls at the top and foot, "calm" for a paper without rolls. Every paper is cut from it at a place of its own,
+    so a card meets the board beneath it unbroken;
+  - `cut()`, `torn()` and `wear()`, the edge: frayed, burnt brown and black, with deep notches here and there;
+  - `roll()`, the sheet wound up, with its outer edge as a line along it and its ends hollow, 21 units wide as the
+    original's; `rolled_on()` is the dark its bend leaves on the paper beside it;
+  - `plank()` and `grain()`, a board sawn along a trunk: long arches of growth rings, dark pores, chipped ends, its colours
+    measured on the original's.
 
-      Blender -b -P tools/comfyui/ui/board_kit.py -- KIT_DIR
+  Run by itself it writes what the game's code draws: `assets/ui/ny/plank.png` (`Style.plank(size, seams, board)`, a
+  nine-slice of any length and height out of three boards), `plank_seam.png` (laid where the original splits a plank between
+  its buttons), `banner.png` (`Style.banner`, a nine-slice too: the rolls and the torn edges keep their size) and
+  `banner_shadow.png`, drawn behind it.
 
-- `dialogs_ny.py` (OpenCV): casts the boards' shadow and stacks them into `assets/ui/ny/plank.png`
-  (since 2026-12-28 at 0.84 of the render's light, `PLANK_TONE`: the owner found the words on them hard to
-  read, and the original's planks are darker, 86 of 255 in the mean over its boards where ours had 102;
-  `.shots/first/plank_measure.py`. The holds and cabinets of boards keep the shade they had)
-  (`Style.plank(size, seams, board)`, a nine-slice of any length and height, with a seam laid where the
-  original splits a plank between its buttons; `assets/ui/ny/plank_seam.png`), then draws every
-  board of `dialogs_ny.json` again in its original's size and layout at four times the pixels into
-  `assets/<folder>/ny/x4/<name>.png`, which `Style.art` draws in the original's place. A board is the
-  sheet coloured to the banner's paper with straight-sided torn edges, the banner's own rolls (left
-  and right, or turned for top and bottom) at the banner's scale, recessed frames where a film or
-  picture goes, the plank at each original plank's place, wood shapes of boards for the holds and the
-  harbor card's cabinet, the overhaul's low-poly icons where the original paints them into the board
-  (the arsenal), and the green gauges drawn at the original's places in its four greens (until
-  2026-12-27 they were copied from it; a ny picture holds none of the original's pixels now). The kontor, the transfer and the book
-  keep their photo and get new paper, planks and a banner for the title scroll, as half-scale JPEGs. A
-  card laid on another board (the port card's lower half, the holds) takes the paper beneath it from
-  the same place on the sheet, so the two meet unbroken, and since 2026-12-11 that board's torn edges
-  too ("The aged parchment", below).
+- `dialogs_ny.py` draws every board of `dialogs_ny.json` in its original's size and layout at four times the pixels into
+  `assets/<folder>/ny/x4/<name>.png`, which `Style.art` draws in the original's place. A board is its scroll, recessed
+  frames where a film or picture goes, a plank of its own at each original plank's place (no two alike), what the original
+  presses into its paper ("The boards' drawings" below), the redrawn icons where the original paints them into the board
+  and the green gauges in its four greens. The kontor, the transfer and the book are half-scale JPEGs. The specs' words are
+  explained in the file's own `_about`.
 
-      PYTHON -I tools/comfyui/ui/dialogs_ny.py KIT_DIR [name ...]
+      PYTHON -I tools/comfyui/ui/dialogs_ny.py [name ...]     # all of them take about 3.5 min; "code" is the banner and the planks
 
 `.shots/check_dialogs_ny.gd` shoots each board in both looks into `.shots/dialogs_ny/`, and
 `.shots/dialogs_ny_sheet.py` puts them side by side in `.shots/dialogs_ny/sheet.png`.
@@ -682,7 +680,7 @@ harbor's `assets/models/ships/tripo/`, the fort the harbor's Tripo fort, the tow
 buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. The tools are in
 `tools/comfyui/battle/boards/`:
 
-- `boards_ny.py` (OpenCV, with `dialogs_ny.py`'s pieces and `board_kit.py`'s KIT_DIR), from
+- `boards_ny.py` (OpenCV, with `dialogs_ny.py`'s pieces), from
   `boards_ny.json`: `intro.jpg` (BINTRO: a wood ground, a torn scroll, the recessed frame the chart
   goes in, the original's faded ships as shading on the paper), `panel.png` (BPANELX chunk 1, a
   scroll rolled at top and bottom with its plank, casting the aged parchment's shadow on the intro's
@@ -695,7 +693,7 @@ buildings (`tools/blender/town_buildings.py`), the rest built in Blender code. T
   `results_fort_left.jpg` and `_right.jpg`, cut from the new pages with the original patch's darkness
   multiplied in. About 15 s.
 
-      PYTHON -I tools/comfyui/battle/boards/boards_ny.py KIT_DIR [name ...]
+      PYTHON -I tools/comfyui/battle/boards/boards_ny.py [name ...]
 
 - `battle_render.py` (Blender): the masters of the symbols and controls (`icons.json`) into
   `render/`, through the command icons' renderer and builders (`tools/comfyui/icons/commands/`, whose
@@ -931,7 +929,7 @@ twice as broad as the original's and other masts, and the wreck was two flags on
   original too, so they come from the same pictures.
 - `small_ships/small_sheets.py` lays the six sheets; the rules for each are at its head.
 - `small_ships/README.md` has what was measured, and what in the original is a slip that is kept.
-- The yard list's shadows are the outlines of `result_ships.png`, so `boards_art/make_art.py` and `ui/dialogs_ny.py KIT_DIR
+- The yard list's shadows are the outlines of `result_ships.png`, so `boards_art/make_art.py` and `ui/dialogs_ny.py
   ships` run after it.
 
       Blender -b -P tools/comfyui/small_ships/small_view.py -- tools/comfyui/small_ships/render samples=96   # 3 minutes
@@ -968,8 +966,8 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
     - the list's slider: a red gem in a gold bezel between two red arrows, gem and arrows amber in the lit frame;
     - the scroll bar: an eight-sided wooden rod with brass ends;
     - the small scroll and the ten rings (`slider.png`, `marks.png`), which the game does not draw.
-  - The quill is the chart sides' Tripo inkwell without its tray, the quill leant to the upper left
-    and blackened as the original's.
+  - The inkwell with its quill is `boards_art/objects_render.py`'s (`make_art.py render quill`, 2026-12-30): the original's
+    round pot in a cracked blue and white glaze and its black feather, hair by hair, with the white shaft.
 - `book_pages.py` (Blender) renders five of the seven page pictures (since 2026-12-29, in place of low-poly
   scenes and two paintings), after the originals and from where they are seen, with the mission pictures' and the news films' kits:
   the harbor with the three-master moored on the right and the landing stage on the left; the open chest
@@ -987,7 +985,6 @@ tools are in `tools/comfyui/book_ny/` (its README has the details):
   - The pages are washed onto the new book's paper, cut from `infoview.jpg` at the page's place.
     Each page's light is matched quantile by quantile to the original page's, so the pictures stay
     as faint as the originals', spread 1.45 times or more, faded at the edges and warmed in the shadows.
-    The book's facets are taken out of the paper where a picture lies.
   - `topics.jpg` is a JPEG at 2x, as `infoview.jpg` is.
   - It also writes the comparisons, the original over the new: `.shots/book_ny/sheets_compare.png`
     and `pages_compare.jpg`.
@@ -1125,7 +1122,7 @@ place; no code changed and no Tripo model was made (no credits). The tools are i
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
     $BLENDER -b -P tools/comfyui/kontor_ny/top_render.py -- [kontor] [tback01] [tback02] [tback03]   # the kontor ~2 min, a sea ~15 s
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR kontor tback01 tback02 tback03
+    $PY tools/comfyui/ui/dialogs_ny.py kontor tback01 tback02 tback03
     $PY tools/comfyui/kontor_ny/wings.py                                                             # what lies beside the boards
     $PY tools/comfyui/kontor_ny/kontor_sheets.py render    # the masters (~20 s), the sheets
 
@@ -1135,40 +1132,12 @@ ship, the fort's kontor), the transfer with a second fleet and a ship marked on 
 three seas, and the harbor's fort and ship boards, in both looks; `.shots/kontor_ny_sheet.py` puts
 them side by side as `.shots/kontor_ny/<name>-pair.png` and `sheet.png`.
 
-## The aged parchment (2026-12-11)
+## How the boards lie (2026-12-11, 2026-12-30)
 
-The user, looking at the port card: "The banners and dialogs need some kind of outline or box shadow
-and maybe some small texture so they look a bit aged", and the port card's flag had its shadow above
-it. One treatment, `tools/comfyui/ui/aged.py`, ages the banner (`Style.banner`) and every board
-`dialogs_ny.py` and the battle's `boards_ny.py` draw, so they all read as the same old paper:
-
-- the paper's marks, multiplied into the paper and the rolls: faint fibres, a fine grain, soft clouds,
-  a few stains with a darker tide line and rusty foxing spots in loose clusters. They are made once
-  over the whole parchment sheet (`board_kit.py`'s, 640 x 480 units) and cut at the paper's own place
-  on it, so a card meets the board beneath unbroken;
-- wear: the paper browned and darkened towards its torn edges, the most in the notches and corners,
-  in a band whose width wanders. A side that is not torn (under a roll, at the picture's border, a
-  card's straight side) gets none;
-- a thin dark outline (`Style.INK`, a little darker) just outside the sheet, paper and rolls
-  together, 0.6 units wide;
-- a soft drop shadow, 1.25 units right and 2.5 down, blurred 1.75, laid under each scroll where its
-  picture has room (below the torn edges, round the rolls) and faded out before the picture's border.
-  On the full-screen boards (the kontor, transfer, book, pre-battle screen and AUSWERTUNG) it falls on
-  the photo or the wood. Round the rolls the boards' pictures leave about two units, so the shadow is
-  tighter there than under the paper.
-
-Three strengths were shot in the game before choosing (`.shots/aged_ny/options/sheet.png`, before |
-light | medium | strong); `aged.STRENGTH` is "medium": the outline and shadow are clear on the busy
-chart and the harbor, the marks show on a second look, and the text reads as before. "light" hardly
-shows the marks; "strong" makes the foxing busy behind the text. `aged.PRESETS` holds all three.
-
-The banner: `aged.py` (or `dialogs_ny.py` with "banner") writes `assets/ui/ny/banner_aged.png` (the
-user's `banner.png` aged, the outline in its file's margin, the wear only between the rolls) and
-`banner_shadow.png` (its shadow, `BANNER_SHADOW_PAD` 16 file pixels larger all round). `Style.BANNER`
-points at the aged file; `Style.banner` adds the shadow as a nine-slice child drawn behind the banner
-(`show_behind_parent`) with the margins grown by the pad, which follows the banner's size, so the
-banner and the bar's and title's texts on it stay where they were. The boards' title banners (the
-kontor, transfer, AUSWERTUNG) are the same aged banner over the same shadow (`banner_piece`).
+`tools/comfyui/ui/aged.py` lays a scroll on its picture: a thin dark outline just outside the sheet, paper and rolls
+together, and a soft drop shadow, 1.25 units right and 2.5 down, where its picture has room, faded out before the picture's
+border. On the full-screen boards it falls on the photo or the wood. Round the rolls the boards' pictures leave about two
+units, so the shadow is tighter there than under the paper.
 
 Cards and the boards cut from one scroll: a card lying on a board (`"on": [board, x, y]` in
 `dialogs_ny.json`: the harbor card, the holds, the harbor's fort board and hold, the battle's holds) is
@@ -1181,27 +1150,29 @@ harbor's holds had a torn side of their own inside the board's paper); now they 
 port card's paper is taken from the fleet card's place on the sheet (`sheet_at` 152), so the holds the
 fleet hover lays on it match it as well.
 
-The fleet card's scroll and those cut from it had their paper from x 9.5 while the planks and the hull
-began at 10 to 13, so the hold lay on the paper's edge (the original's paper begins at 0). Since
-2026-12-28 `scroll` and `insets` in the specs set the paper from x 4 and the planks and the hull begin
-at 12, with 8 units of paper to their left.
+Room at the left (2026-12-30, the owner's wish): the original's boards have their words, planks and drawings at the very
+edge of the paper, or of the plank, at the left. A board with `"room": n` in its spec is made n units wider than the original's
+there (`roomy()`; every place is still given from the original's corner), and `BoardPicture` (`src/view/ui/board_picture.gd`)
+draws what it has more to the left of the original's place, so all that lies on the board, and every click, stays where it was,
+and the classic look is as it was. The fleet card's family (its panels, the holds, the port card, both fort boards, the
+harbor's fleet board, the arsenal, the battle's panel) has 12, the chart's list and its options 8. The planks with words on
+them begin 6 units further left than the original's. The book's list and small map have wider sheets on the same full-screen
+picture, and the remake's own report keeps clear of its rolls (`Style.parchment_box`).
 
 The flag places: the port card, fleet card, short port card, harbor's fleet board and battle panel
 kept the original's black flag place, the treaty board its four, and the factory board the
 original's pixel flag; the live flags are drawn over them, and as the new cloth flags carry their own
 line and shadow the old ones showed as a dark band beside them. They are no longer copied.
 
-The planks keep their own shadow and are not aged (rebuilt byte-identical).
-
-The rolls: the banner's roll with its shaded fold is about 30 units wide where the originals' are
-about 20, which only matters where the code draws close to it: the object list's flags (at x 24) lay
-on the fold. That board's rolls are narrowed to 0.68 of their width (`"roll_across"` in
-`dialogs_ny.json`, the knobs keeping their height), so the flags stand on the paper as in the
-original (`.shots/aged_ny/object_list.png`, classic | ny).
+The harbor's arsenal slides out over the fleet's board and the original's is one scroll with it, so its picture has a roll
+at its top alone (`"rolls": "t"`) and takes the fleet card's edges at its foot. The board under it has an upper roll of its
+own, whose ends stuck out beside the arsenal: `Harbor._cut_board` hides that roll while the arsenal is out.
 
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR               # the plank, the banner and every board, ~2 min
-    $PY tools/comfyui/battle/boards/boards_ny.py KIT_DIR     # the battle's boards, ~20 s
+    $PY tools/comfyui/ui/dialogs_ny.py               # the planks, the banner and every board, ~3.5 min
+    $PY tools/comfyui/battle/boards/boards_ny.py     # the battle's boards, ~20 s
+    $PY tools/comfyui/menu_ny/first_screen.py        # the first screen's scroll
+    $PY tools/comfyui/book_ny/make_book.py           # the book's page pictures, which lie on its paper
 
 `.shots/check_aged_ny.gd -- <tag> [classic]` shoots the chart with its bar, the port card and a
 question, the treaty board, the news, the harbor's fleet board with the arsenal, the fort board, the
@@ -1267,9 +1238,10 @@ draws in its place; no Tripo model was made.
   shown for the pirate the credits have since 2026-12-27 (issue #93; `papers_ny/paint/pirate.jpg`, on green). `menu_sheets.py`
   cuts him off the green, stands him under the title and gives him the original's red and gold (his
   brightness matched to the original's figure quantile by quantile, coloured through the figure's
-  colours from dark to light, `RAMP`), over a ground of flat facets that take the original's tones beneath them (its title
-  painted out first) with a few dark chart lines, and lays the title where the original has it (31,
-  13).
+  colours from dark to light, `RAMP`), and lays the title where the original has it (31, 13). Behind him lies the old chart
+  that stands behind the original's (`chart()`, 2026-12-30, until then a ground of flat facets): rough parchment in dark red,
+  its thirteen rhumb lines, its dark lands and the coast at the lower left at the places measured on CR_BACK, and as light
+  about the picture as it is there. The pirate himself is still from a low-poly model (issue #20).
 - `sound_arrows.png` (the Chronik's and the fleet card's arrows): frames 2 and 3 of the
   overhaul's arrows, which is what the original's two are.
 
@@ -1284,8 +1256,8 @@ compared pixel for pixel).
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
     $PY tools/comfyui/menu_ny/drawings.py wash                  # menu_ny/washes/, from the painted pictures
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR menu_back menu_back2 menu_board menu_disk menu_sound menu_hall
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR menu_back_sv menu_back2_sv menu_hall_sv   # also _da, _fi
+    $PY tools/comfyui/ui/dialogs_ny.py menu_back menu_back2 menu_board menu_disk menu_sound menu_hall
+    $PY tools/comfyui/ui/dialogs_ny.py menu_back_sv menu_back2_sv menu_hall_sv   # also _da, _fi
     $BLENDER -b -P tools/comfyui/menu_ny/credits_render.py -- tools/comfyui/menu_ny/render/credits.png   # ~15 s
     $PY tools/comfyui/menu_ny/menu_sheets.py                    # credits.jpg and sound_arrows.png
 
@@ -1303,7 +1275,7 @@ makes `assets/menu/ny/first/`: the table that lies beside the chart, its two sid
 the chart's rolls and their shadow taken out and the planks drawn out between them, a scroll as the
 boards', and the title in each language. The buttons are `assets/ui/ny/plank.png`. No Tripo model was made.
 
-    $PY tools/comfyui/menu_ny/first_screen.py KIT_DIR
+    $PY tools/comfyui/menu_ny/first_screen.py
 
 ### The help's board (issue #94, 2026-12-27)
 
@@ -1317,7 +1289,7 @@ light), as the original's does for the ones that cannot be used. How faint the t
 `HELP_PIRATE`, `open` and `depth`).
 
     $PY tools/comfyui/menu_ny/drawings.py wash help
-    $PY tools/comfyui/ui/dialogs_ny.py KIT_DIR help_back help_bar
+    $PY tools/comfyui/ui/dialogs_ny.py help_back help_bar
 
 The rope over and under a page's heading (`ruler`, 445 × 12, which the original has twice) is drawn from nothing by
 `tools/comfyui/ui/ruler_ny.py` (issue #96, 2026-12-28): three strands wound round a dark core, an iron ferrule near each
@@ -1462,21 +1434,22 @@ the point hovered, at the game's scale.
 
 What the original paints into its boards and the port card, drawn again for Grafikk: ny where the
 redrawn boards had copied the original's drawing or carried its faded picture as shading (the
-"Kept inside a redrawn board" rows of `notes/ny_classic_left.md`). Everything is the repository's
-models (the Tripo kontor, shipyard and hulls, the command icons' globe; the first help's parrot since
-2026-12-24) and Blender code, the battle box's scene
-kit (`battle/boards/events_render.py`) and the battle fort's builders (`battle/ships/render_fort.py`,
-read through its source as `kontor_ny/fort_render.py` does). The tools are in
+"Kept inside a redrawn board" rows of `notes/ny_classic_left.md`). Since 2026-12-30 (issue #18) what the original presses into
+its paper is built and rendered after it in the board's own pixels, so that every arrow, number and picture the
+game draws lies where it does on the original's. The tools are in
 `tools/comfyui/boards_art/` (`.gdignore`; the masters in `render/` are git-ignored, the pieces the
 boards read in `pieces/` are kept):
 
-- `art_render.py` (Blender) renders the masters; `make_art.py` (OpenCV) makes the pictures from them.
+- `objects_render.py` (Blender) builds what stands in the paper, a pixel of the board a unit: the castle, the factory, the
+  holds, the shelf, the cabinet, the kontor button's houses, the statement's coins, the parrot and the book's inkwell. Its
+  wood is `vellum.py`'s, its stone, rubble, tiles and coins are made by `make_art.py`.
+- `art_render.py` (Blender) renders the card's yard and the harbour, which are scenes with a light of their own.
+- `make_art.py` (OpenCV) makes the pictures from the masters; `pressed()` gives what stands in the paper its dark edge and
+  the light on its rim. It also draws a strange fleet's planked stern (`hull()`).
 - **The port card** (`Style.art` draws both in the original's place; no code changed):
-  - `assets/map/ny/x4/card_kontor.png` (57 x 54): the original's three red-roofed houses, built again on
-    2026-12-28 in its own pixels: a tall one with its gable to us and three rows of two windows, a lower
-    one on the left whose roof falls the same way, to the left, and a low one on the right, their fronts
-    straight on, in a warm grey-brown stone, fitted into the box the original's picture fills with the icons'
-    line and shadow. (Before it the town views' house builder made three houses seen from a corner.)
+  - `assets/map/ny/x4/card_kontor.png` (57 x 54): the original's three houses in its own pixels, a tall one with its gable to
+    us and rows of two windows, a lower one on the left whose roof falls the same way and a low one on the right,
+    of grey-brown stone under red tiles.
   - `assets/map/ny/x4/card_yard.png` (two frames of 54 x 38), built again on 2026-12-28 in the original's own
     pixels (`yard_at` puts a part on a frame pixel at a depth of its own, so the light and the
     shadows are true): a patch of sand, the scaffold's posts behind the ship and before her, the front ones on
@@ -1487,38 +1460,26 @@ boards read in `pieces/` are kept):
     (`pieces/ships_yard.png`) is frame 1 again. The ones before were a planked hull with upright ribs on keel blocks,
     low and dark on the card, and the Tripo galleon bare of sails. The sand fades out at its edge. There is
     no dark line: round the ribs it read as a black cage at this size.
-- **The boards** (`dialogs_ny.py` and the battle's `boards_ny.py` lay the pieces on; two new keys in
-  `dialogs_ny.json` and `boards_ny.json`, every other board rebuilt byte-identical):
-  - `"drawn": [path, x, y, w, h]`, a picture with its line and shadow laid over the rect (units)
-    under the board's frames, wood and planks, or over the frames and wood with a sixth field
-    `"over"` (where `keep_all` lays the original's picture);
+- **The boards** (`dialogs_ny.py` and the battle's `boards_ny.py` lay the pieces on, by two keys of
+  `dialogs_ny.json` and `boards_ny.json`):
+  - `"drawn": [path, x, y, w, h]`, a picture laid over the rect (units) under the board's frames and
+    planks, or over the frames with a sixth field `"over"`;
   - `"washes": [path, x, y, w, h]`, a shading picture over the whole board (16-bit BGR PNG at any
-    scale, 32768 the paper unchanged) multiplied into the rect and faded out at its edges as
-    `faded()` fades the original's.
-  - The fort board (`dialogs/ny/x4/fort_board.png`, and the same picture `battle/ny/x4/fort_hold.png`):
-    a castle on the board's own pixels (`board_camera`: 20 board pixels a unit, 10 degrees down):
-    the front wall from x 12 to 128 with merlons along its walk, square towers at its corners (a
-    corbelled band under three merlons a face, two slits), and behind the walk a stone gable a shade
-    darker with two windows, as the original's, in the battle fort's stone with its courses finer,
-    lit from the front left (2026-12-12, at the user's word: the first build's round towers and red
-    roof over the gable read as a house). The stock slots (25..117 x 83..120) are a sunk wood panel with
-    two posts, and the overhaul's arrows (`assets/ui/arrows.png` frames 2 and 3) stand where the
-    original paints them: over and under the slots at the code's click areas, and on the expansion
-    and repair planks at 186, 5/16 and 100/111. The first redraw had copied only the castle, so those
-    two pairs were missing and the harbor's expansion and repair arrows did not show in ny.
-  - The first help (`ui/ny/x4/first_help.png`, GPANELFH, 2026-12-24): the aged parchment with torn sides
-    all round and, over its top right corner, the original's scarlet macaw on his perch, a Tripo model
-    (`first_help/models/parrot.glb`) from his left side (`make_art.py` `PARROT_VIEW`, `PARROT_RECT`).
-  - The arsenal (`harbor/ny/x4/arsenal.png`): the harbor's own kontor, as the original's is, cut from the
-    drawing its model was made from (`refs/kontor.png`), with a storey less (the original's has three) and
-    its walls made grey stone (`make_art.py` `kontor_drawn()`, 2026-12-27; until then the Tripo model, whose
-    crumpled roof hung down past its wall).
-  - The factory board (`dialogs/ny/x4/factory.png`): the original's long hall, built in code on the
-    board's pixels (8 degrees down): a low stone hall from x 44 to 130, its gable to the front, with
-    a raised middle from x 72 to 102 peaking at y 54, under the town factories' red tiles, eight
-    windows along the hall (two, three and three, as the original's) and three in the middle; the
-    board lays a sunk wood panel where the goods stand (50..125 x 90..119). The first build was the
-    Tripo factory a1 front-on (a tall middle between low wings), replaced at the user's word.
+    scale, 32768 the paper unchanged) multiplied into the rect and faded out at its edges.
+  - The fort board (`dialogs/ny/x4/fort_board.png`, and the same picture `battle/ny/x4/fort_hold.png`): two square towers with
+    their heads, the wall between them, the gable with its two windows behind, and three rooms for the men, the shot and
+    the guns.
+  - The factory board (`dialogs/ny/x4/factory.png`): the long stone hall with its raised middle, its red eaves, its small
+    windows and its room for what it makes.
+  - The holds (`map/ny/x4/fleet_hold_own.png`, `harbor/ny/x4/fleet_hold.png`, `battle/ny/x4/hold.png`): two beams with a room
+    under each, the lower one round as a hull is; a strange fleet's (`map/ny/x4/fleet_hold.png`) its planked stern.
+  - The port card's lower half (`map/ny/x4/harbor_card.png`): the cabinet's three shelves under their two gables.
+  - The first help (`ui/ny/x4/first_help.png`, GPANELFH): over its top right corner the original's scarlet macaw leaning
+    forward on his branch, built feather by feather (`Feathers`, some 900 of them in their rows along the body, the
+    flight feathers in fans), with the bark of the branch and the post that goes into the paper. (A Tripo model from
+    2026-12-24 to 2026-12-30.)
+  - The arsenal (`harbor/ny/x4/arsenal.png`): a shelf between two beams, and the harbor view's own kontor
+    (`assets/harbor/ny/parts/kontor.png`).
   - The yard list (`dialogs/ny/x4/ships.png`): the original's black hull shapes are the shadows of the
     pictures the code lays on them, so they are now the shadows of the redrawn GSHIPS pictures
     (`battle/ny/x4/result_ships.png`, galleon 8 at 28, 57 down to the brig 4 at 37, 212), grown a
@@ -1528,11 +1489,9 @@ boards read in `pieces/` are kept):
     film, rendered by the films' `tools/comfyui/films_ny/globe.py` (`make_art.py render globe`), on
     the original's black where the film plays (45, 57). The film turns on a clear background over the
     panel, so a globe of another view would show twice; this one is covered exactly.
-  - The statement (`map/ny/x4/finance_panel.png`): a plain open wooden box at the upper right, deep,
-    dark and full of gold coins well under its rim, as the original's (built in code; the object
-    icons' Tripo treasure chest with its pearls stood there at first, replaced 2026-12-12), coins in
-    heaps over a table, a stack of them in the middle and a dark cloth on the left, as
-    the original's still life, washed in.
+  - The statement (`map/ny/x4/finance_panel.png`): the original's still life seen from as high up: a deep chest at the upper
+    right, open and full of coins, a tall stack in the middle, 28 coins strewn over the table at the original's places, each
+    struck with a cross or a crowned shield, and a thick book on the left, washed in.
   - The battle paper (`battle/ny/x4/intro.jpg`, `results.jpg`, and the fort patches
     `results_fort_left.jpg` and `_right.jpg`, which `boards_ny.py` cuts from the new results): the
     ships after a battle, painted since 2026-12-27 ("The papers' drawings, painted" above), each where BINTRO has it: a great
@@ -1546,20 +1505,15 @@ boards read in `pieces/` are kept):
     original's pier. Its wash is `make_art.toned()`, not the matched one below, which hollowed the hulls out. **The
     game never shows this drawing**: the hold, the port's card or the fort's board lies over all of it on every state of
     the fleet and port cards, in both looks (measured with the board painted pink, `.shots/check_fleet_pink.gd`).
-- **The washes**: the statement's is the render's light against its own light blurred wide (40 units;
-  `faded()`'s base is about 12, but the renders' flat facets have less fine detail than the original's
-  paint, so the chest keeps its shade and not only its edges), matched quantile by quantile to the
-  original's faded picture as `faded()` carried it (its strength, 0.7) over the same rect, then spread
-  1.3 times, the shadows warmed (blue taken down more than red). The battle's and the harbour's are the
-  picture's own light drawn together between two depths (`toned()`).
+- **The washes**: each is its picture's own light, drawn together to a faint range (`finance()`, `toned()`), the shadows
+  warmed (blue taken down more than red), coming up out of the bare paper towards the edges (`out_of_paper()`).
 
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     PY="$HOME/Developer/ComfyUI/.venv/bin/python -I"
-    $BLENDER -b -P tools/comfyui/ui/board_kit.py -- KIT_DIR                   # once, ~50 s
-    $PY tools/comfyui/boards_art/make_art.py render boards KIT_DIR            # all masters (~1.5 min), pieces, boards, comparisons
-    $PY tools/comfyui/boards_art/make_art.py render castle boards KIT_DIR     # one master again
+    $PY tools/comfyui/boards_art/make_art.py render boards            # all masters (~1.5 min), pieces, boards, comparisons
+    $PY tools/comfyui/boards_art/make_art.py render castle boards     # one master again
     $PY tools/comfyui/boards_art/make_art.py                                  # the card and the pieces from the masters there are
-    BOARDS_SAMPLES=12 $BLENDER -b -P tools/comfyui/boards_art/art_render.py -- OUT castle   # a quick look
+    OBJECTS_SAMPLES=32 $PY tools/comfyui/boards_art/make_art.py render castle   # a quick look
 
 `boards` rebuilds the nine boards (`fort_board`, `arsenal`, `factory`, `ships`, `chronicle`,
 `finance_panel`; the battle's `fort_hold`, `intro`, `results` and the fort patches) and writes

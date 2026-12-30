@@ -26,8 +26,8 @@ func show_fleet(world: World, owner_key: String, fleet: Dictionary, own: bool) -
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	_picture(Style.art("res://assets/map/harbor_panel.png"), Vector2.ZERO)
-	_picture(Style.art("res://assets/map/fleet_hold.png"), HOLD_AT)
+	add_child(BoardPicture.at("res://assets/map/harbor_panel.png"))
+	add_child(BoardPicture.at("res://assets/map/fleet_hold.png", HOLD_AT))
 	_picture(Style.sheet_region(Balance.flag_sheet("_small"), Balance.fleet_flag_frame(owner_key, fleet), FLAG_SMALL, 12), FLAG_AT)
 	HoldBoard.text(self, str(fleet.get("name", "Fleet")), NAME_AT, HORIZONTAL_ALIGNMENT_LEFT)
 	HoldBoard.fill(self, world, fleet, HOLD_AT, own)
@@ -41,7 +41,7 @@ func show_unit(world: World, owner_key: String, title: String, ship: Dictionary,
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	_picture(Style.art("res://assets/map/harbor_panel.png"), Vector2.ZERO)
+	add_child(BoardPicture.at("res://assets/map/harbor_panel.png"))
 	_picture(Style.sheet_region(Balance.flag_sheet("_small"), Balance.flag_frame(owner_key), FLAG_SMALL, 12), FLAG_AT)
 	# Measured on the real board: the title in face 2, the hold two pixels lower than on the chart.
 	HoldBoard.text(self, title, NAME_AT, HORIZONTAL_ALIGNMENT_LEFT, 2)

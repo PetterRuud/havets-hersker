@@ -103,7 +103,7 @@ const SHIP_DIGITS := {"provisions": 2, "crew": 3, "shot": 3, "guns": 2}
 
 
 static func fill_ship(panel: Control, world: World, ship: Dictionary, at: Vector2, plank: String) -> void:
-	picture(panel, Style.art("res://assets/map/fleet_hold_own.png"), at)
+	panel.add_child(BoardPicture.at("res://assets/map/fleet_hold_own.png", at))
 	text(panel, plank, Rect2(at + Harbor.TASK_FIELD.position, Harbor.TASK_FIELD.size), HORIZONTAL_ALIGNMENT_CENTER, 0)
 	var crew := int(ship.get("crew", 0))
 	var values := {"provisions": int(ship.get("provisions", 0)) / maxi(1, crew), "crew": crew, "shot": int(ship.get("shot", 0)), "guns": int(ship.get("guns", 0))}
@@ -137,12 +137,7 @@ static func fill_ship(panel: Control, world: World, ship: Dictionary, at: Vector
 ## arrows greyed, as on the real ones.
 static func fort(parent: Control, world: World, port: Dictionary, at: Vector2) -> void:
 	var frame := Vector2i(17, 11)
-	var art := TextureRect.new()
-	art.texture = Style.art("res://assets/battle/fort_hold.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.position = at
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(art)
+	parent.add_child(BoardPicture.at("res://assets/battle/fort_hold.png", at))
 	var level := int(port.get("fort_level", 0))
 	var damage := int(port.get("fort_damage", 0))
 	var repairing := bool(port.get("fort_repairing", false))

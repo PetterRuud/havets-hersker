@@ -262,8 +262,8 @@ We can find nothing more to do under our orders and await yours, sir!|Olemme tä
 We have no trade treaty with them.|Meillä ei ole kauppasopimusta heidän kanssaan.
 Wealth of %s|Varallisuus: %s
 With no fort, the townspeople surrender without a fight.|Linnoituksen puuttuessa asukkaat antautuvat taistelutta.
-World rule|Maailmanvaltius
-World rule needs at least two players.|Maailmanvaltiuteen tarvitaan vähintään kaksi pelaajaa.
+World rule|Maailmanvaltias
+World rule needs at least two players.|Tavoite Maailmanvaltias vaatii vähintään kaksi pelaajaa.
 You accepted the mission.|Hyväksyit tehtävän.
 You do not have enough capital to buy these goods.|Rahasi eivät riitä näiden tavaroiden ostoon.
 You refused the mission.|Kieltäydyit tehtävästä.
@@ -414,7 +414,7 @@ The host left the game.|Isäntä poistui pelistä.
 The line to the host is broken.|Yhteys isäntään katkesi.
 Wrong password.|Väärä salasana.
 The game is full.|Peli on täynnä.
-The host plays another version of the game.|Isännällä on pelin toinen versio.
+The host plays another version of the game.|Isännällä on eri versio pelistä.
 That is not a game of Havets Hersker.|Se ei ole Merien valtias -peli.
 Waiting for the other players.|Odotetaan muita pelaajia.
 Online game|Verkkopeli
@@ -467,7 +467,7 @@ jumps|nykivä
 smooth|sulava
 Language|Kieli
 The original's pictures (classic) or drawn anew (new).|Alkuperäiset kuvat (klassinen) tai uudet (uusi).
-A line at the foot on what a click did. Original: off.|Alareunan rivi napsautuksista. Alkuperäinen: pois.
+A line at the foot on what a click did. Original: off.|Alareunan rivi näpäytyksistä. Alkuperäinen: pois.
 Right click while setting a course. Original: none.|Oikea painike reittiä määrätessä. Alkuperäinen: ei.
 A ship's route in battle. Original: dots.|Aluksen reitti taistelussa. Alkuperäinen: pisteet.
 The speed a battle starts at. Original: normal.|Nopeus, jolla taistelu alkaa. Alkuperäinen: normaali.

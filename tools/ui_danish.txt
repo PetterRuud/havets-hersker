@@ -262,8 +262,8 @@ We can find nothing more to do under our orders and await yours, sir!|Vi har udf
 We have no trade treaty with them.|Vi har ingen handelsaftale med dem.
 Wealth of %s|Formue: %s
 With no fort, the townspeople surrender without a fight.|Uden en fæstning overgiver byens folk sig uden kamp.
-World rule|Verdensherredømme
-World rule needs at least two players.|Verdensherredømme kræver mindst to spillere.
+World rule|Verdenshersker
+World rule needs at least two players.|Målet Verdenshersker kræver mindst to spillere.
 You accepted the mission.|Du accepterede missionen.
 You do not have enough capital to buy these goods.|Du har ikke kapital nok til at købe disse varer.
 You refused the mission.|Du afslog missionen.

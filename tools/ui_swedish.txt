@@ -38,7 +38,7 @@ Attack the fort|attack
 Battle|Strid
 Both fleets must lie at one place.|Båda flottorna måste ligga på samma plats.
 Both fleets must lie in the same harbor.|Båda flottorna måste ligga i samma hamn.
-Both sides agreed to a truce.|Båda sidor kom överens om eld upphör.
+Both sides agreed to a truce.|Båda sidor kom överens om eldupphör.
 Bring a fleet into the port first.|För in en flotta i hamnen först.
 Buy a ship at the yard before trading.|Köp ett fartyg på varvet innan du handlar.
 Cannon shot, %d gold|Kanonkulor, %d guld
@@ -262,8 +262,8 @@ We can find nothing more to do under our orders and await yours, sir!|Vi har utf
 We have no trade treaty with them.|Vi har inget handelsfördrag med dem.
 Wealth of %s|Förmögenhet: %s
 With no fort, the townspeople surrender without a fight.|Utan befästning ger sig stadsborna utan strid.
-World rule|Världsherravälde
-World rule needs at least two players.|Världsherravälde kräver minst två spelare.
+World rule|Världshärskare
+World rule needs at least two players.|Målet Världshärskare kräver minst två spelare.
 You accepted the mission.|Du accepterade uppdraget.
 You do not have enough capital to buy these goods.|Du har inte råd att köpa de här varorna.
 You refused the mission.|Du avböjde uppdraget.
@@ -494,7 +494,7 @@ There is no defender to choose.|Det finns ingen försvarare att välja.
 That fleet cannot defend the port.|Den flottan kan inte försvara hamnen.
 That battle cannot be fought.|Den striden går inte att utkämpa.
 The battle was broken off.|Striden avbröts.
-The battle ended in a truce.|Striden slutade med eld upphör.
+The battle ended in a truce.|Striden slutade med eldupphör.
 The battle is won.|Striden är vunnen.
 The battle is lost.|Striden är förlorad.
 The battle is over.|Striden är över.

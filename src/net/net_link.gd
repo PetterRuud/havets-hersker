@@ -92,7 +92,13 @@ const COMMAND_MAX := 16 * 1024
 const WORLD_MAX := 4 * 1024 * 1024
 ## The largest message SplitPeer puts together: a world and a little.
 const SPLIT_MAX := WORLD_MAX + 64 * 1024
-const AUTH_SECONDS := 5.0
+## How long a joining machine has for its hello. On a line that loses three packets of ten it takes over
+## five seconds (tools/bad_line.py).
+const AUTH_SECONDS := 20.0
+## How long a refused machine has to take its answer and go before the host shuts the door.
+const REFUSED_SECONDS := 3.0
+## The answer to a hello once the game has begun and no seat waits for that player.
+const BEGUN := "The game has already begun."
 ## A battle's state, deflated: a few hundred bytes for a few ships.
 const STATE_MAX := 64 * 1024
 ## Host: how long after the game's end it waits for the others to have the end and go.
@@ -173,6 +179,8 @@ var _hello := {}
 ## Host: the game is over and the link closes once the others have gone.
 var _ending := false
 var _reason := ""
+## A client on an ENet link that has ended: with no word from the host, so the line broke.
+var _line_broke := false
 
 
 func is_online() -> bool:
@@ -388,6 +396,7 @@ func _forget() -> void:
 	knocked = []
 	lent_to = 0
 	lent_by = 0
+	_line_broke = false
 	_ending = false
 
 
@@ -446,12 +455,14 @@ func _host_auth(peer_id: int, data: PackedByteArray) -> void:
 	var scene := multiplayer as SceneMultiplayer
 	var hello: Variant = bytes_to_var(data) if data.size() <= 1024 else null
 	var reason := hello_problem(hello, password_hash, players.size(), started, absent, absent_ids)
+	if reason == BEGUN and _take_over(hello):
+		reason = hello_problem(hello, password_hash, players.size(), started, absent, absent_ids)
 	if reason != "":
 		scene.send_auth(peer_id, var_to_bytes({"ok": false, "reason": reason}))
-		# The answer goes out before the door shuts.
-		get_tree().create_timer(0.2).timeout.connect(func() -> void:
-			if multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.has_method("disconnect_peer"):
-				multiplayer.multiplayer_peer.disconnect_peer(peer_id))
+		# They go by themselves once they have the answer (_client_auth); a door shut at once would lose it on a bad line.
+		get_tree().create_timer(REFUSED_SECONDS).timeout.connect(func() -> void:
+			if peer_id in scene.get_authenticating_peers():
+				scene.disconnect_peer(peer_id))
 		return
 	var id_hash := hash_of(str(hello.get("id", "")))
 	if started:
@@ -464,6 +475,21 @@ func _host_auth(peer_id: int, data: PackedByteArray) -> void:
 	_ids[peer_id] = id_hash
 	scene.send_auth(peer_id, var_to_bytes({"ok": true}))
 	scene.complete_auth(peer_id)
+
+
+## Host: a player whose game stopped, or whose line changed, is back before the host has missed them (ENet
+## waits up to half a minute for a silent machine): the id says it is them, so their old link is dropped
+## and their seat waits. Two copies of the game on one machine have one id; the name tells them apart.
+func _take_over(hello: Dictionary) -> bool:
+	var id_hash := hash_of(str(hello.get("id", "")))
+	var theirs: Array = players.keys().filter(func(peer: int) -> bool: return id_hash != "" and str(_ids.get(peer, "")) == id_hash)
+	var named: Array = theirs.filter(func(peer: int) -> bool: return str(players[peer]["name"]).to_lower() == clean_name(str(hello.get("name", ""))).to_lower())
+	if named.size() != 1 and theirs.size() != 1:
+		return false
+	var old: int = named[0] if named.size() == 1 else theirs[0]
+	(multiplayer as SceneMultiplayer).disconnect_peer(old)
+	_on_peer_disconnected(old)
+	return true
 
 
 ## Host: a hello was taken, but the machine went away before the connection counted (Godot tells
@@ -526,7 +552,7 @@ static func hello_problem(hello: Variant, game_password: String, seated: int, be
 	if game_password != "" and hash_of(str(hello.get("password", ""))) != game_password:
 		return "Wrong password."
 	if begun:
-		return "" if seat_waiting(away, str(hello.get("name", "")), hash_of(str(hello.get("id", ""))), ids) >= 0 else "The game has already begun."
+		return "" if seat_waiting(away, str(hello.get("name", "")), hash_of(str(hello.get("id", ""))), ids) >= 0 else BEGUN
 	if seated > MAX_CLIENTS:
 		return "The game is full."
 	return ""
@@ -541,6 +567,12 @@ func _client_auth(peer_id: int, data: PackedByteArray) -> void:
 		(multiplayer as SceneMultiplayer).complete_auth(1)
 	else:
 		_reason = str(answer.get("reason", "")) if answer is Dictionary else ""
+		_go_refused.call_deferred()
+
+
+func _go_refused() -> void:
+	if _reason != "":
+		_drop(_reason)
 
 
 func _unique_name(player_name: String, except_peer := 0) -> String:
@@ -585,6 +617,8 @@ func _welcome_back(peer_id: int) -> void:
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	if peer_id == 1:
+		_line_broke = not _heard()
 	if not multiplayer.is_server() or not players.has(peer_id):
 		return
 	var gone := str(players[peer_id]["name"])
@@ -655,7 +689,23 @@ func _on_connection_failed() -> void:
 
 func _on_server_disconnected() -> void:
 	# A refused hello ends here too, after its answer.
-	_drop(_reason if _reason != "" else "The host left the game.")
+	if _reason != "":
+		_drop(_reason)
+	elif players.is_empty():
+		_drop("Could not reach the host.")
+	else:
+		_drop("The line to the host is broken." if _line_broke else "The host left the game.")
+
+
+## Client: whether anything has come from the host on an ENet link since this was last asked, which is
+## each frame. A host who leaves says so, and that comes in the same moment as the link's end; a line that
+## breaks ends with nothing. How long it was silent does not tell: on a line that loses one packet of ten
+## ENet is quiet for up to seven seconds while it waits to send again. A link by code has no such count.
+func _heard() -> bool:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null or multiplayer.is_server() or enet.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return true
+	return enet.host.pop_statistic(ENetConnection.HOST_TOTAL_RECEIVED_PACKETS) > 0
 
 
 func _drop(reason: String) -> void:
@@ -1409,6 +1459,7 @@ func _prize_back(bytes: Variant) -> void:
 ## Host: the battle steps each frame; its states go to the watchers, and at its end the world goes
 ## back to the holder and the others are told.
 func _process(delta: float) -> void:
+	_heard()
 	if not battle_host.running() or not is_host():
 		return
 	var now := battle_host.step(delta)

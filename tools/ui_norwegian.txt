@@ -411,6 +411,7 @@ Joining %s...|Kobler til %s ...
 Could not host on port %d.|Kunne ikke være vert på port %d.
 Could not reach the host.|Fikk ikke kontakt med verten.
 The host left the game.|Verten forlot spillet.
+The line to the host is broken.|Forbindelsen til verten er brutt.
 Wrong password.|Feil passord.
 The game is full.|Spillet er fullt.
 The host plays another version of the game.|Verten spiller en annen versjon av spillet.

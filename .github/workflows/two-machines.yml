@@ -1,0 +1,80 @@
+# Two real machines play an online game by themselves over the internet, by a code from the game's own server
+# (tools/two_machines.gd; notes/multiplayer.md, "The check that plays by itself"). Only by hand: Actions, Two machines, Run workflow.
+name: Two machines
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  actions: read  # the guest gets the code from the host of the same run
+
+env:
+  DOWNLOADS: https://github.com/godotengine/godot/releases/download/4.8-stable
+  # The lines of a log worth reading: the game complains about each of the original's files that is not here.
+  TOLD: "^ +[0-9.]+  (ok  |FAIL)|^      [a-z0-9]|^TWO|^(Mac|PC) on|SCRIPT ERROR"
+
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both sides of a pair are jobs of their own. The host gives its code to the guest as an artifact.
+        pair:
+          - { name: mac-windows, host: macos-latest, guest: windows-latest, how: "" }
+          - { name: windows-mac, host: windows-latest, guest: macos-latest, how: "gone=crash" }
+          - { name: linux-windows-relay, host: ubuntu-22.04, guest: windows-latest, how: "relay" }
+        side: [host, guest]
+    name: ${{ matrix.pair.name }}, the ${{ matrix.side }}
+    runs-on: ${{ matrix.pair[matrix.side] }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get Godot
+        run: |
+          case "$RUNNER_OS" in
+            Windows) zip=win64.exe.zip; run=Godot_v4.8-stable_win64_console.exe ;;
+            macOS) zip=macos.universal.zip; run=Godot.app/Contents/MacOS/Godot ;;
+            Linux) zip=linux.x86_64.zip; run=Godot_v4.8-stable_linux.x86_64 ;;
+          esac
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" "$DOWNLOADS/Godot_v4.8-stable_$zip"
+          mkdir "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          unzip -q ../godot.zip || 7z x -y ../godot.zip > /dev/null
+          echo "GODOT=$PWD/$run" >> "$GITHUB_ENV"
+      - run: tools/fetch-webrtc.sh
+      - run: '"$GODOT" --headless --path . --import > import.log 2>&1 || true'
+
+      - name: Host the game
+        if: matrix.side == 'host'
+        run: |
+          nohup "$GODOT" --headless --path . -s tools/two_machines.gd -- host code ${{ matrix.pair.how == 'relay' && 'relay' || '' }} say=code.txt > host.log 2>&1 &
+          for _ in $(seq 60); do grep -q READY code.txt 2> /dev/null && exit 0; sleep 1; done
+          cat host.log; exit 1
+      - uses: actions/upload-artifact@v7
+        if: matrix.side == 'host'
+        with: { name: "code-${{ matrix.pair.name }}", path: code.txt, retention-days: 1 }
+      - name: Play as the host
+        if: matrix.side == 'host'
+        run: |
+          for _ in $(seq 1200); do grep -q "^TWO MACHINES" host.log && break; sleep 1; done
+          grep -E "$TOLD" host.log
+          grep -q "^TWO MACHINES OK" host.log && ! grep -q "SCRIPT ERROR" host.log
+
+      - name: Wait for the code
+        if: matrix.side == 'guest'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for _ in $(seq 90); do
+            gh run download ${{ github.run_id }} -R "$GITHUB_REPOSITORY" -n "code-${{ matrix.pair.name }}" 2> /dev/null && break
+            sleep 10
+          done
+          echo "CODE=$(sed 's/READY //' code.txt | tr -d '\r\n')" >> "$GITHUB_ENV"
+      - name: Play as the guest
+        if: matrix.side == 'guest'
+        run: |
+          play() { "$GODOT" --headless --path . -s tools/two_machines.gd -- "join=$CODE" ${{ matrix.pair.how }} "$@" 2>&1 | tee -a guest.log | grep -E "$TOLD"; }
+          play || true
+          if [ "${{ matrix.pair.how }}" = gone=crash ]; then sleep 1; play back || true; fi
+          grep -q "^TWO MACHINES OK" guest.log && ! grep -q "SCRIPT ERROR" guest.log

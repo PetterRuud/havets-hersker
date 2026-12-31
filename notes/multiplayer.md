@@ -151,6 +151,29 @@ What one process cannot show: a real line (loss, delay, a router), two operating
 10. **Across the internet.** The Mac on a home router with UPnP on: the board shows "Utenfra: …", and the router's UPnP table lists "Havets Hersker", UDP 24680. The PC on another network (a phone's hotspot) joins at that address; play step 4 once. Leave the board: the mapping is gone from the router's table; host again and quit the game: gone too. With UPnP off on the router: no Utenfra line, nothing said, the network's address still works at home. On a phone's hotspot as the host (a carrier's NAT): no Utenfra line.
 11. **The other way round.** The PC hosts and the Mac joins, steps 2, 4 and 10 again (the Windows firewall and UPnP from Windows).
 
+### The check that plays by itself
+
+`tools/two_machines.gd` (2026-12-31) is one side of an online game with no window: started as the host on one machine and as the guest on another (or twice on one), the two play five months over the game's own `NetLink`, each checking what the other did. A wrong password; the hand-overs, seen by the harbor's fee each side sets in its month; a battle from each side, with the orders, the attacker's speed, an order for the other's ship refused, the states counted and every shot and hit seen; the guest gone in its own turn (it leaves, its process is killed with `gone=crash`, or its line is cut with `gone=cut`) and back, with the turn as it was handed over. `relay` lets a game by code only through the TURN relay. The last line is "TWO MACHINES OK" or what failed, and a side that stops early says so. `tools/bad_line.py` is the bad line between two sides on one machine: loss, delay, a cut. Without the original's files the two play on a sea made up, so GitHub's machines can (`.github/workflows/two-machines.yml`, by hand only: a Mac and a Windows machine each way, and Linux and Windows through the relay, by the deployed server's code).
+
+Run on one Mac, two processes, 2026-12-31:
+
+| The line | Seen |
+| --- | --- |
+| By address, nothing wrong | All of it. A state each 0.1 s |
+| By code, through the deployed server | All of it |
+| By code, only the relay's addresses | All of it. With the TURN servers taken out of the same run no link forms, so the relay did carry it |
+| 10 % lost and 150 ms late, each way | All of it. No state older than the one before, the longest wait 0.4 s, every event seen |
+| 20 % lost | All of it, with waits of some seconds between turns |
+| 30 % lost | They get in and fight, but ENet gives the line up after one to two minutes; both are told and the seat waits. An event can be lost in a battle (one run of three) |
+| Cut for 45 s in the guest's turn | The guest is told after 7 s, joins again when the line is back, and has its turn |
+| The guest's process killed, and started again at once | Back in its seat within a second, with its turn |
+
+What it found, fixed the same day (tests/online_crash.gd):
+- **A player back too soon was turned away.** ENet misses a machine that has gone silent after 5 to 30 s. Until then its seat was not waiting, so a player whose game had crashed and who joined again got "The game has already begun." Now a hello with the id of a player who is there (and the password) takes that player's place (`NetLink._take_over`): the old link is dropped, the seat waits for a moment, and the new link has it. A player of the same name with another id does not.
+- **A line that broke said "The host left the game."** Now it says "The line to the host is broken." A host who leaves sends word, and it comes in the same moment as the link's end; a broken line ends with nothing (`NetLink._heard`). How long the host was silent does not tell the two apart: with 10 % lost ENet can be quiet for seven seconds while it waits to send again. If the host's word itself is lost, it is told as a broken line, some 30 s later. By address only; WebRTC has no count of what has come.
+- **A refusal could be lost.** The host shut the door 0.2 s after its answer, and on a bad line the player read "The host left the game." Now the refused player goes by itself when it has the answer, and the host shuts the door after `REFUSED_SECONDS`. A link that ends before the player is in says "Could not reach the host."
+- **The hello had 5 s**, too little at 30 % lost; `AUTH_SECONDS` is 20.
+
 ## A relay
 
 For players whose host cannot be reached (no UPnP, a carrier's NAT, a network that blocks it). The owner chose (issue #6, 2026-12-19) their own MIT project **godot-rendezvous** (https://github.com/second-voyage/godot-rendezvous): join codes from a small server on Cloudflare (a Worker, and a Durable Object per room) that introduces the machines and hands out relay credentials; the game itself runs over WebRTC, directly between the machines where their routers allow it, else through Cloudflare's TURN relay. Built 2026-12-19, tested against the server run locally, then deployed the same day (see "The server").
@@ -176,7 +199,7 @@ For players whose host cannot be reached (no UPnP, a carrier's NAT, a network th
 
 Exported again 2026-12-24 for the two-machine check, both from one tree, into `builds/fresh/` (the storm harbor, the sailor's films and the known-again ids are in); the pair from `818faed` (`PROTOCOL` 4) is kept in `builds/old-818faed/`, for step 1's refusal of a build from another commit.
 
-**Not tried:** two real machines; routers that need TURN; networks that block UDP (desktop builds reach TURN over UDP only: `Rendezvous.usable_ice` drops the TCP and TLS relays libjuice cannot use); the Windows build run on Windows.
+**Not tried:** two real machines (one machine plays the whole check by itself, above); routers that need TURN; networks that block UDP (desktop builds reach TURN over UDP only: `Rendezvous.usable_ice` drops the TCP and TLS relays libjuice cannot use); the Windows build run on Windows.
 
 **The server** (deployed 2026-12-19): the owner's Worker `godot-rendezvous` at `wss://godot-rendezvous.productionas.workers.dev`, which also serves the owner's game openfire. It was deployed from godot-rendezvous at `1e69b58` (worker code unchanged since its first upload) with `pnpm exec wrangler deploy --var "GAMES:openfire,havets-hersker"`. The repository's `worker/wrangler.jsonc` said only `"openfire"` then, so the deploy had to name both games. Since godot-rendezvous `e578a9f` (2026-12-25) the file names both itself, and a deploy from it needs no `--var`. The TURN key was already on the Worker as the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (set 2026-12-12), never in a file of either repository. `tests/online_code.gd` passed all 40 checks against it (`HAVETS_RELAY` set to the address), on one machine. Deployed again 2026-12-19 from godot-rendezvous `998dc0b` (the 48-hour TURN credentials, issue #46) with the same `--var`; tests/online_code.gd passed its 46 checks against it.
 

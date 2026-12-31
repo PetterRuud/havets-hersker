@@ -411,6 +411,7 @@ Joining %s...|Ansluter till %s ...
 Could not host on port %d.|Kunde inte vara värd på port %d.
 Could not reach the host.|Fick ingen kontakt med värden.
 The host left the game.|Värden lämnade spelet.
+The line to the host is broken.|Förbindelsen till värden är bruten.
 Wrong password.|Fel lösenord.
 The game is full.|Spelet är fullt.
 The host plays another version of the game.|Värden har en annan version av spelet.

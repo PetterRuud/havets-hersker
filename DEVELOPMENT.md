@@ -18,7 +18,7 @@ The working reference for the remake: where things are, how to run and test, and
 | `notes/` | What is known and settled (see "The notes"). |
 | `addons/` | `rendezvous` (join codes, from godot-rendezvous, MIT), `webrtc_native` (fetched, not in git), `without_original` (leaves the original's files out of an export). |
 | `docs/` | The README's logo and screenshots, and the text under every release (`release.md`). |
-| `.github/workflows/` | The release and its virus scan (see "Releases"). |
+| `.github/workflows/` | The release and its virus scan (see "Releases"), and an online game between two of GitHub's machines. |
 | `.shots/` | Scratch: check scripts, shots, the decompile. Git-ignored. |
 | `oldgame-no/`, `oldgame/`, `oldgame-en/` | The original, for reference. Git-ignored, and a `.gdignore` keeps Godot from importing them. |
 | `original-preview/` | Decoded contact sheets. Git-ignored. |
@@ -51,6 +51,7 @@ $GODOT --path . -- --startup-ms                    # prints the start-up times a
 
 - Without the original's files (no import and none decoded) `tools/run_tests.sh` runs only the tests whose head says "needs nothing of the original's" and counts the rest as skipped, so a build server can run it. A new test that passes in such a checkout gets the same line.
 - Online play by code needs Godot's webrtc-native extension, which is not in git: run `tools/fetch-webrtc.sh` once in a checkout (and before an export). Without it `tests/online_code.gd` skips its games by code, and the game says it cannot play by code. Those games also need a code server: in a clone of godot-rendezvous, `cd worker && pnpm install && pnpm exec wrangler dev --port 8787 --ip 127.0.0.1 --var GAMES:havets-hersker` (notes/multiplayer.md, "A relay"); without it the test skips them too.
+- `tools/two_machines.gd` plays one side of an online game by itself, on two machines or twice on one, and `tools/bad_line.py` puts a bad line between two sides on one machine; both say how at their head, and what they found is in `notes/multiplayer.md` ("The check that plays by itself"). `.github/workflows/two-machines.yml` does it between GitHub's machines, by hand.
 - The data folder is `user://`, or the folder in `RECOMPLAUNCHER_DATA` when that is set (`src/user_files.gd`). Whatever the game writes asks `UserFiles` where, and what can be made again goes under `cache/` in it. Only Godot's own shader cache and logs stay in `user://`.
 - A script run with `-s` keeps its files in `tests/` in the data folder, so a test never touches the player's saves or settings. It also ignores the player's "Grafikk" choice: set `GraphicsOptions.scenes` in the script.
 - A screenshot needs a Godot that draws, which `--headless` does not. On macOS `python3 tools/godot_quiet.py --path . --resolution 1280x960 -s SCRIPT` runs a check script without a window: nothing comes to the front, the keyboard stays where it is, and the pictures are the same to the pixel as a window's (2026-12-29). Anywhere else run it in a window, without `--headless`. 1280x960 is a whole 4:3 screen. `.shots/check_*.gd` are the check scripts of earlier work; they are scratch and may lag behind the code.

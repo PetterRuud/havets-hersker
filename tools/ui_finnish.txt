@@ -411,6 +411,7 @@ Joining %s...|Yhdistetään: %s ...
 Could not host on port %d.|Peliä ei voitu avata portissa %d.
 Could not reach the host.|Isäntään ei saatu yhteyttä.
 The host left the game.|Isäntä poistui pelistä.
+The line to the host is broken.|Yhteys isäntään katkesi.
 Wrong password.|Väärä salasana.
 The game is full.|Peli on täynnä.
 The host plays another version of the game.|Isännällä on pelin toinen versio.

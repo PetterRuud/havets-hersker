@@ -252,13 +252,19 @@ The game's web page, https://2ndvoyage.com/havets-hersker/, is `public/havets-he
 
 - A new version needs no change: the page asks GitHub for the latest release and finds the three files by how their names end. Before the first release it says that they are coming.
 - It loads nothing from others. Look at it with `npm run dev` there; opened as a file, some browsers leave out the fonts.
-- Its pictures are the game's own: `tools/readme_shots.gd` takes them, and `tools/page_pictures.py` makes the files, with the scroll, the planks and the wheel of "Grafikk: ny". `share.jpg` is what others show with a link to the page.
+- Its pictures and films are the game's own. `tools/readme_shots.gd` takes the screens, the eleven charts on the captain's table, and every frame of the harbor and of a battle, to `.shots/page/`. `tools/page_pictures.py` makes the pictures of them, with the seven promotions, the planks and the wheel of "Grafikk: ny", and the paper the page lies on: the boards' own (`tools/comfyui/ui/vellum.py`), as a tile without an edge (`paper.webp`) and its torn upper end (`edge.webp`), which lies over the harbor. `share.jpg` is what others show with a link to the page. `tools/page_films.py` makes the films: the harbor and the battle, whose end goes over into their beginning, and the five ships.
+- The figures of the five ships and the numbers of ports on the page are written in it, from `src/data/worlds.json` and `World.ships`.
 
   ```bash
   python3 tools/godot_quiet.py --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page
   python3 tools/godot_quiet.py --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page ny
   python3 tools/godot_quiet.py --path . --resolution 2560x1080 -s tools/readme_shots.gd -- page top ny
+  python3 tools/godot_quiet.py -t 900 --path . --resolution 2560x1080 -s tools/readme_shots.gd -- page table ny
   python3 tools/page_pictures.py <website>/public/havets-hersker/images    # needs Pillow, numpy and OpenCV
+
+  python3 tools/godot_quiet.py -t 1200 --path . --fixed-fps 30 --resolution 2560x1080 -s tools/readme_shots.gd -- page top film ny
+  python3 tools/godot_quiet.py -t 1200 --path . --fixed-fps 30 --resolution 1920x1080 -s tools/readme_shots.gd -- page battle film ny
+  python3 tools/page_films.py <website>/public/havets-hersker/films        # needs Pillow, numpy and ffmpeg
   ```
 
 - Its fonts are the game's, cut down to the letters of English and Norwegian with fonttools' `pyftsubset` (`--flavor=woff2`).

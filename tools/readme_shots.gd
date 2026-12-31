@@ -13,6 +13,16 @@ extends SceneTree
 ##
 ##   python3 tools/godot_quiet.py --path . --resolution 1920x1080 -s tools/readme_shots.gd -- page [ny]
 ##   python3 tools/godot_quiet.py --path . --resolution 2560x1080 -s tools/readme_shots.gd -- page top ny
+##
+## With "table" only the charts, all eleven, on the captain's table, as wide:
+##
+##   python3 tools/godot_quiet.py --path . --resolution 2560x1080 -s tools/readme_shots.gd -- page table ny
+##
+## With "film" too, the harbor or the battle is played instead, every frame of it to .shots/page/film/ (tools/page_films.py
+## makes the page's films of them):
+##
+##   python3 tools/godot_quiet.py -t 1200 --path . --fixed-fps 30 --resolution 2560x1080 -s tools/readme_shots.gd -- page top film ny
+##   python3 tools/godot_quiet.py -t 1200 --path . --fixed-fps 30 --resolution 1920x1080 -s tools/readme_shots.gd -- page battle film ny
 
 const OUT := "res://docs/screenshots/"
 const PAGE_OUT := "res://.shots/page/"
@@ -21,6 +31,8 @@ const CARD_LEFT := 400.0
 const QUALITY := 0.88
 ## Østersjøen, the board's default chart (the last of the list).
 const CHART := 10
+## The charts on the table have been played this long, so the nations have ports of their own.
+const TABLE_ROUNDS := 72
 ## Open sea off the home port on Østersjøen, where the chart's fleet lies.
 const AT_SEA := Vector2(203, 202)
 ## Rounds the computers play before the pictures, so the ports have stock and the sea has fleets.
@@ -29,23 +41,37 @@ const ROUNDS := 18
 ## BATTLE_GAP of each other in the field's own pixels: both sides hit, balls in the air.
 const BATTLE_GAP := 130.0
 const BATTLE_CLOCK := 148
+## The frames of a film for the page, at --fixed-fps 30.
+const TOP_FRAMES := 390
+const BATTLE_FRAMES := 540
 
 var game: Node
 var look := "classic"
 var page := false
 var only_top := false
+var only_table := false
+var only_battle := false
+var film := false
 
 
 func _initialize() -> void:
 	look = "ny" if OS.get_cmdline_user_args().has("ny") else "classic"
 	page = OS.get_cmdline_user_args().has("page")
 	only_top = OS.get_cmdline_user_args().has("top")
+	only_table = OS.get_cmdline_user_args().has("table")
+	only_battle = OS.get_cmdline_user_args().has("battle")
+	film = OS.get_cmdline_user_args().has("film")
 	GameText.set_language(GameText.FIRST)
 	GraphicsOptions.scenes = look == "ny"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PAGE_OUT if page else OUT))
 	game = (load("res://src/view/game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	await _settle(30)
+
+	if only_table:
+		await _save_tables()
+		quit()
+		return
 
 	var menu: Control = game._start_menu
 	menu.settings.merge({"map": CHART, "year": 1500, "seed": 1540}, true)
@@ -59,7 +85,6 @@ func _initialize() -> void:
 	_play(world, ROUNDS)
 	world.gold = maxi(world.gold, 250000)
 	var home := str(game.current_port_id)
-
 	# The harbor with a fleet of every hull, then its kontor.
 	game._show_harbor(home)
 	await _settle(4)
@@ -77,10 +102,16 @@ func _initialize() -> void:
 		return
 	await _save("harbor")
 	game.harbor.selected_fleet = fleet_id
+	_load_goods(world, home, fleet_id)
 	game._on_building("market")
+	game._market.kontor_ship = -1  # the whole fleet, not the ship marked in the harbor
+	game._market.show_market(world, home, fleet_id)
 	_clear_boxes()
 	await _settle(30)
 	await _save("kontor")
+	if OS.get_cmdline_user_args().has("kontor"):
+		quit()
+		return
 
 	# The town, most of its lots built, by the player and two rivals.
 	var port := world.port_by_id(home)
@@ -154,7 +185,10 @@ func _initialize() -> void:
 		await process_frame
 		if sea.battle.clock >= shot_at or sea.battle.result >= 0:
 			break
-	await _save("battle")
+	if film:
+		await _record("battle", BATTLE_FRAMES, func() -> void: _follow(sea))
+	else:
+		await _save("battle")
 	quit(0)
 
 
@@ -174,6 +208,23 @@ func _play(world: World, rounds: int) -> void:
 		world.seat_due = false
 		world.reports.clear()
 	world.stop_for_battles = stops
+
+
+## Goods in the town's storage and in the fleet's holds, for the kontor.
+func _load_goods(world: World, port_id: String, fleet_id: String) -> void:
+	var port := world.port_by_id(port_id)
+	var made: Array = port.get("produces", [])
+	for i in made.size():
+		world.set_stock(port, "player", str(made[i]), [18, 7, 12, 25][i % 4])
+	var ids: Array = world.goods.keys().filter(func(id: String) -> bool: return id not in made)
+	var ships: Array = world.fleet_by_id(fleet_id)["ships"]
+	for at in ships.size():
+		var ship: Dictionary = ships[at]
+		for i in 4:
+			var good := str(ids[(at + i * 2) % ids.size()])
+			var count := mini(2 if str(ship["type"]) != "galleon" else 5 - i, world.ship_good_room(ship, good))
+			if count > 0:
+				(ship["cargo"] as Dictionary)[good] = count
 
 
 ## The least distance between a ship of the player's and a foe's, both still fighting.
@@ -222,10 +273,46 @@ func _save_top() -> void:
 			over.append(node)
 	for node in over:
 		node.visible = false
-	await _save("top")
+	if film:
+		await _record("top", TOP_FRAMES, func() -> void: pass)
+	else:
+		await _save("top")
+
+
+## Each chart on the table: table1 ... table11, in the order of worlds.json.
+func _save_tables() -> void:
+	var menu: Control = game._start_menu
+	var charts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://src/data/worlds.json"))["maps"]
+	for index in charts.size():
+		menu.settings.merge({"map": index, "year": 1500, "seed": 1540}, true)
+		menu.fresh = true
+		menu.new_game.emit(menu.settings.duplicate(true))
+		menu.visible = false
+		game._on_menu_start()
+		await _settle(4)
+		_clear_boxes()
+		_play(game.world, TABLE_ROUNDS)
+		game._show_chart()
+		_clear_boxes()
+		await _settle(40)
+		await _save("table%d" % (index + 1))
+
+
+func _record(scene: String, frames: int, each: Callable) -> void:
+	var folder := ProjectSettings.globalize_path(PAGE_OUT + "film/%s/" % scene)
+	DirAccess.make_dir_recursive_absolute(folder)
+	Style.settle(-1)
+	for index in frames:
+		each.call()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_viewport().get_texture().get_image().save_jpg(folder + "%04d.jpg" % index, 0.96)
+	print("FILM ", scene, " ", frames)
 
 
 func _save(scene: String) -> void:
+	if only_battle and scene != "battle":
+		return
 	Style.settle(-1)
 	await _settle(2)
 	await RenderingServer.frame_post_draw

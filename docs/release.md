@@ -12,7 +12,8 @@ Windows may say that it does not know the program. Choose "More info", then "Run
 
 ## Good to know
 
-- The disc from the Swedish box holds all four languages. The Danish and the Finnish box have not been tried; if you have one, please tell how it went.
+- If you do not have the original yet, look for the Swedish box, *Havets Vargar*: its disc holds Norwegian, Swedish, Danish and Finnish, each with its own speech. Copies turn up second-hand, on Tradera in Sweden and FINN in Norway for example. [Redump describes the disc](http://redump.org/disc/124979/).
+- The Danish and the Finnish box have not been tried; if you have one, please tell how it went.
 - The remake's own words in Swedish, Danish and Finnish have not been read by somebody who grew up with the language yet. If one reads wrong, please tell.
 - Online play is new. An automatic test plays it between Windows, macOS and Linux, by code and through the relay, but people have not played it from home to home yet. If you try, please tell how it went.
 - It was made and played on a Mac. On Windows and Linux it starts in an automatic test, but nobody has played it there for long.

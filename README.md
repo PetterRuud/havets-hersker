@@ -37,7 +37,9 @@ The remake follows the original screen by screen and rule by rule: its rules and
 
 ## Getting started
 
-You need your own copy of the original, version 1.3, in any of its Nordic editions: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The disc from the Swedish box holds all four languages. The German *Herrscher der Meere* will not do. The game reads your copy once, on its first start, and changes nothing in it.
+You need your own copy of the original, version 1.3, in any of its Nordic editions: the Norwegian *Havets Hersker*, the Swedish *Havets Vargar*, the Danish *Havets Herre* or the Finnish *Merien Valtias*. The disc itself will do, or an image of it (`.iso`, or `.cue` with `.bin`), or a folder it is copied to or installed in. The German *Herrscher der Meere* will not do. The game reads your copy once, on its first start, and changes nothing in it.
+
+**Which copy to look for:** the Swedish box, *Havets Vargar*. Its disc holds Norwegian, Swedish, Danish and Finnish, each with its own speech, and it is the one the four languages are tried with. The game is long gone from the shops, but copies turn up second-hand, on Tradera in Sweden and FINN in Norway for example. The disc is version 1.3.980317, as [Redump describes it](http://redump.org/disc/124979/).
 
 1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
 2. Start it and point at your copy, or drop it on the window. Reading it takes some seconds.

@@ -41,3 +41,35 @@ The win's words come at frame 722 (`0xc7a1f`), over the throne.
 **The audience** (563): the arcades at x 0 and 6.13 with a column every 2.8, the end wall at y 16.2, the aisle's wall at x −7.66, the dais from y 11.8, the lions at y 5.98 and 11.45. The Perugino is on the aisle's wall about y 11.4 and the Veronese on the aisle's end wall about x −4.06. The camera is still from frame 630, at (5.01, −5.05, 1.66), looking 15.5 degrees to the left and 3.8 up (`HALL_EYE`). The king comes down from 604 to 650 and kneels from 652 to 667 at (3.2, 10.6); the prince stops at (3.08, 3.97).
 
 **The throne** (694): the front posts 1.16 apart with their knobs 0.86 up, the back posts 1.0 apart, 1.5 high and 0.84 behind, the wall 2.0 behind. The camera goes from 3.08 before the front posts at frame 694 to 1.58 at frame 728, and from 0.74 up to 1.25, and is still from there. From frame 727 to the end (824) the film is one picture, not a pixel of it changed: he does not breathe there. His head is bent towards us, the eyes 34 of the picture's 184 lines down, so the win's words (four lines in Norwegian) end above them. On each side of the chair's back a gilt arch goes from the post to behind his head, with a scroll rising beside it.
+
+## INTRO
+
+1537 frames, 640 × 184 shown 368 high, 12 a second, about 128 seconds, with sound. Looked through 2026-12-31 for a rendered one (issue #22). Only the last shot's camera is solved so far. It is a night battle, a robbery and a hidden chest, and the same ship by day with its dead. The shots by their first frame:
+
+| Frame | Shot |
+| --- | --- |
+| 0 | a linstock's flame comes to a cannon's touch-hole |
+| 25 | the flash through the gun port |
+| 38 | the battle by night over the water: two big ships, small ones, smoke and wreckage |
+| 135 | along the other ship's side from the balustrade aft, men on ropes swinging across |
+| 175 | men on ropes come at us through the smoke and over us, a balustrade with lanterns behind |
+| 204 | blocks and ropes close by, two men swinging past |
+| 238 | among the rigging, men on ropes far off, a deck's rail coming in below |
+| 267 | the deck by night with barrels, crates and lanterns; men come running |
+| 304 | a barrel rolls over us |
+| 323 | swords in the hold, till the barrel knocks the man in green down |
+| 359 | the deck by night, men on ropes; a skeleton on a spar goes by, about 425 to 440 |
+| 486 | the captain's cabin with globe, paintings and candles; a man in the door at 531 |
+| 532 | past a candlestick to a painting on the wall, a chest under it from about 560 |
+| 560 | two hands shut the chest of coins |
+| 584 | an arm in red opens the portrait of a man like a door; behind it is a hole in the wall |
+| 605 | the night battle again, turning to a grey morning from about 720 to 760 |
+| 886 | the wheel by day, dead men hanging in the rigging |
+| 947 | a compass card and its needle |
+| 1009 | the skeleton on its spar, the empty deck by day |
+| 1136 | the cabin by day and on a slant, light through the windows |
+| 1182 | the ships in grey mist; the eye rises, hills come up behind, black by 1536 |
+
+Without a person in them are 0 to 134, 605 to 885, 947 to 1008 and 1136 to 1536, a little more than half of the frames.
+
+**The morning** (1182), solved from the tops of the masts, the sails and the hills followed from frame 1182 to 1380, the horizon of frame 1182 held at line 131 of 184. In units of which the left ship is nine high: the eye goes from (−0.95, 14.9, 0.35), looking 7.1 degrees up, by (−0.40, 8.75, 8.5) and 4.6 down at 1250, to (0, 0, 17.94) and 16.3 down at about 1372, and stands (`MORNING` in `intro_sea.py`). The left ship is at (−4.15, 34.6), her bow towards us and 23 degrees to our right, the right one at (5.0, 31.85), her bow 38 degrees towards us from straight to the right, her sails braced nearly flat to the picture, her staysails ochre. The masts of a sunken ship stand between them at y 44, and what is left of two more at (−13.6, 36) and (16, 29). The hills are in two ranks, their shore about 234 off. The mist thickens from 1182 to about 1222, till the hulls are gone in it. It darkens evenly from about frame 1385 and is not yet quite black at 1536.

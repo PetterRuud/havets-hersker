@@ -3,7 +3,8 @@
 Films for "Grafikk: ny" in place of the original's. The ship page's five, the round screen's twelve flags and the town's fire
 are rendered after the originals in the look of the harbor and the battle (2026-12-29), and so are the seven promotions and the
 two ends (2026-12-30, issue 17); the globe is still that of 2026-12-12, the command icons' Tripo model turned round. The classic
-look keeps the original's films. The news boards' films are `../news_ny/`'s, and the intro is the original's in both looks.
+look keeps the original's films. The news boards' films are `../news_ny/`'s, and the intro is still the original's in both looks;
+of a new one (issue 22) the last shot is built (`intro_films.py`, `intro_sea.py`).
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
 starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe and
 the people. `models/` has the people of the promotions and the ends (their words are in `PEOPLE.md`), and the two hulls that Tripo made

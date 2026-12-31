@@ -8,6 +8,8 @@ This is a remake of the strategy game *Havets Hersker* (*Herrscher der Meere*) f
 
 The game starts in English. For Norwegian, Swedish, Danish or Finnish, press it on the first screen, or open **Settings** on the start menu and turn **Language**. The game has the languages that are in your copy, with their own speech. In English the speech is Norwegian.
 
+The files with `update` in their names are not for you to download: the game takes what it needs from them when it puts in a new version by itself.
+
 Windows may say that it does not know the program. Choose "More info", then "Run anyway".
 
 ## Good to know

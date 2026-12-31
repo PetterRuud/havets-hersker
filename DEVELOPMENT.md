@@ -195,11 +195,12 @@ Open work is in the GitHub issues, not in a file. An issue number in the notes, 
 ```bash
 tools/make_release.sh                                                    # the downloads, in builds/release
 tools/check_app.sh "Havets Hersker.app/Contents/MacOS/Havets Hersker"    # an exported game starts, and has play by code
-python3 tools/update_test.py <the folder it is unpacked in>              # an exported game puts in an update, twice
+python3 tools/update_test.py <the folder it is unpacked in> --headless   # an exported game puts in an update, twice
+python3 tools/update_pieces.py builds/release [<an older release's lists>]  # the release in pieces, for smaller updates
 $GODOT --path . -s tests/sharp_drawing.gd                                # this computer's graphics card draws the sharp pictures
 ```
 
-`.github/workflows/release.yml` does the same on GitHub's machines. For a tag `v<version>` it publishes the three files as a release at once, without a draft in between:
+`.github/workflows/release.yml` does the same on GitHub's machines. For a tag `v<version>` it publishes the three files and their pieces as a release at once, without a draft in between:
 
 | Job | |
 | --- | --- |
@@ -208,6 +209,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 | `macos` | On an Intel Mac: the app starts, is signed with a Developer ID and checked by Apple (`tools/sign_macos.sh`) |
 | `macos-arm` | On an Apple Silicon Mac: the signed app starts. The release does not wait for it, as GitHub can be hours without such a machine |
 | `windows`, `linux` | The game starts, with a window too; the run's files `looks-windows` and `looks-linux` have a picture of it. Then the latest release puts this one in (`tools/update_test.py`) |
+| `pieces` | `tools/update_pieces.py` cuts the three files, the signed app among them, into `HavetsHersker-v<version>-update.bin` and a list for each system, `-update-<system>.json`. It takes the lists of the latest release, so that what is new lies together |
 | `release` | The release, with the tag's message and then `docs/release.md` as its text |
 | `virustotal` | `virustotal.yml` has VirusTotal scan the downloads and what is in them, and adds a table to the release's text, which RecompLauncher's reviewers look at. To scan a release again: Actions, VirusTotal, Run workflow |
 
@@ -229,7 +231,11 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 
 A player hears of a release on the start menu: `NewerVersion` (`src/newer_version.gd`) asks GitHub for the latest one, once each time the exported game starts, and holds its tag against `config/version`. A draft, a prerelease or a tag that is not `v<number>.<number>.<number>` is passed over. From the source, `-- --look-for-new` asks all the same and `-- --newer=9.9.9` shows the line without asking.
 
-The line opens `UpdateBoard`, and `GameUpdate` (`src/game_update.gd`) puts the version in: it downloads the file for the system into `.havets-hersker-update` beside the program, holds it against the SHA-256 GitHub keeps, unpacks it, moves the old files into that folder and the new ones into their place, and starts the new game, which removes the folder. If a file cannot be moved, all go back. The files' names in a release (`tools/make_release.sh`) and the programs' in them must stay as they are, since the games that are out look for them. What lies beside the program and is not needed to play is replaced only where this game's `recomplauncher.json` lies too: on a Mac the app is often alone among others. Where nothing can be put in (a folder that cannot be written to, an app macOS runs from a temporary place, no file for the system, too little room, the source), the board says why and offers the page instead. `-- --update-test=<address>` has an exported game ask that address and put in what it offers without a question; `tools/update_test.py` stands in for GitHub there.
+The line opens `UpdateBoard`, and `GameUpdate` (`src/game_update.gd`) puts the version in: it downloads the file for the system into `.havets-hersker-update` beside the program, holds it against the SHA-256 GitHub keeps, unpacks it, moves the old files into that folder and the new ones into their place, and starts the new game, which removes the folder. If a file cannot be moved, all go back.
+
+Where the release has its pieces, only what is new is downloaded (`UpdatePieces`, `src/update_pieces.gd`; 2026-12-31). A piece is a file inside the pack, or 1 MiB of a longer one, by its SHA-256. The list of the new version and that of the version here (asked for at the older release) tell which pieces lie in the files here already; the rest is fetched with `Range`, mostly in one stretch, and the new files are put together from both and held against their sums, so the Mac app's signature is whole too. If anything is not as it should be, the whole file is downloaded as before. It begins with the first release that has pieces and works for whoever has that one or a later one. Measured on the releases that are out: Godot's import comes out the same each time, the three systems have the same pack, and from 0.9.0 to 0.10.0, some hours of work, 40 MB of 279 were new; from 0.10.0 to 0.11.0 nearly every picture was. The pieces of 0.11.0 would be 534 MB beside the three files. Tests: `tests/update_pieces.gd`, `tests/update_download.gd` (a small server, and every way it can go wrong), `tools/update_test.py` (an exported game; on a Mac it took 8 seconds and 2 kB for a changed CREDITS.md).
+
+The files' names in a release (`tools/make_release.sh`) and the programs' in them must stay as they are, since the games that are out look for them. What lies beside the program and is not needed to play is replaced only where this game's `recomplauncher.json` lies too: on a Mac the app is often alone among others. Where nothing can be put in (a folder that cannot be written to, an app macOS runs from a temporary place, no file for the system, too little room, the source), the board says why and offers the page instead. `-- --update-test=<address>` has an exported game ask that address and put in what it offers without a question; `tools/update_test.py` stands in for GitHub there.
 
 ## RecompLauncher
 

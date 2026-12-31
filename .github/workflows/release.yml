@@ -169,6 +169,7 @@ jobs:
           sparse-checkout: |
             tools/*.sh
             tools/update_test.py
+            tools/update_pieces.py
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with: { name: release-windows, path: release }
@@ -225,6 +226,7 @@ jobs:
           sparse-checkout: |
             tools/*.sh
             tools/update_test.py
+            tools/update_pieces.py
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with: { name: release-linux, path: release }
@@ -265,8 +267,30 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: looks-linux, path: looks, retention-days: 1 }
 
+  # The three files in pieces, so that a player who has an older version downloads only what is new (tools/update_pieces.py).
+  # With the lists of the latest release the new pieces lie together. The first release with pieces finds none.
+  pieces:
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: tools/update_pieces.py, sparse-checkout-cone-mode: false }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "release-*", path: release, merge-multiple: true }
+      - name: Cut the files into pieces
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir older
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "*-update-*.json" --dir older || echo "$tag has no pieces"
+          python3 tools/update_pieces.py release older
+      - uses: actions/upload-artifact@v7
+        with: { name: update-pieces, path: release/*-update*, if-no-files-found: error, compression-level: 0, retention-days: 1 }
+
   release:
-    needs: [test, macos, windows, linux]
+    needs: [test, macos, windows, linux, pieces]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -276,6 +300,8 @@ jobs:
         with: { sparse-checkout: docs/release.md, sparse-checkout-cone-mode: false }
       - uses: actions/download-artifact@v8
         with: { pattern: "release-*", path: release, merge-multiple: true }
+      - uses: actions/download-artifact@v8
+        with: { name: update-pieces, path: release }
       # The text is the message of the tag, without its signature, and then docs/release.md.
       - name: Publish the release
         env:

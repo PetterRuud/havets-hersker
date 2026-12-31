@@ -54,6 +54,9 @@ func _init() -> void:
 	add_child(update)
 	update.progress.connect(_show_share)
 	update.failed.connect(_say_problem)
+	update.looked.connect(func() -> void:
+		if visible and not _to_page and not _is_under_way():
+			_offer())
 	update.installed.connect(func() -> void:
 		update.restart()
 		replaced.emit())
@@ -66,18 +69,19 @@ func open() -> void:
 	_text.add_theme_constant_override("line_spacing", -2)
 	_share = -1.0
 	var why := GameUpdate.problem(NewerVersion.file)
+	visible = true
 	if why == "":
 		_offer()
+		update.look(NewerVersion.file)
 	else:
 		_say_problem(why)
-	visible = true
 	if is_inside_tree():
 		grab_focus()
 
 
 func _offer() -> void:
 	_to_page = false
-	_text.text = GameText.ui(OFFER) % [roundi(int(NewerVersion.file["size"]) / 1e6), NewerVersion.current()]
+	_text.text = GameText.ui(OFFER) % [maxi(1, roundi(update.size_of(NewerVersion.file) / 1e6)), NewerVersion.current()]
 	if in_game:
 		_text.text += " " + GameText.ui(SAVE_FIRST)
 	queue_redraw()

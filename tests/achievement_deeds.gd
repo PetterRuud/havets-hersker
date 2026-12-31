@@ -4,11 +4,12 @@ extends SceneTree
 ## nobody else's.
 
 var _failed: Array[String] = []
-var _charts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://src/data/worlds.json"))["maps"]
+var _charts: Array = []
 var _keeper: Achievements
 
 
 func _initialize() -> void:
+	_charts = JSON.parse_string(FileAccess.get_file_as_string("res://src/data/worlds.json"))["maps"]
 	Achievements.path = UserFiles.at("achievement_deeds_test.json")
 	_keeper = Achievements.new()
 	_keeper._enter_tree()

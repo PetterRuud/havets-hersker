@@ -33,7 +33,7 @@ jobs:
         with: { pattern: "release-*", path: scan/release, merge-multiple: true }
       - name: Unpack the downloads
         run: |
-          [ -z "$TAG" ] || gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir scan/release
+          [ -z "$TAG" ] || gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.zip" --pattern "*.tar.gz" --dir scan/release
           for system in Windows-x64 macOS-universal; do unzip -q scan/release/*-$system.zip -d scan/$system; done
           mkdir scan/Linux-x64 && tar -xzf scan/release/*-Linux-x64.tar.gz -C scan/Linux-x64
       - name: Scan

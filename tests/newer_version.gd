@@ -43,6 +43,20 @@ func _initialize() -> void:
 		var file: Dictionary = NewerVersion.read(full, "0.10.0", system)["file"]
 		if file.get("url") != "https://example.invalid/" + system or file.get("size") != 1000 or file.get("digest") != "sha256:ab":
 			failed.append("%s gets %s" % [system, file])
+		if file.has("list") or file.has("pieces"):
+			failed.append("%s has pieces where there are none" % system)
+	# A release with its pieces (tools/update_pieces.py) names them too, each system its own list.
+	var cutting := FileAccess.get_file_as_string("res://tools/update_pieces.py")
+	if not '-update.bin"' in cutting or not '-update-{system}.json"' in cutting or not 'NAME = "%s"' % NewerVersion.FILES in cutting:
+		failed.append("the pieces' files are called something else")
+	assets.append({"name": "HavetsHersker-v0.11.0" + NewerVersion.PIECES, "browser_download_url": "https://example.invalid/pieces"})
+	for system: String in NewerVersion.ENDS:
+		assets.append({"name": "HavetsHersker-v0.11.0" + NewerVersion.LIST % system, "browser_download_url": "https://example.invalid/list/" + system, "digest": "sha256:cd"})
+	for system: String in NewerVersion.ENDS:
+		var file: Dictionary = NewerVersion.read(JSON.stringify({"tag_name": "v0.11.0", "assets": assets}), "0.10.0", system)["file"]
+		if file.get("url") != "https://example.invalid/" + system or file.get("pieces", {}).get("url") != "https://example.invalid/pieces" \
+				or file.get("list", {}).get("url") != "https://example.invalid/list/" + system or file["list"]["digest"] != "sha256:cd":
+			failed.append("%s gets the pieces %s" % [system, file])
 	for none: String in [full.replace("HavetsHersker-v0.11.0", "HavetsHersker-v0.12.0"), '{"tag_name": "v0.11.0", "assets": null}', '{"tag_name": "v0.11.0"}']:
 		if NewerVersion.read(none, "0.10.0", "Linux") != {"version": "0.11.0", "file": {}}:
 			failed.append("a file out of nothing: %s" % NewerVersion.read(none, "0.10.0", "Linux"))

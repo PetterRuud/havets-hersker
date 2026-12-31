@@ -24,8 +24,12 @@ const AS_IF := "--newer="
 ## What a release's files are called (tools/make_release.sh): this, the tag, and an end for each system.
 const FILES := "HavetsHersker-v"
 const ENDS := {"macOS": "-macOS-universal.zip", "Windows": "-Windows-x64.zip", "Linux": "-Linux-x64.tar.gz"}
+## The release's pieces, and the list of them for a system (tools/update_pieces.py, UpdatePieces).
+const PIECES := "-update.bin"
+const LIST := "-update-%s.json"
 
-## The newer version, "" while none is known, and its file for this system: {name, url, size, digest}, or {}.
+## The newer version, "" while none is known, and its file for this system: {name, url, size, digest}, or {}. With `list`
+## (url, digest) and `pieces` (url) where the release has them.
 static var version := ""
 static var file := {}
 static var _asked := false
@@ -90,10 +94,17 @@ static func read(answer: String, than: String, system := OS.get_name()) -> Dicti
 		return {}
 	var found := {"version": numbers.get_string(1), "file": {}}
 	var assets: Variant = release.get("assets")
+	var there := {}
 	for asset: Variant in assets if assets is Array else []:
-		if asset is Dictionary and ENDS.has(system) and str(asset.get("name", "")) == FILES + found["version"] + ENDS[system]:
-			found["file"] = {"name": str(asset["name"]), "url": str(asset.get("browser_download_url", "")),
+		if asset is Dictionary:
+			there[str(asset.get("name", ""))] = {"name": str(asset.get("name", "")), "url": str(asset.get("browser_download_url", "")),
 				"size": int(asset.get("size", 0)), "digest": str(asset.get("digest", ""))}
+	var named: String = FILES + found["version"]
+	if ENDS.has(system) and there.has(named + ENDS[system]):
+		found["file"] = there[named + ENDS[system]]
+		if there.has(named + PIECES) and there.has(named + LIST % system):
+			found["file"]["pieces"] = there[named + PIECES]
+			found["file"]["list"] = there[named + LIST % system]
 	return found
 
 

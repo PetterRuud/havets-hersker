@@ -2,12 +2,11 @@
 
 Films for "Grafikk: ny" in place of the original's. The ship page's five, the round screen's twelve flags and the town's fire
 are rendered after the originals in the look of the harbor and the battle (2026-12-29), and so are the seven promotions and the
-two ends (2026-12-30, issue 17); the globe is still that of 2026-12-12, the command icons' Tripo model turned round. The classic
-look keeps the original's films. The news boards' films are `../news_ny/`'s, and the intro is still the original's in both looks;
-of a new one (issue 22) the last shot is built (`intro_films.py`, `intro_sea.py`).
+two ends (2026-12-30, issue 17) and the intro (2026-12-31, issue 22); the globe is still that of 2026-12-12, the command icons' Tripo model turned round. The classic
+look keeps the original's films. The news boards' films are `../news_ny/`'s.
 `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
 starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe and
-the people. `models/` has the people of the promotions and the ends (their words are in `PEOPLE.md`), and the two hulls that Tripo made
+the people. `models/` has the people of the promotions, the ends and the intro (their words are in `PEOPLE.md`), and the two hulls that Tripo made
 on 2026-12-27 for the ship page's earlier films (issue #90); `tools/blender/sail_ships.py` (`stern_hull`) still puts those in
 other pictures.
 
@@ -20,6 +19,7 @@ other pictures.
 | `rank1`..`7` | the promotion, full screen (`NewsBox`) | 21 (7: 22), the last the ring frame, at 10/s, 640 × 480 | one man in the dress of each rank before a place of its own, 1280 × 960 |
 | `extro1` | under a loss and another's win, full screen | 27 + ring frame at 10/s, 640 × 480 | the prisoner in his cell, 1280 × 960 |
 | `extro2` | after the player's win, full screen (`VideoBoard`) | 825 at 10/s, 640 × 184 shown 368 high | the nine shots of the way home to the throne, 1280 × 736 |
+| `intro` | the start menu's Intro (`StartMenu`) | 1537 at 12/s, 640 × 184 shown 368 high | its 21 shots built and rendered again, 1280 × 736 |
 
 Each new film keeps its original's frame count, rate and size in its header, and its frames are
 larger. The flags are the exception: all twelve are ten frames, the wave's period, with no ring frame,
@@ -42,12 +42,14 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
     $B -b -P tools/comfyui/films_ny/fire.py -- tools/comfyui/films_ny/out/fire          # ~5 min
     $B -b -P tools/comfyui/films_ny/rank_films.py -- tools/comfyui/films_ny/out/rank samples=192 missing=1  # ~80 min
     $B -b -P tools/comfyui/films_ny/end_films.py -- tools/comfyui/films_ny/out/end missing=1                # ~4 hours
-    $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [compare]
+    $P tools/comfyui/films_ny/compass_card.py tools/comfyui/films_ny/out/intro/card.png  # first, for the intro's compass
+    $B -b -P tools/comfyui/films_ny/intro_films.py -- tools/comfyui/films_ny/out/intro_film missing=1       # ~10.5 hours
+    $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [intro] [compare]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 
 Every Blender script takes `frames=0,40` (only those frames) and `samples=N`. `ship_films.py` also takes
 `films=brigg,...`, `missing=1` (only the frames that are not there), `part=1/2` and `scale=N`. `round_flags.py preview=N` renders the whole screen with film N's first frame.
-`rank_films.py` takes `films=1,2`, and `end_films.py` `shots=doors,throne`, `every=10` and `scale=N`; from a run that was stopped, `missing=1`
+`rank_films.py` takes `films=1,2`, and `end_films.py` and `intro_films.py` `shots=doors,throne`, `every=10` and `scale=N`; from a run that was stopped, `missing=1`
 goes on where it was. The throne need only be rendered to frame 727, which is then held (`pack.py`, `ends`).
 `out/` is regenerable and not kept.
 
@@ -159,6 +161,21 @@ goes on where it was. The throne need only be rendered to frame 727, which is th
     `end_palace.py` bends the head forward and down to where the original's is; the win's words then stand clear of his eyes.
   - Different from the originals on purpose: sharp pictures; the guards' faces and the sailors are people and not pins; the sky's clouds are
     clouds.
+- The intro is `intro_films.py`'s, which has the table of its 21 shots; the work of rendering them is `end_films.py`'s. The cameras, the cuts
+  and what happens at which frame are the original's (`notes/ghidra/films.md`, "INTRO"), so it all falls on the sound as it did.
+  - `intro_sea.py`: the two ships by night, in the dusk and in the morning mist, one place in all three; the ships are
+    `tools/blender/sail_ships.py`'s. `intro_guns.py`: the linstock and the muzzle.
+  - `intro_deck.py` has what every shot aboard is put together from (planks, masts, rails, crates, casks, rope, nets, lanterns, the smoky night, the poses
+    of those who fight) and the fight. `intro_ship.py` is the great deck by night and by day with the skeleton on its boom, and
+    `Swinger`, one who hangs on a rope and is moved by where in the picture his hands are. `intro_boarding.py` is the other
+    ship's side and the four shots of the boarding, `intro_barrel.py` the barrel, `intro_wheel.py` the helm.
+  - `intro_cabin.py`: the captain's cabin, measured from its two wide views, by night and the day after. Its three paintings
+    stand in for the original's, whose they are was not found: cut from public-domain scans on Wikimedia Commons (`paintings/make.py`).
+  - `intro_compass.py` and `compass_card.py`: the compass, its card drawn anew with curves.
+  - **The people** are three sailors in five sets of clothes, a skeleton and a pair of hands. Their breeches' other colours are
+    dyes that ask where on the resting body a point is, so they do not swim when he moves (`INTRO` in `end_people.py`).
+  - Different from the original on purpose: the pictures are sharp and the people are people; some more is seen in the dark; the
+    skeleton has no rags.
 
 ## In the game
 

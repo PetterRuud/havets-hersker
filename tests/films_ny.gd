@@ -7,9 +7,9 @@ const Plots := preload("res://src/view/port/plots.gd")
 # as the original's; and the news boards' films (tools/comfyui/news_ny/: the large board's ESCRA01..10
 # with ESCRA06A..E, ESCRB01..04 and 06, ESCRC01..07, the small board's sailor, ESCRD01..15, 17 and
 # 19..21), also as long, as fast and as large, with no ring frame, so a board ends on their last
-# frame; and the seven promotions and the two ends, whose last picture is the first again where the
-# original's is (EXTRO2 is played once). Every other film (the intro, the harbor's water), and the
-# classic look, keep the original's. The Chronik's
+# frame; and the intro, the seven promotions and the two ends, whose last picture is the first again
+# where the original's is (the intro and EXTRO2 are played once). The harbor's water, and the classic
+# look, keep the original's. The Chronik's
 # globe follows a switch of "Grafikk" on its next page, and ny's fire stands on the burnt factory's
 # ground point over a rendered town view.
 func _initialize() -> void:
@@ -33,11 +33,11 @@ func _initialize() -> void:
 		if n != 16 and n != 18:
 			news.append("escrd%02d" % n)
 	own.append_array(news)
-	var story: Array[String] = ["extro1", "extro2"]
+	var story: Array[String] = ["intro", "extro1", "extro2"]
 	for n in range(1, 8):
 		story.append("rank%d" % n)
 	own.append_array(story)
-	var kept: Array[String] = ["intro", "hwatera"]
+	var kept: Array[String] = ["hwatera"]
 	GraphicsOptions.scenes = false
 	for film in own + kept:
 		if FilmStrip.path_for(film).contains("/ny/"):

@@ -22,7 +22,7 @@ The remake follows the original screen by screen and rule by rule: its rules and
 - Two looks, switched while you play: **classic**, the original's pictures made four times as sharp on your own machine, and **new**, every screen drawn again, after the original's.
 - English, and the Norwegian, Swedish, Danish and Finnish your copy has, with their own speech. In English the speech is Norwegian.
 - Play against the computer, or against friends on the same machine in a hot seat. Online play, for up to four, is new: it has been tried between Windows, macOS and Linux by an automatic test, but not yet by people.
-- The original's films, music and speech, from your own copy. The new look has films of its own, all but the intro.
+- The original's films, music and speech, from your own copy. The new look has films of its own.
 - A few comforts of its own: an autosave every month, quick save and quick load, wide windows, and a window that comes back as you left it.
 
 ## Screenshots

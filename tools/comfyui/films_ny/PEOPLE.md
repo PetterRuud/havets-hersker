@@ -1,10 +1,13 @@
-# The people of the promotions and the ends: the words they were made from
+# The people of the films: the words they were made from
 
-Fourteen models from Tripo Studio (`v3.5-20261108`, family hd, 2026-12-30, issue 17), each made from words alone. The original's pictures were
+The promotions' and the ends' are fourteen models from Tripo Studio (`v3.5-20261108`, family hd, 2026-12-30, issue 17), each made from words alone. The original's pictures were
 never sent; the words describe what is seen in them. Texture on and de-lit for all, "detailed" for those seen close (the seven
 men, the prisoner and the three princes). They were taken down to the size in `models/` in Blender. Not among them: the sailor who
 hauls is the news board's (`../news_ny/`, a smaller copy as `end_sailor.glb`), and the court's ladies are the missions' lady
 (`../missions_ny/models/lady.glb`) in other colours.
+
+The intro's are the last five, made the same way on 2026-12-31 (issue 22). `end_people.py` gives them joints; the green, the grey
+and the blue black breeches are the same men's in other colours (`intro_deck.py`, `intro_wheel.py`).
 
 ## `models/rank1.glb`, promotion 1
 
@@ -89,3 +92,33 @@ Not: low poly, faceted, cartoon, stylized, doll, big head, crown, hat, weapon, s
 > Realistic full body figure of a courtier of about 1640, a grown man of about forty, standing at ease and facing forward, weight on one leg, both arms hanging down a little away from the body. Natural human proportions, realistic friendly dignified face, short dark brown hair, a small dark moustache, no hat. A fitted dark teal blue cloth coat, buttoned down the front, reaching to the middle of the thighs, with a small white lace collar and white cuffs, white gloves. Dark brown breeches to the knees and high dark brown leather boots. Realistic cloth folds.
 
 Not: low poly, faceted, cartoon, stylized, doll, big head, hat, weapon, sword, cloak, cape, long robe, extra limbs, fused fingers, base, pedestal, background, modern clothes.
+
+## `models/intro_young.glb`, the young sailor, who fights in green, hangs by his foot and slides down the ropes
+
+> Realistic full body figure of a sailor of about 1600, a grown man of about twenty five, lean and strong, standing upright and symmetrical in an A-pose facing forward: legs straight and apart, both arms straight and held well away from the body, hands half closed as if round a rope. Natural human proportions, realistic weathered face, clean shaven, short dark brown hair. Bare chest and bare arms, sun tanned skin with natural muscles. A narrow brown leather strap slants across the chest from his left shoulder to his right hip. Close fitting moss green linen breeches down to the calves, a broad brown leather belt, bare feet. Realistic cloth folds.
+
+Not: low poly, faceted, cartoon, stylized, doll, big head, shirt, hat, beard, weapon, gun, sword, cloak, cape, legs together, extra limbs, fused fingers, base, pedestal, background, modern clothes, bodybuilder.
+
+## `models/intro_bald.glb`, the bald sailor
+
+> Realistic full body figure of a sailor of about 1600, a grown man of about forty five, broad and heavy built, standing upright and symmetrical in an A-pose facing forward: legs straight and apart, both arms straight and held well away from the body, hands half closed as if round a rope. Natural human proportions, realistic weathered face with a grim look and grey stubble, a completely bald shaven head. Bare chest and bare arms, ruddy sun tanned skin. Off-white linen breeches reaching to just below the knees, a brown leather belt with an iron buckle, short worn brown leather boots to the middle of the calves. Realistic cloth folds.
+
+Not: low poly, faceted, cartoon, stylized, doll, big head, shirt, hat, hair on the head, weapon, gun, sword, cloak, cape, legs together, extra limbs, fused fingers, base, pedestal, background, modern clothes, bodybuilder.
+
+## `models/intro_kerchief.glb`, the sailor with the red kerchief
+
+> Realistic full body figure of a sailor of about 1600, a grown man of about thirty five, thin and sinewy, standing upright and symmetrical in an A-pose facing forward: legs straight and apart, both arms straight and held well away from the body, hands half closed as if round a rope. Natural human proportions, realistic weathered face with a short dark beard, a plain red kerchief tied tightly over the head and knotted at the back of the neck. Bare chest and bare arms, sun tanned skin. Worn black linen breeches with frayed ends just below the knees, a faded dark red sash wound round the waist, bare lower legs and bare feet. Realistic cloth folds.
+
+Not: low poly, faceted, cartoon, stylized, doll, big head, shirt, hat, weapon, gun, sword, cloak, cape, legs together, extra limbs, fused fingers, base, pedestal, background, modern clothes, bodybuilder.
+
+## `models/intro_skeleton.glb`, the dead one on the boom
+
+> Realistic full human skeleton, anatomically correct, standing upright and symmetrical in an A-pose facing forward: legs straight and a little apart, both arms straight and held well away from the body. Complete skull with lower jaw and teeth, neck vertebrae, collarbones, shoulder blades, a rib cage of separate open ribs with clear gaps between them and a breastbone, spine, pelvis, thigh bones, shin bones, all the bones of the hands and feet, the feet pointing downwards. Old weathered bone, greenish grey ivory with brown stains in the hollows. Nothing but bones.
+
+Not: low poly, faceted, cartoon, stylized, big head, flesh, skin, muscles, clothes, rags, hat, weapon, solid rib cage, filled chest, stand, rod, base, pedestal, background, extra limbs, fused legs.
+
+## `models/intro_arm.glb`, the hands that push the barrel, shut the chest and take the portrait (it came out as a left one; the right is its mirror)
+
+> Realistic right forearm and hand of a grown man, cut off cleanly just below the elbow, stretched out straight and level, the back of the hand upwards. The forearm is covered to the wrist by a plain, fairly close fitting sleeve of rust red woollen cloth with soft folds and a narrow hem. The hand is bare, with natural skin, knuckles, veins and nails, the four fingers held together and slightly bent downwards, the thumb a little apart, as if about to take hold of the edge of a board. Natural human proportions, five fingers.
+
+Not: low poly, faceted, cartoon, stylized, doll, whole person, body, shoulder, head, glove, ring, cuff link, blood, extra fingers, missing fingers, fused fingers, base, pedestal, background, modern clothes, wristwatch.

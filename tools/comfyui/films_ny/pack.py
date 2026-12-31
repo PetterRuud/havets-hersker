@@ -1,11 +1,11 @@
-"""Packs the renders of ship_films.py, globe.py, round_flags.py, fire.py, rank_films.py and end_films.py into the films of
+"""Packs the renders of ship_films.py, globe.py, round_flags.py, fire.py, rank_films.py, end_films.py and intro_films.py into the films of
 Grafikk: ny, in the layout FilmStrip reads (tools/convert_video.py): "HDMV", the frame count, the rate, the
 original's width and height, the offsets, then the frames, here WebP (with alpha where the original
 is drawn over a picture with black clear). The frames are larger than the original's; FilmStrip's
 callers draw them at the original's size, as the upscaled films in assets_hd/video/ are. A picture a
 film shows more than once (a breath's way back, the held throne at the end) is in the file once.
 
-    PYTHON -I tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [compare]
+    PYTHON -I tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [intro] [compare]
 
 Each film keeps its original's frame count, rate and size (read from assets/video/<film>.pack):
 
@@ -20,6 +20,7 @@ Each film keeps its original's frame count, rate and size (read from assets/vide
     rank1..7                  21, 22  10      640 x 480  1280 x 960
     extro1                    28      12      640 x 480  1280 x 960 (the game plays both at 10)
     extro2                    825     12      640 x 184  1280 x 736 (it is shown 368 high)
+    intro                     1537    12      640 x 184  1280 x 736 (it is shown 368 high)
 
 They are written to assets_hd/video/ny/<film>.hdfilm, which FilmStrip plays in Grafikk: ny in place
 of the original. flags also writes the round screen's backdrop, assets/map/ny/x4/round_back.jpg
@@ -45,7 +46,7 @@ SHIP_FILMS = ["brigg", "korvette", "fregatte", "fleute", "galeone"]
 # EXTRO2's last shot begins, and stands still.
 THRONE, HELD = 694, 727
 FLAG_RECT = (241, 39, 204, 252)
-QUALITY = {"ships": 82, "globe": 90, "flags": 90, "fire": 90, "ranks": 86, "ends": 56, "still": 84}
+QUALITY = {"ships": 82, "globe": 90, "flags": 90, "fire": 90, "ranks": 86, "ends": 56, "still": 84, "intro": 56}
 
 
 def read_pack(path):
@@ -176,6 +177,18 @@ def ends():
     write_pack(os.path.join(FILMS_NY, "extro2.hdfilm"), [made[f] for f in held], fps, width, height)
 
 
+def intro():
+    """The intro: every frame its own picture, but where the original has gone to black and holds it."""
+    fps, width, height, old = original("intro")
+    folder = os.path.join(OUT, "intro_film", "intro")
+    blobs = []
+    for f in range(len(old)):
+        img = cv2.imread(os.path.join(folder, "%03d.png" % f), cv2.IMREAD_COLOR)
+        assert img is not None and img.shape[:2] == (736, 1280), "intro: frame %d" % f
+        blobs.append(small_webp(img, QUALITY["intro"]))
+    write_pack(os.path.join(FILMS_NY, "intro.hdfilm"), blobs, fps, width, height)
+
+
 def flags():
     back = cv2.imread(os.path.join(OUT, "flags", "back.png"), cv2.IMREAD_COLOR)
     assert back.shape[:2] == (960, 1280)
@@ -257,6 +270,9 @@ def compare():
     cv2.imwrite(os.path.join(SHOTS, "extro1.jpg"), strip("extro1", [0, 0.5], (640, 480)), [cv2.IMWRITE_JPEG_QUALITY, 88])
     cv2.imwrite(os.path.join(SHOTS, "extro2.jpg"), np.vstack([strip("extro2", [f / 824 for f in row], (640, 368)) for row in
                 ((40, 110, 180), (250, 340, 420), (530, 660, 800))]), [cv2.IMWRITE_JPEG_QUALITY, 88])
+    cv2.imwrite(os.path.join(SHOTS, "intro.jpg"), np.vstack([strip("intro", [f / 1536 for f in row], (512, 294)) for row in
+                ((12, 70, 150, 190), (220, 256, 287, 340), (430, 520, 575, 592), (750, 910, 990, 1110), (1160, 1200, 1300, 1420))]),
+                [cv2.IMWRITE_JPEG_QUALITY, 88])
     # The whole round screen with each film's first frame, classic and ny.
     old_back = cv2.imread(os.path.join(ROOT, "assets", "map", "round_back.png"), cv2.IMREAD_COLOR)
     new_back = cv2.imread(os.path.join(ROOT, "assets", "map", "ny", "x4", "round_back.jpg"), cv2.IMREAD_COLOR)
@@ -274,6 +290,6 @@ def compare():
 
 
 if __name__ == "__main__":
-    jobs = sys.argv[1:] or ["ships", "globe", "flags", "fire", "ranks", "ends", "compare"]
+    jobs = sys.argv[1:] or ["ships", "globe", "flags", "fire", "ranks", "ends", "intro", "compare"]
     for job in jobs:
         globals()[job]()

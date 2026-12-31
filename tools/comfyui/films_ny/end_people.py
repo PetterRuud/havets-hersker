@@ -34,7 +34,21 @@ JOINTS = {
     "sailor": dict(hips=(-0.005, 0, 0.53), spine=(0.0, 0, 0.62), chest=(-0.005, 0, 0.71), neck=(-0.022, 0, 0.848), head=(-0.004, 0, 0.880), top=(0.0, 0, 1.0),
                    arm=(-0.022, 0.108, 0.800), fore=(-0.022, 0.168, 0.665), hand=(0.008, 0.238, 0.556), hand_end=(0.025, 0.272, 0.468),
                    thigh=(0.0, 0.055, 0.515), shin=(0.0, 0.080, 0.285), foot=(-0.022, 0.103, 0.055), foot_end=(0.082, 0.128, 0.012)),
+    # Those of the intro.
+    "young": dict(hips=(0.006, 0, 0.50), spine=(0.015, 0, 0.60), chest=(-0.002, 0, 0.70), neck=(-0.021, 0, 0.842), head=(-0.012, 0, 0.875), top=(0.006, 0, 1.0),
+                  arm=(-0.018, 0.100, 0.785), fore=(-0.021, 0.200, 0.673), hand=(0.007, 0.280, 0.586), hand_end=(0.033, 0.335, 0.515),
+                  thigh=(0.004, 0.055, 0.500), shin=(-0.022, 0.088, 0.285), foot=(-0.038, 0.114, 0.050), foot_end=(0.070, 0.140, 0.012)),
+    "bald": dict(hips=(0.005, 0, 0.50), spine=(0.017, 0, 0.60), chest=(-0.002, 0, 0.70), neck=(-0.022, 0, 0.848), head=(0.0, 0, 0.878), top=(0.001, 0, 1.0),
+                 arm=(-0.028, 0.105, 0.800), fore=(-0.014, 0.205, 0.714), hand=(0.032, 0.292, 0.648), hand_end=(0.070, 0.345, 0.580),
+                 thigh=(0.005, 0.060, 0.500), shin=(-0.024, 0.106, 0.285), foot=(-0.034, 0.126, 0.050), foot_end=(0.070, 0.155, 0.012)),
+    "kerchief": dict(hips=(0.003, 0, 0.50), spine=(0.019, 0, 0.60), chest=(0.002, 0, 0.70), neck=(-0.016, 0, 0.845), head=(-0.009, 0, 0.878), top=(0.010, 0, 1.0),
+                     arm=(-0.028, 0.100, 0.800), fore=(-0.017, 0.200, 0.684), hand=(0.030, 0.290, 0.598), hand_end=(0.065, 0.340, 0.535),
+                     thigh=(0.003, 0.058, 0.500), shin=(-0.010, 0.089, 0.285), foot=(-0.030, 0.120, 0.050), foot_end=(0.070, 0.145, 0.012)),
+    "skeleton": dict(hips=(-0.011, 0, 0.50), spine=(-0.036, 0, 0.60), chest=(-0.012, 0, 0.70), neck=(-0.020, 0, 0.850), head=(0.005, 0, 0.885), top=(0.006, 0, 1.0),
+                     arm=(-0.030, 0.105, 0.822), fore=(-0.034, 0.212, 0.692), hand=(-0.013, 0.302, 0.562), hand_end=(-0.020, 0.365, 0.475),
+                     thigh=(0.0, 0.080, 0.490), shin=(0.010, 0.082, 0.285), foot=(-0.015, 0.092, 0.050), foot_end=(0.110, 0.100, 0.010)),
 }
+INTRO = ("young", "bald", "kerchief", "skeleton")
 THICK = dict(hips=0.075, spine=0.075, chest=0.085, neck=0.034, head=0.055, arm=0.036, fore=0.032, hand=0.026, thigh=0.048, shin=0.040, foot=0.030)
 SKIRT = {"guard": (0.39, 0.60, 0.62, 0.030), "king": (0.355, 0.60, 0.55, 0.046), "prince": (0.37, 0.58, 0.55, 0.055)}
 
@@ -248,7 +262,7 @@ class Person:
         import missions_scenes as M
         self.name, self.tall, self.kind = name, tall, kind or name
         old = MQ.MODELS
-        MQ.MODELS = "tools/comfyui/films_ny/models/end_%s.glb"
+        MQ.MODELS = "tools/comfyui/films_ny/models/%s_%%s.glb" % ("intro" if name in INTRO else "end")
         try:
             objs = MQ.figure(name, 1.0, (0, 0, 0), 0.0, dye, False, rough)
         finally:
@@ -271,10 +285,11 @@ class Person:
         self.mesh.attributes.new("rest", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", v)
         for m in self.mesh.materials:
             t = m.node_tree
-            for q in [k for k in t.nodes if k.type == "NEW_GEOMETRY"]:
+            # (ship_kit has a dye ask the object instead; the end films' dyes were chosen by eye with that as it is.)
+            for q in [k for k in t.nodes if k.type == "NEW_GEOMETRY" or (k.type == "TEX_COORD" and name in INTRO)]:
                 rest = t.nodes.new("ShaderNodeAttribute")
                 rest.attribute_name = "rest"
-                for k in list(q.outputs["Position"].links):
+                for k in list(q.outputs["Position" if q.type == "NEW_GEOMETRY" else "Object"].links):
                     t.links.new(rest.outputs["Vector"], k.to_socket)
         e = np.empty(len(self.mesh.edges) * 2, np.int32)
         self.mesh.edges.foreach_get("vertices", e)

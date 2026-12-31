@@ -36,7 +36,7 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Windows) zip=win64.exe.zip; run=Godot_v4.8-stable_win64_console.exe ;;
-            macOS) zip=macos.universal.zip; run=Godot.app/Contents/MacOS/Godot ;;
+            macOS) zip=macos.$(uname -m).zip; run=Godot.app/Contents/MacOS/Godot ;;
             Linux) zip=linux.x86_64.zip; run=Godot_v4.8-stable_linux.x86_64 ;;
           esac
           curl -fsSLo "$RUNNER_TEMP/godot.zip" "$DOWNLOADS/Godot_v4.8-stable_$zip"

@@ -30,7 +30,7 @@ const SCROLL := Vector2(1042.5, 855)
 const TITLE := Rect2(0, 84, 1042.5, 156)
 const ROOM := Rect2(91, 262, 860, 508)
 ## The version, on the roll at its foot.
-const VERSION := Rect2(91, 790, 860, 32)
+const VERSION := Rect2(91, 798, 860, 32)
 const VERSION_SIZE := 20
 
 const PLANK := "res://assets/ui/ny/plank.png"

@@ -235,7 +235,8 @@ static func close_prize(world: World, take_all := false) -> void:
 	fleets.erase(prize)
 	_give_back(world, "player" if holder == "" else holder, str(prize["loser"]), prize["loser_fleet"], left)
 	for ship in winner_fleet.get("ships", []):
-		ship.erase(BOOKED)
+		if ship.erase(BOOKED) and Achievements.ours(world, "player" if holder == "" else holder):
+			Achievements.earn("take_ship")
 
 
 static func _fleet_in(fleets: Array, fleet_id: String) -> Dictionary:

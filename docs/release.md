@@ -14,5 +14,5 @@ Windows may say that it does not know the program. Choose "More info", then "Run
 
 - The disc from the Swedish box holds all four languages. The Danish and the Finnish box have not been tried; if you have one, please tell how it went.
 - The remake's own words in Swedish, Danish and Finnish have not been read by somebody who grew up with the language yet. If one reads wrong, please tell.
-- Online play between two machines has not been tried yet.
+- Online play is new. An automatic test plays it between Windows, macOS and Linux, by code and through the relay, but people have not played it from home to home yet. If you try, please tell how it went.
 - It was made and played on a Mac. On Windows and Linux it starts in an automatic test, but nobody has played it there for long.

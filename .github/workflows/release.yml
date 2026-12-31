@@ -44,6 +44,9 @@ jobs:
           echo "GODOT=$PWD/${{ matrix.run }}" >> "$GITHUB_ENV"
       - run: tools/fetch-webrtc.sh
       - run: tools/run_tests.sh
+      - name: Tell a launcher of achievements
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.name == 'Windows' && 'python' || 'python3' }} tools/fake_launcher.py "$GODOT" --headless --path . -s tests/achievements.gd -- launcher
       - name: Get a graphics card made of software
         if: ${{ !cancelled() && matrix.name == 'Linux' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers > /dev/null

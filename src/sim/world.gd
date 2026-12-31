@@ -4030,6 +4030,8 @@ func finish_battle(entry: Dictionary, battle: BattleSim, report := true) -> void
 	var fleet: Dictionary = entry["fleet"]
 	var owner := str(entry["owner"])
 	BattleOutcome.apply(self, battle)
+	if report:
+		Achievements.fought(self, battle)
 	if entry.has("port"):
 		fleet["attacked"] = 2 if BattleSim.fort_beaten(entry["port"]) != 0 else 1
 	else:
@@ -5100,6 +5102,7 @@ func _human_rank_step(month_word: int) -> void:
 		rank = Balance.RANK_NAMES[rank_index]
 		rank_months[rank_index] = price_word
 		missions.rank = rank_index
+		_rank_earned()
 		# 0xa9f1a: the honour is the wealth / 20000 x 1000, held to 1000..10000000; FUN_000c6cb0
 		# shows the box to song 28. The top rank has no gold.
 		# 1.3 0x8ee76 works the wealth out afresh and keeps it (0x18d60).
@@ -5219,6 +5222,7 @@ func _round_end() -> void:
 		if owner == "player" and Seats.several(self):
 			# "lost": the nation out, for an online game, where the box stays on the loser's machine.
 			reports.append(said({"title": ["news", "TitleLooser", captain], "body": ["news", "TextLooser"], "lost": human_nation}))
+			_company_kept()
 			# 1.3 0x8ef00 removes a human who loses as it removes a computer (0x951f0 at 0x8ef93, after
 			# the loss box 0x7abe0), so it is out of play (0x94900) and never counted again. The remake
 			# had left the nation in `nations` as a computer with nothing, which the next round end
@@ -5237,11 +5241,14 @@ func _round_end() -> void:
 			return
 		if Seats.parked(self, owner):
 			# A human who is not at the chair loses like the one who is, and leaves the table.
+			_company_kept(owner)
 			reports.append(said({"title": ["news", "TitleLooser", nations[owner]["captain"] if nations[owner].has("captain") else ["nation", owner]], "body": ["news", "TextLooser"]}))
 			Seats.drop_parked(self, owner)
 			_remove_nation(owner)
 			continue
 		reports.append(said({"title": ["news", "TitleLooser", ["nation", owner]], "body": ["news", "TextComputerLooser"], "song": 25, "speech": "comploos", "film": "extro1", "flag_owner": owner}))
+		if _fought_against(owner) and Achievements.ours(self, "player"):
+			Achievements.earn("nation_out")
 		_remove_nation(owner)
 	var testing: Array = [] if handed else ["player"]
 	for index in 4:
@@ -5260,8 +5267,21 @@ func _round_end() -> void:
 				return
 			game_over = true
 			winner = owner
+			_company_kept()
 			reports.append(said({"title": ["news", "TitleWinner", ["nation", owner]], "body": ["news", "TextComputerWinner"], "song": 25, "speech": "compwin", "film": "extro1", "flag_owner": owner}))
 			return
+
+
+func _rank_earned() -> void:
+	if Achievements.ours(self, "player"):
+		Achievements.earn("rank_%d" % rank_index)
+
+
+## The game is over for a human who had others at the table. Online the other machines hear of it themselves
+## (Game._on_knocked_out, _on_game_ended).
+func _company_kept(owner := "player") -> void:
+	if Seats.several(self) and Achievements.ours(self, owner):
+		Achievements.earn("company")
 
 
 ## The human in the chair has reached the goal (1.3 0x8efa0 for a human, 0x7b180: [TitleWinner],
@@ -5274,7 +5294,16 @@ func _human_wins() -> void:
 		rank_index = 7
 		rank = Balance.RANK_NAMES[7]
 		rank_months[7] = price_word
+		_rank_earned()
+	Achievements.won(self)
+	_company_kept()
 	reports.append(said({"title": ["news", "TitleWinner", captain], "body": ["news", _win_key()], "song": 35, "win_film": ["winworld", "winharbr", "winfortu"][goal]}))
+
+
+## The human in the chair has sunk or taken a ship of this nation in this game (war_record).
+func _fought_against(owner: String) -> bool:
+	var record: Dictionary = war_record.get("player", {})
+	return ["sunk", "taken"].any(func(kind: String) -> bool: return int((record.get(kind, {}) as Dictionary).get(owner, [0, 0])[0]) > 0)
 
 
 ## FUN_00109c50: fleets with ships, or ports.
@@ -5659,6 +5688,8 @@ func find_treasure(fleet: Dictionary) -> int:
 	fleet["chests_found"] = found
 	# 1.3 0x8e053: kind 0x17, a large board for the fleet (0x78410), which names count x 10000.
 	fleet_board(fleet, ["news", "Schatzinsel", ["gold", chests * Balance.CHEST_WORTH]], "good", "escrb01", TREASURE_CODE)
+	if Achievements.ours(self, "player"):
+		Achievements.earn("treasure")
 	reports.back()["treasure"] = key
 	return chests
 

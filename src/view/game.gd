@@ -191,6 +191,7 @@ func _ready() -> void:
 	if Engine.is_embedded_in_editor():
 		_draw_pointer()
 	_make_cursor(Style.CURSOR_ARROW)
+	Achievements.start(self)
 	_first_help = FirstHelp.new()
 	_first_help.active = DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("-s")
 	ui.add_child(_first_help)
@@ -3099,6 +3100,7 @@ func _on_battle_back(bytes: PackedByteArray, data: Dictionary) -> void:
 		battle = BattleSim.mirror(world, {})
 	if data.get("final", null) is Dictionary:
 		battle.follow(data["final"])
+	Achievements.fought(world, battle)
 	jukebox.request(Jukebox.RESULTS)
 	_battle_results.open(world, battle, entry)
 	_place_battle_results()
@@ -3132,7 +3134,9 @@ func _on_battle_over(data: Dictionary) -> void:
 		# prize and the world stay with the holder. It closes back to the flag screen.
 		_results_elsewhere = true
 		jukebox.request(Jukebox.RESULTS)
-		_battle_results.open(world, battle, _sea_battle.entry, battle.attacker if side == 0 else battle.defender)
+		var ours := battle.attacker if side == 0 else battle.defender
+		Achievements.fought(world, battle, ours)
+		_battle_results.open(world, battle, _sea_battle.entry, ours)
 		_place_battle_results()
 		_battle_results.move_to_front()
 		return
@@ -3269,6 +3273,7 @@ func _on_knocked_out(nation: int) -> void:
 		captain = str((world.nations.get(Balance.NATION_IDS[nation], {}) as Dictionary).get("captain", ""))
 	if captain != "":
 		who = captain
+	Achievements.earn("company")
 	world.reports = [world.said({"title": ["news", "TitleLooser", who], "body": ["news", "TextLooser"]})]
 	_present_report()
 
@@ -3284,6 +3289,7 @@ func _tell_end() -> void:
 	elif world.winner != "":
 		winner = Balance.NATION_IDS.find(world.winner)
 	var net := _net()
+	Achievements.earn("company")
 	# The link closes after the end; that is no leaving to tell of.
 	_online = false
 	net.end_game(SaveGame.to_bytes(world), winner)
@@ -3295,6 +3301,7 @@ func _on_game_ended(bytes: PackedByteArray, winner: int) -> void:
 	if not _online:
 		return
 	var won_here := winner >= 0 and _net().plays_here(winner)
+	Achievements.earn("company")
 	_online = false
 	_end_told = true
 	_waiting_online = false
@@ -3945,6 +3952,7 @@ func _place_battle_results() -> void:
 ## The battle's end: the outcome, then the box and the AUSWERTUNG (handbook 2, 5.3).
 func _on_battle_finished(battle: BattleSim) -> void:
 	world.finish_battle(_battle_entry, battle, false)
+	Achievements.fought(world, battle)
 	jukebox.request(Jukebox.RESULTS)
 	_battle_results.open(world, battle, _battle_entry)
 	_place_battle_results()

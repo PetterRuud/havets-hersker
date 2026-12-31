@@ -177,7 +177,10 @@ static func load_game(world: World, charts: Array, name: String) -> String:
 	var file := FileAccess.open(path_of(name), FileAccess.READ)
 	if file == null:
 		return GameText.ui("The game could not be found.")
-	return apply_state(world, charts, file.get_var(false), true)
+	var error := apply_state(world, charts, file.get_var(false), true)
+	if error == "":
+		Achievements.loaded()
+	return error
 
 
 ## Puts a saved or sent state into the world. A loaded game (fresh) reads the fixed data, the

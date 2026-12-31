@@ -25,7 +25,7 @@ func _initialize() -> void:
 	_same("where it leaves it", said["folders"]["game"][0]["path"], DATA + OriginalPack.FILE.get_base_dir())
 	_same("the setup's name", said["prepare"]["label"], OriginalPrepare.TEXT)
 	_same("the word for a game not set up", said["exit_codes"].get(str(load("res://src/original/start.gd").NOT_MADE)), OriginalPrepare.ASK)
-	var kept: Array = [SaveGame.FOLDER, HallOfFame.path, FirstHelp.file_path, RemakeOptions.path]
+	var kept: Array = [SaveGame.FOLDER, HallOfFame.path, FirstHelp.file_path, RemakeOptions.path, Achievements.path]
 	_same("the saves", said["saves"], kept.map(func(path: String) -> String: return DATA + path.trim_prefix(UserFiles.root)))
 	_same("the settings' file", said["config"][0]["file"][0]["path"], DATA + RemakeOptions.path.trim_prefix(UserFiles.root))
 	for path: String in [SoundOptions.path, WindowPlace.path]:

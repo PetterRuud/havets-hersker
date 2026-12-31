@@ -203,7 +203,7 @@ $GODOT --path . -s tests/sharp_drawing.gd                                # this 
 
 | Job | |
 | --- | --- |
-| `test` | On Windows and Linux: the tests that need nothing of the original's, and `tests/sharp_drawing.gd` through Direct3D 12 and Vulkan |
+| `test` | On Windows and Linux: the tests that need nothing of the original's, `tests/achievements.gd` against a stand-in for the launcher, and `tests/sharp_drawing.gd` through Direct3D 12 and Vulkan |
 | `export` | `tools/make_release.sh`: `HavetsHersker-v<version>-Windows-x64.zip`, `-macOS-universal.zip` and `-Linux-x64.tar.gz`. RecompLauncher tells the systems by these names. Beside the program lie `recomplauncher.json`, `LICENSE`, `CREDITS.md` and `licenses/` (Godot and all in it, webrtc-native's libraries, godot-rendezvous, Real-ESRGAN, the fonts) |
 | `macos` | On an Intel Mac: the app starts, is signed with a Developer ID and checked by Apple (`tools/sign_macos.sh`) |
 | `macos-arm` | On an Apple Silicon Mac: the signed app starts. The release does not wait for it, as GitHub can be hours without such a machine |
@@ -243,6 +243,7 @@ The line opens `UpdateBoard`, and `GameUpdate` (`src/game_update.gd`) puts the v
 - Its page for the game has the look, fullscreen, the volumes and the language, and writes them to `setup.ini`. `tests/recomp_launcher.gd` holds every key, value and default there against what the game itself writes, and the programs' names against the export presets.
 - `system` is what a release needs: the newest `GLIBC_` version its Linux program and library ask for (`objdump -T`), and the lowest `minos` of the Mac app (`otool -l`: 11 on Intel, 13 on Apple Silicon). Look again when Godot or the WebRTC library changes.
 - `dumps` is left out until someone has set the game up with a disc that Redump knows. That is the one of the Swedish box; the owner's image of it was written again and has another sum (notes/ghidra/norwegian.md).
+- Its achievements: the game tells the launcher of 22 deeds (`Achievements`, `LauncherLine`), and `recomp-achievements.json` is the list the owner pastes in the launcher's developer pages; it is in no download. A deed's name never changes. What each is for, and how the line works: `notes/achievements.md`. `python3 tools/fake_launcher.py $GODOT --path .` plays the game with a stand-in for the launcher that shows all it is told.
 
 To check a change: validate the file against its schema (https://recomplauncher.com/schema/recomplauncher.json), put it beside an exported app, and in the launcher turn on Settings, Developers, Developer tools and choose "Add a build". The launcher can also be driven by a script in a home folder of its own, so the player's library is left alone: start a copy of it with `HOME` and `CFFIXED_USER_HOME` set to an empty folder, `RL_API=http://127.0.0.1:9` and a token in `RECOMPLAUNCHER_TEST_CONTROL` (its [test control](https://github.com/elripalda/RecompLauncher/blob/main/docs/TEST-CONTROL.md); the commands are `dev_add`, `dev_check`, `setup_copy`, `set_game_setting`, `play`).
 

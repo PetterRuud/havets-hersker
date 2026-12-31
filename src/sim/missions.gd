@@ -1012,6 +1012,10 @@ func complete(world: World) -> void:
 	var mission := current()
 	points += int(mission.get("points", 0))
 	succeeded += 1
+	if Achievements.ours(world, "player"):
+		Achievements.earn("mission")
+		if succeeded >= Achievements.MISSIONS:
+			Achievements.earn("missions_10")
 	_clear_object(world)
 	if not _still_holds(world):
 		_forget()

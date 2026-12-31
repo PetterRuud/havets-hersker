@@ -168,6 +168,16 @@ Run on one Mac, two processes, 2026-12-31:
 | Cut for 45 s in the guest's turn | The guest is told after 7 s, joins again when the line is back, and has its turn |
 | The guest's process killed, and started again at once | Back in its seat within a second, with its turn |
 
+Run between GitHub's machines, each pair two real machines in different networks, joined by a code from the deployed server, 2026-12-31 (run 52933246233). All six sides ended with "TWO MACHINES OK":
+
+| Host and guest | What the guest does | The two battles |
+| --- | --- | --- |
+| Mac, Windows | Leaves in its own turn and comes back | 60 of 60 and 52 of 52 events seen, the longest wait for a state 0.2 s |
+| Windows, Mac | Is killed in its own turn, starts again, and has its turn after 4 s | 48 of 48 and 50 of 50, 0.2 s |
+| Linux, Windows, over the relay only | Leaves and comes back | 60 of 60 and 54 of 54, 0.1 s |
+
+The guests were in 2 to 3 s after they gave the code. A month went from one machine to the other in 0.2 s at most. Whether the first two pairs met directly or over the relay is not in their logs. Not tried by it: a router at somebody's home, with UPnP or without; a network that blocks UDP; the exported game with its boards, which people play (issue #4).
+
 What it found, fixed the same day (tests/online_crash.gd):
 - **A player back too soon was turned away.** ENet misses a machine that has gone silent after 5 to 30 s. Until then its seat was not waiting, so a player whose game had crashed and who joined again got "The game has already begun." Now a hello with the id of a player who is there (and the password) takes that player's place (`NetLink._take_over`): the old link is dropped, the seat waits for a moment, and the new link has it. A player of the same name with another id does not.
 - **A line that broke said "The host left the game."** Now it says "The line to the host is broken." A host who leaves sends word, and it comes in the same moment as the link's end; a broken line ends with nothing (`NetLink._heard`). How long the host was silent does not tell the two apart: with 10 % lost ENet can be quiet for seven seconds while it waits to send again. If the host's word itself is lost, it is told as a broken line, some 30 s later. By address only; WebRTC has no count of what has come.

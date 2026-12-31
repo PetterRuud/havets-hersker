@@ -88,7 +88,7 @@
       "defaults": { "REMAKE/language": "\"en\"" }
     }
   ],
-  "saves": ["{data}/saves", "{data}/hiscore.dat", "{data}/first_help.txt", "{data}/setup.ini"],
+  "saves": ["{data}/saves", "{data}/hiscore.dat", "{data}/first_help.txt", "{data}/setup.ini", "{data}/achievements.json"],
   "folders": { "logs": [{ "path": "{data}/logs" }], "game": [{ "path": "{data}/original" }] },
   "exit_codes": {
     "0": "ok",

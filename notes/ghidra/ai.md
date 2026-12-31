@@ -474,7 +474,7 @@ The pirates' floor and first fleet, read 2026-12-19 for issue #13:
   - The trace's fleet fought Ft. James's fort in months 26, 27 and 28 and took it by month 31. Its crews stay within 1 to 3 men of full from save to save, and no pirate fleet in saves 25 to 57 holds a fluyt or galleon.
   - Seed 21's fleet fought four fleets at sea on its 12-week way: a Portuguese fluyt, then a French corvette and a Portuguese galleon (both taken), and lost 111 men doing it. It took on a fourth ship and spread its men thin, then attacked a Spanish fleet of a 2-gun corvette and three brigs in month 28 and lost every ship.
   - From then until month 41 the floor of 1 was filled by France's hired captain, so no free pirate was founded.
-  - Open: whether 1.3's free pirates attack fleets at sea as readily. Read `0xb0940` with `0xb0870` against `0xb0900` whole, and `0xb0a10`, the odds of 7 at `0xe353f..0xe364e`. In the m25 fight the pirates' brig left the fleet against an unarmed fluyt; explained below (1.3's own rule).
+  - Whether 1.3's free pirates attack fleets at sea as readily was open here; they do, by the same rules (read the same day, below). In the m25 fight the pirates' brig left the fleet against an unarmed fluyt; explained below (1.3's own rule).
 - Read later the same day:
   - The attack test against a fleet, `0xb0940` (nation EAX, fleet EDX, target EBX), asks for 4 manned guns or more (`0x15630`; waived for a human's fleet with no order). It also asks that the attacker's fastest ship (`0xb0870`, the most `0x9a300` over the ships in use) beat the target's slowest (`0xb0900`, the least), and that some ship can move (`0x9a2e0` above 0). That is `FleetAI.may_attack_fleet`.
   - The odds, `0xb0a10`: 0 if `0xb0940` fails. Otherwise 1 + `0x14810` over the attacker's ships in use with both hold slots empty (`0x14a30` with 0 and 1), able to move and passing `0xafc70`; then × 10. That is over 1 + the same for the target's ships, without the hold test, × the level table `0x1523dc` / 100, held to 1..100 (`0x843d0`). That is `FleetAI.odds`.
@@ -517,7 +517,7 @@ The pirates' floor and first fleet, read 2026-12-19 for issue #13:
         - The stores go back through `0xeaa30` with `0x148c0`'s months, clamp(provisions / crew, 0, 99), 99 with no crew. It sells months × crew of them (100 a month with no crew) at 1 each into the port's pool +0x14a, held to 10,000,000. Here that is 13 × 105 = 1,365, and the 45 left go with the hull.
         - Built: `FleetAI.sell_ship`, which had sold every unit and left the port's pool as it was (tests/rebalance.gd).
       - Tests: tests/rebalance.gd.
-    - Not checked: whether 1.3's pirates' own temper (1 here) is read anywhere. The remake rolls it in `World.draw_tempers` but keeps it nowhere. 1.3's temper is written at `0x15e15` (the draw) and `0x15ec0`, and read at `0xdcf0c`, `0xdcfc0`, `0xdd135`, `0xddab2`, `0xde281`/`0xde2bf` (the peace share, not for the pirates), `0xe1356`, `0x120e8f`, `0x123495` (in the war port `0x123340`, a nation's) and `0x125791`/`0x1258c1` (lea). Which of these a pirate fleet reaches, read 2026-12-19 (issue #40): none.
+    - The pirates' own temper (1 here) is read nowhere in 1.3. The remake rolls it in `World.draw_tempers` but keeps it nowhere. 1.3's temper is written at `0x15e15` (the draw) and `0x15ec0`, and read at `0xdcf0c`, `0xdcfc0`, `0xdd135`, `0xddab2`, `0xde281`/`0xde2bf` (the peace share, not for the pirates), `0xe1356`, `0x120e8f`, `0x123495` (in the war port `0x123340`, a nation's) and `0x125791`/`0x1258c1` (lea). Which of these a pirate fleet reaches, read 2026-12-19 (issue #40): none.
       - `0xdcf0c` and `0xdcfc0` (in `0xdce70`) and `0xdd135` (in `0xdd040`) are the treaty wants. They are called from the inbox delivery `0x8e8e0`, which has nothing for nation 4 and up, and from the offers `0xdd1c0` at a computer nation's step 0x3f.
       - `0xddab2` is in `0xdd950`, which the planner calls (`0xde694`, `0xde6df`) and which returns at once for nation 4 (`0xdd967`).
       - `0xe1356` is in `0xe1260`, a computer nation's step 0x3f (`0x8fb5e`). The pirates' step 0x3f runs `0xdad00` and `0xdb480` instead (`0x8fb07`).
@@ -572,11 +572,11 @@ The remake's own parts:
 - It decides once a day.
 - Breaking up removes the fleet without selling.
 - A stepping stone that is the fleet's own port keeps it waiting.
-- Not built:
-  - (built 2026-11-07: `FUN_00104fd0` is `FleetAI._trim_explorer`; `FUN_00126f30` for a computer is `FleetAI.sell_ship`, as the player's sale: the hold at the market, guns, shot and stores at their prices, the hull at `World.ship_sale_price`, also used by `_sell_fleet`)
-  - the computer fleets' use of stores at sea
-  - `FUN_00103af0`
-  - (built since: the harbor fee between nations, `World.computer_harbor_fee`; the trade, war, privateer, patrol and pirate choosers, `FleetAI.trade_turn`, `war_turn`, `privateer_turn`, `patrol_turn`, `pirate_step`)
+- Built since this list was made:
+  - (2026-11-07: `FUN_00104fd0` is `FleetAI._trim_explorer`; `FUN_00126f30` for a computer is `FleetAI.sell_ship`, as the player's sale: the hold at the market, guns, shot and stores at their prices, the hull at `World.ship_sale_price`, also used by `_sell_fleet`)
+  - the computer fleets' use of stores at sea (`World.fleet_week`, `_hunger_step`, for every fleet)
+  - `FUN_00103af0` (`FleetAI.war_ready`)
+  - (the harbor fee between nations, `World.computer_harbor_fee`; the trade, war, privateer, patrol and pirate choosers, `FleetAI.trade_turn`, `war_turn`, `privateer_turn`, `patrol_turn`, `pirate_step`)
 
 The yards: `FUN_0012c190` starts a hull in any yard that has none in work. From a random slot it takes the first that is not finished, and `FUN_000d2120` gives it its work. A finished hull calls `FUN_00085b80` and `FUN_00085c60`, the news. The remake's `World.advance_yards` now starts a hull this way in every yard, the player's included.
 

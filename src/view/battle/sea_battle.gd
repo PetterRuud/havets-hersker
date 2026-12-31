@@ -330,8 +330,16 @@ func _key_space() -> void:
 			_menu.clear()
 			_hover = -1
 			_key_stage = 0
+			# 1.3 0x5476f, 0x547bd, 0x54868: an order that wants a place or a foe first takes the
+			# highlighted ship in hand.
+			if (icon == SAIL or icon == ROUTE or icon in KEY_ICONS) and _is_own(_cursor) and not selected.has(_cursor):
+				selected.append(_cursor)
 			if icon == SAIL or icon == ROUTE:
 				_key_icon = icon
+				# 0x547d7..0x54842: the route goes on from the last point of the ship's course.
+				var course: Array = (battle.units[_cursor]["order"] as Dictionary).get("cells", [])
+				if icon == ROUTE and _is_own(_cursor) and not course.is_empty():
+					at = _screen(BattleSim.cell_center(int(course[-1])))
 				_pointer = at.clamp(Vector2.ZERO, view - Vector2.ONE)
 				_pointer_step = 5
 				_key_stage = 3
@@ -1606,10 +1614,11 @@ func _act(icon: int, press: Dictionary) -> void:
 			elif _is_own(index):
 				selected.append(index)
 		HOLD:
+			# 1.3 0x5338d: the ships in hand and the one pressed.
 			if _is_own(index):
-				_give(Commands.BattleOrder.new(index, {"kind": "hold"}))
-				# 0x369cc..0x369f8: the stop line's mood is the harm too, here of the one ship.
-				_say_unit("stop", index, battle.harm(battle.units[index]["ship"]))
+				if not selected.has(index):
+					selected.append(index)
+				_order_selected({"kind": "hold"})
 		GUARD:
 			_order_selected({"kind": "guard", "friend": index})
 		ATTACK:
@@ -1623,18 +1632,19 @@ func _act(icon: int, press: Dictionary) -> void:
 		SAIL:
 			_order_selected({"kind": "move", "cells": [cell]}, true)
 		ROUTE:
-			for ship in _ships_selected():
-				_give(Commands.BattleOrder.new(ship, {"kind": "move", "cells": [cell]}, true))
+			_order_selected({"kind": "move", "cells": [cell]}, true, true)
 		FLEE:
 			_order_selected({"kind": "flee"}, true)
 
 
 ## The quick choice: a click on an own ship selects it, on an enemy attacks it, on the water
-## sails there.
+## sails there. The fort is always in hand, and its menu's middle is the i (mode 9).
 func _quick(press: Dictionary) -> void:
 	var index := int(press["unit"])
 	if index >= 0:
-		if _is_own(index):
+		if _is_own(index) and bool(battle.units[index]["fort"]):
+			_act(INFO, press)
+		elif _is_own(index):
 			if not bool(press["shift"]):
 				selected.clear()
 			if not selected.has(index):
@@ -1655,58 +1665,62 @@ func _ships_selected() -> Array:
 	return out
 
 
-## 0x34d46..0x34ecd (1.3 0x533ed..0x533f8): every chosen ship takes the order, and one line is
-## spoken for them all, its mood their mean harm (FUN_000d47f0 summed at +0x1ba over the count at
-## +0x1de: the damage and the leaks, not the morale, read 2026-12-04). The other lines, such as a
-## ship that starts to sink, take the ship's morale byte +2 (0x40f5e).
-func _order_selected(order: Dictionary, ships_only := false) -> void:
-	var first := -1
+## 1.3 0x4ead0: the units in hand, which take the orders: the chosen ships still in the fight, and
+## this side's fort always.
+func _in_hand() -> Array:
+	return _own_units().filter(func(index: int) -> bool: return selected.has(index) or bool(battle.units[index]["fort"]))
+
+
+## 1.3 0x5338d..0x53a4d (1.0 0x34d46..0x357a3): the units in hand take the order and leave the hand
+## (0x4ea80), but for a route's points (0x536e8), after which they stay in it. One line is spoken for
+## them all, its mood their mean harm (0x14bf0: the damage and the leaks, not the morale, read
+## 2026-12-04). The other lines, such as a ship that starts to sink, take the ship's morale byte +2
+## (0x40f5e).
+func _order_selected(order: Dictionary, ships_only := false, route := false) -> void:
+	var kind := str(order["kind"])
 	var harm := 0
 	var count := 0
-	for index in selected:
-		if not _is_own(index) or (ships_only and bool(battle.units[index]["fort"])):
+	var fort := false
+	var shot := false
+	var calls := true
+	for index: int in _in_hand():
+		var unit: Dictionary = battle.units[index]
+		# 0x534ac: the ship that is guarded takes no order.
+		if (ships_only and bool(unit["fort"])) or int(order.get("friend", -1)) == index:
 			continue
-		if int(order.get("target", -1)) == index:
+		if _give(Commands.BattleOrder.new(index, order, route, calls)) != "":
 			continue
-		if _give(Commands.BattleOrder.new(index, order)) != "":
-			continue
-		if first < 0:
-			first = index
-		if not bool(battle.units[index]["fort"]):
-			harm += battle.harm(battle.units[index]["ship"])
-			count += 1
-	if first >= 0:
+		# 0x5342d, 0x53505: the anchor and the shield call the controllers for each ship, the other
+		# orders once for all (0x536dd, 0x537ba, 0x53a4d).
+		calls = kind in ["hold", "guard"]
+		if not route:
+			selected.erase(index)
+		count += 1
+		harm += int(battle.port.get("fort_damage", 0)) if bool(unit["fort"]) else battle.harm(unit["ship"])
+		fort = fort or bool(unit["fort"])
+		shot = shot or battle.shot_left(unit) > 0
+	if count > 0:
 		@warning_ignore("integer_division")
-		_say_order(first, order, harm / maxi(1, count) if count > 0 else -1)
+		speak.emit(_order_line(kind, fort, shot), _speaker(), harm / count)
 
 
-## 0x34ecd..0x357a3: the ship answers the order, or says it has no shot.
-func _say_order(index: int, order: Dictionary, mood := -1) -> void:
-	var event := ""
-	match str(order["kind"]):
-		"attack":
-			var target: Dictionary = battle.units[int(order["target"])]
-			event = "fort_att" if bool(target["fort"]) else "att"
-			if not bool(battle.units[index]["fort"]) and int(battle.units[index]["ship"].get("shot", 0)) <= 0:
-				event = "nomuni"
-		"move", "flee":
-			event = "nav"
-		"guard":
-			event = "def"
-		"hold":
-			event = "stop"
-		"board":
-			event = "boarding"
-		"ram":
-			event = "ram"
-	if event != "":
-		_say_unit(event, index, mood)
+## The line that answers an order. The sword's (0x539d1..0x53a3d): no shot when none in hand has any,
+## the fort's when a fort is in hand, else the ships'.
+static func _order_line(kind: String, fort: bool, shot: bool) -> String:
+	if kind == "attack":
+		return "nomuni" if not shot else ("fort_att" if fort else "att")
+	return str({"move": "nav", "flee": "nav", "guard": "def", "hold": "stop", "board": "boarding", "ram": "ram"}[kind])
 
 
-func _say_unit(event: String, index: int, mood := -1) -> void:
+## Whose voice answers: the nation this half plays (+0x9e770).
+func _speaker() -> String:
+	return "player2" if leader != null else (battle.attacker if human_side == 0 else battle.defender)
+
+
+func _say_unit(event: String, index: int) -> void:
 	var unit: Dictionary = battle.units[index]
 	if not bool(unit["fort"]):
-		speak.emit(event, "player2" if leader != null else str(unit["owner"]), mood if mood >= 0 else int(unit["ship"].get("morale", 0)))
+		speak.emit(event, "player2" if leader != null else str(unit["owner"]), int(unit["ship"].get("morale", 0)))
 
 
 ## 0x40f75: a ship that starts to sink says so once. The reef and sand lines belong to code that

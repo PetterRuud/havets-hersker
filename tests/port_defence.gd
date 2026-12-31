@@ -95,6 +95,26 @@ func _initialize() -> void:
 	view.step_guard(1)
 	if not defended.port_battle or not bool(defended.side_units(1)[0]["fort"]):
 		failed.append("fort not back")
+	# 1.3 0x4ead0: the fort is always in hand, so a click on a foe is its order, answered with its
+	# own line (0x53a14), or the one of missing shot (0x53a38). A click on the fort shows its board.
+	var fort := defended.units.find(defended.side_units(1)[0])
+	var foe := 1 - fort
+	var heard := []
+	view.speak.connect(func(event: String, owner: String, mood: int) -> void: heard.append([event, owner, mood]))
+	mine["fort_damage"] = 30
+	for shot in [300, 0]:
+		mine["fort_shot"] = shot
+		defended.units[fort]["order"] = {}
+		view._quick({"unit": foe, "shift": false, "at": Vector2.ZERO})
+		if str(defended.units[fort]["order"].get("kind", "")) != ("attack" if shot > 0 else ""):
+			failed.append("the fort's order with %d shot: %s" % [shot, defended.units[fort]["order"]])
+	if heard != [["fort_att", "player", 30], ["nomuni", "player", 30]]:
+		failed.append("the fort said %s" % str(heard))
+	view._quick({"unit": fort, "shift": false, "at": Vector2.ZERO})
+	if view.info_unit != fort or not view.selected.is_empty():
+		failed.append("a click on the fort: board %d, in hand %s" % [view.info_unit, view.selected])
+	view.info_unit = -1
+	mine["fort_damage"] = 0
 	view.step_guard(1)
 	view.take_guard()
 	if not view.guards.is_empty() or attack.has("port") or attack["target"] != home:

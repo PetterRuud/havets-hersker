@@ -1423,6 +1423,11 @@ static func fort_beaten(at_port: Dictionary) -> int:
 	return 0
 
 
+## The unit's shot, the word +7 of its ship; the fort's is the port's (+2).
+func shot_left(unit: Dictionary) -> int:
+	return int(port.get("fort_shot", 0)) if bool(unit["fort"]) else int(unit["ship"].get("shot", 0))
+
+
 ## FUN_0002f260: out of the fight.
 func out_of_fight(unit: Dictionary) -> bool:
 	return int(unit["state"]) != FIGHTING
@@ -1570,7 +1575,7 @@ func _fire(index: int, target: int) -> void:
 	var guns := servable(unit)
 	if not bool(unit["fort"]) and guns > 1:
 		guns /= 2
-	var shot := int(port.get("fort_shot", 0)) if bool(unit["fort"]) else int(unit["ship"].get("shot", 0))
+	var shot := shot_left(unit)
 	guns = mini(guns, shot)
 	if guns <= 0:
 		return

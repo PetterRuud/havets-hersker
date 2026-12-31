@@ -98,6 +98,9 @@ func _initialize() -> void:
 		view._gui_input(release)
 		if not view._menu.is_empty() or str(battle.units[own]["order"].get("kind", "")) != "attack":
 			failed.append("click on a foe gave %s" % str(battle.units[own]["order"]))
+		# 1.3 0x53863: the order lets the ship go.
+		if not view.selected.is_empty():
+			failed.append("the ship stayed in hand after its order")
 		battle.units[own]["order"] = order_was
 		view.selected = []
 	# 0x336fc: a press off the ship board closes it, and opens no menu.
@@ -213,8 +216,10 @@ func _initialize() -> void:
 		view._order_selected({"kind": "hold"})
 		if heard.size() != 1 or int(heard[0][1]) != 35:
 			failed.append("order speech %s, not the mean harm 35" % str(heard))
+		_check_orders(view, battle, speakers, heard, failed)
 		for n in speakers.size():
 			(battle.units[speakers[n]]["ship"] as Dictionary).merge(kept[n], true)
+			battle.units[speakers[n]]["order"] = {"kind": "hold"}
 		view.selected.clear()
 	else:
 		failed.append("two own ships for the speech")
@@ -291,6 +296,56 @@ func _initialize() -> void:
 		failed.append("harm %s" % str(harms))
 	print("SEA BATTLE " + ("OK" if failed.is_empty() else "FAIL " + ", ".join(failed)))
 	quit(0 if failed.is_empty() else 1)
+
+
+## 1.3 0x5338d..0x53a4d, the menu's orders: who takes them, who leaves the hand, the line and the
+## controllers' call. The two ships are ours, in the fight.
+func _check_orders(view: Control, battle: BattleSim, two: Array, heard: Array, failed: Array) -> void:
+	var a: Dictionary = battle.units[two[0]]
+	var b: Dictionary = battle.units[two[1]]
+	var foe := 0
+	var here: Vector2 = view._screen(a["pos"])
+	var kinds := func() -> Array: return [str(a["order"].get("kind", "")), str(b["order"].get("kind", ""))]
+	var give := func(icon: int, hand: Array, unit: int, called: int, want: Array, line: String, left: Array) -> void:
+		a["order"] = {"kind": "hold"}
+		b["order"] = {"kind": "hold"}
+		heard.clear()
+		var wake: int = battle.wake
+		view.selected = hand.duplicate()
+		view._act(icon, {"unit": unit, "at": here})
+		var said: Array = heard.map(func(row: Array) -> String: return row[0])
+		if kinds.call() != want or said != [line] or view.selected != left or battle.wake != wake + called:
+			failed.append("symbol %d: orders %s, said %s, in hand %s, called %d" % [icon, kinds.call(), said, view.selected, battle.wake - wake])
+	# The sword (0x537c5): only a ship with shot takes it, and no line of missing shot while one has.
+	give.call(view.ATTACK, two, foe, 1, ["attack", "attack"], "att", [])
+	var shot := int(a["ship"]["shot"])
+	a["ship"]["shot"] = 0
+	give.call(view.ATTACK, two, foe, 1, ["hold", "attack"], "att", [])
+	give.call(view.ATTACK, [two[0]], foe, 1, ["hold", "hold"], "nomuni", [])
+	# Grappling and ramming need none.
+	give.call(view.BOARD, two, foe, 1, ["board", "board"], "boarding", [])
+	give.call(view.RAM, two, foe, 1, ["ram", "ram"], "ram", [])
+	a["ship"]["shot"] = shot
+	# The anchor (0x5338d) is for the ships in hand and the one pressed, and calls for each.
+	give.call(view.HOLD, [two[0]], two[1], 2, ["hold", "hold"], "stop", [])
+	# The shield (0x5347a): not for the ship that is guarded, which stays in hand.
+	give.call(view.GUARD, two, two[1], 1, ["guard", "hold"], "def", [two[1]])
+	# Sail (0x53552) lets go; a route's point (0x536e8) does not.
+	give.call(view.SAIL, two, -1, 1, ["move", "move"], "nav", [])
+	give.call(view.ROUTE, two, -1, 1, ["move", "move"], "nav", two)
+	# The keys (0x5476f, 0x54868) take the highlighted ship in hand first.
+	view.selected = []
+	view._cursor = two[0]
+	view._key_stage = 0
+	view._key_space()
+	view._grid = Vector2i(0, -1)
+	view._light_grid()
+	view._key_space()
+	if view.selected != [two[0]] or view._key_stage != 2:
+		failed.append("the keys' sword: in hand %s, stage %d" % [view.selected, view._key_stage])
+	view._key_space()
+	if kinds.call()[0] != "attack" or not view.selected.is_empty():
+		failed.append("the keys' attack: %s, in hand %s" % [kinds.call(), view.selected])
 
 
 func _frigate() -> Dictionary:

@@ -187,6 +187,11 @@ func _initialize() -> void:
 	press.call(KEY_SPACE)
 	if not ["move", "flee"].has(str((battle.units[own].get("order", {}) as Dictionary).get("kind", ""))):
 		failed.append("no sail order: %s" % str(battle.units[own].get("order", {})))
+	# The order let the ship go (1.3 0x54b8e); the menu's middle takes it in hand again (0x5457c).
+	if not right.selected.is_empty():
+		failed.append("in hand after the order: %s" % str(right.selected))
+	press.call(KEY_SPACE)
+	press.call(KEY_SPACE)
 	# Esc steps back, then lets go; Shift scrolls by 20; C is the truce; the left takes no keys.
 	press.call(KEY_SPACE)
 	press.call(KEY_ESCAPE)

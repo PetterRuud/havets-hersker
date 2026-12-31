@@ -2211,7 +2211,8 @@ static func battle_order(battle: BattleSim, side: int, unit: int, order: Diction
 
 
 ## A ship's order (the battle menu's symbols, `SeaBattle._act`). With `add` (ROUTE) the cells go after
-## a course already sailed, as the view's route does.
+## a course already sailed, as the view's route does. `calls` is false for the other ships of one
+## order that calls the controllers only once (BattleSim.wake).
 class BattleOrder:
 	extends RefCounted
 	const KINDS: Array[String] = ["move", "attack", "board", "ram", "guard", "hold", "flee"]
@@ -2221,11 +2222,13 @@ class BattleOrder:
 	var unit := -1
 	var order: Dictionary = {}
 	var add := false
+	var calls := true
 
-	func _init(p_unit: int = -1, p_order: Dictionary = {}, p_add: bool = false) -> void:
+	func _init(p_unit: int = -1, p_order: Dictionary = {}, p_add: bool = false, p_calls: bool = true) -> void:
 		unit = p_unit
 		order = p_order
 		add = p_add
+		calls = p_calls
 
 	func apply(world: World) -> String:
 		return on(world.live_battle)
@@ -2239,7 +2242,12 @@ class BattleOrder:
 			return GameText.ui("That order cannot be given.")
 		# 1.3 0x5342d, 0x53505, 0x536dd, ... 0x55087: each order from the shown loop's menu raises
 		# the controllers' call +0x9e766 (BattleSim.wake); the controllers' own orders do not.
-		battle.wake += 1
+		if calls:
+			battle.wake += 1
+		# 0x538e5..0x538eb: the sword is only for a unit with shot; one without keeps the order it
+		# had. The controllers' own attacks have no such test.
+		if str(clean["kind"]) == "attack" and battle.shot_left(battle.units[unit]) <= 0:
+			return ""
 		var sailing: Dictionary = battle.units[unit]["order"]
 		if add and str(clean["kind"]) == "move" and str(sailing.get("kind", "")) == "move":
 			var cells: Array = sailing.get("cells", [])

@@ -1,8 +1,8 @@
 # Online play: the plan
 
-Started 2026-11-08 on a branch, merged into master since (the code is in src/net) (item 25 in `notes/order.md`). Godot 4.7.2, 4.8 since. The original had no network play; this is the remake's own, built on the hot seat. Steps 1 to 6 are built (2026-12-18), and step 7's UPnP; playing by a join code through a relay is built and tested locally (2026-12-19, "A relay"), but waits for its server; what is left needs two real machines ("The two-machine check").
+Started 2026-11-08 on a branch, merged into master since (the code is in src/net) (item 25 in `notes/order.md`). Godot 4.7.2, 4.8 since. The original had no network play; this is the remake's own, built on the hot seat. Steps 1 to 6 are built (2026-12-18), and step 7's UPnP; playing by a join code through a relay is built (2026-12-19, "A relay") and its server is up.
 
-**Nothing of it has been tried between two real machines.** Every test runs the host and its guests in one process over localhost (`SceneTree.set_multiplayer` on each branch), so lost packets, a slow line, a router and two different builds are untried.
+**What has been tried, and what is left (2026-12-31).** The tests run the host and its guests in one process over localhost (`SceneTree.set_multiplayer` on each branch). `tools/two_machines.gd` plays between two processes and between GitHub's Mac, Windows and Linux machines, over good and bad lines ("The check that plays by itself"). Two people at home, each with their own router and firewall, have not tried it: "The two-machine check", issue #4.
 
 ## What we start from
 
@@ -237,7 +237,7 @@ Exported again 2026-12-24 for the two-machine check, both from one tree, into `b
 
 ## Open decisions
 
-- How to reach each other over the internet: UPnP is built (step 7); a join code through godot-rendezvous for the hosts it cannot help, chosen and built (issue #6, "A relay"), waits for its server.
+- How to reach each other over the internet: UPnP is built (step 7); a join code through godot-rendezvous for the hosts it cannot help, chosen and built (issue #6 of the archive, "A relay"), with its server deployed 2026-12-19.
 - Up to four humans, one a nation, as the hot seat allows.
 
 ## Sources

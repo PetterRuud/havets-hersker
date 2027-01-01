@@ -39,7 +39,7 @@ const FLAG_SIZE := Vector2i(48, 32)
 
 var _strip: FilmStrip
 var _board: Texture2D
-var _texture: ImageTexture
+var _texture: Texture2D
 var _flags: Array = []
 var _film_at := Vector2.ZERO
 var _board_at := Vector2.ZERO
@@ -216,13 +216,7 @@ func _process(delta: float) -> void:
 	if frame == _shown:
 		return
 	_shown = frame
-	var picture := _strip.image(frame)
-	if picture == null:
-		return
-	if _texture == null:
-		_texture = ImageTexture.create_from_image(picture)
-	else:
-		_texture.update(picture)
+	_texture = _strip.texture(frame, self)
 	queue_redraw()
 
 

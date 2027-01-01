@@ -10,7 +10,7 @@ var _strip: FilmStrip
 var _shown := -1
 var _time := 0.0
 var _rect := Rect2()
-var _texture: ImageTexture
+var _texture: Texture2D
 var _sound: AudioStreamPlayer
 ## A frame to wait for, and what to do past it.
 var _cue_frame := -1
@@ -100,12 +100,7 @@ func _process(delta: float) -> void:
 	if frame == _shown:
 		return
 	_shown = frame
-	var image := _strip.image(frame)
-	if image != null:
-		if _texture == null:
-			_texture = ImageTexture.create_from_image(image)
-		else:
-			_texture.update(image)
+	_texture = _strip.texture(frame, self)
 	queue_redraw()
 
 

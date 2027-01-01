@@ -3,13 +3,13 @@
 Films for "Grafikk: ny" in place of the large news board's 26 (`NewsBox`, the
 240 × 144 film at +31, +67): ESCRA01..10 with ESCRA06A..E, ESCRB01..04 and 06, and ESCRC01..07; and
 of the small board's 19, ESCRD01..15, 17 and 19..21 (120 × 80), one sailor ("The sailor", below).
-`FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on.
+`FilmStrip.path_for` plays `assets_hd/video/ny/<film>.ogv` while ny is on.
 The large board's are rendered in the look of the mission letter's pictures and the town views (issue 13,
 2026-12-29; until then they were low-poly scenes). They are made of the same kits, and of what the repo had:
 no new Tripo model went into them. The small board's have one, the sailor.
 
-Each film keeps its original's frame count, rate and size in its header (read from
-`assets/video/<film>.pack`), so its sound and the board's layout stay right. The frames are rendered
+Each film keeps its original's frame count, rate and size (read from
+`assets/video/<film>.pack`, kept in `src/data/films_ny.json`), so its sound and the board's layout stay right. The frames are rendered
 at three times the original's size, 720 × 432, which reads at the board's 240 × 144 on any window up
 to three times the game's 640 × 480. The news boards play
 a film once and hold its last frame (`NewsBox`, `FilmStrip.last_frame`). Where the original ends on
@@ -52,8 +52,9 @@ smoke are written to `missions_ny/render/grids/`, as the mission pictures' are.
 - The first, low-poly films' scripts went on 2026-12-29 (`news_render.py` and `fires.py` are in git at `1e77b103`,
   `sent_kit.py` at `0dc74b94`). Four of the frames are also the battle box's pictures (`battle/boards/events_view.py`).
 - `telescope.py` makes ESCRC01..07 from the town views (below).
-- `news_pack.py` packs the frames (WebP, quality 86; ESCRB06 is ESCRB03's frames, as the original's
-  two are one file) and writes the comparison sheets.
+- `news_pack.py` makes the films of the frames (Ogg Theora, quality 56, with `films_ny/ogv.c`, which must be built first;
+  ESCRB06 is ESCRB03's frames, as the original's two are one file) and writes the comparison sheets. In the sailor's films every
+  16th picture is whole, as the other languages play them in another order.
 
 ## The films
 

@@ -4,7 +4,8 @@ Films for "Grafikk: ny" in place of the original's. The ship page's five, the ro
 are rendered after the originals in the look of the harbor and the battle (2026-12-29), and so are the seven promotions and the
 two ends (2026-12-30, issue 17) and the intro (2026-12-31, issue 22); the globe is still that of 2026-12-12, the command icons' Tripo model turned round. The classic
 look keeps the original's films. The news boards' films are `../news_ny/`'s.
-`FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. A film is opened as it
+`FilmStrip.path_for` plays them from `assets_hd/video/ny/` while ny is on: `globe`, `sanim1`..`12` and `manim1` are `.hdfilm` packs
+of WebP pictures, the others Ogg Theora, `.ogv`. A film is opened as it
 starts, so one started after a switch of "Grafikk" is the new look's. Everything is built in code but the globe and
 the people. `models/` has the people of the promotions, the ends and the intro (their words are in `PEOPLE.md`), and the two hulls that Tripo made
 on 2026-12-27 for the ship page's earlier films (issue #90); `tools/blender/sail_ships.py` (`stern_hull`) still puts those in
@@ -21,8 +22,8 @@ other pictures.
 | `extro2` | after the player's win, full screen (`VideoBoard`) | 825 at 10/s, 640 × 184 shown 368 high | the nine shots of the way home to the throne, 1280 × 736 |
 | `intro` | the start menu's Intro (`StartMenu`) | 1537 at 12/s, 640 × 184 shown 368 high | its 21 shots built and rendered again, 1280 × 736 |
 
-Each new film keeps its original's frame count, rate and size in its header, and its frames are
-larger. The flags are the exception: all twelve are ten frames, the wave's period, with no ring frame,
+Each new film keeps its original's frame count, rate and size (a pack in its header, an `.ogv` in `src/data/films_ny.json`), and its
+frames are larger. The flags are the exception: all twelve are ten frames, the wave's period, with no ring frame,
 and all fill 204 × 252. The facts read from the originals, and the ship page's loop, are in
 `notes/ghidra/screens.md` (the scene films).
 
@@ -44,6 +45,7 @@ and all fill 204 × 252. The facts read from the originals, and the ship page's 
     $B -b -P tools/comfyui/films_ny/end_films.py -- tools/comfyui/films_ny/out/end missing=1                # ~4 hours
     $P tools/comfyui/films_ny/compass_card.py tools/comfyui/films_ny/out/intro/card.png  # first, for the intro's compass
     $B -b -P tools/comfyui/films_ny/intro_films.py -- tools/comfyui/films_ny/out/intro_film missing=1       # ~10.5 hours
+    # the encoder, once: how ogv.c is built into out/ogv is said at its top
     $P tools/comfyui/films_ny/pack.py [ships] [globe] [flags] [fire] [ranks] [ends] [intro] [compare]
     /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 
@@ -122,12 +124,15 @@ goes on where it was. The throne need only be rendered to frame 727, which is th
     are two); `Plots.FIRE_FOOT` and `FIRE_UNITS` must match these.
   - The original's town plays the film round for as long as the town is shown (widget flags 0x835), so the last 14 frames
     pass over into the fire as it was before the first, and frame 76 runs into frame 0.
-- `pack.py` turns the renders into the HDMV films (WebP frames, alpha where the original's black is
-  clear).
+- `ogv.c` writes an Ogg Theora film of plain pictures, as neither Homebrew's ffmpeg nor OpenCV does.
+- `pack.py` turns the renders into the films: HDMV packs of the globe, the flags and the fire (WebP frames, alpha where the
+  original's black is clear), Theora of the rest.
   - The original's frame count, rate and size are read from `assets/video/<film>.pack`. A ship film's last frame is its first.
-  - A picture a film shows more than once is in its file once: its frames have the same offset, and `FilmStrip` reads its length
-    from the WebP. So a promotion is 11 pictures for its 21 frames, and EXTRO2 is 728 for its 825.
-  - EXTRO2's moving shots have quality 56 (50 MB in all; 70 MB at 76, with no difference to be seen), its throne and EXTRO1 have 84.
+  - An `.ogv` leaves out a ring film's last frame, which is its first picture again, and has the picture a film holds to its end
+    once: EXTRO2 is 728 pictures for its 825 frames. The table says how many, and `FilmStrip` does the rest.
+  - The Theora qualities are `THEORA` in `pack.py`, 0 to 63. EXTRO2's moving shots have 42 and its throne, which one looks at for
+    long, 58. At least every 64th picture is whole, as Godot finds a picture from the whole one before it.
+  - `film_of` reads a film of either kind back, for the comparison sheets and `news_ny/sailor_words.py`.
   - It writes the round screen's backdrop, `assets/map/ny/x4/round_back.jpg` (1280 × 960, the
     half-scale JPEG `Style.art` takes).
   - It checks that every flag frame's edge is the backdrop's own pixels (the mean difference is

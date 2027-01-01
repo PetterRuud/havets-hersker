@@ -6,6 +6,8 @@ extends SceneTree
 # flags SANIM1..5); a film played once ends on the frame before it. Ny's ship films end on their first
 # picture as a ring does; its globe and flags have none.
 func _initialize() -> void:
+	# A Theora film's player wants a tree.
+	await process_frame
 	var failed := []
 	var strip := FilmStrip.new()
 	strip.frames = 81

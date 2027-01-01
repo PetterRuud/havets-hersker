@@ -8,7 +8,7 @@ const IMPORT := "res://tests/original_import.json"
 const OWN: Array[String] = [
 	"assets/icon.png", "assets/icon.png.import", "assets/fonts/EBGaramond.ttf", "assets/models/ships/tripo/galleon.glb",
 	"assets/ui/ny/x4/goods.png", "assets/town/ny/factory/view/view.json", "assets_hd/font/glyphs.json", "assets_hd/font/body.hdimg",
-	"assets_hd/video/ny/brigg.hdfilm", "assets/sv/menu/ny/x4/back.jpg", "src/data/sailor_words.json", "src/data/campaign.json", "src/data/trade_goods.json", "src/data/text/en.json",
+	"assets_hd/video/ny/globe.hdfilm", "assets_hd/video/ny/brigg.ogv", "src/data/films_ny.json", "assets/sv/menu/ny/x4/back.jpg", "src/data/sailor_words.json", "src/data/campaign.json", "src/data/trade_goods.json", "src/data/text/en.json",
 	"src/data/text/en_own.json", "src/data/text/ui_no.json", "src/data/text/ui_sv.json", "src/data/text/help_own.json", "src/original/original_paths.gd", "docs/logo.jpg",
 ]
 const ORIGINAL: Array[String] = [

@@ -1,8 +1,7 @@
 """Packs the news films of Grafikk: ny (news_films.py's, telescope.py's and sailor_films.py's frames) into
-assets_hd/video/ny/<film>.hdfilm, the layout FilmStrip reads (films_ny/pack.py's): "HDMV", the frame
-count, the rate and the original's width and height (read from assets/video/<film>.pack), the offsets,
-then WebP frames three times the original's size. ESCRB06 is ESCRB03's frames, as the original's two
-are one file. compare writes the sheets to .shots/news_ny/: each film's original (upscaled) above the
+assets_hd/video/ny/<film>.ogv, Ogg Theora as films_ny/pack.py's, with the frame count, the rate and the
+original's width and height (read from assets/video/<film>.pack) in src/data/films_ny.json. The pictures
+are three times the original's size. ESCRB06 is ESCRB03's frames, as the original's two are one file. compare writes the sheets to .shots/news_ny/: each film's original (upscaled) above the
 new one at six points of the film, and all.jpg and sailor.jpg with every film's middle frame side by side.
 
     PYTHON -I tools/comfyui/news_ny/news_pack.py [pack] [compare] [films=escra01,...]
@@ -16,7 +15,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "comfyui", "films_ny"))
-import pack as FP  # noqa: E402  (read_pack, write_pack, webp, frames_of)
+import pack as FP  # noqa: E402  (original, frames_of, theora_folder, strip)
 
 OUT = os.path.join(HERE, "out", "news")
 SHOTS = os.path.join(ROOT, ".shots", "news_ny")
@@ -26,16 +25,16 @@ FILMS = ["escra01", "escra02", "escra03", "escra04", "escra05", "escra06a", "esc
 SAILOR = ["escrd%02d" % n for n in (*range(1, 16), 17, 19, 20, 21)]
 FILMS += SAILOR
 SAME = {"escrb06": "escrb03"}
-QUALITY = 86
+# Theora's, 0 to 63.
+QUALITY = 56
+# In Swedish, Danish and Finnish the sailor's pictures come in an order of their own (sailor_words.py), so each is looked up from
+# the whole one before it: that one is near.
+SAILOR_KEYFRAME = 16
 
 
 def pack(films):
     for film in films:
-        fps, width, height, old = FP.original(film)
-        files = FP.frames_of(os.path.join(OUT, SAME.get(film, film)))
-        assert len(files) == len(old), "%s: %d frames, want %d" % (film, len(files), len(old))
-        blobs = [FP.webp(cv2.imread(path, cv2.IMREAD_COLOR), QUALITY) for path in files]
-        FP.write_pack(os.path.join(FP.FILMS_NY, film + ".hdfilm"), blobs, fps, width, height)
+        FP.theora_folder(film, os.path.join(OUT, SAME.get(film, film)), QUALITY, SAILOR_KEYFRAME if film in SAILOR else FP.KEYFRAME)
 
 
 def compare(films):

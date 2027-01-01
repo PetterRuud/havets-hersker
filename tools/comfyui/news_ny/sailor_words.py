@@ -30,6 +30,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "films_ny"))
+from pack import film_of  # noqa: E402
+
 OUT = ROOT / "src/data/sailor_words.json"
 LANGUAGES = ("sv", "da", "fi")
 RATE = 15
@@ -65,15 +68,7 @@ def frame_count(smk):
 
 def pictures(film):
     """The ny film's pictures, small and grey."""
-    data = (ROOT / "assets_hd/video/ny" / (film + ".hdfilm")).read_bytes()
-    count = struct.unpack_from("<I", data, 4)[0]
-    offsets = struct.unpack_from("<%dI" % (count + 1), data, 20)
-    out = []
-    for a in offsets[:-1]:
-        # A picture's length is the WebP's own: one that is shown again is in the pack once (films_ny/pack.py).
-        im = cv2.imdecode(np.frombuffer(data, np.uint8, struct.unpack_from("<I", data, a + 4)[0] + 8, a), cv2.IMREAD_COLOR)
-        out.append(cv2.resize(im, (120, 80), interpolation=cv2.INTER_AREA).astype(np.float32))
-    return out
+    return [cv2.resize(im, (120, 80), interpolation=cv2.INTER_AREA).astype(np.float32) for im in film_of(film)[3]]
 
 
 def order(film, count, voice, cabin, gestures, mouth_at, own_voice, shown):

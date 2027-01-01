@@ -3,6 +3,8 @@ extends SceneTree
 ## Every film the sim names exists, and the boards go where FUN_0009c910 and the box functions
 ## put them.
 func _initialize() -> void:
+	# A Theora film's player wants a tree.
+	await process_frame
 	var failed := []
 	var regex := RegEx.create_from_string("\"(escr[abcd][0-9]{2}[a-e%]?s?)\"")
 	var named := {}

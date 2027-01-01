@@ -22,6 +22,8 @@ var _failed: Array[String] = []
 
 
 func _initialize() -> void:
+	# A Theora film's player wants a tree.
+	await process_frame
 	var others: Array[String] = []
 	for language: String in GameText.EDITIONS:
 		if language != "no":

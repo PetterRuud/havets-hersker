@@ -9,7 +9,7 @@ const MADE := ".godot/imported/"
 ## Of each kind that has to come along, one.
 const NEEDED: Array[String] = [
 	"assets/icon.png.import", "assets/fonts/EBGaramond.ttf.import", "assets/ui/ny/x4/goods.png.import", "assets/town/ny/factory/view/view.json",
-	"assets_hd/font/glyphs.json", "assets_hd/font/body.hdimg", "assets_hd/video/ny/brigg.hdfilm", "src/data/trade_goods.json",
+	"assets_hd/font/glyphs.json", "assets_hd/font/body.hdimg", "assets_hd/video/ny/globe.hdfilm", "assets_hd/video/ny/brigg.ogv", "src/data/films_ny.json", "src/data/trade_goods.json",
 	"src/data/text/en.json", "src/data/text/ui_no.json", "src/data/text/ui_fi.json", "src/original/sharp/repaint.bin", "src/original/sharp/repaint_license.txt",
 ]
 

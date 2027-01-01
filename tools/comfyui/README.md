@@ -1324,7 +1324,7 @@ end. The other pictures in the pages are shots of the game ("The help's pictures
 
 "Grafikk: ny" has its own films in place of the original's. The tools are in
 `tools/comfyui/films_ny/` (its README has the commands and the details). The globe is the command icons' Tripo model, the
-people of the promotions and the ends are Tripo's too, and the rest is built in Blender code. `FilmStrip.path_for` plays `assets_hd/video/ny/<film>.hdfilm` while ny is on, and a
+people of the promotions and the ends are Tripo's too, and the rest is built in Blender code. `FilmStrip.path_for` plays ny's film from `assets_hd/video/ny/` while ny is on, and a
 film is opened as it starts, so a mid-game switch of "Grafikk" shows the right one. Each keeps its
 original's frame count, rate and size, read from the original's files (`notes/ghidra/screens.md`, the
 scene films), with larger frames:
@@ -1641,13 +1641,13 @@ picture is drawn and none is the original's, and that classic keeps the original
 
 The large news board's films (`NewsBox`, 240 × 144 at +31, +67) are ny's own in "Grafikk: ny":
 ESCRA01..10 with ESCRA06A..E, ESCRB01..04 and 06, and ESCRC01..07, 26 films. `FilmStrip.path_for`
-plays `assets_hd/video/ny/<film>.hdfilm` while ny is on. The small board's ESCRD01..15, 17 and 19..21
+plays `assets_hd/video/ny/<film>.ogv` while ny is on. The small board's ESCRD01..15, 17 and 19..21
 (19 films, 120 × 80, a sailor saluting and talking in his cabin, or calling through his hands on deck)
 are ny's own since 2026-12-24 and made anew on 2026-12-29 (`sailor_films.py`, at the end). The
 tools, the commands and a table of every film are in `tools/comfyui/news_ny/README.md`.
 
-- Each film keeps its original's frame count, rate and size in its header, so its sound and the
-  board's layout stay right; the frames are three times the original's size (720 × 432, WebP).
+- Each film keeps its original's frame count, rate and size (`src/data/films_ny.json`), so its sound and the
+  board's layout stay right; the frames are three times the original's size (720 × 432, Ogg Theora).
 - They are played once and hold their last frame. Ny's have no ring frame: where the original ends
   on one (ESCRA03, ESCRA06B, ESCRC01..07), ny's last frame goes on with the film and is the one the
   board holds (`FilmStrip.NY_RING_FILMS` leaves them out).

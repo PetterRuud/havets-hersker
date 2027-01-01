@@ -31,7 +31,7 @@ const TEXTS := {
 }
 
 var _strip: FilmStrip
-var _texture: ImageTexture
+var _texture: Texture2D
 var _time := 0.0
 var _shown := -1
 var _title: Label
@@ -161,13 +161,7 @@ func _process(delta: float) -> void:
 	if frame == _shown:
 		return
 	_shown = frame
-	var picture := _strip.image(frame)
-	if picture == null:
-		return
-	if _texture == null:
-		_texture = ImageTexture.create_from_image(picture)
-	else:
-		_texture.update(picture)
+	_texture = _strip.texture(frame, self)
 	queue_redraw()
 
 

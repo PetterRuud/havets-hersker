@@ -14,6 +14,8 @@ const Plots := preload("res://src/view/port/plots.gd")
 # ground point over a rendered town view.
 func _initialize() -> void:
 	var failed := []
+	# A Theora film's player wants a tree.
+	await process_frame
 	var was := GraphicsOptions.scenes
 	var own: Array[String] = ["brigg", "korvette", "fregatte", "fleute", "galeone", "globe", "manim1"]
 	for n in range(1, 13):

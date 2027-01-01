@@ -5,8 +5,8 @@ extends Node
 ## remake's own, not the original's: the game never shows one and plays the same with or without them. Only where the
 ## launcher has started the game, and given it a line to itself in RL_SESSION, is there one of these; anywhere else
 ## earn() does nothing and nothing is written.
-## recomp-achievements.json is the list as the launcher has it, with a title and points for each name below. What each
-## is for: notes/achievements.md.
+## The launcher has its list, with a number, a title and points for each name below, from "achievements" in
+## recomplauncher.json. What each is for: notes/achievements.md.
 
 ## A name is what the launcher's list and its players' profiles go by, so none is ever changed or used for another.
 const DEEDS: Array[String] = [

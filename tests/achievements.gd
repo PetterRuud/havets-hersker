@@ -1,8 +1,14 @@
 extends SceneTree
 
 ## RecompLauncher's line for achievements (Achievements, LauncherLine), with this test as the launcher at the other end
-## of a socket, and recomp-achievements.json against the deeds the game knows.
+## of a socket, and the list in recomplauncher.json against the deeds the game knows and the launcher's rules for it.
 ## It needs nothing of the original's.
+
+const FIELDS: Array[String] = ["id", "title", "description", "points", "type", "bonus", "event", "icon"]
+## The launcher's own icons that the list uses, and the colours of their tiles (RecompAchievements, docs/SPEC.md).
+const ICONS: Array[String] = ["medal", "award", "crown", "trophy", "anchor", "coins", "skull", "map", "done", "star", "crosshair",
+	"gift", "swords", "castle", "flag", "shield", "compass", "together"]
+const TILES: Array[String] = ["gold", "orange", "red", "pink", "purple", "blue", "cyan", "green", "gray"]
 
 var _failed: Array[String] = []
 var _server := UDSServer.new()
@@ -96,12 +102,17 @@ func _talk() -> void:
 
 
 func _check_list() -> void:
-	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://recomp-achievements.json"))
-	var rows: Array = list["achievements"]
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://recomplauncher.json"))
+	var rows: Array = file["achievements"]
 	_check(rows.map(func(row: Dictionary) -> String: return row["event"]) == Array(Achievements.DEEDS), "the list's names are not the game's")
 	_check(rows.map(func(row: Dictionary) -> int: return int(row["id"])) == range(1, rows.size() + 1), "the list's numbers")
 	for row: Dictionary in rows:
 		_check(int(row["points"]) in [5, 10, 25, 50] and str(row["title"]) != "" and str(row["description"]).ends_with("."), "the row %s" % row["event"])
+		# With one wrong row the launcher uses none of them.
+		_check(str(row["title"]).length() <= 80 and str(row["description"]).length() <= 240, "the row %s is too long" % row["event"])
+		_check(row.keys().all(func(key: String) -> bool: return key in FIELDS), "a field of the row %s" % row["event"])
+		_check(row.get("type", "win") == "win" and not (row.has("type") and row.has("bonus")), "the type of %s" % row["event"])
+		_check(str(row["icon"]).get_slice(":", 0) in ICONS and (not ":" in row["icon"] or str(row["icon"]).get_slice(":", 1) in TILES), "the icon of %s" % row["event"])
 
 
 ## The next lines the game says, however many connections they take.

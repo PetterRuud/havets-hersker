@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/bar.png-d4c91a166e1789c78bffb08ac9e74951.ctex
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

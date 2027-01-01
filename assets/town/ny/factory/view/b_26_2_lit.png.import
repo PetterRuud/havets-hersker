@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/b_26_2_lit.png-6ae36c240b7eb9deda9d0a93053386
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

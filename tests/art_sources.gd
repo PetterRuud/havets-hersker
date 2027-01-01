@@ -2,12 +2,18 @@ extends SceneTree
 
 ## Style.art's three kinds of picture (the redrawn sheet of "Grafikk: ny", the upscaled picture, the
 ## plain one) and what keeps them cheap: an imported picture decodes from its own file to the pixels
-## load() gives; the rendered pictures are imported lossy and the depth maps lossless; a ship album of
+## load() gives; the large pictures are imported lossy and those that are numbers lossless; a ship album of
 ## the second five draws its colour's one sheet; a picture wider than the GPU takes is halved without
 ## the layout noticing; and the redrawn sheets and the large plain pictures count towards the budget.
 
 const RING := "res://assets/ui/wheel_ring.png"
 const VIEW := "res://assets/town/ny/views/view00.jpg"
+## The pictures of "Grafikk: ny" that are numbers for a shader: how far, how deep, which way a wave leans.
+const NUMBERS := ["_depth.png", "/back/ny/water/", "/back/ny/waves.png", "/harbor/ny/water.png"]
+## A .png of "Grafikk: ny" that takes more than this in the import is to be lossy, but for the one whose thin yellow
+## lines on blue go dull (notes/remake.md).
+const LOSSLESS_MOST := 400000
+const LOSSLESS_LARGE := ["res://assets/battle/ny/x4/result_ships.png"]
 
 
 func _initialize() -> void:
@@ -15,8 +21,8 @@ func _initialize() -> void:
 	var was := GraphicsOptions.scenes
 	var hd := Style.use_hd
 
-	# The importer's file, read without the GPU: a lossy .jpg and a lossless .png with alpha.
-	for file: String in [VIEW, "res://assets/battle/ny/x4/ram.png"]:
+	# The importer's file, read without the GPU: a lossy .jpg, and a lossy and a lossless .png with alpha.
+	for file: String in [VIEW, "res://assets/battle/ny/x4/ram.png", "res://assets/ui/ny/x4/flags.png"]:
 		var texture := load(file) as Texture2D
 		var image := Style.imported_image(file)
 		if image == null:
@@ -28,21 +34,35 @@ func _initialize() -> void:
 	if Style.imported_image("res://assets/none.png") != null or Style.imported_size("res://assets/none.png") != Vector2i.ZERO:
 		failed.append("a missing picture read as something")
 
-	# A rendered picture kept lossless is three times its JPEG in the game's files; a depth map is
-	# numbers (Plots.VIEW_DEPTH_SHADER) and must not be touched.
+	# A rendered picture kept lossless is three times its JPEG in the game's files, and a board four times what it is as
+	# lossy; the numbers must not be touched.
 	var jpgs := 0
+	var numbers := 0
 	for file: String in _files("res://assets", ".import"):
-		var lossy := file.ends_with(".jpg.import")
-		if not lossy and not file.ends_with("_depth.png.import"):
+		var picture := file.trim_suffix(".import")
+		var number := NUMBERS.any(func(part: String) -> bool: return picture.contains(part))
+		var jpg := picture.ends_with(".jpg")
+		if not number and not jpg and not picture.contains("/ny/"):
 			continue
-		jpgs += 1 if lossy else 0
 		var settings := ConfigFile.new()
 		settings.load(file)
+		if str(settings.get_value("remap", "importer", "")) != "texture":
+			continue
 		var mode := int(settings.get_value("params", "compress/mode", -1))
-		if lossy and (mode != 1 or float(settings.get_value("params", "compress/lossy_quality", 0.0)) < 0.9):
-			failed.append("%s is not imported Lossy at 0.9 (compress/mode=1, compress/lossy_quality=0.9)" % file)
-		elif not lossy and mode != 0:
-			failed.append("%s is a depth map and must stay Lossless" % file)
+		if number:
+			numbers += 1
+			if mode != 0:
+				failed.append("%s is numbers, not a picture, and must stay Lossless" % picture)
+		elif jpg:
+			jpgs += 1
+			if mode != 1 or float(settings.get_value("params", "compress/lossy_quality", 0.0)) < 0.9:
+				failed.append("%s is not imported Lossy at 0.9 (compress/mode=1, compress/lossy_quality=0.9)" % picture)
+		elif mode == 0 and picture not in LOSSLESS_LARGE:
+			var made := FileAccess.open(str(settings.get_value("remap", "path", "")), FileAccess.READ)
+			if made != null and made.get_length() > LOSSLESS_MOST:
+				failed.append("%s is %d KB without loss: import it Lossy at 0.92 (compress/mode=1, compress/lossy_quality=0.92)" % [picture, made.get_length() / 1000])
+	if numbers != 92:
+		failed.append("%d pictures of numbers found, not 92" % numbers)
 	if jpgs < 200:
 		failed.append("only %d .jpg found" % jpgs)
 

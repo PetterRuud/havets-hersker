@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+  <a href="https://recomplauncher.com/game/havets-hersker"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 </p>
 
 # Havets Hersker
@@ -41,7 +41,7 @@ You need your own copy of the original, version 1.3, in any of its Nordic editio
 
 **Which copy to look for:** the Swedish box, *Havets Vargar*. Its disc holds Norwegian, Swedish, Danish and Finnish, each with its own speech, and it is the one the four languages are tried with. The game is long gone from the shops, but copies turn up second-hand, on Tradera in Sweden and FINN in Norway for example. The disc is version 1.3.980317, as [Redump describes it](http://redump.org/disc/124979/).
 
-1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux.
+1. Download the file for your system from the [latest release](https://github.com/second-voyage/havets-hersker/releases/latest) and unpack it: Windows, macOS (Apple Silicon and Intel) or Linux. Or install it through [RecompLauncher](https://recomplauncher.com/game/havets-hersker), which keeps it up to date.
 2. Start it and point at your copy, or drop it on the window. Reading it takes some seconds.
 3. Your graphics card then sharpens the pictures of the classic look, which takes a minute or two and can go on another day.
 
